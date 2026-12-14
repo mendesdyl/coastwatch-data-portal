@@ -40,6 +40,8 @@ export interface AppConfig {
   relay: { url: string | null };
   /** Keyed by host name. Hosts not listed are treated as not CORS-enabled. */
   hosts: Record<string, HostPolicy>;
+  /** Layer config files under config/, loaded in order and merged. */
+  layerFiles: string[];
   modules: Record<string, boolean>;
   snapshotsPath: string;
   links: { name: string; url: string }[];
