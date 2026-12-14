@@ -1,5 +1,6 @@
 // Pure state transitions. Every change the UI, URL or map makes goes through one of these,
 // so behaviour is testable without a DOM. Each returns the same object when nothing changes.
+import { clampDate, clampDateTime } from "./dates";
 import type { AppState, IsoDate, IsoTime, LayerConfig, LayerInstance, ViewState } from "./types";
 
 export type LayerLookup = (id: string) => LayerConfig | undefined;
@@ -99,14 +100,23 @@ export function selectLayer(s: AppState, uid: string | null): AppState {
   return s.selected === uid ? s : { ...s, selected: uid };
 }
 
-export function setDate(s: AppState, date: IsoDate, time: IsoTime | null = s.time): AppState {
+/** Set the app date. Dates and times later than `now` (UTC) are clamped to now. */
+export function setDate(
+  s: AppState,
+  rawDate: IsoDate,
+  rawTime: IsoTime | null = s.time,
+  now: Date = new Date(),
+): AppState {
+  const { date, time } = clampDateTime(rawDate, rawTime, now);
   if (s.date === date && s.time === time) return s;
   const dateEnd = s.dateEnd && s.dateEnd < date ? null : s.dateEnd;
   return { ...s, date, time, dateEnd };
 }
 
-export function setDateEnd(s: AppState, dateEnd: IsoDate | null): AppState {
-  const end = dateEnd && dateEnd < s.date ? s.date : dateEnd;
+/** Set the range end: not before the start date, not after today (UTC). */
+export function setDateEnd(s: AppState, dateEnd: IsoDate | null, now: Date = new Date()): AppState {
+  const capped = dateEnd && clampDate(dateEnd, now);
+  const end = capped && capped < s.date ? s.date : capped;
   return s.dateEnd === end ? s : { ...s, dateEnd: end };
 }
 

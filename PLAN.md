@@ -1,6 +1,6 @@
 # Build plan: CoastWatch Data Portal (OpenLayers, static)
 
-Status: **draft, awaiting approval**. Source of truth: `RESEARCH.md`.
+Status: **approved 2026-12-14**; progress is tracked in the Progress section below. Source of truth: `RESEARCH.md`.
 
 ## 0. Catalog extraction (done)
 
@@ -68,8 +68,35 @@ You asked for cheaper sub-agents that report back. The split:
 - The OCView latest date from directory listings; S-NPP ending 2026-11-20 (M5).
 - `ncERDDAP` / `ncPlotVar` templates against live ERDDAP for a sample of products (M8/M10).
 
-## Open questions for you
+## Decisions
 
-1. **License: MIT or Apache-2.0?**
-2. Should the optional Cloudflare Worker relay ship in this repo (`relay/`, not deployed by us)? I'm assuming yes.
-3. The GitHub repo name and owner can wait until you want to push; the Pages base path is set from the workflow.
+1. License: **Apache-2.0** (`LICENSE`, `NOTICE`).
+2. The optional Cloudflare Worker relay ships in `relay/` (not deployed by us); every feature works without it.
+3. Repo: public on GitHub (`mendesdyl/coastwatch-data-portal`); Pages deploys from `main` via `.github/workflows/deploy.yml`.
+
+## Progress
+
+| Milestone         | State                                 | Notes                                                                                                                                                      |
+| ----------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1 scaffold       | merged                                | shell, rail, drawer, date bar, legend, CI                                                                                                                  |
+| M2 config         | merged                                | 192 layers generated and validated                                                                                                                         |
+| M6 URL state      | merged                                | generic layer codec, legacy keys, history                                                                                                                  |
+| M3 time engine    | merged                                | matches the original's `createFilename()` on 2,640 recorded cases except 7 portal bugs, each confirmed live (`src/time/CLAUDE.md`, `reports/time-live.md`) |
+| M4 gridded        | **unfinished, branch `m4-gridded`**   | thredds-wms factory, GetMap/legend builders and style editor committed; smoke script, PNG check and e2e fixtures in a `wip:` commit. Not yet checked.      |
+| M5 imagery        | **unfinished, branch `m5-imagery`**   | imagery.json (OCView, GOES) + special-imagery group committed; a URL-template helper (`src/time/template.ts`) in a `wip:` commit. Factories not written.   |
+| M7 reference      | not started                           | branch `m7-reference` exists with no commits                                                                                                               |
+| M9 snapshots      | **unfinished, branch `m9-snapshots`** | `scripts/snapshot/` parsers in a `wip:` commit; no workflow yet                                                                                            |
+| M8, M10, M11, M12 | not started                           |                                                                                                                                                            |
+
+## Resuming (for the next session or agent)
+
+1. The four milestone branches are local only (not pushed). Their code lives in worktrees under
+   `.claude/worktrees/agent-*`. Each `wip:` commit was saved when the work was stopped and was never run
+   through `pnpm check` or reviewed.
+2. Per branch: check out the branch (or `cd` into its worktree) and run `pnpm install`, `pnpm check`,
+   then `E2E_PORT=417x pnpm test:e2e`. Finish the milestone row above, then merge into `main` with `--no-ff`.
+   Suggested order: M4, M5, M7, M9.
+3. Briefs used for the agents (scope, rules, done criteria) are reproduced in this file's milestone
+   table plus `CLAUDE.md` files. Recreate an agent per milestone with the same rules: no hard-coded layers,
+   `isCorsHost` for `crossOrigin`, the time engine for dates, generic URL codec, and opt-in live checks that write to `reports/`.
+4. Clean up afterwards with `git worktree remove .claude/worktrees/agent-<id>`.

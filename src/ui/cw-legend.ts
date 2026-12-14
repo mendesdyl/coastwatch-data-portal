@@ -8,11 +8,17 @@ import { legendCaption, legendUrl } from "../services/legend";
 import { icon } from "./icons";
 
 export class CwLegend extends CwElement {
-  static override properties = { ...CwElement.properties, collapsed: { state: true } };
+  static override properties = {
+    ...CwElement.properties,
+    collapsed: { state: true },
+    closed: { state: true },
+  };
   declare collapsed: boolean;
+  declare closed: boolean;
 
   constructor() {
     super();
+    this.closed = false;
     this.collapsed = window.matchMedia?.("(max-width: 640px)").matches ?? false;
   }
 
@@ -24,14 +30,28 @@ export class CwLegend extends CwElement {
     const s = this.state;
     const layers = [...s.layers].reverse();
     if (!layers.length) return nothing;
+    if (this.closed)
+      return html`<button class="toggle btn" aria-expanded="false" @click=${() => (this.closed = false)}>
+        Legend
+      </button>`;
     return html`<section class="legend" aria-label="Legend">
-      <button
-        class="toggle btn"
-        aria-expanded=${!this.collapsed}
-        @click=${() => (this.collapsed = !this.collapsed)}
-      >
-        Legend (${layers.length})
-      </button>
+      <div class="bar">
+        <button
+          class="toggle btn"
+          aria-expanded=${!this.collapsed}
+          @click=${() => (this.collapsed = !this.collapsed)}
+        >
+          Legend (${layers.length})
+        </button>
+        <button
+          class="icon-btn small close"
+          aria-label="Close legend"
+          title="Close legend"
+          @click=${() => (this.closed = true)}
+        >
+          ${icon("close")}
+        </button>
+      </div>
       ${
         this.collapsed
           ? nothing
@@ -57,7 +77,8 @@ export class CwLegend extends CwElement {
                     </button>
                     <button
                       class="icon-btn small"
-                      aria-label=${`Remove ${cfg.title}`}
+                      aria-label=${`Remove ${cfg.title} from map`}
+                      title="Remove this layer from the map"
                       @click=${() => this.ctx.store.update((st) => removeLayers(st, [inst.uid]))}
                     >
                       ${icon("close")}
@@ -159,6 +180,15 @@ export class CwLegend extends CwElement {
       }
       figcaption.file {
         overflow-wrap: anywhere;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .close {
+        background: var(--cw-surface);
+        border: 1px solid var(--cw-border);
       }
       .toggle {
         font-size: 12px;
