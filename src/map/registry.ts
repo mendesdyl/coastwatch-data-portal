@@ -2,11 +2,14 @@
 // a factory here (see src/map/CLAUDE.md). The map code never branches on layer ids.
 import type BaseLayer from "ol/layer/Base";
 import type { AppConfig, AppState, LayerConfig, LayerInstance, LayerSource } from "../core/types";
+import type { SnapshotClient } from "../services/snapshots";
 
 export interface LayerContext {
   app: AppConfig;
   /** Report load progress and errors to the status bar. */
   status: (msg: StatusMessage) => void;
+  /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
+  snapshots: SnapshotClient;
 }
 
 export interface StatusMessage {
