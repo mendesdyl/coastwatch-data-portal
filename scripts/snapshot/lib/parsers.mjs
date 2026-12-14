@@ -29,6 +29,12 @@ export function parseCatalogXml(xml) {
   return out;
 }
 
+/** "2026-12-14T21:00:00.000Z" → { date, time: "21:00" }, or null. */
+export function isoSlot(s) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(s.trim());
+  return m ? { date: m[1], time: m[2] } : null;
+}
+
 /** YYYY-MM-DD from an ISO timestamp, or null. */
 export function isoDay(s) {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(s.trim());
@@ -231,6 +237,25 @@ export function parseDateListing(html) {
     if (!Number.isNaN(Date.parse(iso)) && new Date(iso).toISOString().startsWith(iso)) days.add(iso);
   }
   return [...days].sort();
+}
+
+/**
+ * Directory listing whose entries are named by slot, e.g. `2026348 2300/` (format "YYYYDOYHHmm", the GOES
+ * true-colour folders) → the slots as { date, time }, oldest first. Entries that don't match are ignored.
+ */
+export function parseSlotListing(html, format = "YYYYDOYHHmm") {
+  if (format !== "YYYYDOYHHmm") throw new Error(`unsupported slot format ${format}`);
+  const out = new Map();
+  for (const m of html.matchAll(/href="(\d{4})(\d{3})(\d{2})(\d{2})\/?"/g)) {
+    const doy = Number(m[2]);
+    const hh = Number(m[3]);
+    const mm = Number(m[4]);
+    if (doy < 1 || doy > 366 || hh > 23 || mm > 59) continue;
+    const date = dateFromDoy(Number(m[1]), doy);
+    if (!date.startsWith(m[1])) continue;
+    out.set(`${date}T${m[3]}:${m[4]}`, { date, time: `${m[3]}:${m[4]}` });
+  }
+  return [...out.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, v]) => v);
 }
 
 const unCdata = (s) => s.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, "$1").trim();

@@ -253,6 +253,9 @@
                 "properties": {
                   "listing": {
                     "$ref": "#/$defs/url"
+                  },
+                  "format": {
+                    "enum": ["YYYYDOYHHmm"]
                   }
                 }
               }

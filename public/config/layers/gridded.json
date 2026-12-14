@@ -471,7 +471,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_Daily-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -523,7 +523,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_Daily-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -573,7 +573,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_AM_N-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -623,7 +623,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_AM_N-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -673,7 +673,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_PM_N-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -723,7 +723,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_PM_N-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -773,7 +773,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_AM_D-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -823,7 +823,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_PM_D-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -873,7 +873,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_Daily-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -924,7 +924,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_Daily-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -975,7 +975,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_AM_N-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -1026,7 +1026,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_PM_N-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -1077,7 +1077,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_AM_D-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -1128,7 +1128,7 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDD",
           "fileBase": "<fbftag>120000-STAR-L3S_GHRSST-SSTsubskin-LEO_PM_D-ACSPO_V2.81-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "P1D"
         }
       },
       "style": {
@@ -1282,7 +1282,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHHmm",
           "fileBase": "<fbftag>00-STAR-L3U_GHRSST-SSTsubskin-VIIRS_NPP-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "PT10M",
+          "lagMinutes": 90
         }
       },
       "style": {
@@ -1334,7 +1335,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHHmm",
           "fileBase": "<fbftag>00-STAR-L3U_GHRSST-SSTsubskin-VIIRS_N20-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "PT10M",
+          "lagMinutes": 90
         }
       },
       "style": {
@@ -1437,7 +1439,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHHmm",
           "fileBase": "<fbftag>00-STAR-L3U_GHRSST-SSTsubskin-AVHRRF_MB-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "PT10M",
+          "lagMinutes": 660
         }
       },
       "style": {
@@ -1488,7 +1491,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHHmm",
           "fileBase": "<fbftag>00-STAR-L3U_GHRSST-SSTsubskin-AVHRRF_MC-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "PT10M",
+          "lagMinutes": 660
         }
       },
       "style": {
@@ -1538,7 +1542,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHH",
           "fileBase": "<fbftag>0000-STAR-L3C_GHRSST-SSTsubskin-AHI_H08-ACSPO_V2.90-v02.0-fv01.0.nc",
-          "step": "PT1H"
+          "step": "PT1H",
+          "lagMinutes": 180
         }
       },
       "style": {
@@ -1588,7 +1593,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHH",
           "fileBase": "<fbftag>0000-STAR-L3C_GHRSST-SSTsubskin-AHI_H09-ACSPO_V2.90-v02.0-fv01.0.nc",
-          "step": "PT1H"
+          "step": "PT1H",
+          "lagMinutes": 180
         }
       },
       "style": {
@@ -1637,7 +1643,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHH",
           "fileBase": "<fbftag>0000-NOAA-L3C_GHRSST-SSTsubskin-ABI_G19-ACSPO_V3.00-v02.1-fv01.0.nc",
-          "step": "PT1H"
+          "step": "PT1H",
+          "lagMinutes": 180
         }
       },
       "style": {
@@ -1686,7 +1693,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHH",
           "fileBase": "<fbftag>0000-STAR-L3C_GHRSST-SSTsubskin-ABI_G17-ACSPO_V2.71-v02.0-fv01.0.nc",
-          "step": "PT1H"
+          "step": "PT1H",
+          "lagMinutes": 180
         }
       },
       "style": {
@@ -1735,7 +1743,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHH",
           "fileBase": "<fbftag>0000-STAR-L3C_GHRSST-SSTsubskin-ABI_G18-ACSPO_V2.90-v02.0-fv01.0.nc",
-          "step": "PT1H"
+          "step": "PT1H",
+          "lagMinutes": 180
         }
       },
       "style": {

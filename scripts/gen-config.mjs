@@ -46,6 +46,17 @@ export const STEPS = {
   v: "P1Y",
 };
 
+/**
+ * Native step of a product. `t` and `h` products are sub-daily only when their file name carries the
+ * hour: the LEO L3S composites (ACSPO*L3S) are code `t` but one file per day at a fixed 12:00 (fileBase
+ * `<fbftag>120000-...`, file format `YYYYMMDD`), so a time of day would change nothing.
+ */
+export function stepFor(code, file) {
+  const step = STEPS[code] ?? "P1D";
+  if ((code === "t" || code === "h") && !/HH/.test(file ?? "")) return "P1D";
+  return step;
+}
+
 /** camelCase → kebab-case, splitting only at lower→Upper so acronyms and numbers stay whole. */
 export function kebab(id) {
   return id
@@ -140,7 +151,7 @@ export function gridded(raw) {
         dir: p.threddsDateDir ?? "",
         file: p.fileBaseFormat ?? "",
         fileBase: p.fileBase,
-        step: STEPS[code] ?? "P1D",
+        step: stepFor(code, p.fileBaseFormat),
       });
       // Keep empty dir/file: the engine relies on them being strings.
       time.dir ??= "";

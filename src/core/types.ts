@@ -142,7 +142,11 @@ export interface XyzTimeSource {
    * CORS-readable directory listing that names the available dates as `YYYYMMDD/` entries; the
    * template may use {YYYY}. Lets the app find the latest date with data (services/latestDate.ts).
    */
-  latest?: { listing: string };
+  latest?: {
+    listing: string;
+    /** "YYYYDOYHHmm": entries are time slots (GOES), so the listing also gives the latest time of day. */
+    format?: "YYYYDOYHHmm";
+  };
 }
 
 export interface KmlSource {
