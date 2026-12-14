@@ -44,7 +44,11 @@
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/LME_overlay.kmz",
-        "format": "kmz"
+        "format": "kmz",
+        "symbol": {
+          "stroke": "#ffd34d",
+          "strokeWidth": 1.5
+        }
       },
       "attribution": "LME boundaries simplified by NOAA CoastWatch from University of Rhode Island shapefiles"
     },
