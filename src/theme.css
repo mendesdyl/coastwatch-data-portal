@@ -28,6 +28,9 @@
   --cw-error: light-dark(#b3261e, #ff8a80);
   --cw-error-bg: rgb(255 138 128 / 0.14);
   --cw-shadow: light-dark(0 4px 16px rgb(0 0 0 / 0.15), 0 4px 16px rgb(0 0 0 / 0.35));
+  /* Legend images are drawn by ncWMS with black text on an opaque white background (BGCOLOR=0xFFFFFF),
+     so they sit on white in both themes (black on white is 21:1). */
+  --cw-legend-img-bg: #ffffff;
   --cw-rail-w: 52px;
   --cw-bottom-h: 64px;
   /* Bottom-left stack under the drawer: cursor readout plus two scale lines. */

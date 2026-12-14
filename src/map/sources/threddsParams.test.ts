@@ -96,7 +96,9 @@ describe("thredds legend URL", () => {
     expect(u.searchParams.get("STYLES")).toBe("boxfill/greyscale");
     expect(u.searchParams.get("COLORSCALERANGE")).toBe("280,290");
     expect(u.searchParams.get("NUMCOLORBANDS")).toBe("215");
-    expect(u.searchParams.get("LEGEND_OPTIONS")).toBe("fontColor:0x000000");
+    expect(u.searchParams.get("BGCOLOR")).toBe("0xFFFFFF");
+    expect(u.searchParams.get("TRANSPARENT")).toBeNull();
+    expect(u.searchParams.get("LEGEND_OPTIONS")).toBeNull();
     expect(u.searchParams.get("LOGSCALE")).toBeNull();
   });
   it("defaults to the config palette and range, and passes LOGSCALE for log", () => {
@@ -114,5 +116,7 @@ describe("thredds legend URL", () => {
     const u = new URL(legendUrlFor(noLegend, inst(), state("2026-12-12"))!);
     expect(u.searchParams.get("REQUEST")).toBe("GetLegendGraphic");
     expect(u.searchParams.get("LAYER")).toBe((noLegend.source as { layer: string }).layer);
+    expect(u.searchParams.get("BGCOLOR")).toBe("0xFFFFFF");
+    expect(u.searchParams.get("TRANSPARENT")).toBeNull();
   });
 });
