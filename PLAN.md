@@ -1,0 +1,75 @@
+# Build plan: CoastWatch Data Portal (OpenLayers, static)
+
+Status: **draft, awaiting approval**. Source of truth: `RESEARCH.md`.
+
+## 0. Catalog extraction (done)
+
+`node scripts/extract-catalog.mjs` ran cleanly on 2026-12-14. `data3.min.js` evaluated in an empty vm context, so **no global stubs were needed**.
+
+- `research/catalog/products.raw.json`: 165 products in 10 categories, 31 fields each, no duplicate ids.
+- `research/catalog/swaths.raw.json`: 27 overlays. `research/catalog/inventory.md`: human table.
+- Time-code counts match RESEARCH §3 exactly (d=87, t=19, p=10, w=9, m=9, h=5, f=4, c=4, z=4, b=3, x=2, N=2, S=2, e/g/o/v=1).
+- `research/source/` is in `.gitignore`.
+
+Findings that change the work:
+
+1. **Swath labels aren't unique.** 8 altimetry overlays all say "Altimetry Sig Wave Height", and the two VIIRS and four SLSTR (asc/desc) overlays repeat too. The generator will build titles from id + label, then we curate them by hand.
+2. **No dataset id contains `T5`**, so the `raster/{palette}` style rule in RESEARCH §2.1 matches nothing today. The engine keeps it as a per-layer `styleSyntax` field instead of matching on the id.
+3. 70 products have a usable `ncPlotVar` time-series URL. RESEARCH says 72 have the field, so 2 are blank or not URLs; the generator flags them.
+
+## Stack decisions
+
+| Choice | Decision | Why |
+|---|---|---|
+| UI | **Lit** web components (about 6 KB gz) over plain DOM modules | The drawer, legend chips, date bar and modals need reactive re-rendering and focus management. Lit gives that with standard elements, no VDOM framework, and good a11y control. Map and state logic stay in plain TS modules with no Lit imports. |
+| State | One small typed store (`state.ts`, a pub/sub on an immutable object) | URL sync, map sync and UI all subscribe to it, and URL state is its serialization. |
+| Map | OpenLayers latest, EPSG:3857 | As specified. OCView 4326 tiles are reprojected client-side (star is CORS-enabled). |
+| Validation | JSON Schema (Ajv) at build time + `pnpm validate:config` in CI; types generated from the schemas | One source for runtime config types. |
+| Charts | Plotly loaded lazily, only when the relay is set and a chart is opened | Keeps the first load small (Lighthouse ≥ 90). |
+| KMZ | fflate | Small and fast. |
+| Tests | Vitest (unit), Playwright (smoke + axe-core a11y) | |
+| Lint/format | ESLint (typescript-eslint strict) + Prettier | |
+| Base path | Vite `base` read from an env var set by the Pages workflow | The repo name isn't fixed yet. |
+
+## Milestones
+
+Each milestone is a series of small commits on its own branch, merged into `main` locally after tests and type-check pass. Nothing is pushed until you say so.
+
+| # | Milestone | Depends on | Done when |
+|---|---|---|---|
+| M1 | Scaffold + app shell: Vite/TS strict/OL, lint, Vitest, Playwright, Pages workflow (inactive until pushed), map, icon rail, layer drawer with search, bottom date bar, legend dock, dark theme, Esri imagery + GIBS basemaps, cursor lat/lon, scalebar | — | App runs, smoke test passes, keyboard-navigable shell |
+| M2 | Config system: schemas, `scripts/gen-config.mjs` (raw → `layers/*.json` with `legacyId`, `status`), `layertree.json`, `palettes.json`, `app.json` | M1 | 165 + 27 layers validate, no hard-coded layers in `src/` |
+| M3 | Time engine: pure `timeTemplate` module + date helpers, one fixture per code | M2 | Differential test: our URL == the **original `createFilename` run in a vm** for the same layer and date, for all 165 products on several dates; plus a live check that today's URLs resolve |
+| M4 | Gridded layers: TileWMS 3857, palette/range/log/opacity, legend, date refresh, K → °C/°F | M3 | Report `reports/gridded-smoke.md`: every product's latest-date image checked |
+| M5 | Imagery: OCView TC/FC/landmask (4326 512-px sparse, reprojected), GOES-18/19 10-min, NNVL, DNB marked unavailable | M3 | Each source renders; 404 tiles are silent |
+| M6 | URL state: read/write, legacy keys + `legacyId` mapping, popstate, first-layer bug fixed | M2, M4 | Unit tests for round-trip and legacy links |
+| M7 | L1/L2 KML/KMZ overlays + all reference layers | M3 | Each overlay loads for today; non-CORS ones (NDBC, NHC, fire) read from snapshots (M9) or are marked unavailable |
+| M8 | Study layers (clone at date, drag reorder), Info panel, ERDDAP links, downloads (fileServer/NCSS/ERDDAP × global/view/drawn), cart | M4, M6 | |
+| M9 | Snapshot Action: latest dates, coverage, `f` sector lists, NDBC, NHC, GOES fire, EPA/SDD CSV → `public/snapshots/` | M2 | Script runs locally; workflow file ready |
+| M10 | Analysis: time series (ERDDAP PNG / Plotly via relay), point value (relay / link), L2 search + footprints (relay / new tab), OceanWatch monitor | M4, M9 | Every feature works with the relay unset; optional Worker in `relay/` |
+| M11 | User data (drop CSV/KML/GeoJSON/ArcGIS URL, draw points/tracks with icons, export) + Toolkit modules | M7 | |
+| M12 | Help/tour, notices JSON, attribution, Lighthouse ≥ 90, a11y pass, README with screenshots, CONTRIBUTING, ARCHITECTURE, LICENSE | all | Parity checklist in RESEARCH §4 ticked in `docs/parity.md` |
+
+**Timeline control** (not a FIRMS clone): a bottom bar with prev/next step, a date input, a range toggle (start–end), a scrubbable day strip, and hour + 10-minute steppers that appear only when a sub-daily layer (GOES, `t`/`h` codes) is active. Arrow keys step the date; Shift+arrow steps by the active layer's native period (week, month).
+
+## Working with cheaper agents
+
+You asked for cheaper sub-agents that report back. The split:
+
+- **Me (Opus): orchestration and the hard parts.** M1's shell architecture, the store, the config schemas, and the M3 time engine. These set the contracts everything else builds on, and a mistake there spreads. I also review every agent branch before it's merged.
+- **Sonnet agents, one per milestone, each in its own git worktree:** M4, M5, M7, M8, M9, M10, M11, and most of M12. Each gets a brief with its RESEARCH sections, the interfaces it must use, and its done-criteria, and reports back with a summary and a branch. Where dependencies allow, they run in parallel: after M3, **M4 + M5 + M7 + M9** can run at once (separate files). Then **M6 + M8 + M10 + M11**.
+- **Haiku agents for mechanical checks:** the NOAA URL sweeps (gridded smoke report, overlay availability, verifying "not tested" CORS rows), and curating the generated titles and descriptions.
+- Each merge waits for my review plus green `pnpm typecheck && pnpm test`. I'll check in with you at the end of M3 and after each parallel wave, not after every commit.
+
+## Items to verify live (from RESEARCH "verify" / "not tested")
+
+- cwcgom.aoml and co-ops THREDDS as WMS images in 3857 (M4).
+- `maritimeboundaries.noaa.gov` CORS, and the exact MPA FeatureServer year (M7).
+- The OCView latest date from directory listings; S-NPP ending 2026-11-20 (M5).
+- `ncERDDAP` / `ncPlotVar` templates against live ERDDAP for a sample of products (M8/M10).
+
+## Open questions for you
+
+1. **License: MIT or Apache-2.0?**
+2. Should the optional Cloudflare Worker relay ship in this repo (`relay/`, not deployed by us)? I'm assuming yes.
+3. The GitHub repo name and owner can wait until you want to push; the Pages base path is set from the workflow.
