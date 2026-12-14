@@ -31,6 +31,16 @@
         "type": "string"
       }
     },
+    "symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stroke": { "type": "string" },
+        "strokeWidth": { "type": "number" },
+        "fill": { "type": "string" },
+        "radius": { "type": "number" }
+      }
+    },
     "time": {
       "type": "object",
       "additionalProperties": false,
@@ -107,7 +117,8 @@
             "arcgis-mapserver",
             "arcgis-featureserver",
             "geojson",
-            "csv-points"
+            "csv-points",
+            "snapshot-vector"
           ]
         }
       },
@@ -259,6 +270,9 @@
               },
               "snapshot": {
                 "type": "string"
+              },
+              "symbol": {
+                "$ref": "#/$defs/symbol"
               }
             },
             "type": "object"
@@ -285,6 +299,9 @@
               },
               "layers": {
                 "type": "string"
+              },
+              "symbol": {
+                "$ref": "#/$defs/symbol"
               }
             },
             "type": "object"
@@ -305,6 +322,36 @@
               "type": true,
               "url": {
                 "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "snapshot-vector"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["file", "format"],
+            "properties": {
+              "type": true,
+              "file": {
+                "type": "string",
+                "description": "Path under public/snapshots/ written by the scheduled Action."
+              },
+              "format": {
+                "enum": ["kml", "kmz", "geojson"]
+              },
+              "origin": {
+                "$ref": "#/$defs/url"
+              },
+              "symbol": {
+                "$ref": "#/$defs/symbol"
               }
             },
             "type": "object"
