@@ -409,8 +409,9 @@ export class CwApp extends CwElement {
           max-block-size: none;
           z-index: 2;
         }
+        /* Below the scale line, so the two never overlap on a narrow screen. */
         cw-readout {
-          inset-block-start: 58px;
+          inset-block-start: 84px;
         }
         .drawer {
           flex: 1 1 auto;
@@ -427,7 +428,7 @@ export class CwApp extends CwElement {
           flex-wrap: wrap;
         }
         cw-status {
-          --cw-status-top: 88px;
+          --cw-status-top: 116px;
           --cw-status-start: 8px;
         }
         /* The drawer covers the map on phones; messages sit over it. */

@@ -33,7 +33,10 @@ test.describe("app shell", () => {
     await expect(layers).toHaveAttribute("aria-expanded", "false");
     await layers.click();
     await expect(layers).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("searchbox", { name: "Search layers" })).toBeFocused();
+    // Touch screens keep focus on the button so the on-screen keyboard doesn't cover the list.
+    const search = page.getByRole("searchbox", { name: "Search layers" });
+    if (isMobile) await expect(search).not.toBeFocused();
+    else await expect(search).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(layers).toHaveAttribute("aria-expanded", "false");
     await expect(layers).toBeFocused();
