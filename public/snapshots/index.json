@@ -1,0 +1,55 @@
+{
+ "generated": "2026-12-14T23:07:03.048Z",
+ "files": {
+  "epa-estuaries.json": {
+   "generated": "2026-12-14T23:02:15.433Z",
+   "ok": true,
+   "note": "84 estuaries"
+  },
+  "goes-fire.kmz": {
+   "generated": "2026-12-14T23:07:00.258Z",
+   "ok": true,
+   "note": "1355 bytes; STALE: origin last modified Mon, 25 Jan 2021 20:02:09 GMT"
+  },
+  "latest.json": {
+   "generated": "2026-12-14T23:07:03.048Z",
+   "ok": true,
+   "note": "130/164 layers refreshed"
+  },
+  "ndbc-buoys.kml": {
+   "generated": "2026-12-01T00:00:00.000Z",
+   "ok": true,
+   "note": "seed: first 100 of 1621 placemarks only; the first scheduled run replaces it"
+  },
+  "nhc-storms.geojson": {
+   "generated": "2026-12-14T23:07:00.258Z",
+   "ok": true,
+   "note": "0 active storms, 0 features"
+  },
+  "sdd-ponds.json": {
+   "generated": "2026-12-14T23:02:15.433Z",
+   "ok": true,
+   "note": "193 ponds"
+  },
+  "sectors/chl300-olcio.json": {
+   "generated": "2026-12-14T23:02:15.433Z",
+   "ok": true,
+   "note": "216/216 sectors, 14 dates"
+  },
+  "sectors/chl750-olciv.json": {
+   "generated": "2026-12-14T23:02:15.433Z",
+   "ok": true,
+   "note": "23/24 sectors, 14 dates"
+  },
+  "sectors/chl750-viirsv.json": {
+   "generated": "2026-12-14T23:02:15.433Z",
+   "ok": true,
+   "note": "23/24 sectors, 14 dates"
+  },
+  "sectors/chl750sci-viirsv.json": {
+   "generated": "2026-12-14T23:02:15.433Z",
+   "ok": true,
+   "note": "23/24 sectors, 14 dates"
+  }
+ }
+}
