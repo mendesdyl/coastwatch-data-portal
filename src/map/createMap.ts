@@ -2,7 +2,7 @@
 import OlMap from "ol/Map";
 import View from "ol/View";
 import LayerGroup from "ol/layer/Group";
-import { defaults as defaultControls, ScaleLine, Attribution } from "ol/control";
+import { defaults as defaultControls, ScaleLine } from "ol/control";
 import { defaults as defaultInteractions } from "ol/interaction/defaults";
 import { fromLonLat, toLonLat } from "ol/proj";
 import type { Store } from "../core/store";
@@ -17,7 +17,7 @@ export interface MapApi {
   map: OlMap;
   /** Group holding all data layers, for modules that need to add their own. */
   dataGroup: LayerGroup;
-  /** Subscribe to cursor position (lon/lat) or null when the cursor leaves the map. */
+  /** Subscribe to cursor position (lon/lat); null when the cursor leaves the map (callers keep the last one). */
   onCursor(fn: (lonLat: [number, number] | null) => void): () => void;
   destroy(): void;
 }
@@ -43,8 +43,8 @@ export function createMap(
     target,
     view,
     layers: [basemap, dataGroup, labels],
+    // Credits are shown by <cw-attribution> ("Source: …"), not by OL's Attribution control.
     controls: defaultControls({ attribution: false, rotate: false, zoom: true }).extend([
-      new Attribution({ collapsible: true, collapsed: true }),
       new ScaleLine({ units: "metric", className: "cw-scale-metric" }),
       new ScaleLine({ units: "imperial", className: "cw-scale-imperial" }),
     ]),
