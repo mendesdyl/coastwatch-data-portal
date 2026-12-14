@@ -5,18 +5,19 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 ## Summary
 
 - Layers checked: 161
-- Loadable with data: 82
+- Loadable with data: 112
 - Loadable but fully transparent: 0
-- No loadable date in the window: 75 (of which config status ended: 9)
+- No loadable date in the window: 45 (of which config status ended: 31)
 - Skipped: 4
-- Latest date is today or yesterday: 49; older than a week: 23
+- Latest date is today or yesterday: 49; older than a week: 53
+- Rows for layers touched by `fix/gridded-smoke-findings` (ended, `latencyDays`, seascapes-p8 base) were re-run on 2026-12-14 with `ONLY=...`; the walk for layers with `latencyDays` starts that many days before today.
 
 ## Per layer
 
 | Layer | Code | Step | Status | Result | Latest loadable date | HTTP | Visible | Note |
 |---|---|---|---|---|---|---|---|---|
 | ghrsst-blended-ospo | d | P1D | active | ok | 2026-12-13 | 200 | 59.5% |  |
-| ghrsst-blended-star | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| ghrsst-blended-star | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
 | ghrsst-bld-dnospo | d | P1D | active | ok | 2026-12-13 | 200 | 59.5% |  |
 | ghrsst-bld-diurn-ospo | d | P1D | active | ok | 2026-12-13 | 200 | 59.5% |  |
 | crwsst | d | P1D | active | ok | 2026-12-13 | 200 | 59.5% |  |
@@ -31,17 +32,17 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 | acsponrt-pnl3-sfr | t | PT10M | active | ok | 2026-12-13 | 200 | 0.3% |  |
 | acsponrt-adl3-s | t | PT10M | active | ok | 2026-12-13 | 200 | 9.8% |  |
 | acsponrt-pdl3-s | t | PT10M | active | ok | 2026-12-13 | 200 | 11.1% |  |
-| acsporan-dyl3-s | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
-| acsporan-dyl3-sfr | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
-| acsporan-anl3-s | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
-| acsporan-pnl3-s | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
-| acsporan-adl3-s | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
-| acsporan-pdl3-s | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
+| acsporan-dyl3-s | t | PT10M | active | ok | 2026-09-30 | 200 | 23.6% |  |
+| acsporan-dyl3-sfr | t | PT10M | active | ok | 2026-09-30 | 200 | 1.1% |  |
+| acsporan-anl3-s | t | PT10M | active | ok | 2026-10-11 | 200 | 12.8% |  |
+| acsporan-pnl3-s | t | PT10M | active | ok | 2026-10-11 | 200 | 14.7% |  |
+| acsporan-adl3-s | t | PT10M | active | ok | 2026-10-11 | 200 | 12.4% |  |
+| acsporan-pdl3-s | t | PT10M | active | ok | 2026-10-11 | 200 | 14.4% |  |
 | acsponppviirscw | p | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
 | acspon20-viirscw | p | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| acsponppviirsl3-u | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
+| acsponppviirsl3-u | t | PT10M | active | ok | 2026-11-02 | 200 | 0.3% |  |
 | acspon20-viirsl3-u | t | PT10M | active | ok | 2026-12-14 | 200 | 0.2% |  |
-| acspomaavhrrl3-u | t | PT10M | active | fail | — | 404 | — | no file in the last 14 PT10M steps (HTTP 404); check template or product latency |
+| acspomaavhrrl3-u | t | PT10M | ended | fail | — | 404 | — | product ended (config status) |
 | acspombavhrrl3-u | t | PT10M | active | ok | 2026-12-14 | 200 | 0.2% |  |
 | acspomcavhrrl3-u | t | PT10M | active | ok | 2026-12-14 | 200 | 0.3% |  |
 | acspoh08-ahil3-c | h | PT1H | ended | fail | — | 404 | — | product ended (config status) |
@@ -49,9 +50,9 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 | acspog19-abil3-c | h | PT1H | active | ok | 2026-12-14 | 200 | 1.9% |  |
 | acspog17-abil3-c | h | PT1H | ended | fail | — | 404 | — | product ended (config status) |
 | acspog18-abil3-c | h | PT1H | active | ok | 2026-12-14 | 200 | 1.9% |  |
-| murssteez-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| murssteez-o | o | P1M | active | fail | — | 404 | — | no file in the last 7 P1M steps (HTTP 404); check template or product latency |
-| murssteez-v | v | P1Y | active | fail | — | 404 | — | no file in the last 4 P1Y steps (HTTP 404); check template or product latency |
+| murssteez-d | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| murssteez-o | o | P1M | ended | fail | — | 404 | — | product ended (config status) |
+| murssteez-v | v | P1Y | ended | fail | — | 404 | — | product ended (config status) |
 | smos | d | P1D | active | ok | 2026-12-13 | 200 | 16.9% |  |
 | smos3day | d | P1D | active | ok | 2026-12-09 | 200 | 25.4% |  |
 | smap | d | P1D | active | ok | 2026-12-13 | 200 | 27.2% |  |
@@ -61,46 +62,46 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 | chl-n20-viirs-x | x | P7D | active | ok | 2026-11-30 | 200 | 24.1% |  |
 | chln21-viirs | p | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
 | chl-nppviirs | x | P7D | active | ok | 2026-11-09 | 200 | 23.8% |  |
-| chl-sciviirs | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| chl-sciviirs | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | chl-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | chl-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
 | chln20anom-viirs | d | P1D | active | ok | 2026-12-11 | 200 | 4.6% |  |
 | chln20anomrat-viirs | d | P1D | active | ok | 2026-12-11 | 200 | 4.6% |  |
 | chln20anomsci-viirs | d | P1D | active | ok | 2026-12-05 | 200 | 5.5% |  |
 | chln20anomratsci-viirs | d | P1D | active | ok | 2026-12-05 | 200 | 5.5% |  |
-| chlnppanom-viirs | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| chlnppanomrat-viirs | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| chlnppanomsci-viirs | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| chlnppanomratsci-viirs | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| chlnppanom-viirs | d | P1D | active | ok | 2026-11-07 | 200 | 4.2% |  |
+| chlnppanomrat-viirs | d | P1D | active | ok | 2026-11-07 | 200 | 4.2% |  |
+| chlnppanomsci-viirs | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
+| chlnppanomratsci-viirs | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | k490n20-viirs | p | P1D | active | ok | 2026-12-10 | 200 | 9.1% |  |
-| k490-viirs-p | p | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| k490-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| k490-viirs-p | p | P1D | active | ok | 2026-11-13 | 200 | 4.5% |  |
+| k490-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | k490-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | k490-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
 | k-parn20-viirs | p | P1D | active | ok | 2026-12-10 | 200 | 9.2% |  |
-| k-parnpp-viirs | p | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| k-parviirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| k-parnpp-viirs | p | P1D | active | ok | 2026-11-13 | 200 | 4.6% |  |
+| k-parviirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | k-parviirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | k-parviirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
-| nlw410-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| nlw410-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | nlw410-viirs-w | w | P7D | active | fail | — | 404 | — | no file in the last 9 P7D steps (HTTP 404); check template or product latency |
 | nlw410-viirs-m | m | P1M | active | fail | — | 404 | — | no file in the last 7 P1M steps (HTTP 404); check template or product latency |
-| nlw443-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| nlw443-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | nlw443-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | nlw443-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
-| nlw486-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| nlw486-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | nlw486-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | nlw486-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
-| nlw551-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| nlw551-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | nlw551-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | nlw551-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
-| nlw671-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| nlw671-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | nlw671-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | nlw671-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
-| 638ag-viirs-d | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| 638ag-viirs-d | d | P1D | active | ok | 2026-11-06 | 200 | 4.5% |  |
 | 638ag-viirs-w | w | P7D | active | ok | 2026-11-02 | 200 | 21.5% |  |
 | 638ag-viirs-m | m | P1M | active | ok | 2026-10-14 | 200 | 31.6% |  |
-| chl300-olcilis | d | P1D | test | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| chl300-olcilis | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
 | cdom300-olcilis | d | P1D | test | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
 | spm300-olcilis | d | P1D | test | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
 | doc300-olcilis | d | P1D | test | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
@@ -111,10 +112,10 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 | nceiblendnrtwind6hrb | d | P1D | active | ok | 2026-12-13 | 200 | 2.5% |  |
 | nceiblendnrtwindb | d | P1D | active | ok | 2026-12-13 | 200 | 2.5% |  |
 | nceiblendnrtwind | d | P1D | active | ok | 2026-12-13 | 200 | 62.5% |  |
-| nceiblendwind6hrb | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| nceiblendwindb | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| nceiblendwind | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| nceiblendmthwindb | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| nceiblendwind6hrb | d | P1D | active | ok | 2026-10-29 | 200 | 2.7% |  |
+| nceiblendwindb | d | P1D | active | ok | 2026-10-29 | 200 | 2.6% |  |
+| nceiblendwind | d | P1D | active | ok | 2026-10-29 | 200 | 62.7% |  |
+| nceiblendmthwindb | d | P1D | active | ok | 2026-10-31 | 200 | 2.3% |  |
 | nceiblendmthwind | g | P1M | active | ok | 2026-10-14 | 200 | 63.0% |  |
 | metop-cwindbas | d | P1D | active | ok | 2026-12-13 | 200 | 0.8% |  |
 | metop-cwindbds | d | P1D | active | ok | 2026-12-13 | 200 | 0.8% |  |
@@ -135,7 +136,7 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 | gos | c | P1D | active | ok | 2026-12-13 | 200 | 40.4% |  |
 | geocurrent-u | c | P1D | active | ok | 2026-12-13 | 200 | 40.0% |  |
 | geocurrent-v | c | P1D | active | ok | 2026-12-13 | 200 | 40.1% |  |
-| mesi | b | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
+| mesi | b | P1D | active | ok | 2026-11-03 | 200 | 27.2% |  |
 | acyclonic-eddy | b | P1D | active | ok | 2026-12-08 | 200 | 7.1% |  |
 | cyclonic-eddy | b | P1D | active | ok | 2026-12-08 | 200 | 7.2% |  |
 | nrcs-sar | e | P1D | active | ok | 2026-12-13 | 200 | 24.2% |  |
@@ -148,32 +149,32 @@ Run 2026-12-14T22:53:16.699Z by `node scripts/smoke-gridded.mjs` (`pnpm smoke:gr
 | ohcsp14 | d | P1D | active | ok | 2026-12-13 | 200 | 8.7% |  |
 | mldsp14 | d | P1D | active | ok | 2026-12-13 | 200 | 3.4% |  |
 | iso20sp14 | d | P1D | active | ok | 2026-12-13 | 200 | 3.4% |  |
-| ohcna | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| mldna | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| iso20na | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| iso26na | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| ohcnp | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| mldnp | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| iso20np | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| iso26np | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| ohcsp | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| mldsp | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| iso20sp | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| iso26sp | d | P1D | active | fail | — | 404 | — | no file in the last 21 P1D steps (HTTP 404); check template or product latency |
-| tchp | T | P1D | active | fail | — | 400 | — | no file in the last 21 P1D steps (HTTP 400); check template or product latency |
+| ohcna | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| mldna | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| iso20na | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| iso26na | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| ohcnp | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| mldnp | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| iso20np | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| iso26np | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| ohcsp | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| mldsp | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| iso20sp | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| iso26sp | d | P1D | ended | fail | — | 404 | — | product ended (config status) |
+| tchp | T | P1D | active | ok | 2026-09-09 | 200 | 59.3% |  |
 | cbofsvib00 | d | P1D | active | fail | — | 500 | — | errors: 500 |
 | wcofsavgnc | d | P1D | active | fail | — | 500 | — | errors: 500 |
 | wcofsavgfc | d | P1D | active | fail | — | 500 | — | errors: 500 |
 | wcofsavgsnc | d | P1D | active | fail | — | 500 | — | errors: 500 |
 | wcofsavgsfc | d | P1D | active | fail | — | 500 | — | errors: 500 |
 | ncomeast | d | P1D | active | fail | — | 500 | — | errors: 500 |
-| gfstemp | d | P1D | active | fail | — | 500 | — | errors: 500 |
-| gfsuwind | d | P1D | active | fail | — | 500 | — | errors: 500 |
-| gfsvwind | d | P1D | active | fail | — | 500 | — | errors: 500 |
-| gfsozone | d | P1D | active | fail | — | 500 | — | errors: 500 |
+| gfstemp | d | P1D | ended | fail | — | 500 | — | product ended (config status) |
+| gfsuwind | d | P1D | ended | fail | — | 500 | — | product ended (config status) |
+| gfsvwind | d | P1D | ended | fail | — | 500 | — | product ended (config status) |
+| gfsozone | d | P1D | ended | fail | — | 500 | — | product ended (config status) |
 | turtle-watch | d | P1D | active | ok | 2026-12-13 | 200 | 0.8% |  |
-| seascapes8 | N | P8D | active | fail | — | 400 | — | no file in the last 9 P8D steps (HTTP 400); check template or product latency |
-| seascapes-p8 | N | P8D | active | fail | — | 400 | — | no file in the last 9 P8D steps (HTTP 400); check template or product latency |
+| seascapes8 | N | P8D | active | ok | 2026-06-29 | 200 | 34.9% |  |
+| seascapes-p8 | N | P8D | active | ok | 2026-06-29 | 200 | 100.0% |  |
 | seascapes-m | S | P1M | active | ok | 2026-06-14 | 200 | 42.2% |  |
 | seascapesprob-m | S | P1M | active | ok | 2026-06-14 | 200 | 100.0% |  |
 
@@ -220,3 +221,13 @@ Triage run 2026-12-14 against the live THREDDS catalogs (`/thredds/catalog/<path
 
 - Checked: 161. OK: 82. Failed: 75 (of which 9 already `status: ended` in config). Skipped: 4 (`f` sector-scrape layers, need M9 snapshots).
 - Classes among the 75 failures: (a) about 16 layers; (b) about 40 layers; (c) 3 layers; (d) about 12 layers; uncertain 4.
+
+
+### Resolution (branch fix/gridded-smoke-findings)
+
+Verified against the live catalogs and GetMap on 2026-12-14, then applied through `scripts/config-overrides.json`.
+
+- Ended (config `status: "ended"` with a note): ghrsst-blended-star (last file 2016-12-31; use ghrsst-blended-ospo); murssteez-d (2022-08-28), -o (month of 2022-08-01), -v (2021); gfstemp, gfsuwind, gfsvwind, gfsozone (the newest catalog folder is 202311, last day 20231129, not 2022-12 as first reported); chl300-olcilis (2025-02-28); acspomaavhrrl3-u (the MetOp-A catalog is empty; MetOp-B and -C are live); the 12 daily ohc/mld/iso20/iso26 layers for na/np/sp (last file 2024-01-18; use the "14" variants, none exists for iso26).
+- `tchp`, `seascapes8`, `seascapes-p8` were not a missing time axis: the files do have one, and GetMap TIME is rejected with HTTP 400 only when the date is past the newest time (tchp 2026-09-09, seascapes 2026-06-26 to 06-29). The original portal also sends TIME for codes T and N, so the builder is unchanged. They are stale products and now carry `latencyDays` (96, 168). Separate defect fixed: `seascapes-p8` pointed at `SEASCAPE_MONTH` (monthly time axis); it now uses `SEASCAPE_8DAY`, which serves layer P.
+- Lag recorded as `latencyDays` (the smoke check starts its walk that many days back; the app ignores it): 31 (k490-viirs-p, k-parnpp-viirs), 37 to 38 (chl and chl-anomaly science dailies, k490/k-par/nlw/638ag `-viirs-d`), 41 (mesi), 42 (acsponppviirsl3-u), 44 to 46 (nceiblendwind*), 64 (acsporan-an/pn/ad/pd), 75 (acsporan-dy dyl3-s and -sfr), 96 (tchp), 168 (seascapes8, seascapes-p8).
+- Left as is, unresolved: acsponppviirscw and acspon20-viirscw (404 out to 96 days back), chln21-viirs, nlw410-viirs-w and -m (404 at every lag). These are probably template or file-name mismatches and need a per-file check. The (d) server errors (ncomeast, cbofs, wcofs) are untouched.
