@@ -64,7 +64,7 @@
       "shortTitle": "GHRSST-Blended STAR",
       "group": "sst",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/noaa-geo-polar-blended-global-sea-surface-temperature-analysis-level-4.html",
         "sampleImage": "https://coastwatch.noaa.gov/cw/sites/default/files/images/SDP_Images/sst_geo-polar-blended_5km_2018288_800.png",
@@ -110,7 +110,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/BlendedSST5kmNightAggGHRSSTSTARLoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/Blended/SST5km/Night/GHRSSTSTAR/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/Blended/SST5km/Night/GHRSSTSTAR/"
-      }
+      },
+      "statusNote": "Product ended: last file 2016-12-31 (STAR Geo-Polar Blended). Use ghrsst-blended-ospo. Verified 2026-12-14."
     },
     {
       "id": "ghrsst-bld-dnospo",
@@ -1355,7 +1356,7 @@
       "shortTitle": "SST-MA-AVHRR",
       "group": "sst",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/acspo-global-sst-avhrr-frac.html",
         "sampleImage": "https://coastwatch.noaa.gov/cw/sites/default/files/images/SDP_Images/20181017034000-OSPO-L3U_GHRSST-SSTsubskin-VIIRS_NPP-ACSPO_V2.41-v02.0-fv01.0_800.png",
@@ -1397,7 +1398,8 @@
         "ncssVars": "var=sea_surface_temperature,dt_analysis,l2p_flags,or_number_of_pixels,quality_level,satellite_zenith_angle,sses_bias,sses_standard_deviation,sst_dtime,wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridMETOPAAVHRRFRACNRTL3UWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridMETOPAAVHRRFRACNRTL3UWW00/"
-      }
+      },
+      "statusNote": "Product ended: MetOp-A catalog is empty (no year folders); MetOp-B and MetOp-C siblings are live. Use acspombavhrrl3-u or acspomcavhrrl3-u. Verified 2026-12-14."
     },
     {
       "id": "acspombavhrrl3-u",
@@ -1755,7 +1757,7 @@
       "shortTitle": "SST MUR EEZ",
       "group": "sst",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://eastcoast.coastwatch.noaa.gov/cw_podaac-mur_sst.php",
         "doi": "doi.org/10.1016/j.rse.2017.07.029",
@@ -1801,7 +1803,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/JPLMUR/Blended/sst/DailySubset/ec?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/JPLMUR/Blended/sst/DailySubset/ec/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sstJPLMURBlendedSubsetDailyec/"
-      }
+      },
+      "statusNote": "Product ended: last daily file 2022-08-28 (JPLMUR_2022240). Verified 2026-12-14."
     },
     {
       "id": "murssteez-o",
@@ -1810,7 +1813,7 @@
       "shortTitle": "SST MUR EEZ",
       "group": "sst",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://eastcoast.coastwatch.noaa.gov/cw_podaac-mur_sst.php",
         "doi": "doi.org/10.1016/j.rse.2017.07.029",
@@ -1856,7 +1859,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/JPLMUR/Blended/sst/MonthlySubset/ec?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/JPLMUR/Blended/sst/MonthlySubset/ec/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sstJPLMURBlendedSubsetMonthlyec/"
-      }
+      },
+      "statusNote": "Product ended: last monthly file starts 2022-08-01 (JPLMUR_2022213). Verified 2026-12-14."
     },
     {
       "id": "murssteez-v",
@@ -1865,7 +1869,7 @@
       "shortTitle": "JPL MUR SST",
       "group": "sst",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://eastcoast.coastwatch.noaa.gov/cw_podaac-mur_sst.php",
         "doi": "doi.org/10.1016/j.rse.2017.07.029",
@@ -1911,7 +1915,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/JPLMUR/Blended/sst/AnnualSubset/ec?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/JPLMUR/Blended/sst/AnnualSubset/ec",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sstJPLMURBlendedSubsetAnnualec/"
-      }
+      },
+      "statusNote": "Product ended: last annual file is 2021 (JPLMUR_2021001). Verified 2026-12-14."
     },
     {
       "id": "smos",
@@ -4440,7 +4445,7 @@
       "shortTitle": "S-3 OLCI 300m Chl-a MLR",
       "group": "ocean-color",
       "kind": "data",
-      "status": "test",
+      "status": "ended",
       "info": {
         "doi": "https://www.sciencedirect.com/science/article/pii/S1569843223000456",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS",
@@ -4486,7 +4491,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/OLCI/s3ab/ChlCDOM/DailyRegion/LIS/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/ChlCDOMOLCIs3abRegionDailyLIS/"
-      }
+      },
+      "statusNote": "Product ended: last file 2025-02-28 (20250228_OLCI_LIS_WQ.nc). Verified 2026-12-14."
     },
     {
       "id": "cdom300-olcilis",
@@ -6922,7 +6928,7 @@
       "shortTitle": "Heat Content ATL",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
@@ -6967,7 +6973,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNADailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use ohcna14. Verified 2026-12-14."
     },
     {
       "id": "mldna",
@@ -6976,7 +6983,7 @@
       "shortTitle": "Mixed Layer Depth ATL",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
@@ -7019,7 +7026,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNADailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use mldna14. Verified 2026-12-14."
     },
     {
       "id": "iso20na",
@@ -7028,7 +7036,7 @@
       "shortTitle": "Isosurface 20C ATL",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
@@ -7071,7 +7079,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNADailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use iso20na14. Verified 2026-12-14."
     },
     {
       "id": "iso26na",
@@ -7080,7 +7089,7 @@
       "shortTitle": "Isosurface 26C ATL",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
@@ -7123,7 +7132,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNADailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
     },
     {
       "id": "ohcnp",
@@ -7132,7 +7142,7 @@
       "shortTitle": "Heat Content N PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
@@ -7177,7 +7187,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use ohcnp14. Verified 2026-12-14."
     },
     {
       "id": "mldnp",
@@ -7186,7 +7197,7 @@
       "shortTitle": "Mixed Layer Depth N PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
@@ -7229,7 +7240,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use mldnp14. Verified 2026-12-14."
     },
     {
       "id": "iso20np",
@@ -7238,7 +7250,7 @@
       "shortTitle": "Isosurface 20C N PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
@@ -7281,7 +7293,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use iso20np14. Verified 2026-12-14."
     },
     {
       "id": "iso26np",
@@ -7290,7 +7303,7 @@
       "shortTitle": "Isosurface 26C ATL",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
@@ -7333,7 +7346,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCNPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
     },
     {
       "id": "ohcsp",
@@ -7342,7 +7356,7 @@
       "shortTitle": "Heat Content S PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
@@ -7387,7 +7401,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCSPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use ohcsp14. Verified 2026-12-14."
     },
     {
       "id": "mldsp",
@@ -7396,7 +7411,7 @@
       "shortTitle": "Mixed Layer Depth S PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
@@ -7439,7 +7454,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCSPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use mldsp14. Verified 2026-12-14."
     },
     {
       "id": "iso20sp",
@@ -7448,7 +7464,7 @@
       "shortTitle": "Isosurface 20C S PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
@@ -7491,7 +7507,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCSPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use iso20sp14. Verified 2026-12-14."
     },
     {
       "id": "iso26sp",
@@ -7500,7 +7517,7 @@
       "shortTitle": "Isosurface 26C S PAC",
       "group": "heat-content",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://coastwatch.noaa.gov/cwn/products/oceanic-heat-content-mixed-layer-depth-and-depths-20degc-and-26degc-isotherms.html",
         "metadataUrl": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
@@ -7543,7 +7560,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/OHCSPDailyAgg?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/Daily/"
-      }
+      },
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
     },
     {
       "id": "tchp",
@@ -7853,7 +7871,7 @@
       "shortTitle": "GFS Surface Temp",
       "group": "models",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs"
       },
@@ -7886,7 +7904,8 @@
       },
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=Temperature_surface&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
-      }
+      },
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
     },
     {
       "id": "gfsuwind",
@@ -7895,7 +7914,7 @@
       "shortTitle": "GFS Surface U-Winds",
       "group": "models",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs"
       },
@@ -7928,7 +7947,8 @@
       },
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=u-component_of_wind_maximum_wind&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
-      }
+      },
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
     },
     {
       "id": "gfsvwind",
@@ -7937,7 +7957,7 @@
       "shortTitle": "GFS Surface V-Winds",
       "group": "models",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs"
       },
@@ -7970,7 +7990,8 @@
       },
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=v-component_of_wind_maximum_wind&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
-      }
+      },
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
     },
     {
       "id": "gfsozone",
@@ -7979,7 +8000,7 @@
       "shortTitle": "GFS Total Ozone",
       "group": "models",
       "kind": "data",
-      "status": "active",
+      "status": "ended",
       "info": {
         "url": "https://www.ncdc.noaa.gov/data-access/model-data/model-datasets/global-forcast-system-gfs"
       },
@@ -8012,7 +8033,8 @@
       },
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=Total_ozone_entire_atmosphere_single_layer&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
-      }
+      },
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
     },
     {
       "id": "turtle-watch",

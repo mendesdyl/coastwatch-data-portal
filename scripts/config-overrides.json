@@ -1,6 +1,94 @@
 {
   "$comment": "Hand curation applied by scripts/gen-config.mjs on top of the extracted catalog. Keys are portal (legacy) ids; values are deep-merged into the generated layer. Use null to delete a field.",
   "layers": {
+    "ghrsstBlendedSTARd": {
+      "status": "ended",
+      "statusNote": "Product ended: last file 2016-12-31 (STAR Geo-Polar Blended). Use ghrsst-blended-ospo. Verified 2026-12-14."
+    },
+    "MURSSTeezd": {
+      "status": "ended",
+      "statusNote": "Product ended: last daily file 2022-08-28 (JPLMUR_2022240). Verified 2026-12-14."
+    },
+    "MURSSTeezo": {
+      "status": "ended",
+      "statusNote": "Product ended: last monthly file starts 2022-08-01 (JPLMUR_2022213). Verified 2026-12-14."
+    },
+    "MURSSTeezv": {
+      "status": "ended",
+      "statusNote": "Product ended: last annual file is 2021 (JPLMUR_2021001). Verified 2026-12-14."
+    },
+    "gfstempd": {
+      "status": "ended",
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+    },
+    "gfsuwindd": {
+      "status": "ended",
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+    },
+    "gfsvwindd": {
+      "status": "ended",
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+    },
+    "gfsozoned": {
+      "status": "ended",
+      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+    },
+    "chl300OLCILISd": {
+      "status": "ended",
+      "statusNote": "Product ended: last file 2025-02-28 (20250228_OLCI_LIS_WQ.nc). Verified 2026-12-14."
+    },
+    "ACSPOMAAVHRRL3Ut": {
+      "status": "ended",
+      "statusNote": "Product ended: MetOp-A catalog is empty (no year folders); MetOp-B and MetOp-C siblings are live. Use acspombavhrrl3-u or acspomcavhrrl3-u. Verified 2026-12-14."
+    },
+    "OHCnad": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use ohcna14. Verified 2026-12-14."
+    },
+    "MLDnad": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use mldna14. Verified 2026-12-14."
+    },
+    "ISO20nad": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use iso20na14. Verified 2026-12-14."
+    },
+    "ISO26nad": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
+    },
+    "OHCnpd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use ohcnp14. Verified 2026-12-14."
+    },
+    "MLDnpd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use mldnp14. Verified 2026-12-14."
+    },
+    "ISO20npd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use iso20np14. Verified 2026-12-14."
+    },
+    "ISO26npd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
+    },
+    "OHCspd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use ohcsp14. Verified 2026-12-14."
+    },
+    "MLDspd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use mldsp14. Verified 2026-12-14."
+    },
+    "ISO20spd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use iso20sp14. Verified 2026-12-14."
+    },
+    "ISO26spd": {
+      "status": "ended",
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
+    },
     "xVIIRSdnbz": {
       "exclusiveGroup": "special-imagery",
       "status": "unavailable",
@@ -13,7 +101,9 @@
     },
     "xsnppVIIRSz": {
       "exclusiveGroup": "special-imagery",
-      "source": { "url": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily/ImageServer/exportImage" },
+      "source": {
+        "url": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily/ImageServer/exportImage"
+      },
       "statusNote": "The service moved from TRUE_daily_750m to TRUE_daily (the old path returns 404 as of 2026-12-14)."
     },
     "xnoaaEEZz": {
