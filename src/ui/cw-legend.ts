@@ -1,29 +1,132 @@
-// Compact legend chips for active layers (top of the draw order first). The selected layer's chip
-// expands to show its colour bar.
-import { html, css, nothing } from "lit";
+// Compact legend chips for active layers (top of the draw order first). Clicking a layer's name opens
+// its colour bar; only one entry is open at a time (accordion, see legendAccordion.ts).
+import { html, css, nothing, type PropertyValues } from "lit";
 import { CwElement } from "./base";
 import type { AppState } from "../core/types";
 import { removeLayers, selectLayer } from "../core/actions";
 import { legendCaption, legendUrl } from "../services/legend";
 import { icon } from "./icons";
+import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
+
+const TIP_DELAY_MS = 500;
+const TIP_TEXT = "Remove this layer from the viewer";
+const TIP_ID = "cw-legend-tip";
+
+interface Tip {
+  right: number;
+  top: number | null;
+  bottom: number | null;
+}
 
 export class CwLegend extends CwElement {
   static override properties = {
     ...CwElement.properties,
     collapsed: { state: true },
     closed: { state: true },
+    tip: { state: true },
   };
   declare collapsed: boolean;
   declare closed: boolean;
+  declare tip: Tip | null;
+  private acc: Accordion = initialAccordion;
+  private tipTimer = 0;
+  private tipByTouch = false;
+  private suppressClick = false;
 
   constructor() {
     super();
     this.closed = false;
+    this.tip = null;
     this.collapsed = window.matchMedia?.("(max-width: 640px)").matches ?? false;
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
     return n.layers !== p.layers || n.selected !== p.selected || n.date !== p.date || n.time !== p.time;
+  }
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    this.acc = syncAccordion(
+      this.acc,
+      this.state.layers.map((l) => l.uid),
+    );
+  }
+
+  override disconnectedCallback(): void {
+    this.hideTip();
+    super.disconnectedCallback();
+  }
+
+  private readonly onWindowKey = (e: KeyboardEvent): void => {
+    if (e.key === "Escape" && this.tip) {
+      e.stopPropagation();
+      this.hideTip();
+    }
+  };
+
+  private showTipSoon(btn: HTMLElement, touch = false): void {
+    this.hideTip();
+    this.tipByTouch = touch;
+    this.tipTimer = window.setTimeout(() => {
+      const r = btn.getBoundingClientRect();
+      const above = r.top > 48;
+      this.tip = {
+        right: Math.max(8, window.innerWidth - r.right),
+        top: above ? null : r.bottom + 6,
+        bottom: above ? window.innerHeight - r.top + 6 : null,
+      };
+      window.addEventListener("keydown", this.onWindowKey, true);
+      if (touch) {
+        this.suppressClick = true; // the release of a long-press must not remove the layer
+        this.tipTimer = window.setTimeout(() => this.hideTip(), 3000);
+      }
+    }, TIP_DELAY_MS);
+  }
+
+  private hideTip(): void {
+    window.clearTimeout(this.tipTimer);
+    window.removeEventListener("keydown", this.onWindowKey, true);
+    if (this.tip) this.tip = null;
+  }
+
+  private removeButton(uid: string, title: string) {
+    return html`<button
+      class="icon-btn small remove"
+      aria-label=${`Remove ${title} from the viewer`}
+      aria-describedby=${TIP_ID}
+      @pointerenter=${(e: PointerEvent) => {
+        if (e.pointerType === "mouse") this.showTipSoon(e.currentTarget as HTMLElement);
+      }}
+      @pointerleave=${(e: PointerEvent) => {
+        if (e.pointerType === "mouse") this.hideTip();
+      }}
+      @pointerdown=${(e: PointerEvent) => {
+        if (e.pointerType === "touch") this.showTipSoon(e.currentTarget as HTMLElement, true);
+        else this.hideTip();
+      }}
+      @pointerup=${() => {
+        if (this.tipByTouch && !this.tip) this.hideTip(); // a short tap: no tooltip
+      }}
+      @pointercancel=${() => this.hideTip()}
+      @contextmenu=${(e: Event) => {
+        if (this.tipByTouch) e.preventDefault();
+      }}
+      @focus=${(e: FocusEvent) => {
+        const el = e.currentTarget as HTMLElement;
+        if (el.matches(":focus-visible")) this.showTipSoon(el);
+      }}
+      @blur=${() => this.hideTip()}
+      @click=${() => {
+        if (this.suppressClick) {
+          this.suppressClick = false;
+          return;
+        }
+        this.hideTip();
+        this.ctx.store.update((st) => removeLayers(st, [uid]));
+      }}
+    >
+      ${icon("removeCircle")}
+    </button>`;
   }
 
   override render() {
@@ -60,47 +163,63 @@ export class CwLegend extends CwElement {
                 const cfg = this.ctx.config.layers.get(inst.id);
                 if (!cfg) return nothing;
                 const sel = inst.uid === s.selected;
-                const url = sel ? legendUrl(cfg, inst, s) : null;
-                const file = sel ? legendCaption(cfg, inst, s) : null;
+                const open = this.acc.open === inst.uid;
+                const url = open ? legendUrl(cfg, inst, s) : null;
+                const file = open ? legendCaption(cfg, inst, s) : null;
                 const units = cfg.style?.units;
+                const panelId = `leg-${inst.uid}`;
                 return html`<li class=${sel ? "sel" : ""}>
                   <div class="chip">
                     <button
                       class="name"
-                      aria-pressed=${sel}
+                      aria-expanded=${open}
+                      aria-controls=${panelId}
                       title=${cfg.title}
-                      @click=${() => this.ctx.store.update((st) => selectLayer(st, inst.uid))}
+                      @click=${() => {
+                        this.acc = toggleAccordion(this.acc, inst.uid);
+                        if (this.acc.open === inst.uid)
+                          this.ctx.store.update((st) => selectLayer(st, inst.uid));
+                        this.requestUpdate();
+                      }}
                     >
                       <span class="dot" aria-hidden="true" ?data-hidden=${!inst.visible}></span>
                       <span class="label">${cfg.shortTitle ?? cfg.title}</span>
                       ${inst.date ? html`<span class="badge">${inst.date}</span>` : nothing}
                     </button>
-                    <button
-                      class="icon-btn small"
-                      aria-label=${`Remove ${cfg.title} from map`}
-                      title="Remove this layer from the map"
-                      @click=${() => this.ctx.store.update((st) => removeLayers(st, [inst.uid]))}
-                    >
-                      ${icon("close")}
-                    </button>
+                    ${this.removeButton(inst.uid, cfg.title)}
                   </div>
-                  ${
-                    url
-                      ? html`<figure>
-                          <img
-                            src=${url}
-                            alt=${`Colour scale for ${cfg.title}${units ? ` in ${units}` : ""}`}
-                            loading="lazy"
-                          />
-                          ${units ? html`<figcaption class="muted">${units}</figcaption>` : nothing}
-                          ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
-                        </figure>`
-                      : nothing
-                  }
+                  <div id=${panelId} ?hidden=${!open}>
+                    ${
+                      url
+                        ? html`<figure>
+                            <img
+                              src=${url}
+                              alt=${`Colour scale for ${cfg.title}${units ? ` in ${units}` : ""}`}
+                              loading="lazy"
+                            />
+                            ${units ? html`<figcaption class="muted">${units}</figcaption>` : nothing}
+                            ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
+                          </figure>`
+                        : nothing
+                    }
+                  </div>
                 </li>`;
               })}
             </ul>`
       }
+      <div
+        id=${TIP_ID}
+        class="tip"
+        role="tooltip"
+        ?data-show=${this.tip !== null}
+        style=${
+          this.tip
+            ? `inset-inline-end:${this.tip.right}px;${this.tip.top !== null ? `inset-block-start:${this.tip.top}px` : `inset-block-end:${this.tip.bottom}px`}`
+            : ""
+        }
+      >
+        ${TIP_TEXT}
+      </div>
     </section>`;
   }
 
@@ -172,7 +291,7 @@ export class CwLegend extends CwElement {
         display: block;
         max-inline-size: 100%;
         max-block-size: 260px;
-        background: #fff;
+        background: var(--cw-legend-img-bg);
         border-radius: 4px;
       }
       figcaption {
@@ -194,6 +313,74 @@ export class CwLegend extends CwElement {
         font-size: 12px;
         padding: 4px 10px;
         background: var(--cw-surface);
+      }
+      [hidden] {
+        display: none;
+      }
+      .name {
+        cursor: pointer;
+        text-align: start;
+      }
+      .name::after {
+        content: "";
+        flex: none;
+        inline-size: 6px;
+        block-size: 6px;
+        border: solid var(--cw-fg-muted);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg) translateY(-2px);
+      }
+      .name[aria-expanded="true"]::after {
+        transform: rotate(-135deg);
+      }
+      .tip {
+        position: fixed;
+        z-index: 1000;
+        max-inline-size: calc(100vw - 16px);
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        background: var(--cw-fg);
+        color: var(--cw-bg);
+        box-shadow: var(--cw-shadow);
+        pointer-events: none;
+        visibility: hidden;
+        opacity: 0;
+      }
+      .tip[data-show] {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity 0.12s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tip[data-show] {
+          transition: none;
+        }
+      }
+      @media (max-width: 640px) {
+        .legend {
+          max-inline-size: calc(100vw - 16px);
+          max-block-size: 45vh;
+        }
+        li {
+          max-inline-size: 100%;
+        }
+        .icon-btn.small,
+        .toggle.btn {
+          min-inline-size: 44px;
+          min-block-size: 44px;
+        }
+        .icon-btn.small {
+          inline-size: 44px;
+          block-size: 44px;
+        }
+        .name {
+          min-block-size: 44px;
+          padding-block: 0;
+        }
+        .label {
+          max-inline-size: calc(100vw - 150px);
+        }
       }
     `,
   ];
