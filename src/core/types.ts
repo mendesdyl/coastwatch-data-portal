@@ -50,6 +50,8 @@ export interface AppConfig {
   layerFiles: string[];
   modules: Record<string, boolean>;
   snapshotsPath: string;
+  /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
+  erddapBase?: string;
   links: { name: string; url: string }[];
 }
 

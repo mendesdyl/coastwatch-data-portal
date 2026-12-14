@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test",
     "gen:time-fixtures": "node scripts/gen-time-fixtures.mjs",
+    "gen:data-access-fixtures": "node scripts/gen-data-access-fixtures.mjs",
     "check:time-live": "node scripts/check-time-live.mjs",
     "snapshot": "node scripts/snapshot/index.mjs",
     "check:overlays-live": "LIVE=1 node scripts/check-overlays-live.mjs",

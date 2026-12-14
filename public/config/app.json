@@ -112,6 +112,7 @@
   "layerFiles": ["layers/imagery.json", "layers/gridded.json", "layers/swaths.json", "layers/reference.json"],
   "modules": {},
   "snapshotsPath": "snapshots/",
+  "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [
     {
       "name": "NOAA CoastWatch",
