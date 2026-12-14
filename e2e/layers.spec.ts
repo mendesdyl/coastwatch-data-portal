@@ -1,0 +1,73 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { openApp, state } from "./helpers";
+
+test.describe("layer catalogue", () => {
+  test("lists config groups and every layer", async ({ page }) => {
+    await openApp(page);
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    const panel = page.locator("cw-layers-panel");
+    await expect(panel.getByRole("searchbox")).toHaveAttribute("placeholder", "Search 192 layers");
+    for (const group of [
+      "Sea Surface Temperature",
+      "Ocean Color",
+      "Ocean Winds",
+      "Overlays & data (L1/L2)",
+    ]) {
+      await expect(panel.getByText(group, { exact: true })).toBeVisible();
+    }
+    await expect(panel.locator("input[type=checkbox]")).toHaveCount(192);
+  });
+
+  test("searches, toggles a layer on and off, and shows it in Active layers and the legend", async ({
+    page,
+  }) => {
+    await openApp(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __cw: { store: { update(f: (s: object) => object): void } } }
+      ).__cw.store.update((s) => ({ ...s, layers: [], selected: null })),
+    );
+    await page.keyboard.press("l");
+    const panel = page.locator("cw-layers-panel");
+    await panel.getByRole("searchbox").fill("blended night 2016-present");
+    await expect(panel.getByRole("status")).toHaveText("1 result");
+    await panel.getByLabel("Blended 5km Night (2016-present)").check();
+    expect((await state(page)).layers.map((l) => l.id)).toEqual(["ghrsst-blended-ospo"]);
+    await page.keyboard.press("Escape"); // the drawer covers the legend on phones
+    const legend = page.locator("cw-legend");
+    const toggle = legend.getByRole("button", { name: /^Legend/ });
+    if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click(); // collapsed on phones
+    await expect(legend).toContainText("GHRSST-Blended Night OSPO");
+
+    await page.getByRole("button", { name: "Active layers" }).click();
+    const active = page.locator("cw-active-panel");
+    await expect(active.getByRole("listitem")).toHaveCount(1);
+    await active.getByLabel("Opacity").fill("40");
+    await expect(active.locator("output")).toHaveText("40%");
+
+    // Focus is in the opacity slider, where single-key shortcuts are ignored; use the rail.
+    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    await panel.getByLabel("Blended 5km Night (2016-present)").uncheck();
+    expect((await state(page)).layers).toEqual([]);
+  });
+
+  test("marks unavailable layers and disables them", async ({ page }) => {
+    await openApp(page);
+    await page.keyboard.press("l");
+    const panel = page.locator("cw-layers-panel");
+    await panel.getByRole("searchbox").fill("night-time radiance");
+    await expect(panel.getByText("unavailable").first()).toBeVisible();
+    await expect(panel.locator("input[type=checkbox]").first()).toBeDisabled();
+  });
+
+  test("layer drawer has no serious accessibility violations with the full tree open", async ({ page }) => {
+    await openApp(page);
+    await page.keyboard.press("l");
+    await page.locator("cw-layers-panel summary").first().click();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(
+      r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+    ).toEqual([]);
+  });
+});
