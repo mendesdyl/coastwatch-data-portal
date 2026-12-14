@@ -1,0 +1,163 @@
+/* Design tokens (dark default) and light-DOM styles for the map and OpenLayers controls. */
+@import "ol/ol.css";
+
+:root {
+  color-scheme: dark;
+  --cw-font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cw-bg: #0b1117;
+  --cw-surface: rgb(17 24 32 / 0.94);
+  --cw-surface-2: #18222d;
+  --cw-surface-3: #243140;
+  --cw-border: #2c3a49;
+  --cw-border-soft: #1f2a36;
+  --cw-hover: rgb(255 255 255 / 0.07);
+  --cw-fg: #e8eef4;
+  --cw-fg-muted: #a3b1bf; /* 7.4:1 on surface */
+  --cw-accent: #4cc2ff; /* 8.9:1 on surface */
+  --cw-accent-bg: rgb(76 194 255 / 0.16);
+  --cw-on-accent: #04121c;
+  --cw-focus: #ffd34d;
+  --cw-warn: #ffcf66;
+  --cw-warn-bg: rgb(255 207 102 / 0.14);
+  --cw-error: #ff8a80;
+  --cw-error-bg: rgb(255 138 128 / 0.14);
+  --cw-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  --cw-rail-w: 52px;
+  --cw-bottom-h: 64px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --cw-bg: #f4f6f8;
+  --cw-surface: rgb(255 255 255 / 0.96);
+  --cw-surface-2: #f1f4f7;
+  --cw-surface-3: #e3e8ee;
+  --cw-border: #cbd4dd;
+  --cw-border-soft: #e3e8ee;
+  --cw-hover: rgb(0 0 0 / 0.05);
+  --cw-fg: #14202b;
+  --cw-fg-muted: #4b5b6b;
+  --cw-accent: #005ea2;
+  --cw-accent-bg: rgb(0 94 162 / 0.1);
+  --cw-on-accent: #ffffff;
+  --cw-focus: #b35c00;
+  --cw-warn: #7a4d00;
+  --cw-error: #b3261e;
+  --cw-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+html,
+body {
+  margin: 0;
+  block-size: 100%;
+  background: var(--cw-bg);
+  color: var(--cw-fg);
+  font: var(--cw-font);
+  overflow: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 8px;
+  inset-block-start: -40px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--cw-accent);
+  color: var(--cw-on-accent);
+  border-radius: 8px;
+}
+.skip-link:focus {
+  inset-block-start: 8px;
+}
+
+#map {
+  position: fixed;
+  inset-block: 0;
+  inset-inline: var(--cw-rail-w) 0;
+  background: var(--cw-bg);
+}
+body.full-map #map {
+  inset-inline-start: 0;
+}
+#map:focus-visible {
+  outline: 2px solid var(--cw-focus);
+  outline-offset: -2px;
+}
+
+/* OpenLayers controls, restyled to match the shell. */
+.ol-zoom {
+  inset-block-start: 8px;
+  inset-inline: auto 8px;
+  left: auto;
+  right: 8px;
+}
+.ol-control {
+  background: none;
+}
+.ol-control button {
+  background: var(--cw-surface);
+  color: var(--cw-fg);
+  border: 1px solid var(--cw-border);
+  inline-size: 36px;
+  block-size: 36px;
+  font-size: 20px;
+  border-radius: 8px;
+  margin: 2px;
+}
+.ol-control button:hover,
+.ol-control button:focus {
+  background: var(--cw-surface-3);
+  outline: none;
+}
+.ol-control button:focus-visible {
+  outline: 2px solid var(--cw-focus);
+}
+.ol-attribution {
+  inset-block-end: auto;
+  inset-block-start: 96px;
+  right: 8px;
+  max-inline-size: calc(100% - 16px);
+}
+.ol-attribution.ol-uncollapsible {
+  inset-block-start: auto;
+}
+.ol-attribution ul {
+  color: #14202b;
+  font-size: 11px;
+}
+.ol-attribution:not(.ol-collapsed) {
+  background: rgb(255 255 255 / 0.9);
+}
+.ol-scale-line {
+  background: var(--cw-surface);
+  border-radius: 6px;
+  left: auto;
+  right: 8px;
+  padding: 2px 4px;
+}
+.cw-scale-metric {
+  bottom: auto;
+  top: 140px;
+}
+.cw-scale-imperial {
+  bottom: auto;
+  top: 166px;
+}
+.ol-scale-line-inner {
+  border-color: var(--cw-fg);
+  color: var(--cw-fg);
+  font-size: 10px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --cw-rail-w: 48px;
+  }
+}
+
+@media (forced-colors: active) {
+  .ol-control button {
+    border: 1px solid ButtonText;
+  }
+}

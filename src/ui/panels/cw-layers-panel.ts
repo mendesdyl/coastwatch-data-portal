@@ -1,0 +1,221 @@
+// Layer catalogue: search box over a collapsible tree built from layertree.json.
+import { html, css, nothing, type TemplateResult } from "lit";
+import { CwElement } from "../base";
+import type { AppState, LayerConfig, LayerTreeNode } from "../../core/types";
+import { toggleLayer } from "../../core/actions";
+import { groupTitles, searchLayers } from "../../core/search";
+import { icon } from "../icons";
+import { registerPanel } from "../panels";
+
+export class CwLayersPanel extends CwElement {
+  static override properties = { ...CwElement.properties, query: { state: true } };
+  declare query: string;
+  private groups: Map<string, string[]> | null = null;
+
+  constructor() {
+    super();
+    this.query = "";
+  }
+
+  protected override watches(n: AppState, p: AppState): boolean {
+    return n.layers !== p.layers;
+  }
+
+  focusFirst(): void {
+    this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
+  }
+
+  private active(): Set<string> {
+    return new Set(this.state.layers.filter((l) => !l.date).map((l) => l.id));
+  }
+
+  private row(cfg: LayerConfig, on: boolean): TemplateResult {
+    const id = `chk-${cfg.id}`;
+    const disabled = cfg.status === "unavailable";
+    return html`<li class="row">
+      <input
+        type="checkbox"
+        id=${id}
+        .checked=${on}
+        ?disabled=${disabled}
+        @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
+      />
+      <label for=${id} title=${cfg.statusNote ?? cfg.title}>${cfg.title}</label>
+      ${cfg.status !== "active" ? html`<span class=${`badge ${cfg.status}`}>${cfg.status}</span>` : nothing}
+    </li>`;
+  }
+
+  private node(n: LayerTreeNode, active: Set<string>, depth: number): TemplateResult {
+    const count = countActive(n, active);
+    return html`<details ?open=${n.open ?? false} class=${`depth-${depth}`}>
+      <summary>
+        <span>${n.title}</span>
+        ${count ? html`<span class="count" aria-label=${`${count} active`}>${count}</span>` : nothing}
+      </summary>
+      ${n.children?.length ? n.children.map((c) => this.node(c, active, depth + 1)) : nothing}
+      ${
+        n.layers?.length
+          ? html`<ul>
+              ${n.layers.map((lid) => {
+                const cfg = this.ctx.config.layers.get(lid);
+                return cfg ? this.row(cfg, active.has(lid)) : nothing;
+              })}
+            </ul>`
+          : nothing
+      }
+    </details>`;
+  }
+
+  override render() {
+    const { config } = this.ctx;
+    const active = this.active();
+    this.groups ??= groupTitles(config.tree);
+    const results = this.query.trim() ? searchLayers(config.layers.values(), this.query, this.groups) : null;
+    return html`
+      <div class="search">
+        ${icon("search")}
+        <label class="visually-hidden" for="q">Search layers</label>
+        <input
+          id="q"
+          type="search"
+          placeholder="Search ${config.layers.size} layers"
+          .value=${this.query}
+          @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)}
+        />
+      </div>
+      ${
+        results
+          ? html`<p class="muted hint" role="status">
+                ${results.length} result${results.length === 1 ? "" : "s"}
+              </p>
+              <ul class="results">
+                ${results.map((l) => this.row(l, active.has(l.id)))}
+              </ul>`
+          : config.tree.length
+            ? html`<div class="tree">${config.tree.map((n) => this.node(n, active, 0))}</div>`
+            : html`<p class="muted hint">No layers configured.</p>`
+      }
+    `;
+  }
+
+  static override styles = [
+    ...CwElement.styles,
+    css`
+      :host {
+        display: block;
+        padding-block-end: 16px;
+      }
+      .search {
+        position: sticky;
+        inset-block-start: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: var(--cw-surface);
+        border-block-end: 1px solid var(--cw-border);
+        z-index: 1;
+      }
+      .search svg {
+        color: var(--cw-fg-muted);
+      }
+      .search input {
+        flex: 1;
+      }
+      .hint {
+        padding: 4px 16px;
+        margin: 0;
+        font-size: 12px;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0 8px 4px 16px;
+      }
+      .results {
+        padding-inline-start: 8px;
+      }
+      details {
+        border-block-end: 1px solid var(--cw-border-soft);
+      }
+      details details {
+        border: 0;
+        margin-inline-start: 12px;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::before {
+        content: "";
+        inline-size: 6px;
+        block-size: 6px;
+        border: solid var(--cw-fg-muted);
+        border-width: 0 2px 2px 0;
+        transform: rotate(-45deg);
+        transition: transform 100ms;
+      }
+      details[open] > summary::before {
+        transform: rotate(45deg);
+      }
+      summary:hover {
+        background: var(--cw-hover);
+      }
+      .count {
+        margin-inline-start: auto;
+        min-inline-size: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--cw-accent);
+        color: var(--cw-on-accent);
+        font-size: 11px;
+        text-align: center;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 4px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .row:hover {
+        background: var(--cw-hover);
+      }
+      .row input {
+        accent-color: var(--cw-accent);
+        inline-size: 16px;
+        block-size: 16px;
+        flex: none;
+      }
+      .row label {
+        flex: 1;
+        cursor: pointer;
+        line-height: 1.3;
+      }
+      .row input:disabled + label {
+        color: var(--cw-fg-muted);
+        cursor: default;
+      }
+    `,
+  ];
+}
+
+function countActive(n: LayerTreeNode, active: Set<string>): number {
+  return (
+    (n.layers ?? []).filter((id) => active.has(id)).length +
+    (n.children ?? []).reduce((a, c) => a + countActive(c, active), 0)
+  );
+}
+
+customElements.define("cw-layers-panel", CwLayersPanel);
+registerPanel({ id: "layers", label: "Layers", icon: "layers", tag: "cw-layers-panel", order: 10, key: "l" });

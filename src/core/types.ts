@@ -1,0 +1,238 @@
+// Shared types: the contract between config JSON, the store, the URL codec, the map and the UI.
+// The JSON Schemas in /schemas describe the same shapes; keep the two in step (scripts/validate-config.mjs
+// checks the JSON, `tsc` checks the code).
+
+/** ISO calendar date, UTC: "YYYY-MM-DD". */
+export type IsoDate = string;
+/** UTC time of day: "HH:mm". */
+export type IsoTime = string;
+export type LonLat = [lon: number, lat: number];
+export type Extent4326 = [west: number, south: number, east: number, north: number];
+
+// ---------- app.json ----------
+
+export interface BasemapConfig {
+  id: string;
+  title: string;
+  /** Tile URL with {z}/{x}/{y}; may contain {date} (YYYY-MM-DD), filled from the app date. */
+  url: string;
+  attribution: string;
+  maxZoom: number;
+  /** Optional transparent labels overlay drawn above data layers. */
+  labelsUrl?: string;
+  thumbnail?: string;
+}
+
+export interface HostPolicy {
+  /** True when the host sends Access-Control-Allow-Origin, so images can use crossOrigin="anonymous". */
+  cors: boolean;
+}
+
+export interface AppConfig {
+  title: string;
+  shortTitle: string;
+  view: { center: LonLat; zoom: number; minZoom: number; maxZoom: number };
+  defaultBasemap: string;
+  basemaps: BasemapConfig[];
+  /** Layers shown when the URL names none. One is picked at random, as the original portal does. */
+  featuredLayers: string[];
+  /** Optional CORS relay. When url is null every relay feature uses its fallback. */
+  relay: { url: string | null };
+  /** Keyed by host name. Hosts not listed are treated as not CORS-enabled. */
+  hosts: Record<string, HostPolicy>;
+  /** Layer config files under config/, loaded in order and merged. */
+  layerFiles: string[];
+  modules: Record<string, boolean>;
+  snapshotsPath: string;
+  links: { name: string; url: string }[];
+}
+
+// ---------- layers/*.json ----------
+
+export type LayerStatus = "active" | "test" | "ended" | "unavailable";
+export type LayerKind = "data" | "imagery" | "overlay" | "reference";
+export type ScaleType = "linear" | "log";
+
+export interface LayerStyle {
+  palette: string;
+  min: number;
+  max: number;
+  scale: ScaleType;
+  sliderMin: number;
+  sliderMax: number;
+  units: string;
+}
+
+/** How a date becomes a file path or a request parameter. See src/time/CLAUDE.md. */
+export interface TimeTemplate {
+  /** Time code from the portal's dataset id (d, t, p, m, w, h, c, f, z, b, x, N, S, T, e, g, o, v, y). */
+  code: string;
+  /** Directory template (portal `threddsDateDir`), e.g. "YYYY/". */
+  dir: string;
+  /** File-name template (portal `fileBaseFormat`). */
+  file: string;
+  /** Portal `fileBase`: literal file name used by some codes in place of `file`. */
+  fileBase?: string;
+  /** Native step of the product, used by the date bar ("P1D", "PT10M", "P1M", ...). */
+  step: string;
+  /** Latest-date lag in days the UI should assume before snapshots load. */
+  lagDays?: number;
+}
+
+interface LayerBase {
+  id: string;
+  legacyId?: string;
+  title: string;
+  shortTitle?: string;
+  group: string;
+  kind: LayerKind;
+  status: LayerStatus;
+  statusNote?: string;
+  /** Layers sharing an exclusive group behave like a radio set (one active at a time). */
+  exclusiveGroup?: string;
+  description?: string;
+  info?: { url?: string; doi?: string; sampleImage?: string; metadataUrl?: string; coverageUrl?: string };
+  attribution?: string;
+  minZoom?: number;
+  maxZoom?: number;
+}
+
+export interface ThreddsWmsSource {
+  type: "thredds-wms";
+  /** WMS base, ending in "/"; the time engine appends the dated file path. */
+  base: string;
+  layer: string;
+  /** Extra WMS params copied from the portal's wmsString (NUMCOLORBANDS, LOGSCALE, ...). */
+  params: Record<string, string>;
+  styleSyntax: "boxfill" | "raster";
+  time: TimeTemplate;
+}
+
+export interface ArcGisImageSource {
+  type: "arcgis-image";
+  /** exportImage (ImageServer) or export (MapServer) URL. */
+  url: string;
+  params: Record<string, string>;
+  time?: TimeTemplate;
+}
+
+export interface XyzTimeSource {
+  type: "xyz-time";
+  /** Tokens: {z} {x} {y} {-y} plus time tokens (see src/time). */
+  url: string;
+  projection: "EPSG:3857" | "EPSG:4326";
+  tileSize: number;
+  minZoom: number;
+  maxZoom: number;
+  /** Tile grid origin and resolutions for non-standard grids (OCView 4326, 512 px). */
+  grid?: { origin: LonLat; extent: Extent4326; levels: number; zoomOffset: number };
+  time?: TimeTemplate;
+}
+
+export interface KmlSource {
+  type: "kml";
+  /** URL with {YYYYMMDD} for dated files, or a static URL. */
+  url: string;
+  /** URL served for today's date (portal `today` files), cache-busted on load. */
+  todayUrl?: string;
+  format: "kml" | "kmz";
+  /** True when the host blocks CORS and the file is read from public/snapshots instead. */
+  snapshot?: string;
+}
+
+export interface ArcGisServiceSource {
+  type: "arcgis-mapserver" | "arcgis-featureserver";
+  url: string;
+  tiled?: boolean;
+  layers?: string;
+}
+
+export interface GeoJsonSource {
+  type: "geojson" | "csv-points";
+  url: string;
+}
+
+export type LayerSource =
+  ThreddsWmsSource | ArcGisImageSource | XyzTimeSource | KmlSource | ArcGisServiceSource | GeoJsonSource;
+
+export interface DataAccess {
+  erddapId?: string;
+  erddapSubset?: string;
+  timeseries?: string;
+  ncss?: string;
+  ncssVars?: string;
+  wcs?: string;
+  iso?: string;
+  fileServer?: string;
+}
+
+export interface LayerConfig extends LayerBase {
+  source: LayerSource;
+  style?: LayerStyle;
+  legend?: { url: string };
+  data?: DataAccess;
+}
+
+export interface LayerTreeNode {
+  id: string;
+  title: string;
+  /** Layer ids, in display order. */
+  layers?: string[];
+  children?: LayerTreeNode[];
+  /** Initially expanded in the drawer. */
+  open?: boolean;
+}
+
+export interface PaletteConfig {
+  id: string;
+  title: string;
+  /** CSS gradient stops used to draw the swatch in the UI. */
+  swatch: string[];
+}
+
+export interface Config {
+  app: AppConfig;
+  layers: Map<string, LayerConfig>;
+  tree: LayerTreeNode[];
+  palettes: PaletteConfig[];
+}
+
+// ---------- runtime state ----------
+
+/**
+ * One active layer on the map. Several instances may share a layer id (study layers pinned to
+ * different dates). Optional fields fall back to the layer's config defaults.
+ */
+export interface LayerInstance {
+  /** Unique per instance, stable for the session (not written to the URL). */
+  uid: string;
+  id: string;
+  opacity: number;
+  visible: boolean;
+  palette?: string;
+  range?: [number, number];
+  scale?: ScaleType;
+  /** Pins this instance to a date instead of following the app date (study layers). */
+  date?: IsoDate;
+  /** Parameters this version of the app doesn't model; kept so URLs round-trip. */
+  extra?: Record<string, string>;
+}
+
+export interface ViewState {
+  center: LonLat;
+  zoom: number;
+}
+
+export interface AppState {
+  view: ViewState;
+  date: IsoDate;
+  /** Optional time of day for sub-daily layers (GOES 10-minute steps). */
+  time: IsoTime | null;
+  /** End of a date range (time series, L2 search). null = single date. */
+  dateEnd: IsoDate | null;
+  basemap: string;
+  /** Bottom → top draw order. */
+  layers: LayerInstance[];
+  /** uid of the layer the legend and tools focus on. */
+  selected: string | null;
+}

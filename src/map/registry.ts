@@ -1,0 +1,44 @@
+// Layer factories, keyed by config `source.type`. Each milestone that adds a layer family registers
+// a factory here (see src/map/CLAUDE.md). The map code never branches on layer ids.
+import type BaseLayer from "ol/layer/Base";
+import type { AppConfig, AppState, LayerConfig, LayerInstance, LayerSource } from "../core/types";
+
+export interface LayerContext {
+  app: AppConfig;
+  /** Report load progress and errors to the status bar. */
+  status: (msg: StatusMessage) => void;
+}
+
+export interface StatusMessage {
+  level: "info" | "busy" | "error";
+  text: string;
+  /** Layer uid this message belongs to, so the UI can group or clear it. */
+  uid?: string;
+}
+
+export interface LayerHandle {
+  layer: BaseLayer;
+  /**
+   * Called when the instance's style or the app date/time changes. Opacity, visibility and
+   * z-order are applied by layerSync; update only handles what is specific to the source.
+   */
+  update(inst: LayerInstance, state: AppState): void;
+  dispose?(): void;
+}
+
+export type LayerFactory = (
+  cfg: LayerConfig,
+  inst: LayerInstance,
+  state: AppState,
+  ctx: LayerContext,
+) => LayerHandle;
+
+const factories = new Map<LayerSource["type"], LayerFactory>();
+
+export function registerLayerFactory(type: LayerSource["type"], factory: LayerFactory): void {
+  factories.set(type, factory);
+}
+
+export function getLayerFactory(type: LayerSource["type"]): LayerFactory | undefined {
+  return factories.get(type);
+}

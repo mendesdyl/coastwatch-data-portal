@@ -1,0 +1,13 @@
+CoastWatch Data Portal (OpenLayers rebuild)
+Copyright 2026 the contributors
+
+This product includes software developed by others:
+
+- OpenLayers (BSD-2-Clause), https://openlayers.org/
+- Lit (BSD-3-Clause), https://lit.dev/
+- fflate (MIT), https://github.com/101arrowz/fflate
+- Material Icons (Apache-2.0), https://github.com/google/material-design-icons
+  (SVG paths in src/ui/icons.ts)
+
+Map data and imagery are provided by NOAA CoastWatch, NOAA NESDIS STAR, NASA GIBS
+and Esri, under their own terms; see the in-app attribution.

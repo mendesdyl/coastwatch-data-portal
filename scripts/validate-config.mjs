@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Validates public/config/**/*.json against schemas/*.schema.json (matched through each file's
+// "$schema"), then runs cross-file checks: unique layer ids, tree ids exist, defaults resolve.
+// Exits non-zero on any problem. Run by `pnpm build` and CI.
+import { readFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import Ajv from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const configDir = path.join(root, "public", "config");
+
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(p)));
+    else if (e.name.endsWith(".json")) out.push(p);
+  }
+  return out;
+}
+
+export async function validate() {
+  const errors = [];
+  const ajv = new Ajv({ allErrors: true, strict: true, allowUnionTypes: true });
+  addFormats(ajv);
+  const schemaDir = path.join(root, "schemas");
+  if (existsSync(schemaDir)) {
+    for (const f of await readdir(schemaDir)) {
+      if (f.endsWith(".schema.json"))
+        ajv.addSchema(JSON.parse(await readFile(path.join(schemaDir, f), "utf8")), f);
+    }
+  }
+  const docs = new Map();
+  for (const file of await walk(configDir)) {
+    const rel = path.relative(configDir, file);
+    let doc;
+    try {
+      doc = JSON.parse(await readFile(file, "utf8"));
+    } catch (e) {
+      errors.push(`${rel}: invalid JSON (${e.message})`);
+      continue;
+    }
+    docs.set(rel, doc);
+    const schemaRef = doc.$schema ? path.basename(doc.$schema) : null;
+    if (!schemaRef) {
+      errors.push(`${rel}: missing "$schema"`);
+      continue;
+    }
+    const check = ajv.getSchema(schemaRef);
+    if (!check) continue; // schema not written yet
+    if (!check(doc)) {
+      for (const e of check.errors)
+        errors.push(`${rel}${e.instancePath}: ${e.message}${e.params ? ` ${JSON.stringify(e.params)}` : ""}`);
+    }
+  }
+  errors.push(...crossChecks(docs));
+  return { errors, files: docs.size };
+}
+
+/** Rules a JSON Schema can't express: references between files. */
+export function crossChecks(docs) {
+  const errors = [];
+  const app = docs.get("app.json");
+  if (!app) return ["app.json: missing"];
+  const ids = new Map();
+  for (const f of app.layerFiles ?? []) {
+    const doc = docs.get(f);
+    if (!doc) {
+      errors.push(`app.json layerFiles: ${f} not found`);
+      continue;
+    }
+    for (const l of doc.layers ?? []) {
+      if (ids.has(l.id)) errors.push(`${f}: duplicate layer id "${l.id}" (also in ${ids.get(l.id)})`);
+      ids.set(l.id, f);
+    }
+  }
+  const legacy = new Map();
+  for (const f of app.layerFiles ?? []) {
+    for (const l of docs.get(f)?.layers ?? []) {
+      if (!l.legacyId) continue;
+      if (legacy.has(l.legacyId)) errors.push(`${f}: duplicate legacyId "${l.legacyId}"`);
+      legacy.set(l.legacyId, l.id);
+    }
+  }
+  if (!app.basemaps?.some((b) => b.id === app.defaultBasemap))
+    errors.push(`app.json: defaultBasemap "${app.defaultBasemap}" not in basemaps`);
+  for (const id of app.featuredLayers ?? [])
+    if (!ids.has(id)) errors.push(`app.json featuredLayers: unknown layer "${id}"`);
+  const tree = docs.get("layertree.json");
+  const walkTree = (nodes, trail) => {
+    for (const n of nodes ?? []) {
+      for (const id of n.layers ?? [])
+        if (!ids.has(id)) errors.push(`layertree.json ${[...trail, n.id].join("/")}: unknown layer "${id}"`);
+      walkTree(n.children, [...trail, n.id]);
+    }
+  };
+  walkTree(tree?.groups, []);
+  const palettes = new Set((docs.get("palettes.json")?.palettes ?? []).map((p) => p.id));
+  if (palettes.size) {
+    for (const f of app.layerFiles ?? []) {
+      for (const l of docs.get(f)?.layers ?? []) {
+        if (l.style && !palettes.has(l.style.palette))
+          errors.push(`${f} ${l.id}: palette "${l.style.palette}" not in palettes.json`);
+      }
+    }
+  }
+  return errors;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { errors, files } = await validate();
+  if (errors.length) {
+    console.error(`Config invalid (${errors.length} problem${errors.length === 1 ? "" : "s"}):`);
+    for (const e of errors.slice(0, 200)) console.error(`  - ${e}`);
+    process.exit(1);
+  }
+  console.log(`Config OK: ${files} files`);
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "../../schemas/app.schema.json",
+  "title": "CoastWatch Data Portal",
+  "shortTitle": "CoastWatch",
+  "view": { "center": [-68, 23], "zoom": 3, "minZoom": 1, "maxZoom": 14 },
+  "defaultBasemap": "esri-imagery",
+  "basemaps": [
+    {
+      "id": "esri-imagery",
+      "title": "Esri World Imagery",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+      "maxZoom": 18
+    },
+    {
+      "id": "esri-dark-gray",
+      "title": "Esri Dark Gray",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      "labelsUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      "attribution": "Basemap © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community",
+      "maxZoom": 16
+    },
+    {
+      "id": "esri-ocean",
+      "title": "Esri World Ocean",
+      "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
+      "attribution": "Basemap © Esri, GEBCO, NOAA, National Geographic, DeLorme, HERE, Geonames.org, and other contributors",
+      "maxZoom": 13
+    },
+    {
+      "id": "gibs-bluemarble",
+      "title": "NASA Blue Marble (GIBS)",
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg",
+      "attribution": "NASA Blue Marble, NASA Earth Observatory, via NASA GIBS",
+      "maxZoom": 8
+    },
+    {
+      "id": "gibs-viirs-n20",
+      "title": "NASA VIIRS NOAA-20 True Color, daily (GIBS)",
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg",
+      "attribution": "NASA EOSDIS GIBS, VIIRS NOAA-20 Corrected Reflectance",
+      "maxZoom": 9
+    }
+  ],
+  "featuredLayers": [],
+  "relay": { "url": null },
+  "hosts": {
+    "coastwatch.noaa.gov": { "cors": false },
+    "cwcgom.aoml.noaa.gov": { "cors": false },
+    "opendap.co-ops.nos.noaa.gov": { "cors": false },
+    "www.ncei.noaa.gov": { "cors": false },
+    "oceanwatch.aoml.noaa.gov": { "cors": false },
+    "www.ndbc.noaa.gov": { "cors": false },
+    "www.nhc.noaa.gov": { "cors": false },
+    "www.ospo.noaa.gov": { "cors": false },
+    "maritimeboundaries.noaa.gov": { "cors": false },
+    "www.star.nesdis.noaa.gov": { "cors": true },
+    "star.nesdis.noaa.gov": { "cors": true },
+    "gis.ngdc.noaa.gov": { "cors": true },
+    "gis.nnvl.noaa.gov": { "cors": true },
+    "services1.arcgis.com": { "cors": true },
+    "services2.arcgis.com": { "cors": true },
+    "server.arcgisonline.com": { "cors": true },
+    "gibs.earthdata.nasa.gov": { "cors": true }
+  },
+  "layerFiles": [],
+  "modules": {},
+  "snapshotsPath": "snapshots/",
+  "links": [
+    { "name": "NOAA CoastWatch", "url": "https://coastwatch.noaa.gov/" },
+    { "name": "Original portal", "url": "https://coastwatch.noaa.gov/cw_html/cwViewer.html" }
+  ]
+}

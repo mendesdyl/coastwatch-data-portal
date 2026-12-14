@@ -1,0 +1,101 @@
+// Creates the OpenLayers map (EPSG:3857) and wires it to the store.
+import OlMap from "ol/Map";
+import View from "ol/View";
+import LayerGroup from "ol/layer/Group";
+import { defaults as defaultControls, ScaleLine, Attribution } from "ol/control";
+import { defaults as defaultInteractions } from "ol/interaction/defaults";
+import { fromLonLat, toLonLat } from "ol/proj";
+import type { Store } from "../core/store";
+import type { AppState, Config } from "../core/types";
+import { setView } from "../core/actions";
+import { wrapLon } from "../core/format";
+import { createBasemapLayers } from "./basemap";
+import { syncLayers } from "./layerSync";
+import type { LayerContext } from "./registry";
+
+export interface MapApi {
+  map: OlMap;
+  /** Group holding all data layers, for modules that need to add their own. */
+  dataGroup: LayerGroup;
+  /** Subscribe to cursor position (lon/lat) or null when the cursor leaves the map. */
+  onCursor(fn: (lonLat: [number, number] | null) => void): () => void;
+  destroy(): void;
+}
+
+export function createMap(
+  target: HTMLElement,
+  config: Config,
+  store: Store<AppState>,
+  ctx: LayerContext,
+): MapApi {
+  const { app } = config;
+  const s = store.get();
+  const view = new View({
+    center: fromLonLat(s.view.center),
+    zoom: s.view.zoom,
+    minZoom: app.view.minZoom,
+    maxZoom: app.view.maxZoom,
+    constrainResolution: false,
+  });
+  const dataGroup = new LayerGroup({ zIndex: 100, properties: { role: "data" } });
+  const [basemap, labels] = createBasemapLayers(app, store);
+  const map = new OlMap({
+    target,
+    view,
+    layers: [basemap, dataGroup, labels],
+    controls: defaultControls({ attribution: false, rotate: false, zoom: true }).extend([
+      new Attribution({ collapsible: true, collapsed: true }),
+      new ScaleLine({ units: "metric", className: "ol-scale-line cw-scale-metric" }),
+      new ScaleLine({ units: "imperial", className: "ol-scale-line cw-scale-imperial" }),
+    ]),
+    // OL's Map defaults to onFocusOnly interactions, which (because #map has a tabindex for keyboard
+    // users) makes the first mouse drag do nothing. Pointer gestures always work; keyboard pan/zoom
+    // still only react when the map is focused, since key events target #map.
+    interactions: defaultInteractions({ onFocusOnly: false }),
+  });
+
+  // View ⇄ store. A flag stops the store echo from animating the view back.
+  let fromMap = false;
+  map.on("moveend", () => {
+    const c = view.getCenter();
+    const z = view.getZoom();
+    if (!c || z === undefined) return;
+    const [lon, lat] = toLonLat(c) as [number, number];
+    fromMap = true;
+    store.update((st) => setView(st, { center: [round(wrapLon(lon), 5), round(lat, 5)], zoom: round(z, 2) }));
+    fromMap = false;
+  });
+  const unsubView = store.subscribe((next, prev) => {
+    if (fromMap || next.view === prev.view) return;
+    view.animate({ center: fromLonLat(next.view.center), zoom: next.view.zoom, duration: 250 });
+  });
+
+  const unsubLayers = syncLayers(dataGroup, store, config, ctx);
+
+  const cursorFns = new Set<(p: [number, number] | null) => void>();
+  map.on("pointermove", (e) => {
+    if (e.dragging) return;
+    const ll = toLonLat(e.coordinate) as [number, number];
+    for (const fn of cursorFns) fn(ll);
+  });
+  target.addEventListener("pointerleave", () => cursorFns.forEach((fn) => fn(null)));
+
+  return {
+    map,
+    dataGroup,
+    onCursor(fn) {
+      cursorFns.add(fn);
+      return () => cursorFns.delete(fn);
+    },
+    destroy() {
+      unsubView();
+      unsubLayers();
+      map.setTarget(undefined);
+    },
+  };
+}
+
+function round(n: number, d: number): number {
+  const f = 10 ** d;
+  return Math.round(n * f) / f;
+}

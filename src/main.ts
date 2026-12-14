@@ -1,0 +1,36 @@
+// Bootstrap: load config, build state, create the map, mount the shell.
+import "./theme.css";
+import { loadConfig } from "./core/config";
+import { createStore } from "./core/store";
+import { defaultState } from "./core/initialState";
+import { createMap } from "./map/createMap";
+import { createStatusBus } from "./services/status";
+import "./map/sources/index";
+import "./ui/cw-app";
+import "./ui/panels/index";
+import type { CwApp } from "./ui/cw-app";
+import type { AppContext } from "./ui/context";
+
+async function start(): Promise<void> {
+  const config = await loadConfig(import.meta.env.BASE_URL);
+  const store = createStore(defaultState(config));
+  const status = createStatusBus();
+  const mapEl = document.getElementById("map");
+  if (!mapEl) throw new Error("#map element missing");
+  const map = createMap(mapEl, config, store, { app: config.app, status: (m) => status.push(m) });
+  const ctx: AppContext = { config, store, map, status };
+  const app = document.querySelector<CwApp>("cw-app");
+  if (app) app.ctx = ctx;
+  // Test and debugging hook (read-only use, see e2e/).
+  (window as unknown as { __cw: AppContext }).__cw = ctx;
+}
+
+start().catch((e: unknown) => {
+  console.error(e);
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<p role="alert" style="position:fixed;inset:40% 0 auto;text-align:center">The portal failed to start: ${String(
+      (e as Error).message ?? e,
+    ).replace(/</g, "&lt;")}</p>`,
+  );
+});
