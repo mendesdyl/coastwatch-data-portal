@@ -11,7 +11,11 @@
       "status": "unavailable",
       "statusNote": "NGDC VIIRS DNB ImageServer returns 404 (Service not found) as of 2026-12-14."
     },
-    "xsnppVIIRSz": { "exclusiveGroup": "special-imagery" },
+    "xsnppVIIRSz": {
+      "exclusiveGroup": "special-imagery",
+      "source": { "url": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily/ImageServer/exportImage" },
+      "statusNote": "The service moved from TRUE_daily_750m to TRUE_daily (the old path returns 404 as of 2026-12-14)."
+    },
     "xnoaaEEZz": {
       "kind": "reference",
       "group": "reference",

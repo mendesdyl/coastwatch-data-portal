@@ -90,7 +90,7 @@ Data hosts: coastwatch.noaa.gov (146 products), cwcgom.aoml.noaa.gov (5: SeaScap
 | Id | Service | Status |
 |---|---|---|
 | SPviirsDNB | `gis.ngdc.noaa.gov/.../NPP_VIIRS_DNB/Nightly_Radiance/ImageServer/exportImage?f=image&time={ms}` | **Broken: service returns 404 "Service not found"** |
-| SPviirsRGB | `gis.nnvl.noaa.gov/.../TRUE/TRUE_daily_750m/ImageServer/exportImage?f=image&time={ms}` | Works, CORS-enabled |
+| SPviirsRGB | `gis.nnvl.noaa.gov/.../TRUE/TRUE_daily/ImageServer/exportImage?f=image&time={ms}` | Works, CORS-enabled. **The service moved**: the portal's `TRUE_daily_750m` path now returns 404 (verified 2026-12-14); `TRUE_daily` works |
 
 ### 2.4 L1/L2 overlays: 27 daily KML/KMZ files (checkboxes)
 
