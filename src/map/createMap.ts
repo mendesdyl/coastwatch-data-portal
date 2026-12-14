@@ -45,8 +45,8 @@ export function createMap(
     layers: [basemap, dataGroup, labels],
     controls: defaultControls({ attribution: false, rotate: false, zoom: true }).extend([
       new Attribution({ collapsible: true, collapsed: true }),
-      new ScaleLine({ units: "metric", className: "ol-scale-line cw-scale-metric" }),
-      new ScaleLine({ units: "imperial", className: "ol-scale-line cw-scale-imperial" }),
+      new ScaleLine({ units: "metric", className: "cw-scale-metric" }),
+      new ScaleLine({ units: "imperial", className: "cw-scale-imperial" }),
     ]),
     // OL's Map defaults to onFocusOnly interactions, which (because #map has a tabindex for keyboard
     // users) makes the first mouse drag do nothing. Pointer gestures always work; keyboard pan/zoom
