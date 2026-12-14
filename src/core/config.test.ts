@@ -46,7 +46,12 @@ describe("config", () => {
   });
 
   it("expands include by group and kind, keeping explicit ids first, and prunes empty groups", () => {
-    const list = [layer("a"), layer("b"), { ...layer("c"), group: "other" }, { ...layer("d"), kind: "imagery" as const }];
+    const list = [
+      layer("a"),
+      layer("b"),
+      { ...layer("c"), group: "other" },
+      { ...layer("d"), kind: "imagery" as const },
+    ];
     const tree = resolveTree(
       [
         { id: "g", title: "G", layers: ["b"], include: { group: "g", kind: "data" } },

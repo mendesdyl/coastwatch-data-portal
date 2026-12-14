@@ -25,7 +25,9 @@ export default tseslint.config(
   {
     // Node scripts are plain JS that reshape untyped JSON.
     files: ["scripts/**/*.mjs"],
-    languageOptions: { globals: { process: "readonly", console: "readonly", URL: "readonly", fetch: "readonly" } },
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", URL: "readonly", fetch: "readonly" },
+    },
     rules: { "@typescript-eslint/no-dynamic-delete": "off" },
   },
   {

@@ -56,7 +56,11 @@ export function resolveTree(nodes: LayerTreeNode[], layerList: LayerConfig[]): L
     if (n.include) {
       const { group, kind } = n.include;
       for (const l of layerList) {
-        if ((group === undefined || l.group === group) && (kind === undefined || l.kind === kind) && !ids.includes(l.id)) {
+        if (
+          (group === undefined || l.group === group) &&
+          (kind === undefined || l.kind === kind) &&
+          !ids.includes(l.id)
+        ) {
           ids.push(l.id);
         }
       }
