@@ -34,6 +34,8 @@ export default tseslint.config(
         AbortSignal: "readonly",
         fetch: "readonly",
         setTimeout: "readonly",
+        Buffer: "readonly",
+        Response: "readonly",
       },
     },
     rules: { "@typescript-eslint/no-dynamic-delete": "off" },
