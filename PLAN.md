@@ -90,6 +90,38 @@ You asked for cheaper sub-agents that report back. The split:
 | UI feedback 1     | merged      | layer list open by default (`app.json` → `ui.defaultPanel`), floating and hideable; scale bars bottom-left; theme follows the OS live (`ui.theme`); closable legend; no future dates (latest selectable date = earlier of UTC and local day); status messages beside the drawer.                                                 |
 | M8, M10, M11, M12 | not started |                                                                                                                                                                                                                                                                                                                                  |
 
+## Feedback round 2 and backlog (2026-12-14)
+
+User feedback on the deployed build, plus work queued for later. Each item names its branch once it is picked up.
+
+### UI feedback (in progress)
+
+| #   | Item                                                                                                                                                                                                                                                           | Branch             |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| F1  | Legend: the per-layer remove control is a minus-in-a-circle icon; hovering it ~0.5 s shows the tooltip "Remove this layer from the viewer".                                                                                                                    | `ui/legend-round2` |
+| F2  | Legend: clicking a layer's name opens or closes that layer's legend; only one layer's legend is open at a time (accordion). Clicking "Legend" still opens/closes the whole legend.                                                                             | `ui/legend-round2` |
+| F3  | Legend images: many GetLegendGraphic images have white text. Request dark text where the server supports it (the original sends `LEGEND_OPTIONS=fontColor:0x000000`), otherwise put the image on a dark backing so the text is readable in both themes.        | `ui/legend-round2` |
+| F4  | Cursor readout keeps the last lat/lon and shows the zoom level instead of "–" when the pointer leaves the map; it moves to the top-right, just left of the +/− buttons, anchored to the right edge.                                                            | `ui/shell-round2`  |
+| F5  | The full-height left navigation bar becomes compact floating icon groups (top group at top-left, Help/Full map at bottom-left), freeing map space. The open panel is joined to its button by a small pointer (caret). Tooltips stay under/next to the buttons. | `ui/shell-round2`  |
+| F6  | Attribution line at the bottom of the map, always visible, in the style of the original ArcGIS viewer: `Source: …` listing the basemap's and every active layer's credit, changing as layers change. Per-layer credit comes from config.                       | `ui/shell-round2`  |
+| F7  | Everything above works on phones (≤640 px) and tablets.                                                                                                                                                                                                        | all UI branches    |
+
+### Parity work
+
+| #   | Item                                                                                                                                                                                                                                                                                              | Branch           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| P1  | M8: Study Layers (★ clone at a date, drag to reorder → draw order), Info panel (coverage, product page, DOI, ERDDAP, ISO metadata).                                                                                                                                                               | `m8-study-info`  |
+| P2  | M8: ERDDAP links (graph page and subset URL for the view and dates), downloads (THREDDS fileServer, NCSS, ERDDAP × global / view / drawn box), download cart (sessionStorage, sequential download, wget/URL list).                                                                                | `m8-data-access` |
+| P3  | Sub-daily time is a core feature and must stay supported: hourly and 10-minute products (`t`/`h` codes, GOES, AHI/ABI), hour + 10-minute steppers, latest time per layer, URL `d=YYYY-MM-DDTHH:mmZ`, no future times. Audit every sub-daily product, fix gaps, and add tests so it can't regress. | `feat/sub-daily` |
+
+### Later
+
+| #   | Item                                                                                                                                                                                                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1  | Help (?) button: a guided tutorial that walks through the panels, layer types, the date bar, legend and tools (step-by-step tour with highlights, keyboard operable, skippable, remembers it was seen). Part of M12. |
+| L2  | README with a screenshot once the display is final (the README stays short: what the site is, the link, licence, credits).                                                                                           |
+| L3  | Remaining unresolved gridded layers (see M4 row) and NHC storms live test.                                                                                                                                           |
+
 ## Resuming (for the next session or agent)
 
 1. Everything above is merged into `main`; there are no open milestone branches or worktrees.
