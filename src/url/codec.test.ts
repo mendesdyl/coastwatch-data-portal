@@ -148,6 +148,19 @@ describe("decoding is forgiving", () => {
     expect(s.dateEnd).toBeNull();
     expect(s.view).toEqual({ center: [40, 85], zoom: config.app.view.maxZoom });
   });
+  it("clamps future dates from d=, legacy date=, d2= and pinned layer dates to today", () => {
+    expect(decodeState("?d=2026-12-15", base, ctx).date).toBe("2026-12-14");
+    expect(decodeState("?layer1=sla&date=20270101", base, ctx).date).toBe("2026-12-14");
+    const r = decodeState("?d=2026-12-01&d2=2026-12-30", base, ctx);
+    expect(r.dateEnd).toBe("2026-12-14");
+    expect(decodeState("?l=sla:d=2027-05-05", base, ctx).layers[0]?.date).toBe("2026-12-14");
+  });
+  it("caps a time of day later than now when today is selected", () => {
+    const c = { ...ctx, nowTime: "09:30" };
+    expect(decodeState("?d=2026-12-14T18:00Z", base, c).time).toBe("09:30");
+    expect(decodeState("?d=2026-12-20T18:00Z", base, c)).toMatchObject({ date: "2026-12-14", time: "09:30" });
+    expect(decodeState("?d=2026-12-13T18:00Z", base, c).time).toBe("18:00");
+  });
   it("falls back to base layers when the URL names none", () => {
     const withLayer = { ...base, layers: [makeInstance("sla")] };
     expect(decodeState("?d=2026-12-01", withLayer, ctx).layers).toBe(withLayer.layers);

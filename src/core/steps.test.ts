@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finestStep, isSubDaily, parseStep, stepDate } from "./steps";
+import { atLatest, finestStep, isSubDaily, parseStep, stepDate } from "./steps";
 import type { AppState, Config, LayerConfig } from "./types";
 
 describe("parseStep", () => {
@@ -24,7 +24,7 @@ describe("parseStep", () => {
 });
 
 describe("stepDate", () => {
-  const max = "2026-12-14";
+  const max = new Date("2026-12-14T12:00:00Z");
   it("steps days, months and minutes", () => {
     expect(stepDate("2026-12-10", null, parseStep("P1D")!, 1, max)).toEqual({
       date: "2026-12-11",
@@ -83,5 +83,20 @@ describe("finestStep", () => {
   });
   it("ignores date-pinned layers and defaults to a day", () => {
     expect(finestStep(state(["g"], true), config)).toEqual({ months: 0, days: 1, minutes: 0 });
+  });
+});
+
+describe("stepping stops at now", () => {
+  const now = new Date("2026-12-14T09:35:00Z");
+  it("does not step a sub-daily time past the current time", () => {
+    const step = parseStep("PT10M")!;
+    expect(stepDate("2026-12-14", "09:30", step, 1, now)).toEqual({ date: "2026-12-14", time: "09:35" });
+    expect(atLatest("2026-12-14", "09:30", step, now)).toBe(false);
+    expect(atLatest("2026-12-14", "09:35", step, now)).toBe(true);
+  });
+  it("is at latest on today for daily steps, and not before", () => {
+    const day = parseStep("P1D")!;
+    expect(atLatest("2026-12-14", null, day, now)).toBe(true);
+    expect(atLatest("2026-12-13", null, day, now)).toBe(false);
   });
 });

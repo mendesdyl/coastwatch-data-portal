@@ -1,5 +1,5 @@
 // Native time steps (ISO-8601 durations like "P1D", "P1M", "PT10M") and stepping a date by one.
-import { addDays, addMinutes, addMonths, todayUtc } from "./dates";
+import { addDays, addMinutes, addMonths, clampDateTime } from "./dates";
 import type { AppState, Config, IsoDate, IsoTime } from "./types";
 
 export interface Step {
@@ -42,13 +42,13 @@ export function finestStep(state: AppState, config: Config): Step {
   return best ?? DAY;
 }
 
-/** Move date (and time, for sub-daily steps) by dir × step. Never goes past `max`. */
+/** Move date (and time, for sub-daily steps) by dir × step. Never goes later than `now`. */
 export function stepDate(
   date: IsoDate,
   time: IsoTime | null,
   step: Step,
   dir: 1 | -1,
-  max: IsoDate = todayUtc(),
+  now: Date = new Date(),
 ): { date: IsoDate; time: IsoTime | null } {
   let d = date;
   let t = time;
@@ -60,6 +60,11 @@ export function stepDate(
     if (step.months) d = addMonths(d, dir * step.months);
     if (step.days) d = addDays(d, dir * step.days);
   }
-  if (d > max) return { date: max, time: t };
-  return { date: d, time: t };
+  return clampDateTime(d, t, now);
+}
+
+/** True when stepping forward from this date/time cannot move (already at today / now). */
+export function atLatest(date: IsoDate, time: IsoTime | null, step: Step, now: Date = new Date()): boolean {
+  const n = stepDate(date, time, step, 1, now);
+  return n.date === date && (isSubDaily(step) ? n.time === (time ?? "00:00") : true);
 }

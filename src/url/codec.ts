@@ -10,7 +10,7 @@
 import { makeInstance } from "../core/actions";
 import { addDays, fromCompact, isIsoDate, isIsoTime } from "../core/dates";
 import { wrapLon } from "../core/format";
-import type { AppState, Config, IsoDate, LayerInstance } from "../core/types";
+import type { AppState, Config, IsoDate, IsoTime, LayerInstance } from "../core/types";
 import { LAYER_FIELDS, fmtNum } from "./layerFields";
 
 export interface CodecContext {
@@ -18,6 +18,8 @@ export interface CodecContext {
   /** legacyId → id (see core/config legacyIndex). */
   legacy: Map<string, string>;
   today: IsoDate;
+  /** Current UTC time of day; when set, a time later than it on today is clamped. */
+  nowTime?: IsoTime;
 }
 
 /** Characters left unescaped in values: RFC 3986 allows them in a query and they read well. */
@@ -79,6 +81,7 @@ export function decodeLayer(raw: string, ctx: CodecContext): LayerInstance | nul
     if (field) Object.assign(inst, field.decode(value, cfg) ?? {});
     else if (key) extra[key] = value;
   }
+  if (inst.date && inst.date > ctx.today) inst.date = ctx.today;
   if (Object.keys(extra).length) inst.extra = extra;
   return inst;
 }
@@ -197,7 +200,10 @@ export function decodeState(search: string, base: AppState, ctx: CodecContext): 
       }
     }
   }
+  // Future dates are not selectable: clamp to today, and cap a time of day at the current time.
   if (s.date > ctx.today) s.date = ctx.today;
+  if (s.dateEnd && s.dateEnd > ctx.today) s.dateEnd = ctx.today;
+  if (s.time && s.date === ctx.today && ctx.nowTime && s.time > ctx.nowTime) s.time = ctx.nowTime;
   if (s.dateEnd && s.dateEnd < s.date) s.dateEnd = null;
   if (!sawLayers) s.layers = base.layers;
   s.selected = s.layers.at(-1)?.uid ?? null;
