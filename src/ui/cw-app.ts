@@ -1,4 +1,5 @@
-// App shell: icon rail, slide-out drawer, date bar, legend, cursor readout and status.
+// App shell: floating icon groups, floating drawer with a pointer to its button, date bar, legend,
+// cursor readout, source line and status.
 // The map itself lives outside this element (#map), so OpenLayers' CSS works in the light DOM.
 import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
@@ -8,6 +9,7 @@ import { resolveUi } from "../core/ui";
 import "./cw-datebar";
 import "./cw-legend";
 import "./cw-readout";
+import "./cw-attribution";
 import "./cw-status";
 
 export class CwApp extends CwElement {
@@ -30,14 +32,20 @@ export class CwApp extends CwElement {
     return false;
   }
 
+  private ro: ResizeObserver | null = null;
+
   override connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener("resize", this.placeCaret);
     window.addEventListener("keydown", this.onKey);
     this.addEventListener("cw-open-panel", this.onOpenPanel as EventListener);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.ro?.disconnect();
+    this.ro = null;
+    window.removeEventListener("resize", this.placeCaret);
     window.removeEventListener("keydown", this.onKey);
     this.removeEventListener("cw-open-panel", this.onOpenPanel as EventListener);
   }
@@ -65,6 +73,27 @@ export class CwApp extends CwElement {
     } else if (prev) {
       this.renderRoot.querySelector<HTMLElement>(`[data-panel="${prev}"]`)?.focus();
     }
+  }
+
+  /** Point the drawer's caret at the open panel's button (vertical centre of the button, in drawer space). */
+  private placeCaret = () => {
+    const root = this.renderRoot;
+    const pos = root.querySelector<HTMLElement>(".drawer-pos");
+    const btn = this.open ? root.querySelector<HTMLElement>(`[data-panel="${this.open}"]`) : null;
+    if (!pos || !btn || pos.hidden) return;
+    const b = btn.getBoundingClientRect();
+    const d = pos.getBoundingClientRect();
+    const y = Math.min(Math.max(b.top + b.height / 2 - d.top, 20), Math.max(d.height - 20, 20));
+    pos.style.setProperty("--caret-y", `${Math.round(y)}px`);
+  };
+
+  protected override updated(): void {
+    const pos = this.renderRoot.querySelector<HTMLElement>(".drawer-pos");
+    if (pos && !this.ro) {
+      this.ro = new ResizeObserver(this.placeCaret);
+      this.ro.observe(pos);
+    }
+    this.placeCaret();
   }
 
   private onOpenPanel = (e: CustomEvent<{ id: string }>) => void this.openPanel(e.detail.id);
@@ -114,16 +143,12 @@ export class CwApp extends CwElement {
   override render() {
     const panels = listPanels(this.ctx.config.app.modules);
     const current = panels.find((p) => p.id === this.open);
-    const app = this.ctx.config.app;
     return html`
-      <nav class="rail" aria-label="Tools" ?hidden=${this.fullMap}>
-        <div class="brand" title=${app.title}>
-          <span aria-hidden="true">CW</span><span class="visually-hidden">${app.title}</span>
-        </div>
-        <div class="rail-group">
+      <div class="groups">
+        <nav class="group top" aria-label="Tools" ?hidden=${this.fullMap}>
           ${panels.filter((p) => p.placement !== "bottom").map((p) => this.railButton(p))}
-        </div>
-        <div class="rail-group bottom">
+        </nav>
+        <div class="group low" role="group" aria-label="Help and map view" ?hidden=${this.fullMap}>
           ${panels.filter((p) => p.placement === "bottom").map((p) => this.railButton(p))}
           <button
             class="icon-btn"
@@ -135,31 +160,37 @@ export class CwApp extends CwElement {
             ${icon("fullscreen")}
           </button>
         </div>
-      </nav>
-      <section
-        id="drawer"
-        class="drawer"
-        role="region"
-        aria-labelledby="drawer-title"
+      </div>
+      <div
+        class=${`drawer-pos${current?.placement === "bottom" ? " from-bottom" : ""}`}
         ?hidden=${!current || this.fullMap}
       >
-        ${
-          current
-            ? html`<header>
-                  <h2 id="drawer-title" tabindex="-1">${current.label}</h2>
-                  <button
-                    class="icon-btn"
-                    aria-label="Close panel"
-                    title="Close (Esc)"
-                    @click=${() => this.openPanel(null)}
-                  >
-                    ${icon("close")}
-                  </button>
-                </header>
-                <div class="drawer-body">${this.panelEl(current)}</div>`
-            : nothing
-        }
-      </section>
+        <span class="caret" aria-hidden="true"></span>
+        <section
+          id="drawer"
+          class="drawer"
+          role="region"
+          aria-labelledby="drawer-title"
+          ?hidden=${!current || this.fullMap}
+        >
+          ${
+            current
+              ? html`<header>
+                    <h2 id="drawer-title" tabindex="-1">${current.label}</h2>
+                    <button
+                      class="icon-btn"
+                      aria-label="Close panel"
+                      title="Close (Esc)"
+                      @click=${() => this.openPanel(null)}
+                    >
+                      ${icon("close")}
+                    </button>
+                  </header>
+                  <div class="drawer-body">${this.panelEl(current)}</div>`
+              : nothing
+          }
+        </section>
+      </div>
       ${
         this.fullMap
           ? html`<button class="btn restore" aria-label="Show panels" @click=${() => this.setFull(false)}>
@@ -168,11 +199,12 @@ export class CwApp extends CwElement {
           : nothing
       }
       <cw-status class=${current && !this.fullMap ? "beside-drawer" : ""} .ctx=${this.ctx}></cw-status>
-      <cw-readout class="bl" .ctx=${this.ctx} ?hidden=${this.fullMap}></cw-readout>
+      <cw-readout .ctx=${this.ctx} ?hidden=${this.fullMap}></cw-readout>
       <div class="bottombar" ?hidden=${this.fullMap}>
         <cw-datebar .ctx=${this.ctx}></cw-datebar>
         <cw-legend .ctx=${this.ctx}></cw-legend>
       </div>
+      <cw-attribution .ctx=${this.ctx}></cw-attribution>
     `;
   }
 
@@ -199,60 +231,71 @@ export class CwApp extends CwElement {
       [hidden] {
         display: none !important;
       }
-      .rail,
-      .drawer,
+      .group,
+      .drawer-pos,
       .bottombar > *,
       cw-readout,
+      cw-attribution,
       .restore {
         pointer-events: auto;
       }
       cw-status {
-        --cw-status-start: calc(var(--cw-rail-w) + 8px);
+        --cw-status-top: 52px;
+        --cw-status-start: calc(var(--cw-bl-x));
       }
       cw-status.beside-drawer {
         --cw-status-start: calc(
-          var(--cw-rail-w) + 8px + min(320px, calc(100vw - var(--cw-rail-w) - 16px)) + 8px
+          var(--cw-drawer-x) + min(320px, calc(100vw - var(--cw-drawer-x) - 8px)) + 8px
         );
       }
-      .rail {
+      /* Compact floating icon groups: panel buttons top-left, Help and Full map bottom-left. */
+      .groups {
+        display: contents;
+      }
+      .group {
         position: absolute;
-        inset-block: 0;
-        inset-inline-start: 0;
-        inline-size: var(--cw-rail-w);
+        inset-inline-start: 8px;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        padding-block: 8px;
+        gap: 2px;
+        padding: 4px;
         background: var(--cw-surface);
-        border-inline-end: 1px solid var(--cw-border);
+        border: 1px solid var(--cw-border);
+        border-radius: 12px;
+        box-shadow: var(--cw-shadow);
       }
-      .brand {
-        font-weight: 700;
-        font-size: 13px;
-        letter-spacing: 0.05em;
-        color: var(--cw-accent);
-        block-size: 36px;
-        display: grid;
-        place-items: center;
-        margin-block-end: 8px;
+      .group.top {
+        inset-block-start: 8px;
       }
-      .rail-group {
+      .group.low {
+        inset-block-end: calc(var(--cw-attr-h) + 8px);
+      }
+      .drawer-pos {
+        position: absolute;
+        /* Floating panel beside the top group: height fits its content, capped to leave the
+           bottom-left stack (scale lines) free. The body scrolls. */
+        inset-block-start: 8px;
+        inset-inline-start: var(--cw-drawer-x);
+        inline-size: min(320px, calc(100vw - var(--cw-drawer-x) - 8px));
+        max-block-size: calc(100% - 16px - var(--cw-attr-h) - var(--cw-bl-h));
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        z-index: 2; /* above the date bar when Help grows up from the bottom */
+        animation: slide 120ms ease-out;
       }
-      .rail-group.bottom {
-        margin-block-start: auto;
+      /* Help sits in the bottom group: its drawer grows up from there. */
+      .drawer-pos.from-bottom {
+        inset-block: auto calc(var(--cw-attr-h) + 8px);
+        max-block-size: calc(100% - 16px - var(--cw-attr-h));
+      }
+      /* It overlays the date bar and scale lines, so it must not let them show through. */
+      .from-bottom .drawer,
+      .from-bottom .caret {
+        background: var(--cw-bg);
       }
       .drawer {
-        position: absolute;
-        /* Floating panel: height fits its content, capped to leave the bottom-left stack
-           (readout + scale lines) free. The body scrolls. */
-        inset-block-start: 8px;
-        inset-inline-start: calc(var(--cw-rail-w) + 8px);
-        inline-size: min(320px, calc(100vw - var(--cw-rail-w) - 16px));
-        max-block-size: calc(100% - 16px - var(--cw-bl-h));
+        flex: 0 1 auto;
+        min-block-size: 0;
         background: var(--cw-surface);
         border: 1px solid var(--cw-border);
         border-radius: 12px;
@@ -260,7 +303,19 @@ export class CwApp extends CwElement {
         display: flex;
         flex-direction: column;
         box-shadow: var(--cw-shadow);
-        animation: slide 120ms ease-out;
+      }
+      /* Pointer on the drawer's edge, level with the open panel's button. */
+      .caret {
+        position: absolute;
+        inset-inline-start: -7px;
+        inset-block-start: calc(var(--caret-y, 24px) - 6px);
+        inline-size: 12px;
+        block-size: 12px;
+        z-index: 1;
+        background: var(--cw-surface);
+        border-inline-start: 1px solid var(--cw-border);
+        border-block-end: 1px solid var(--cw-border);
+        transform: rotate(45deg);
       }
       @keyframes slide {
         from {
@@ -269,7 +324,7 @@ export class CwApp extends CwElement {
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .drawer {
+        .drawer-pos {
           animation: none;
         }
       }
@@ -291,12 +346,11 @@ export class CwApp extends CwElement {
         overflow: auto;
         overscroll-behavior: contain;
       }
-      /* Not ".bottom": that class also names the rail's lower button group. */
       .bottombar {
         position: absolute;
-        /* Clear of the bottom-left stack (readout + scale lines). */
-        inset-inline: calc(var(--cw-rail-w) + var(--cw-bl-w) + 8px) 0;
-        inset-block-end: 0;
+        /* Clear of the bottom-left group and scale lines, and of the source line. */
+        inset-inline: calc(var(--cw-bl-x) + var(--cw-bl-w) + 8px) 0;
+        inset-block-end: var(--cw-attr-h);
         display: flex;
         align-items: flex-end;
         gap: 8px;
@@ -304,9 +358,15 @@ export class CwApp extends CwElement {
       }
       cw-readout {
         position: absolute;
-        inset-block-end: 8px;
-        inset-inline-start: calc(var(--cw-rail-w) + 8px);
-        inline-size: var(--cw-bl-w);
+        /* Level with the first zoom button, right of the OL zoom control (8px + 40px + gap). */
+        inset-block-start: 14px;
+        inset-inline-end: 56px;
+      }
+      cw-attribution {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 1;
       }
       cw-datebar {
         flex: 1 1 auto;
@@ -324,25 +384,55 @@ export class CwApp extends CwElement {
         background: var(--cw-surface);
       }
       @media (max-width: 640px) {
-        .drawer {
-          inset: 0 0 0 var(--cw-rail-w);
+        /* One scrollable row of icons at the top-left, clear of the zoom buttons; the readout sits under the row. */
+        .groups {
+          position: absolute;
+          inset-block-start: 8px;
+          inset-inline-start: 8px;
+          display: flex;
+          gap: 6px;
+          max-inline-size: calc(100vw - 8px - 56px - 8px);
+          overflow-x: auto;
+          padding: 2px;
+          margin: -2px;
+          pointer-events: auto;
+        }
+        .group {
+          position: static;
+          flex: none;
+          flex-direction: row;
+        }
+        .drawer-pos,
+        .drawer-pos.from-bottom {
+          inset: 56px 0 var(--cw-attr-h) 0;
           inline-size: auto;
           max-block-size: none;
-          border-radius: 0;
-          border-block: 0;
-          border-inline-end: 0;
           z-index: 2;
         }
-        .bottombar {
-          inset-inline-start: var(--cw-rail-w);
-          flex-wrap: wrap;
-        }
         cw-readout {
+          inset-block-start: 58px;
+        }
+        .drawer {
+          flex: 1 1 auto;
+          background: var(--cw-bg); /* opaque: the map controls would show through the glass surface */
+          border-radius: 12px 12px 0 0;
+          border-inline: 0;
+          border-block-end: 0;
+        }
+        .caret {
           display: none;
         }
-        /* The drawer covers the map on phones; messages sit over it, beside the rail. */
+        .bottombar {
+          inset-inline-start: 0;
+          flex-wrap: wrap;
+        }
+        cw-status {
+          --cw-status-top: 88px;
+          --cw-status-start: 8px;
+        }
+        /* The drawer covers the map on phones; messages sit over it. */
         cw-status.beside-drawer {
-          --cw-status-start: calc(var(--cw-rail-w) + 8px);
+          --cw-status-start: 8px;
           z-index: 3;
         }
       }

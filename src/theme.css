@@ -31,11 +31,12 @@
   /* Legend images are drawn by ncWMS with black text on an opaque white background (BGCOLOR=0xFFFFFF),
      so they sit on white in both themes (black on white is 21:1). */
   --cw-legend-img-bg: #ffffff;
-  --cw-rail-w: 52px;
-  --cw-bottom-h: 64px;
-  /* Bottom-left stack under the drawer: cursor readout plus two scale lines. */
-  --cw-bl-h: 104px;
-  --cw-bl-w: 200px;
+  /* Layout: the floating icon groups are 44px wide at 8px from the edge; nothing reserves a strip. */
+  --cw-drawer-x: 64px; /* left edge of the floating drawer, beside the icon groups */
+  --cw-bl-x: 60px; /* left edge of the scale lines, beside the bottom icon group */
+  --cw-bl-w: 150px; /* room for the scale lines before the date bar starts */
+  --cw-bl-h: 90px; /* height of the two stacked scale lines, kept clear by the drawer */
+  --cw-attr-h: 22px; /* the "Source:" line along the bottom edge */
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -70,12 +71,8 @@ body {
 
 #map {
   position: fixed;
-  inset-block: 0;
-  inset-inline: var(--cw-rail-w) 0;
+  inset: 0;
   background: var(--cw-bg);
-}
-body.full-map #map {
-  inset-inline-start: 0;
 }
 #map:focus-visible {
   outline: 2px solid var(--cw-focus);
@@ -110,29 +107,13 @@ body.full-map #map {
 .ol-control button:focus-visible {
   outline: 2px solid var(--cw-focus);
 }
-.ol-attribution {
-  inset-block-end: auto;
-  inset-block-start: 96px;
-  right: 8px;
-  max-inline-size: calc(100% - 16px);
-}
-.ol-attribution.ol-uncollapsible {
-  inset-block-start: auto;
-}
-.ol-attribution ul {
-  color: #14202b;
-  font-size: 11px;
-}
-.ol-attribution:not(.ol-collapsed) {
-  background: rgb(255 255 255 / 0.9);
-}
-/* Scale lines sit bottom-left, stacked above the cursor readout (cw-app) and under the drawer.
+/* Scale lines sit bottom-left beside the Help / Full map group, above the "Source:" line, under the drawer.
    OL names the inner bar "<className>-inner", so these classes avoid "ol-scale-line" (which
    would also match the inner element). */
 .cw-scale-metric,
 .cw-scale-imperial {
   position: absolute;
-  left: 8px;
+  left: var(--cw-bl-x);
   background: var(--cw-surface);
   border: 1px solid var(--cw-border);
   border-radius: 6px;
@@ -140,10 +121,14 @@ body.full-map #map {
   pointer-events: none;
 }
 .cw-scale-imperial {
-  bottom: 44px;
+  bottom: calc(var(--cw-attr-h) + 8px);
 }
 .cw-scale-metric {
-  bottom: 72px;
+  bottom: calc(var(--cw-attr-h) + 36px);
+}
+body.full-map .cw-scale-metric,
+body.full-map .cw-scale-imperial {
+  left: 8px;
 }
 .cw-scale-metric-inner,
 .cw-scale-imperial-inner {
@@ -158,17 +143,15 @@ body.full-map #map {
 }
 
 @media (max-width: 640px) {
-  :root {
-    --cw-rail-w: 48px;
-  }
-  /* No readout on phones and the bottom bar wraps: park the scale lines top-left. */
-  .cw-scale-metric {
-    top: 8px;
+  /* Phones: the icon row owns the top-left, so one scale line sits just under it. */
+  .cw-scale-metric,
+  body.full-map .cw-scale-metric {
+    top: 56px;
     bottom: auto;
+    left: 8px;
   }
   .cw-scale-imperial {
-    top: 36px;
-    bottom: auto;
+    display: none;
   }
 }
 

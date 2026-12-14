@@ -43,6 +43,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA OSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc?REQUEST=GetLegendGraphic&LAYER=sst_analysis&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -98,6 +99,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc?REQUEST=GetLegendGraphic&LAYER=sst_analysis&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -154,6 +156,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA OSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc?REQUEST=GetLegendGraphic&LAYER=sst_analysis&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -209,6 +212,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA OSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc?REQUEST=GetLegendGraphic&LAYER=sst_analysis&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -264,6 +268,7 @@
         "sliderMax": 50,
         "units": "degrees Celsius"
       },
+      "attribution": "NOAA Coral Reef Watch",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc?REQUEST=GetLegendGraphic&LAYER=sst_analysis&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -319,6 +324,7 @@
         "sliderMax": 20,
         "units": "degrees Celsius"
       },
+      "attribution": "NOAA Coral Reef Watch",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc?REQUEST=GetLegendGraphic&LAYER=sst_analysis&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -374,6 +380,7 @@
         "sliderMax": 6,
         "units": "degrees Celsius"
       },
+      "attribution": "NOAA Coral Reef Watch",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ct5km_hs.nc?REQUEST=GetLegendGraphic&LAYER=hotspot&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -429,6 +436,7 @@
         "sliderMax": 20,
         "units": "degrees Celsius"
       },
+      "attribution": "NOAA Coral Reef Watch",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ct5km_dhw.nc?REQUEST=GetLegendGraphic&LAYER=degree_heating_week&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -483,6 +491,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -535,6 +544,7 @@
         "sliderMax": 1,
         "units": "Kelvin / km"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -585,6 +595,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -635,6 +646,7 @@
         "sliderMax": 1,
         "units": "Kelvin / km"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -685,6 +697,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -735,6 +748,7 @@
         "sliderMax": 1,
         "units": "Kelvin / km"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -785,6 +799,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -835,6 +850,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -885,6 +901,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -936,6 +953,7 @@
         "sliderMax": 1,
         "units": "Kelvin / km"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -987,6 +1005,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1038,6 +1057,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1089,6 +1109,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1140,6 +1161,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sst_gradient_magnitude&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1191,6 +1213,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1242,6 +1265,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/L3S_GHRSST-SSTsubskin_ACSPO2km.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1294,6 +1318,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1346,6 +1371,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1397,6 +1423,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1449,6 +1476,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1500,6 +1528,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1551,6 +1580,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1602,6 +1632,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1652,6 +1683,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1702,6 +1734,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1752,6 +1785,7 @@
         "sliderMax": 350,
         "units": "Kelvin"
       },
+      "attribution": "NOAA STAR ACSPO",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/ACSPO_sst.nc?REQUEST=GetLegendGraphic&LAYER=sea_surface_temperature&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1803,6 +1837,7 @@
         "sliderMax": 50,
         "units": "degrees Celsius"
       },
+      "attribution": "NASA JPL MUR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/JPLMUR.nc?REQUEST=GetLegendGraphic&LAYER=sst&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1859,6 +1894,7 @@
         "sliderMax": 50,
         "units": "degrees Celsius"
       },
+      "attribution": "NASA JPL MUR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/JPLMUR.nc?REQUEST=GetLegendGraphic&LAYER=sst&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1915,6 +1951,7 @@
         "sliderMax": 50,
         "units": "degrees Celsius"
       },
+      "attribution": "NASA JPL MUR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/JPLMUR.nc?REQUEST=GetLegendGraphic&LAYER=sst&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -1971,6 +2008,7 @@
         "sliderMax": 50,
         "units": "psu"
       },
+      "attribution": "ESA SMOS, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/SMOS/daily/2018/SM_D2018193_Map_SATSSS_data_1day.nc?REQUEST=GetLegendGraphic&LAYER=sss&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2026,6 +2064,7 @@
         "sliderMax": 50,
         "units": "psu"
       },
+      "attribution": "ESA SMOS, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/SMOS/3day/2018/SM_D2018193_Map_SATSSS_data_3days.nc?REQUEST=GetLegendGraphic&LAYER=sss&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2081,6 +2120,7 @@
         "sliderMax": 50,
         "units": "psu"
       },
+      "attribution": "NASA SMAP, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/SMAP/daily/2018/SP_D2018259_Map_SATSSS_data_1day.nc?REQUEST=GetLegendGraphic&LAYER=sss&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2135,6 +2175,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2189,6 +2230,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2244,6 +2286,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2300,6 +2343,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2356,6 +2400,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2412,6 +2457,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraVIIRSnppGlobalDailyWW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2467,6 +2513,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2523,6 +2570,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2578,6 +2626,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2632,6 +2681,7 @@
         "sliderMax": 10,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranomVIIRSn20DailyGlobalWW00/2019/V2019274_D1_N20_NRT_WW00_chloradiff.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_diff&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2684,6 +2734,7 @@
         "sliderMax": 5,
         "units": ""
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranompVIIRSn20DailyGlobalWW00/2019/V2019275_D1_N20_NRT_WW00_chlorapdif.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_pdif&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2736,6 +2787,7 @@
         "sliderMax": 10,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranomVIIRSn20DailyGlobalSCIWW00/2020/V2020001_D1_N20_SCI_WW00_chloradiff.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_diff&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2788,6 +2840,7 @@
         "sliderMax": 5,
         "units": ""
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranompVIIRSn20DailyGlobalSCIWW00/2020/V2020001_D1_N20_SCI_WW00_chlorapdif.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_pdif&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2840,6 +2893,7 @@
         "sliderMax": 10,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranomVIIRSnppDailyGlobalWW00/2020/V2020001_D1_NRT_WW00_chloradiff.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_diff&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2893,6 +2947,7 @@
         "sliderMax": 5,
         "units": ""
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranompVIIRSnppDailyGlobalWW00/2020/V2020002_D1_NRT_WW00_chlorapdif.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_pdif&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2946,6 +3001,7 @@
         "sliderMax": 10,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranomVIIRSnppDailyGlobalSCIWW00/2012/V2012122_D1_WW00_chloradiff.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_diff&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -2999,6 +3055,7 @@
         "sliderMax": 5,
         "units": ""
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloranompVIIRSnppDailyGlobalSCIWW00/2012/V2012123_D1_WW00_chlorapdif.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a_pdif&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3053,6 +3110,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kd490.nc?REQUEST=GetLegendGraphic&LAYER=kd_490&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3108,6 +3166,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kd490.nc?REQUEST=GetLegendGraphic&LAYER=kd_490&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3164,6 +3223,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kd490.nc?REQUEST=GetLegendGraphic&LAYER=kd_490&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3220,6 +3280,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kd490.nc?REQUEST=GetLegendGraphic&LAYER=kd_490&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3275,6 +3336,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kd490.nc?REQUEST=GetLegendGraphic&LAYER=kd_490&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3331,6 +3393,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kdpar.nc?REQUEST=GetLegendGraphic&LAYER=kd_par&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3383,6 +3446,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kdpar.nc?REQUEST=GetLegendGraphic&LAYER=kd_par&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3439,6 +3503,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kdpar.nc?REQUEST=GetLegendGraphic&LAYER=kd_par&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3495,6 +3560,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kdpar.nc?REQUEST=GetLegendGraphic&LAYER=kd_par&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3550,6 +3616,7 @@
         "sliderMax": 15,
         "units": "m^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_kdpar.nc?REQUEST=GetLegendGraphic&LAYER=kd_par&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3605,6 +3672,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw410NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw410.nc?REQUEST=GetLegendGraphic&LAYER=nLw_410&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3661,6 +3729,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw638ag.nc?REQUEST=GetLegendGraphic&LAYER=nLw_638_ag&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3716,6 +3785,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw638ag.nc?REQUEST=GetLegendGraphic&LAYER=nLw_638_ag&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3771,6 +3841,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw443NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw443.nc?REQUEST=GetLegendGraphic&LAYER=nLw_443&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3824,6 +3895,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw443NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw443.nc?REQUEST=GetLegendGraphic&LAYER=nLw_443&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3876,6 +3948,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw443NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw443.nc?REQUEST=GetLegendGraphic&LAYER=nLw_443&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3928,6 +4001,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw486NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw486.nc?REQUEST=GetLegendGraphic&LAYER=nLw_486&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -3981,6 +4055,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw486NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw486.nc?REQUEST=GetLegendGraphic&LAYER=nLw_486&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4033,6 +4108,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw486NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw486.nc?REQUEST=GetLegendGraphic&LAYER=nLw_486&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4085,6 +4161,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw551NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw551.nc?REQUEST=GetLegendGraphic&LAYER=nLw_551&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4138,6 +4215,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw551NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw551.nc?REQUEST=GetLegendGraphic&LAYER=nLw_551&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4189,6 +4267,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw551NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw551.nc?REQUEST=GetLegendGraphic&LAYER=nLw_551&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4240,6 +4319,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw671NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw671.nc?REQUEST=GetLegendGraphic&LAYER=nLw_671&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4293,6 +4373,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw671NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw671.nc?REQUEST=GetLegendGraphic&LAYER=nLw_671&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4345,6 +4426,7 @@
         "sliderMax": 35,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw671NPPVIIRSSCIENCEGlobalDaily2WW00/V2012013_D1_WW00_nLw671.nc?REQUEST=GetLegendGraphic&LAYER=nLw_671&PALETTE=redblue&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4397,6 +4479,7 @@
         "sliderMax": 20,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_nLw638ag.nc?REQUEST=GetLegendGraphic&LAYER=nLw_638_ag&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4450,6 +4533,7 @@
         "sliderMax": 20,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_nLw638ag.nc?REQUEST=GetLegendGraphic&LAYER=nLw_638_ag&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4502,6 +4586,7 @@
         "sliderMax": 20,
         "units": "W m^-2 um^-1 sr^-1"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_nLw638ag.nc?REQUEST=GetLegendGraphic&LAYER=nLw_638_ag&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4555,6 +4640,7 @@
         "sliderMax": 100,
         "units": "mg m-3"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov//thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS/2025/20250113_OLCI_LIS_WQ.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4612,6 +4698,7 @@
         "sliderMax": 100,
         "units": "m-1"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov//thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS/2025/20250113_OLCI_LIS_WQ.nc?REQUEST=GetLegendGraphic&LAYER=cdom&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4668,6 +4755,7 @@
         "sliderMax": 60,
         "units": "m-1"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov//thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS/2025/20250113_OLCI_LIS_WQ.nc?REQUEST=GetLegendGraphic&LAYER=spm&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4724,6 +4812,7 @@
         "sliderMax": 10000,
         "units": "m-1"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov//thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS/2025/20250113_OLCI_LIS_WQ.nc?REQUEST=GetLegendGraphic&LAYER=doc&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4777,6 +4866,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4827,6 +4917,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4877,6 +4968,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4927,6 +5019,7 @@
         "sliderMax": 100,
         "units": "mg/l"
       },
+      "attribution": "ESA Copernicus Sentinel-3 OLCI, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -4979,6 +5072,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5031,6 +5125,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5084,6 +5179,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5138,6 +5234,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5192,6 +5289,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5247,6 +5345,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5301,6 +5400,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5355,6 +5455,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/NCEI_BlendedWinds.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5408,6 +5509,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5459,6 +5561,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5510,6 +5613,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5561,6 +5665,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5612,6 +5717,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5663,6 +5769,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5714,6 +5821,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5765,6 +5873,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5816,6 +5925,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5867,6 +5977,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5918,6 +6029,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -5969,6 +6081,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "EUMETSAT ASCAT, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6020,6 +6133,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "ISRO SCATSAT-1, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6071,6 +6185,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "ISRO SCATSAT-1, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6122,6 +6237,7 @@
         "sliderMax": 25,
         "units": "m/s"
       },
+      "attribution": "ISRO SCATSAT-1, NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/vectorwinds_WW.nc?REQUEST=GetLegendGraphic&LAYER=windspeed&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6174,6 +6290,7 @@
         "sliderMax": 3,
         "units": "meters"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/RADS_altimetry.nc?REQUEST=GetLegendGraphic&LAYER=sla&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6229,6 +6346,7 @@
         "sliderMax": 5,
         "units": "meters"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/RADS_altimetry.nc?REQUEST=GetLegendGraphic&LAYER=sla&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6283,6 +6401,7 @@
         "sliderMax": 3,
         "units": "meters"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/RADS_altimetry.nc?REQUEST=GetLegendGraphic&LAYER=ugos&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6336,6 +6455,7 @@
         "sliderMax": 5,
         "units": "meters"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/RADS_altimetry.nc?REQUEST=GetLegendGraphic&LAYER=vgos&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6389,6 +6509,7 @@
         "sliderMax": 50,
         "units": "index"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/MUNSTER_v1_eddyident_multi_global_daily_s20200505_e20200505.nc?REQUEST=GetLegendGraphic&LAYER=surface_geostrophic_sea_water_velocity&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6444,6 +6565,7 @@
         "sliderMax": 10000,
         "units": "index"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/MUNSTER_v1_eddyident_multi_global_daily_s20200505_e20200505.nc?REQUEST=GetLegendGraphic&LAYER=surface_geostrophic_sea_water_velocity&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6497,6 +6619,7 @@
         "sliderMax": 10000,
         "units": "index"
       },
+      "attribution": "NOAA STAR Laboratory for Satellite Altimetry",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/MUNSTER_v1_eddyident_multi_global_daily_s20200505_e20200505.nc?REQUEST=GetLegendGraphic&LAYER=surface_geostrophic_sea_water_velocity&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -6552,6 +6675,7 @@
         "sliderMax": 50,
         "units": "sigma"
       },
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA STAR",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/SARnrcsDailyArctic/2022/SAR_composite_2022064T0000_2022064T2359_NP06_1km_nrcs.nc?REQUEST=GetLegendGraphic&LAYER=NRCS&PALETTE=greyscale"
       },
@@ -6607,6 +6731,7 @@
         "sliderMax": 350,
         "units": "kJ cm^-2"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/14Day/2024/ohc_na14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=ohc&PALETTE=cmocean_thermal"
       },
@@ -6662,6 +6787,7 @@
         "sliderMax": 100,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/14Day/2024/ohc_na14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=omld&PALETTE=cmocean_deep"
       },
@@ -6715,6 +6841,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/14Day/2024/ohc_na14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=iso20C&PALETTE=cmocean_deep"
       },
@@ -6768,6 +6895,7 @@
         "sliderMax": 350,
         "units": "kJ cm^-2"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/14Day/2024/ohc_np14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=ohc&PALETTE=cmocean_thermal"
       },
@@ -6823,6 +6951,7 @@
         "sliderMax": 100,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/14Day/2024/ohc_np14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=omld&PALETTE=cmocean_deep"
       },
@@ -6876,6 +7005,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/14Day/2024/ohc_np14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=iso20C&PALETTE=cmocean_deep"
       },
@@ -6929,6 +7059,7 @@
         "sliderMax": 350,
         "units": "kJ cm^-2"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/14Day/2024/ohc_sp14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=ohc&PALETTE=cmocean_thermal"
       },
@@ -6984,6 +7115,7 @@
         "sliderMax": 100,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/14Day/2024/ohc_sp14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=omld&PALETTE=cmocean_deep"
       },
@@ -7037,6 +7169,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/14Day/2024/ohc_sp14QG3_2024_015.nc?REQUEST=GetLegendGraphic&LAYER=iso20C&PALETTE=cmocean_deep"
       },
@@ -7090,6 +7223,7 @@
         "sliderMax": 350,
         "units": "kJ cm^-2"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=ohc&PALETTE=cmocean_thermal"
       },
@@ -7146,6 +7280,7 @@
         "sliderMax": 100,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=omld&PALETTE=cmocean_deep"
       },
@@ -7200,6 +7335,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=iso20C&PALETTE=cmocean_deep"
       },
@@ -7254,6 +7390,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NA/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=iso26C&PALETTE=cmocean_deep"
       },
@@ -7308,6 +7445,7 @@
         "sliderMax": 350,
         "units": "kJ cm^-2"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/Daily/2020/ohc_npQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=ohc&PALETTE=cmocean_thermal"
       },
@@ -7364,6 +7502,7 @@
         "sliderMax": 100,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=omld&PALETTE=cmocean_deep"
       },
@@ -7418,6 +7557,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=iso20C&PALETTE=cmocean_deep"
       },
@@ -7472,6 +7612,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/NP/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=iso26C&PALETTE=cmocean_deep"
       },
@@ -7526,6 +7667,7 @@
         "sliderMax": 350,
         "units": "kJ cm^-2"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/Daily/2020/ohc_spQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=ohc&PALETTE=cmocean_thermal"
       },
@@ -7582,6 +7724,7 @@
         "sliderMax": 300,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=omld&PALETTE=cmocean_deep"
       },
@@ -7636,6 +7779,7 @@
         "sliderMax": 400,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/Daily/2020/ohc_naQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=iso20C&PALETTE=cmocean_deep"
       },
@@ -7690,6 +7834,7 @@
         "sliderMax": 400,
         "units": "m"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/OHC/SP/Daily/2020/ohc_spQG3_2020_128.nc?REQUEST=GetLegendGraphic&LAYER=iso26C&PALETTE=cmocean_deep"
       },
@@ -7742,6 +7887,7 @@
         "sliderMax": 350,
         "units": "Integral of potl.temp"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://cwcgom.aoml.noaa.gov/thredds/wms/TCHP/TCHP.nc?REQUEST=GetLegendGraphic&LAYER=Tropical_Cyclone_Heat_Potential&PALETTE=rainbow&TRANSPARENT=true"
       },
@@ -7790,6 +7936,7 @@
         "sliderMax": 1,
         "units": "probability"
       },
+      "attribution": "NOAA NOS CO-OPS",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/nos_cbofs_vibrio.nc?REQUEST=GetLegendGraphic&LAYER=probday1&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       }
@@ -7833,6 +7980,7 @@
         "sliderMax": 76.85,
         "units": "degrees C"
       },
+      "attribution": "NOAA NOS CO-OPS",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/nos_wcofs_nowcast.nc?REQUEST=GetLegendGraphic&LAYER=temp&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       }
@@ -7876,6 +8024,7 @@
         "sliderMax": 76.85,
         "units": "degrees C"
       },
+      "attribution": "NOAA NOS CO-OPS",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/nos_wcofs_nowcast.nc?REQUEST=GetLegendGraphic&LAYER=temp&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       }
@@ -7919,6 +8068,7 @@
         "sliderMax": 50,
         "units": "psu"
       },
+      "attribution": "NOAA NOS CO-OPS",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/nos_wcofs_nowcast.nc?REQUEST=GetLegendGraphic&LAYER=salt&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       }
@@ -7962,6 +8112,7 @@
         "sliderMax": 50,
         "units": "psu"
       },
+      "attribution": "NOAA NOS CO-OPS",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/nos_wcofs_nowcast.nc?REQUEST=GetLegendGraphic&LAYER=salt&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       }
@@ -8005,6 +8156,7 @@
         "sliderMax": 50,
         "units": "deg C"
       },
+      "attribution": "US Navy NCOM via NOAA NCEI",
       "legend": {
         "url": "https://www.ncei.noaa.gov/thredds-coastal/wms/us_east/us_east_20201218_to_current/20211103/coamps_ncom_useast_u_1_2021110300_00960000.nc?REQUEST=GetLegendGraphic&LAYER=water_temp"
       },
@@ -8051,6 +8203,7 @@
         "sliderMax": 350,
         "units": "K"
       },
+      "attribution": "NOAA NCEP GFS via NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=Temperature_surface&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -8095,6 +8248,7 @@
         "sliderMax": 100,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEP GFS via NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=u-component_of_wind_maximum_wind&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -8139,6 +8293,7 @@
         "sliderMax": 100,
         "units": "m/s"
       },
+      "attribution": "NOAA NCEP GFS via NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=v-component_of_wind_maximum_wind&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -8183,6 +8338,7 @@
         "sliderMax": 600,
         "units": "DU"
       },
+      "attribution": "NOAA NCEP GFS via NOAA NCEI",
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=Total_ozone_entire_atmosphere_single_layer&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
@@ -8231,6 +8387,7 @@
         "sliderMax": 18.5,
         "units": "degrees Celsius"
       },
+      "attribution": "NOAA PIFSC TurtleWatch, NOAA Coral Reef Watch",
       "data": {
         "erddapId": "noaacrwsstDaily",
         "erddapSubset": "https://coastwatch.noaa.gov/erddap/griddap/noaacrwsstDaily.nc?analysed_sst%5B(SSSST12%3a00%3a00Z)%3a1%3a(EEEET12%3a00%3a00Z)%5D%5B(LOWERLAT)%3a1%3a(UPPERLAT)%5D%5B(WESTLON)%3a1%3a(EASTLON)%5D",
@@ -8281,6 +8438,7 @@
         "sliderMax": 35,
         "units": "Classes"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_8DAY/SEASCAPES.nc?REQUEST=GetLegendGraphic&LAYER=CLASS&PALETTE=seascapes"
       },
@@ -8332,6 +8490,7 @@
         "sliderMax": 1,
         "units": "Probability"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_MONTH/SEASCAPES.nc?REQUEST=GetLegendGraphic&LAYER=P&PALETTE=seascapes"
       },
@@ -8384,6 +8543,7 @@
         "sliderMax": 35,
         "units": "Classes"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_MONTH/SEASCAPES.nc?REQUEST=GetLegendGraphic&LAYER=CLASS&PALETTE=seascapes"
       },
@@ -8434,6 +8594,7 @@
         "sliderMax": 1,
         "units": "Probability"
       },
+      "attribution": "NOAA AOML",
       "legend": {
         "url": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_MONTH/SEASCAPES.nc?REQUEST=GetLegendGraphic&LAYER=P&PALETTE=seascapes"
       },
@@ -8471,6 +8632,7 @@
           "step": "P1D"
         }
       },
+      "attribution": "NOAA NCEI Earth Observation Group",
       "data": {
         "iso": "https://gis.ngdc.noaa.gov/arcgis/rest/services/NPP_VIIRS_DNB/Nightly_Radiance/ImageServer/info/metadata"
       },
@@ -8499,6 +8661,7 @@
           "step": "P1D"
         }
       },
+      "attribution": "NOAA NCEI Earth Observation Group",
       "data": {
         "iso": "https://gis.ngdc.noaa.gov/arcgis/rest/services/NPP_VIIRS_DNB/Nightly_Radiance/ImageServer/info/metadata"
       },
@@ -8522,6 +8685,7 @@
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/USMaritimeLimitsAndBoundariesKML.kmz",
         "format": "kmz"
       },
+      "attribution": "NOAA Office of Coast Survey",
       "statusNote": "Static boundaries from the portal's own KMZ (CORS-enabled); the maritimeboundaries.noaa.gov MapServer is not used."
     },
     {
@@ -8549,6 +8713,7 @@
           "step": "P1D"
         }
       },
+      "attribution": "NOAA NESDIS NNVL",
       "data": {
         "wcs": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily_750m/ImageServer/?service=WMS&version=1.3.0&request=GetCapabilities",
         "iso": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily_750m/ImageServer/?service=WMS&version=1.3.0&request=GetCapabilities"

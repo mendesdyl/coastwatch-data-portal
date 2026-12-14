@@ -128,6 +128,66 @@ export function layerId(dataset) {
   return kebab(dataset.slice(0, -1));
 }
 
+/**
+ * Credit rules for gridded products, first match wins. The catalog carries no credit text (the original
+ * portal shows none per layer), so it is derived from the serving host and the product family
+ * (the portal id and THREDDS path). Tested in gen-config.test.mjs; changes show up as diffs in gridded.json.
+ */
+export const CREDIT_RULES = [
+  // Hosts other than CoastWatch THREDDS.
+  [/gis\.ngdc\.noaa\.gov/, "NOAA NCEI Earth Observation Group"],
+  [/maritimeboundaries\.noaa\.gov/, "NOAA Office of Coast Survey"],
+  [/gis\.nnvl\.noaa\.gov/, "NOAA NESDIS NNVL"],
+  [/cwcgom\.aoml\.noaa\.gov/, "NOAA AOML"],
+  [/opendap\.co-ops\.nos\.noaa\.gov/, "NOAA NOS CO-OPS"],
+  [/ncei\.noaa\.gov.*\bncom|us_east/i, "US Navy NCOM via NOAA NCEI"],
+  [/ncei\.noaa\.gov.*gfs/i, "NOAA NCEP GFS via NOAA NCEI"],
+  [/ncei\.noaa\.gov/, "NOAA NCEI"],
+  // CoastWatch THREDDS: by product family (portal id first, then path).
+  [/^TurtleWatch/, "NOAA PIFSC TurtleWatch, NOAA Coral Reef Watch"],
+  [/^CRW/, "NOAA Coral Reef Watch"],
+  [/^MURSST/, "NASA JPL MUR"],
+  [/^ghrsstBlendedSTAR/, "NOAA STAR"],
+  [/^ghrsstBl/, "NOAA OSPO"],
+  [/^ACSPO/, "NOAA STAR ACSPO"],
+  [/^SMOS/, "ESA SMOS, NOAA STAR"],
+  [/^SMAP/, "NASA SMAP, NOAA STAR"],
+  [/^nceiblend/, "NOAA NCEI"],
+  [/^metop[ABC]wind/, "EUMETSAT ASCAT, NOAA STAR"],
+  [/^scatsatwind/, "ISRO SCATSAT-1, NOAA STAR"],
+  [/^(SLA|gos|geocurrent|MESI|acyclonic|cyclonic)/, "NOAA STAR Laboratory for Satellite Altimetry"],
+  [/^nrcsSAR/, "Copernicus Sentinel-1 (ESA), NOAA STAR"],
+  [/^(OHC|MLD|ISO)\d*[a-z]+(14)?d$/, "NOAA AOML"],
+  [/OLCI|^chls3/, "ESA Copernicus Sentinel-3 OLCI, NOAA STAR"],
+  [/VIIRS|^chln21|^chln20/, "NOAA STAR Ocean Color Team (VIIRS)"],
+];
+
+/** Credit for a catalog product (see CREDIT_RULES); falls back to the CoastWatch program. */
+export function creditFor(p) {
+  const host = String(p.threddsBase ?? "");
+  for (const [re, credit] of CREDIT_RULES) if (re.test(p.dataset) || re.test(host)) return credit;
+  return "NOAA CoastWatch";
+}
+
+/** Credit rules for KML swath products, by portal id. */
+export const SWATH_CREDIT_RULES = [
+  [/^l2s1.*nrcs/, "Copernicus Sentinel-1 (ESA), NOAA CoastWatch"],
+  [/^l1s2/, "Copernicus Sentinel-2 (ESA), NOAA CoastWatch"],
+  [/^l1s3|^s3[ab]sral/, "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch"],
+  [/^poseidon4/, "Copernicus Sentinel-6 (ESA, EUMETSAT, NASA, NOAA), NOAA CoastWatch"],
+  [/^swot/, "NASA/CNES SWOT, NOAA CoastWatch"],
+  [/^jason3/, "Jason-3 (NASA, CNES, EUMETSAT, NOAA), NOAA CoastWatch"],
+  [/^saral/, "ISRO/CNES SARAL, NOAA CoastWatch"],
+  [/^cryosat/, "ESA CryoSat-2, NOAA CoastWatch"],
+  [/^l2pace|^l1pace/, "NASA PACE, NOAA CoastWatch"],
+  [/^l1n(pp|20|21)viirs|viirs/i, "NOAA/NASA VIIRS, NOAA CoastWatch"],
+];
+
+export function swathCreditFor(id) {
+  for (const [re, credit] of SWATH_CREDIT_RULES) if (re.test(String(id).toLowerCase())) return credit;
+  return "NOAA CoastWatch";
+}
+
 export function gridded(raw) {
   const layers = [];
   for (const [cat, list] of Object.entries(raw)) {
@@ -214,6 +274,7 @@ export function gridded(raw) {
         }),
         source,
         style,
+        attribution: creditFor(p),
         legend: isUrl(p.displayLegend) ? { url: p.displayLegend } : undefined,
         data: clean({
           erddapId: p.erddapID || undefined,
@@ -247,6 +308,7 @@ export function swaths(raw) {
       group: "swaths",
       kind: "overlay",
       status: "active",
+      attribution: swathCreditFor(s.id),
       source: clean({ type: "kml", url: s.urlTemplate, todayUrl: s.todayUrl ?? undefined, format: ext }),
     });
   });

@@ -72,11 +72,11 @@ export class CwStatus extends CwElement {
   static override styles = [
     ...CwElement.styles,
     css`
-      /* Centred in the free map area: the shell sets --cw-status-start past the rail (and the drawer
-         when it is open); the end leaves room for the zoom buttons. */
+      /* Centred in the free map area: the shell sets --cw-status-top and --cw-status-start (past the
+         icon groups and the drawer when it is open); the end leaves room for the zoom buttons. */
       :host {
         position: absolute;
-        inset-block-start: 8px;
+        inset-block-start: var(--cw-status-top, 8px);
         inset-inline: var(--cw-status-start, 0) 56px;
         display: flex;
         justify-content: center;

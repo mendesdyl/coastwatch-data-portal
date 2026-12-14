@@ -1,10 +1,13 @@
-// Cursor latitude/longitude readout (scale lines are OL controls styled in theme.css).
+// Cursor readout: latitude/longitude under the pointer plus the zoom level, top-right beside the zoom
+// buttons. It keeps the last position when the pointer leaves, and shows the view centre until the first move.
 import { html, css } from "lit";
 import { CwElement } from "./base";
-import { formatLonLat } from "../core/format";
+import { formatReadout } from "../core/format";
+import type { AppState } from "../core/types";
 
 export class CwReadout extends CwElement {
   static override properties = { ...CwElement.properties, pos: { state: true } };
+  /** Last pointer position (lon, lat); null until the pointer first moves over the map. */
   declare pos: [number, number] | null;
   private off: (() => void) | null = null;
 
@@ -13,13 +16,17 @@ export class CwReadout extends CwElement {
     this.pos = null;
   }
 
-  protected override watches(): boolean {
-    return false;
+  // Zoom and the (initial) centre come from the view in the store.
+  protected override watches(next: AppState, prev: AppState): boolean {
+    return next.view !== prev.view;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.off = this.ctx.map.onCursor((p) => (this.pos = p));
+    // null means "pointer left the map": keep showing the last position.
+    this.off = this.ctx.map.onCursor((p) => {
+      if (p) this.pos = p;
+    });
   }
 
   override disconnectedCallback(): void {
@@ -28,8 +35,17 @@ export class CwReadout extends CwElement {
   }
 
   override render() {
-    return html`<div class="readout" aria-hidden="true">
-      ${this.pos ? formatLonLat(this.pos[0], this.pos[1], 3) : "—"}
+    const { view } = this.state;
+    const [lon, lat] = this.pos ?? view.center;
+    const r = formatReadout(lon, lat, view.zoom);
+    return html`<div
+      class="readout"
+      role="group"
+      aria-label="Map position and zoom level"
+      aria-live="off"
+      title=${this.pos ? "Pointer position and zoom level" : "Map centre and zoom level"}
+    >
+      <span class="pos">${r.pos}</span><span class="zoom"> z ${r.zoom}</span>
     </div>`;
   }
 
@@ -42,9 +58,18 @@ export class CwReadout extends CwElement {
         background: var(--cw-surface);
         border: 1px solid var(--cw-border);
         border-radius: 8px;
-        min-inline-size: 22ch;
-        text-align: center;
+        text-align: end;
+        white-space: nowrap;
         font-variant-numeric: tabular-nums;
+        box-shadow: var(--cw-shadow);
+      }
+      .zoom {
+        color: var(--cw-fg-muted);
+      }
+      @media (max-width: 640px) {
+        .zoom {
+          display: none;
+        }
       }
     `,
   ];

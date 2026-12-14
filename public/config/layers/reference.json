@@ -73,6 +73,7 @@
       "group": "reference",
       "kind": "reference",
       "status": "unavailable",
+      "attribution": "NOAA NCEI",
       "source": {
         "type": "arcgis-mapserver",
         "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/reference/coastlines/MapServer"
@@ -86,6 +87,7 @@
       "group": "reference",
       "kind": "reference",
       "status": "unavailable",
+      "attribution": "NOAA NCEI",
       "source": {
         "type": "arcgis-mapserver",
         "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/reference/world_countries_overlay/MapServer"
@@ -131,6 +133,7 @@
       "group": "reference",
       "kind": "reference",
       "status": "active",
+      "attribution": "NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/viirs/KML/VIIRS_regions2.kml",
@@ -144,6 +147,7 @@
       "group": "reference",
       "kind": "reference",
       "status": "active",
+      "attribution": "NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/OLCI_sectors.kml",
@@ -157,6 +161,7 @@
       "group": "reference",
       "kind": "reference",
       "status": "active",
+      "attribution": "NOAA STAR, MOBY (Marine Optical Buoy)",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/moby.kml",
