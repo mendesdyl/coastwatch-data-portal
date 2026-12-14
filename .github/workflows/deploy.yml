@@ -16,6 +16,9 @@ concurrency:
 
 jobs:
   build:
+    # Pages must be enabled first (Settings → Pages → Source: GitHub Actions). Until the repo variable
+    # PAGES_ENABLED is "true", only manual runs deploy, so pushes don't fail.
+    if: vars.PAGES_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
