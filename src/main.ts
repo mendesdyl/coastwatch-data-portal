@@ -6,6 +6,7 @@ import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
 import { createStatusBus } from "./services/status";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
+import { createSnapshotClient } from "./services/snapshots";
 import "./map/sources/index";
 import "./ui/cw-app";
 import "./ui/panels/index";
@@ -19,8 +20,9 @@ async function start(): Promise<void> {
   const status = createStatusBus();
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");
-  const map = createMap(mapEl, config, store, { app: config.app, status: (m) => status.push(m) });
-  const ctx: AppContext = { config, store, map, status };
+  const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
+  const map = createMap(mapEl, config, store, { app: config.app, status: (m) => status.push(m), snapshots });
+  const ctx: AppContext = { config, store, map, status, snapshots };
   const app = document.querySelector<CwApp>("cw-app");
   if (app) app.ctx = ctx;
   // Test and debugging hook (read-only use, see e2e/).

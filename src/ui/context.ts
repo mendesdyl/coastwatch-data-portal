@@ -4,12 +4,14 @@ import type { AppState, Config } from "../core/types";
 import type { MapApi } from "../map/createMap";
 import type { StatusMessage } from "../map/registry";
 import type { StatusBus } from "../services/status";
+import type { SnapshotClient } from "../services/snapshots";
 
 export interface AppContext {
   config: Config;
   store: Store<AppState>;
   map: MapApi;
   status: StatusBus;
+  snapshots: SnapshotClient;
 }
 
 export type { StatusMessage };
