@@ -67,10 +67,10 @@ export interface LayerStyle {
 export interface TimeTemplate {
   /** Time code from the portal's dataset id (d, t, p, m, w, h, c, f, z, b, x, N, S, T, e, g, o, v, y). */
   code: string;
-  /** Directory template (portal `threddsDateDir`), e.g. "YYYY/". */
-  dir: string;
-  /** File-name template (portal `fileBaseFormat`). */
-  file: string;
+  /** Directory template (portal `threddsDateDir`), e.g. "YYYY/". Default "". */
+  dir?: string;
+  /** Date-token template (portal `fileBaseFormat`), substituted into `fileBase` at <fbftag>. Default "". */
+  file?: string;
   /** Portal `fileBase`: literal file name used by some codes in place of `file`. */
   fileBase?: string;
   /** Native step of the product, used by the date bar ("P1D", "PT10M", "P1M", ...). */
@@ -104,7 +104,8 @@ export interface ThreddsWmsSource {
   layer: string;
   /** Extra WMS params copied from the portal's wmsString (NUMCOLORBANDS, LOGSCALE, ...). */
   params: Record<string, string>;
-  styleSyntax: "boxfill" | "raster";
+  /** STYLES prefix: STYLES={styleSyntax}/{palette}. "barb" and "vector" are wind/current arrows. */
+  styleSyntax: "boxfill" | "raster" | "barb" | "vector";
   time: TimeTemplate;
 }
 
@@ -178,6 +179,8 @@ export interface LayerTreeNode {
   title: string;
   /** Layer ids, in display order. */
   layers?: string[];
+  /** Also list every layer matching these fields, in config order (resolved by loadConfig into `layers`). */
+  include?: { group?: string; kind?: LayerKind };
   children?: LayerTreeNode[];
   /** Initially expanded in the drawer. */
   open?: boolean;
@@ -186,6 +189,8 @@ export interface LayerTreeNode {
 export interface PaletteConfig {
   id: string;
   title: string;
+  /** Offered first in the palette picker (the original portal's palette buttons). */
+  featured?: boolean;
   /** CSS gradient stops used to draw the swatch in the UI. */
   swatch: string[];
 }

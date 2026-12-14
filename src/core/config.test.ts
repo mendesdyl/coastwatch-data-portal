@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildConfig, isCorsHost, legacyIndex, loadConfig, treeLayerIds } from "./config";
+import { buildConfig, isCorsHost, legacyIndex, loadConfig, resolveTree, treeLayerIds } from "./config";
 import type { AppConfig, LayerConfig } from "./types";
 
 const app = {
@@ -43,5 +43,21 @@ describe("config", () => {
         { id: "a", title: "A", layers: ["1"], children: [{ id: "b", title: "B", layers: ["2"] }] },
       ]),
     ).toEqual(["1", "2"]);
+  });
+
+  it("expands include by group and kind, keeping explicit ids first, and prunes empty groups", () => {
+    const list = [layer("a"), layer("b"), { ...layer("c"), group: "other" }, { ...layer("d"), kind: "imagery" as const }];
+    const tree = resolveTree(
+      [
+        { id: "g", title: "G", layers: ["b"], include: { group: "g", kind: "data" } },
+        { id: "empty", title: "E", include: { group: "none" } },
+        { id: "parent", title: "P", children: [{ id: "o", title: "O", include: { group: "other" } }] },
+      ],
+      list,
+    );
+    expect(tree.map((n) => n.id)).toEqual(["g", "parent"]);
+    expect(tree[0]!.layers).toEqual(["b", "a"]);
+    expect(tree[1]!.children![0]!.layers).toEqual(["c"]);
+    expect("include" in tree[0]!).toBe(false);
   });
 });

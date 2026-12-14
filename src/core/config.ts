@@ -42,7 +42,31 @@ export function buildConfig(
     if (layers.has(l.id)) throw new Error(`Duplicate layer id in config: ${l.id}`);
     layers.set(l.id, l);
   }
-  return { app, layers, tree, palettes };
+  return { app, layers, tree: resolveTree(tree, layerList), palettes };
+}
+
+/**
+ * Expand each node's `include` into `layers` (explicit ids first, then matches in config order)
+ * and drop groups left with no layers, so an empty family doesn't show an empty heading.
+ */
+export function resolveTree(nodes: LayerTreeNode[], layerList: LayerConfig[]): LayerTreeNode[] {
+  const out: LayerTreeNode[] = [];
+  for (const n of nodes) {
+    const ids = [...(n.layers ?? [])];
+    if (n.include) {
+      const { group, kind } = n.include;
+      for (const l of layerList) {
+        if ((group === undefined || l.group === group) && (kind === undefined || l.kind === kind) && !ids.includes(l.id)) {
+          ids.push(l.id);
+        }
+      }
+    }
+    const children = resolveTree(n.children ?? [], layerList);
+    if (!ids.length && !children.length) continue;
+    const { include: _include, ...rest } = n;
+    out.push({ ...rest, layers: ids, children });
+  }
+  return out;
 }
 
 /** Index from legacy portal ids (dataset / radio ids) to layer ids, for old permalinks. */
