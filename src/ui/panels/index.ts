@@ -1,0 +1,5 @@
+// Registers every drawer panel. Import new panels here.
+import "./cw-layers-panel";
+import "./cw-active-panel";
+import "./cw-basemap-panel";
+import "./cw-help-panel";

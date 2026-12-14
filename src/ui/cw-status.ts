@@ -1,0 +1,122 @@
+// Status messages, announced politely to screen readers.
+import { html, css } from "lit";
+import { CwElement } from "./base";
+import type { StatusEntry } from "../services/status";
+import { icon } from "./icons";
+
+export class CwStatus extends CwElement {
+  static override properties = { ...CwElement.properties, entries: { state: true } };
+  declare entries: StatusEntry[];
+  private off: (() => void) | null = null;
+  private timers = new Map<number, number>();
+
+  constructor() {
+    super();
+    this.entries = [];
+  }
+
+  protected override watches(): boolean {
+    return false;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.off = this.ctx.status.subscribe((l) => {
+      this.entries = l;
+      // Info messages fade on their own; errors stay until dismissed.
+      for (const e of l) {
+        if (e.level === "info" && !this.timers.has(e.id)) {
+          this.timers.set(
+            e.id,
+            window.setTimeout(() => this.ctx.status.clear(e.id), 3000),
+          );
+        }
+      }
+    });
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.off?.();
+    this.timers.forEach((t) => clearTimeout(t));
+  }
+
+  override render() {
+    return html`<div class="list" role="status" aria-live="polite">
+      ${this.entries.map(
+        (e) =>
+          html`<div class=${`msg ${e.level}`}>
+            ${e.level === "busy" ? html`<span class="spinner" aria-hidden="true"></span>` : ""}
+            <span>${e.text}</span>
+            ${
+              e.level === "error"
+                ? html`<button
+                    class="icon-btn"
+                    aria-label="Dismiss"
+                    @click=${() => this.ctx.status.clear(e.id)}
+                  >
+                    ${icon("close")}
+                  </button>`
+                : ""
+            }
+          </div>`,
+      )}
+    </div>`;
+  }
+
+  static override styles = [
+    ...CwElement.styles,
+    css`
+      :host {
+        position: absolute;
+        inset-block-start: 8px;
+        inset-inline-start: 50%;
+        transform: translateX(-50%);
+        max-inline-size: min(560px, 90vw);
+      }
+      .list {
+        display: grid;
+        gap: 4px;
+      }
+      .msg {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
+        border-radius: 8px;
+        background: var(--cw-surface);
+        border: 1px solid var(--cw-border);
+        box-shadow: var(--cw-shadow);
+        font-size: 13px;
+      }
+      .msg.error {
+        border-color: var(--cw-error);
+        padding-inline-end: 4px;
+      }
+      .icon-btn {
+        inline-size: 28px;
+        block-size: 28px;
+      }
+      .spinner {
+        inline-size: 12px;
+        block-size: 12px;
+        border: 2px solid var(--cw-fg-muted);
+        border-block-start-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation-duration: 3s;
+        }
+      }
+    `,
+  ];
+}
+
+customElements.define("cw-status", CwStatus);

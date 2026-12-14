@@ -1,0 +1,243 @@
+// Bottom date control: step back/forward by the active layers' finest native step, pick a date,
+// optional range end, time of day for sub-daily layers, and a scrubbable strip of recent days.
+// Keyboard: [ and ] step the date anywhere outside text inputs.
+import { html, css, nothing } from "lit";
+import { CwElement } from "./base";
+import { icon } from "./icons";
+import type { AppState } from "../core/types";
+import { setDate, setDateEnd } from "../core/actions";
+import { addDays, isIsoDate, isIsoTime, parseIsoDate, todayUtc } from "../core/dates";
+import { finestStep, isSubDaily, stepDate } from "../core/steps";
+
+const STRIP_DAYS = 14;
+const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
+const fmtWeekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
+const fmtLong = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
+
+export class CwDatebar extends CwElement {
+  static override properties = { ...CwElement.properties, rangeOn: { state: true } };
+  declare rangeOn: boolean;
+
+  constructor() {
+    super();
+    this.rangeOn = false;
+  }
+
+  protected override watches(n: AppState, p: AppState): boolean {
+    return n.date !== p.date || n.time !== p.time || n.dateEnd !== p.dateEnd || n.layers !== p.layers;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    window.addEventListener("keydown", this.onKey);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    window.removeEventListener("keydown", this.onKey);
+  }
+
+  private onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.composedPath()[0] as HTMLElement | undefined;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (e.key === "[" || e.key === "]") {
+      e.preventDefault();
+      this.step(e.key === "]" ? 1 : -1);
+    }
+  };
+
+  step(dir: 1 | -1): void {
+    const s = this.state;
+    const next = stepDate(s.date, s.time, finestStep(s, this.ctx.config), dir);
+    this.ctx.store.update((st) => setDate(st, next.date, next.time));
+  }
+
+  private onDate(e: Event) {
+    const v = (e.target as HTMLInputElement).value;
+    if (isIsoDate(v) && v <= todayUtc()) this.ctx.store.update((s) => setDate(s, v));
+  }
+
+  private onTime(e: Event) {
+    const v = (e.target as HTMLInputElement).value.slice(0, 5);
+    if (isIsoTime(v)) this.ctx.store.update((s) => setDate(s, s.date, v));
+  }
+
+  private onEnd(e: Event) {
+    const v = (e.target as HTMLInputElement).value;
+    if (isIsoDate(v)) this.ctx.store.update((s) => setDateEnd(s, v));
+  }
+
+  private toggleRange() {
+    this.rangeOn = !(this.rangeOn || this.state.dateEnd !== null);
+    if (!this.rangeOn) this.ctx.store.update((s) => setDateEnd(s, null));
+    else
+      this.ctx.store.update((s) =>
+        setDateEnd(s, addDays(s.date, 7) > todayUtc() ? todayUtc() : addDays(s.date, 7)),
+      );
+  }
+
+  override render() {
+    const s = this.state;
+    const today = todayUtc();
+    const step = finestStep(s, this.ctx.config);
+    const subDaily = isSubDaily(step);
+    const range = this.rangeOn || s.dateEnd !== null;
+    // Strip ends at today, or at the selected date + a week if the selection is far back.
+    const stripEnd = addDays(s.date, 7) < today ? addDays(s.date, 7) : today;
+    const days = Array.from({ length: STRIP_DAYS }, (_, i) => addDays(stripEnd, i - STRIP_DAYS + 1));
+    const atMax =
+      s.date >= today && (!subDaily || (s.time ?? "00:00") >= new Date().toISOString().slice(11, 16));
+    return html`
+      <div class="bar" role="group" aria-label="Date">
+        <button
+          class="icon-btn"
+          aria-label="Previous date"
+          title="Previous ([)"
+          @click=${() => this.step(-1)}
+        >
+          ${icon("chevronLeft")}
+        </button>
+        <label class="visually-hidden" for="date">Date (UTC)</label>
+        <input id="date" type="date" .value=${s.date} max=${today} @change=${this.onDate} />
+        ${
+          subDaily
+            ? html`<label class="visually-hidden" for="time">Time (UTC)</label>
+                <input
+                  id="time"
+                  type="time"
+                  step=${step.minutes * 60}
+                  .value=${s.time ?? "00:00"}
+                  @change=${this.onTime}
+                /><span class="muted utc">UTC</span>`
+            : nothing
+        }
+        <button
+          class="icon-btn"
+          aria-label="Next date"
+          title="Next (])"
+          ?disabled=${atMax}
+          @click=${() => this.step(1)}
+        >
+          ${icon("chevronRight")}
+        </button>
+        <button
+          class="icon-btn"
+          aria-label="Date range"
+          title="Date range (for time series and searches)"
+          aria-pressed=${range}
+          @click=${this.toggleRange}
+        >
+          ${icon("calendar")}
+        </button>
+        ${
+          range
+            ? html`<label class="visually-hidden" for="end">Range end</label>
+                <span aria-hidden="true">→</span>
+                <input
+                  id="end"
+                  type="date"
+                  .value=${s.dateEnd ?? s.date}
+                  min=${s.date}
+                  max=${today}
+                  @change=${this.onEnd}
+                />`
+            : nothing
+        }
+        <button
+          class="btn today"
+          ?disabled=${s.date === today}
+          @click=${() => this.ctx.store.update((st) => setDate(st, today))}
+        >
+          Today
+        </button>
+        <ol class="strip" aria-label="Recent days">
+          ${days.map((d) => {
+            const sel = d === s.date;
+            const inRange = s.dateEnd !== null && d > s.date && d <= s.dateEnd;
+            const date = parseIsoDate(d);
+            return html`<li>
+              <button
+                class=${`day ${sel ? "sel" : ""} ${inRange ? "in-range" : ""}`}
+                aria-pressed=${sel}
+                title=${fmtLong.format(date)}
+                @click=${() => this.ctx.store.update((st) => setDate(st, d))}
+              >
+                <span class="wd" aria-hidden="true">${fmtWeekday.format(date)}</span>
+                <span aria-hidden="true">${fmtDay.format(date)}</span>
+                <span class="visually-hidden">${fmtLong.format(date)}</span>
+              </button>
+            </li>`;
+          })}
+        </ol>
+      </div>
+    `;
+  }
+
+  static override styles = [
+    ...CwElement.styles,
+    css`
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 6px 8px;
+        background: var(--cw-surface);
+        border: 1px solid var(--cw-border);
+        border-radius: 12px;
+        box-shadow: var(--cw-shadow);
+        max-inline-size: 100%;
+      }
+      .utc {
+        font-size: 12px;
+      }
+      .today {
+        padding-block: 4px;
+      }
+      .today:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .strip {
+        display: flex;
+        gap: 2px;
+        list-style: none;
+        margin: 0 0 0 8px;
+        padding: 0;
+      }
+      .day {
+        display: grid;
+        inline-size: 28px;
+        padding-block: 2px;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 1.2;
+        color: var(--cw-fg-muted);
+        text-align: center;
+      }
+      .day:hover {
+        background: var(--cw-hover);
+        color: var(--cw-fg);
+      }
+      .day .wd {
+        font-size: 10px;
+      }
+      .day.in-range {
+        background: var(--cw-accent-bg);
+      }
+      .day.sel {
+        background: var(--cw-accent);
+        color: var(--cw-on-accent);
+      }
+      @media (max-width: 900px) {
+        .strip {
+          display: none;
+        }
+      }
+    `,
+  ];
+}
+
+customElements.define("cw-datebar", CwDatebar);
