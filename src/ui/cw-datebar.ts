@@ -6,7 +6,7 @@ import { CwElement } from "./base";
 import { icon } from "./icons";
 import type { AppState } from "../core/types";
 import { setDate, setDateEnd } from "../core/actions";
-import { addDays, isIsoDate, isIsoTime, parseIsoDate, todayUtc } from "../core/dates";
+import { addDays, isIsoDate, isIsoTime, parseIsoDate, latestDate } from "../core/dates";
 import { atLatest, finestStep, isSubDaily, stepDate } from "../core/steps";
 
 const STRIP_DAYS = 14;
@@ -80,7 +80,7 @@ export class CwDatebar extends CwElement {
 
   override render() {
     const s = this.state;
-    const today = todayUtc();
+    const today = latestDate();
     const step = finestStep(s, this.ctx.config);
     const subDaily = isSubDaily(step);
     const range = this.rangeOn || s.dateEnd !== null;

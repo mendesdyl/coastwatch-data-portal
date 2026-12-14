@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  latestDate,
   addDays,
   addMinutes,
   addMonths,
@@ -60,5 +61,22 @@ describe("clamping to today (UTC)", () => {
     expect(clampDateTime("2026-12-13", "23:50", now)).toEqual({ date: "2026-12-13", time: "23:50" });
     expect(clampDateTime("2027-01-01", "23:50", now)).toEqual({ date: "2026-12-14", time: "09:30" });
     expect(clampDateTime("2027-01-01", null, now)).toEqual({ date: "2026-12-14", time: null });
+  });
+});
+
+describe("latestDate", () => {
+  it("is the earlier of the UTC date and the local date", () => {
+    const tz = process.env.TZ;
+    try {
+      process.env.TZ = "America/Los_Angeles";
+      // 17:00 PST on 14 Dec is 01:00 UTC on 15 Dec: the 15th is still the future for this user.
+      expect(latestDate(new Date("2026-12-15T01:00:00Z"))).toBe("2026-12-14");
+      expect(latestDate(new Date("2026-12-14T12:00:00Z"))).toBe("2026-12-14");
+      process.env.TZ = "Asia/Tokyo";
+      // 08:00 JST on 15 Dec is 23:00 UTC on 14 Dec: data for the 15th does not exist yet.
+      expect(latestDate(new Date("2026-12-14T23:00:00Z"))).toBe("2026-12-14");
+    } finally {
+      process.env.TZ = tz;
+    }
   });
 });
