@@ -14,7 +14,17 @@ const ndbc = snaps.find((l) => l.id === "ref-ndbc")!;
 const snapshots = { url: (f: string) => `http://localhost/snapshots/${f}` } as never;
 const ctx = (): LayerContext => ({ app: appCfg, status: vi.fn(), clearStatus: vi.fn(), snapshots }) as never;
 const mk = (id: string): LayerInstance => ({ uid: `u-${id}`, id, opacity: 1, visible: true });
-const KML = `<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Point><coordinates>-70,40</coordinates></Point></Placemark></kml>`;
+const GEOJSON = JSON.stringify({
+  type: "FeatureCollection",
+  owners: ["Test owner"],
+  features: [
+    {
+      type: "Feature",
+      properties: { id: "46108", owner: 0 },
+      geometry: { type: "Point", coordinates: [-70, 40] },
+    },
+  ],
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe("snapshot-vector factory", () => {
@@ -26,12 +36,12 @@ describe("snapshot-vector factory", () => {
     const urls: string[] = [];
     vi.stubGlobal("fetch", (u: string) => {
       urls.push(u);
-      return Promise.resolve(new Response(KML));
+      return Promise.resolve(new Response(GEOJSON));
     });
     const c = ctx();
     const h = getLayerFactory("snapshot-vector")!(ndbc, mk(ndbc.id), {} as AppState, c);
     await new Promise((r) => setTimeout(r, 20));
-    expect(urls).toEqual(["http://localhost/snapshots/ndbc-buoys.kml"]);
+    expect(urls).toEqual(["http://localhost/snapshots/ndbc-buoys.geojson"]);
     expect(
       (h.layer as unknown as { getSource(): import("ol/source/Vector").default }).getSource().getFeatures(),
     ).toHaveLength(1);
