@@ -240,6 +240,9 @@ export class CwLegend extends CwElement {
         display: grid;
         gap: 4px;
         overflow: auto;
+        overscroll-behavior: contain;
+        /* Shrink inside the capped .legend column so every layer row stays reachable. */
+        min-block-size: 0;
         justify-items: end;
       }
       li {
@@ -290,7 +293,7 @@ export class CwLegend extends CwElement {
       img {
         display: block;
         max-inline-size: 100%;
-        max-block-size: 260px;
+        max-block-size: min(260px, 28vh);
         background: var(--cw-legend-img-bg);
         border-radius: 4px;
       }
