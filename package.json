@@ -19,7 +19,9 @@
     "validate:config": "node scripts/validate-config.mjs",
     "gen:config": "node scripts/gen-config.mjs",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test",
+    "gen:time-fixtures": "node scripts/gen-time-fixtures.mjs",
+    "check:time-live": "node scripts/check-time-live.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",
