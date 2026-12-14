@@ -1,1 +1,31 @@
-{ "$schema": "../../schemas/palettes.schema.json", "palettes": [] }
+{
+  "$schema": "../../schemas/palettes.schema.json",
+  "$comment": "THREDDS ncWMS palette ids. 'featured' palettes are the portal's palette buttons; the rest are product defaults. Swatches approximate the server palettes for UI previews only.",
+  "palettes": [
+    { "id": "Rainbow", "title": "Rainbow", "featured": true, "swatch": ["#800080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff8000", "#ff0000"] },
+    { "id": "alg", "title": "Alg", "featured": true, "swatch": ["#4b0082", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff0000"] },
+    { "id": "alg2", "title": "Alg 2", "featured": true, "swatch": ["#000080", "#00ffff", "#00ff00", "#ffff00", "#ff0000", "#800000"] },
+    { "id": "greyscale", "title": "Greyscale", "featured": true, "swatch": ["#000000", "#ffffff"] },
+    { "id": "ferret", "title": "Ferret", "featured": true, "swatch": ["#cc00ff", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff0000"] },
+    { "id": "ncview", "title": "ncview", "featured": true, "swatch": ["#000080", "#0080ff", "#00ff80", "#ffff00", "#ff8000", "#800000"] },
+    { "id": "sst_36", "title": "SST 36", "featured": true, "swatch": ["#24004b", "#0040ff", "#00d0ff", "#40ff40", "#ffe000", "#ff4000", "#a00000"] },
+    { "id": "occam", "title": "Occam", "featured": true, "swatch": ["#200040", "#0050ff", "#00c0c0", "#60e000", "#ffe000", "#ff6000", "#c00000"] },
+    { "id": "occam_pastel-30", "title": "Occam pastel", "featured": true, "swatch": ["#6d4fa8", "#5b8fd6", "#6cc7c0", "#9fd88a", "#f2e27b", "#f2a36b", "#d9645f"] },
+    { "id": "redblue", "title": "Red–blue", "featured": true, "swatch": ["#0000ff", "#ffffff", "#ff0000"] },
+    { "id": "rainbow", "title": "rainbow (ncWMS)", "swatch": ["#ff00ff", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff0000"] },
+    { "id": "turbo", "title": "Turbo", "swatch": ["#30123b", "#4686fb", "#1ae4b6", "#a2fc3c", "#fabb3a", "#e34c0f", "#7a0403"] },
+    { "id": "crw_sst", "title": "CRW SST", "swatch": ["#3b0f70", "#1f5aff", "#2ad1ff", "#6bff6b", "#ffe94d", "#ff7a1f", "#b30000"] },
+    { "id": "crw_sstanomaly", "title": "CRW SST anomaly", "swatch": ["#08306b", "#4292c6", "#ffffff", "#fb6a4a", "#67000d"] },
+    { "id": "crw_hotspot", "title": "CRW HotSpot", "swatch": ["#ffffff", "#fff200", "#ff8c00", "#e60000", "#8b0000"] },
+    { "id": "crw_dhw", "title": "CRW Degree Heating Week", "swatch": ["#ffffff", "#ffe066", "#ff9933", "#e60000", "#800080"] },
+    { "id": "crw_alert", "title": "CRW alert", "swatch": ["#c8fafa", "#fff000", "#fa9600", "#f00000", "#960000"] },
+    { "id": "cmocean_balance", "title": "cmocean balance", "swatch": ["#181c43", "#0c5ebe", "#f1ecec", "#c0352b", "#3c0912"] },
+    { "id": "cmocean_haline", "title": "cmocean haline", "swatch": ["#2a186c", "#0e5c9b", "#3d9e8d", "#96c56e", "#fdee99"] },
+    { "id": "cmocean_speed", "title": "cmocean speed", "swatch": ["#fffdcd", "#c3cd77", "#5c9b3b", "#13662c", "#172313"] },
+    { "id": "cmocean_thermal", "title": "cmocean thermal", "swatch": ["#032333", "#3a2e95", "#a1418a", "#f3714f", "#e8fa5b"] },
+    { "id": "cmocean_deep", "title": "cmocean deep", "swatch": ["#fdfecc", "#8cd2a4", "#3a98a6", "#3f5a92", "#281a2c"] },
+    { "id": "gmt", "title": "GMT", "swatch": ["#000080", "#0000ff", "#00ffff", "#00ff00", "#ffff00", "#ff0000", "#800000"] },
+    { "id": "turtlewatch2", "title": "TurtleWatch", "swatch": ["#0000ff", "#ffffff", "#ff0000"] },
+    { "id": "seascapes", "title": "Seascapes (classes)", "swatch": ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2"] }
+  ]
+}

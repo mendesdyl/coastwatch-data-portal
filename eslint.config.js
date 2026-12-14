@@ -23,6 +23,12 @@ export default tseslint.config(
     },
   },
   {
+    // Node scripts are plain JS that reshape untyped JSON.
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { process: "readonly", console: "readonly", URL: "readonly", fetch: "readonly" } },
+    rules: { "@typescript-eslint/no-dynamic-delete": "off" },
+  },
+  {
     // Tests may assert presence with `!`; a wrong assumption fails the test anyway.
     files: ["**/*.test.ts", "e2e/**"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },

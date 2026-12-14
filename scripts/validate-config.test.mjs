@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { crossChecks } from "./validate-config.mjs";
+
+const base = () =>
+  new Map([
+    [
+      "app.json",
+      { layerFiles: ["layers/a.json"], basemaps: [{ id: "b" }], defaultBasemap: "b", featuredLayers: ["x"] },
+    ],
+    ["layers/a.json", { layers: [{ id: "x", legacyId: "X", style: { palette: "p" } }] }],
+    ["layertree.json", { groups: [{ id: "g", layers: ["x"] }] }],
+    ["palettes.json", { palettes: [{ id: "p" }] }],
+  ]);
+
+describe("crossChecks", () => {
+  it("accepts consistent files", () => {
+    expect(crossChecks(base())).toEqual([]);
+  });
+  it("catches duplicate ids and legacy ids across files", () => {
+    const d = base();
+    d.get("app.json").layerFiles.push("layers/b.json");
+    d.set("layers/b.json", { layers: [{ id: "x", legacyId: "X" }] });
+    expect(crossChecks(d)).toEqual([
+      'layers/b.json: duplicate layer id "x" (also in layers/a.json)',
+      'layers/b.json: duplicate legacyId "X"',
+    ]);
+  });
+  it("catches dangling references", () => {
+    const d = base();
+    d.get("app.json").defaultBasemap = "nope";
+    d.get("app.json").featuredLayers = ["missing"];
+    d.get("layertree.json").groups[0].layers.push("ghost");
+    d.get("layers/a.json").layers[0].style.palette = "nopal";
+    d.get("app.json").layerFiles.push("layers/none.json");
+    expect(crossChecks(d)).toEqual([
+      "app.json layerFiles: layers/none.json not found",
+      'app.json: defaultBasemap "nope" not in basemaps',
+      'app.json featuredLayers: unknown layer "missing"',
+      'layertree.json g: unknown layer "ghost"',
+      'layers/a.json x: palette "nopal" not in palettes.json',
+    ]);
+  });
+});

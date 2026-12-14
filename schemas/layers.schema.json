@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "layers.schema.json",
+  "title": "Layer file",
+  "description": "Mirrors LayerConfig in src/core/types.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layers"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    }
+  },
+  "$defs": {
+    "url": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "step"],
+      "properties": {
+        "code": {
+          "enum": [
+            "d",
+            "t",
+            "p",
+            "m",
+            "w",
+            "h",
+            "c",
+            "f",
+            "z",
+            "b",
+            "x",
+            "N",
+            "S",
+            "T",
+            "e",
+            "g",
+            "o",
+            "v",
+            "u",
+            "y",
+            "D",
+            "G"
+          ]
+        },
+        "dir": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "fileBase": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string",
+          "pattern": "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?)?$"
+        },
+        "lagDays": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "lonLat": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "source": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "thredds-wms",
+            "arcgis-image",
+            "xyz-time",
+            "kml",
+            "arcgis-mapserver",
+            "arcgis-featureserver",
+            "geojson",
+            "csv-points"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "thredds-wms"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["base", "layer", "params", "styleSyntax", "time"],
+            "properties": {
+              "type": true,
+              "base": {
+                "$ref": "#/$defs/url",
+                "description": "WMS base. Ends in '/' except for sector-tiled (time code f) products."
+              },
+              "layer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "params": {
+                "$ref": "#/$defs/params"
+              },
+              "styleSyntax": {
+                "enum": ["boxfill", "raster", "barb", "vector"]
+              },
+              "time": {
+                "$ref": "#/$defs/time"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "arcgis-image"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["url"],
+            "properties": {
+              "type": true,
+              "url": {
+                "$ref": "#/$defs/url"
+              },
+              "params": {
+                "$ref": "#/$defs/params"
+              },
+              "time": {
+                "$ref": "#/$defs/time"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "xyz-time"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["url", "projection", "tileSize", "minZoom", "maxZoom"],
+            "properties": {
+              "type": true,
+              "url": {
+                "$ref": "#/$defs/url"
+              },
+              "projection": {
+                "enum": ["EPSG:3857", "EPSG:4326"]
+              },
+              "tileSize": {
+                "type": "integer",
+                "minimum": 64
+              },
+              "minZoom": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxZoom": {
+                "type": "integer",
+                "maximum": 22
+              },
+              "grid": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["origin", "extent", "levels", "zoomOffset"],
+                "properties": {
+                  "origin": {
+                    "$ref": "#/$defs/lonLat"
+                  },
+                  "extent": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "levels": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "zoomOffset": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "time": {
+                "$ref": "#/$defs/time"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "kml"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["url", "format"],
+            "properties": {
+              "type": true,
+              "url": {
+                "$ref": "#/$defs/url"
+              },
+              "todayUrl": {
+                "$ref": "#/$defs/url"
+              },
+              "format": {
+                "enum": ["kml", "kmz"]
+              },
+              "snapshot": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["arcgis-mapserver", "arcgis-featureserver"]
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["url"],
+            "properties": {
+              "type": true,
+              "url": {
+                "$ref": "#/$defs/url"
+              },
+              "tiled": {
+                "type": "boolean"
+              },
+              "layers": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["geojson", "csv-points"]
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["url"],
+            "properties": {
+              "type": true,
+              "url": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "group", "kind", "status", "source"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "legacyId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shortTitle": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": ["data", "imagery", "overlay", "reference"]
+        },
+        "status": {
+          "enum": ["active", "test", "ended", "unavailable"]
+        },
+        "statusNote": {
+          "type": "string"
+        },
+        "exclusiveGroup": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "minZoom": {
+          "type": "number"
+        },
+        "maxZoom": {
+          "type": "number"
+        },
+        "info": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "$ref": "#/$defs/url"
+            },
+            "doi": {
+              "type": "string"
+            },
+            "sampleImage": {
+              "$ref": "#/$defs/url"
+            },
+            "metadataUrl": {
+              "$ref": "#/$defs/url"
+            },
+            "coverageUrl": {
+              "$ref": "#/$defs/url"
+            }
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["palette", "min", "max", "scale", "sliderMin", "sliderMax", "units"],
+          "properties": {
+            "palette": {
+              "type": "string"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "scale": {
+              "enum": ["linear", "log"]
+            },
+            "sliderMin": {
+              "type": "number"
+            },
+            "sliderMax": {
+              "type": "number"
+            },
+            "units": {
+              "type": "string"
+            }
+          }
+        },
+        "legend": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url"],
+          "properties": {
+            "url": {
+              "$ref": "#/$defs/url"
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "erddapId": {
+              "type": "string"
+            },
+            "erddapSubset": {
+              "$ref": "#/$defs/url"
+            },
+            "timeseries": {
+              "$ref": "#/$defs/url"
+            },
+            "ncss": {
+              "$ref": "#/$defs/url"
+            },
+            "ncssVars": {
+              "type": "string"
+            },
+            "wcs": {
+              "$ref": "#/$defs/url"
+            },
+            "iso": {
+              "$ref": "#/$defs/url"
+            },
+            "fileServer": {
+              "$ref": "#/$defs/url"
+            }
+          }
+        }
+      }
+    }
+  }
+}

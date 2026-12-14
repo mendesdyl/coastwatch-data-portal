@@ -3,3 +3,4 @@ research
 public/config/layers
 pnpm-lock.yaml
 RESEARCH.md
+scripts/extract-catalog.mjs
