@@ -8154,7 +8154,7 @@
       },
       "source": {
         "type": "thredds-wms",
-        "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_MONTH/",
+        "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_8DAY/",
         "layer": "P",
         "params": {
           "TRANSPARENT": "true",
@@ -8186,7 +8186,8 @@
         "timeseries": "https://cwcgom.aoml.noaa.gov/erddap/griddap/noaa_aoml_seascapes_8day.json?P%5B(SSSST00%3a00%3a00Z)%3a1%3a(EEEET00%3a00%3a00Z)%5D%5B(PPPP)%3a1%3a(PPPP)%5D%5B(GGGG)%3a1%3a(GGGG)%5D",
         "wcs": "https://cwcgom.aoml.noaa.gov/thredds/wcs/SEASCAPE_8DAY/SEASCAPES.nc?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://cwcgom.aoml.noaa.gov/thredds/iso/SEASCAPES_8DAY"
-      }
+      },
+      "statusNote": "The original portal pointed this 8-day layer at SEASCAPE_MONTH, whose time axis is monthly (15th), so every 8-day TIME was rejected with HTTP 400. SEASCAPE_8DAY also serves layer P (verified 2026-12-14)."
     },
     {
       "id": "seascapes-m",

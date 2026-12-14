@@ -1,6 +1,10 @@
 {
   "$comment": "Hand curation applied by scripts/gen-config.mjs on top of the extracted catalog. Keys are portal (legacy) ids; values are deep-merged into the generated layer. Use null to delete a field.",
   "layers": {
+    "seascapesP8N": {
+      "source": { "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/SEASCAPE_8DAY/" },
+      "statusNote": "The original portal pointed this 8-day layer at SEASCAPE_MONTH, whose time axis is monthly (15th), so every 8-day TIME was rejected with HTTP 400. SEASCAPE_8DAY also serves layer P (verified 2026-12-14)."
+    },
     "ghrsstBlendedSTARd": {
       "status": "ended",
       "statusNote": "Product ended: last file 2016-12-31 (STAR Geo-Polar Blended). Use ghrsst-blended-ospo. Verified 2026-12-14."
