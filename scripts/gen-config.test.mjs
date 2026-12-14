@@ -1,7 +1,16 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyOverrides, generate, kebab, layerId, parseWms, serialize, statusOf } from "./gen-config.mjs";
+import {
+  applyOverrides,
+  generate,
+  kebab,
+  sampleImage,
+  layerId,
+  parseWms,
+  serialize,
+  statusOf,
+} from "./gen-config.mjs";
 import { validate } from "./validate-config.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -56,5 +65,15 @@ describe("generated config", () => {
   it("passes schema and cross-file validation", async () => {
     const { errors } = await validate();
     expect(errors).toEqual([]);
+  });
+});
+
+describe("sampleImage", () => {
+  it("reads src with or without spaces around =, absolute or relative", () => {
+    expect(sampleImage('<img alt="a" src="https://x.test/a.png"/>')).toBe("https://x.test/a.png");
+    expect(sampleImage('<img alt="a"   src = "/cw_html/b.png"/>')).toBe(
+      "https://coastwatch.noaa.gov/cw_html/b.png",
+    );
+    expect(sampleImage("<p>no image</p>")).toBeUndefined();
   });
 });

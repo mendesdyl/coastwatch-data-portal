@@ -90,7 +90,7 @@ function htmlToText(html) {
     .trim();
 }
 
-function sampleImage(html) {
+export function sampleImage(html) {
   const m = /<img[^>]+src\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ""));
   if (!m) return undefined;
   try {
