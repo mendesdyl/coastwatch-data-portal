@@ -231,3 +231,14 @@ describe("reconcileUids", () => {
     expect(r[0]!.opacity).toBe(0.5);
   });
 });
+
+describe("hasDate", () => {
+  it("is true for d= and legacy date keys only", async () => {
+    const { hasDate } = await import("./codec");
+    expect(hasDate("?d=2026-12-01")).toBe(true);
+    expect(hasDate("?date=20261201")).toBe(true);
+    expect(hasDate("?daysback=3")).toBe(true);
+    expect(hasDate("?v=1,2,3&l=sla")).toBe(false);
+    expect(hasDate("")).toBe(false);
+  });
+});

@@ -6,6 +6,8 @@ import { createStore } from "./core/store";
 import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
 import { createStatusBus } from "./services/status";
+import { hasDate } from "./url/codec";
+import { applyLatestDate, loadLatestDates, watchLatestNotices } from "./services/latestDates";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
 import { createSnapshotClient } from "./services/snapshots";
 import "./map/sources/index";
@@ -19,19 +21,22 @@ async function start(): Promise<void> {
   // Theme: "system" leaves CSS to follow prefers-color-scheme (live); dark/light force one.
   const forced = themeAttribute(resolveUi(config.app).theme);
   if (forced) document.documentElement.dataset.theme = forced;
-  const store = createStore(stateFromUrl(window.location.search, defaultState(config), config));
+  const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
+  const latest = await loadLatestDates(snapshots);
+  const initial = stateFromUrl(window.location.search, defaultState(config), config);
+  const store = createStore(applyLatestDate(initial, latest, hasDate(window.location.search)));
   startUrlSync(store, config);
   const status = createStatusBus();
+  watchLatestNotices(store, config, latest, status);
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");
-  const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
   const map = createMap(mapEl, config, store, {
     app: config.app,
     status: (m) => status.push(m),
     clearStatus: (uid) => status.clearFor(uid),
     snapshots,
   });
-  const ctx: AppContext = { config, store, map, status, snapshots };
+  const ctx: AppContext = { config, store, map, status, snapshots, latest };
   const app = document.querySelector<CwApp>("cw-app");
   if (app) app.ctx = ctx;
   // Test and debugging hook (read-only use, see e2e/).

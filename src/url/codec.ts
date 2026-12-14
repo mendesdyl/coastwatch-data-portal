@@ -107,6 +107,13 @@ export function hasState(search: string): boolean {
   return parseQuery(search).some(([k]) => MODERN_KEYS.has(k) || isLegacyKey(k));
 }
 
+/** True when the query sets the date itself (`d`, or a legacy `date`/`daysback` key). */
+export function hasDate(search: string): boolean {
+  return parseQuery(search).some(
+    ([k]) => k === "d" || (!MODERN_KEYS.has(k) && (k.includes("date") || k.includes("daysback"))),
+  );
+}
+
 /**
  * Decode a query over a base state (normally the defaults without the random featured layer).
  * Modern keys win; legacy keys fill in what modern keys don't set.
