@@ -80,6 +80,7 @@
       "statusNote": "Product ended: last file 2025-02-28 (20250228_OLCI_LIS_WQ.nc). Verified 2026-12-14."
     },
     "ACSPOMAAVHRRL3Ut": {
+      "source": { "time": { "lagMinutes": 660 } },
       "status": "ended",
       "statusNote": "Product ended: MetOp-A catalog is empty (no year folders); MetOp-B and MetOp-C siblings are live. Use acspombavhrrl3-u or acspomcavhrrl3-u. Verified 2026-12-14."
     },

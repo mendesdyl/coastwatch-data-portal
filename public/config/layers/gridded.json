@@ -1387,7 +1387,8 @@
           "dir": "YYYY/JJJ/",
           "file": "YYYYMMDDHHmm",
           "fileBase": "<fbftag>00-STAR-L3U_GHRSST-SSTsubskin-AVHRRF_MA-ACSPO_V2.80-v02.0-fv01.0.nc",
-          "step": "PT10M"
+          "step": "PT10M",
+          "lagMinutes": 660
         }
       },
       "style": {
