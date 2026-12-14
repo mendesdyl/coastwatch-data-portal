@@ -9,6 +9,7 @@
     "maxZoom": 14
   },
   "defaultBasemap": "esri-imagery",
+  "defaultDaysBack": 2,
   "basemaps": [
     {
       "id": "esri-imagery",

@@ -6,6 +6,7 @@ const config = {
   app: {
     view: { center: [-68, 23], zoom: 3 },
     defaultBasemap: "esri",
+    defaultDaysBack: 2,
     featuredLayers: ["a", "b", "missing"],
   },
   layers: new Map([
@@ -15,9 +16,9 @@ const config = {
 } as unknown as Config;
 
 describe("defaultState", () => {
-  it("uses config defaults and today's UTC date", () => {
+  it("uses config defaults and today − defaultDaysBack (UTC)", () => {
     const s = defaultState(config, new Date("2026-12-14T12:00:00Z"), () => 0);
-    expect(s).toMatchObject({ view: { center: [-68, 23], zoom: 3 }, date: "2026-12-14", basemap: "esri" });
+    expect(s).toMatchObject({ view: { center: [-68, 23], zoom: 3 }, date: "2026-12-12", basemap: "esri" });
   });
   it("picks one featured layer that exists", () => {
     expect(defaultState(config, new Date(), () => 0.99).layers.map((l) => l.id)).toEqual(["b"]);

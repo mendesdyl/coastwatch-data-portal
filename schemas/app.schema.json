@@ -9,6 +9,7 @@
     "shortTitle",
     "view",
     "defaultBasemap",
+    "defaultDaysBack",
     "basemaps",
     "featuredLayers",
     "relay",
@@ -19,22 +20,46 @@
     "links"
   ],
   "properties": {
-    "$schema": { "type": "string" },
-    "$comment": { "type": "string" },
-    "title": { "type": "string", "minLength": 1 },
-    "shortTitle": { "type": "string", "minLength": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "shortTitle": {
+      "type": "string",
+      "minLength": 1
+    },
     "view": {
       "type": "object",
       "additionalProperties": false,
       "required": ["center", "zoom", "minZoom", "maxZoom"],
       "properties": {
-        "center": { "$ref": "#/$defs/lonLat" },
-        "zoom": { "type": "number", "minimum": 0, "maximum": 22 },
-        "minZoom": { "type": "number", "minimum": 0 },
-        "maxZoom": { "type": "number", "maximum": 22 }
+        "center": {
+          "$ref": "#/$defs/lonLat"
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 22
+        },
+        "minZoom": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxZoom": {
+          "type": "number",
+          "maximum": 22
+        }
       }
     },
-    "defaultBasemap": { "type": "string" },
+    "defaultBasemap": {
+      "type": "string"
+    },
     "basemaps": {
       "type": "array",
       "minItems": 1,
@@ -43,22 +68,51 @@
         "additionalProperties": false,
         "required": ["id", "title", "url", "attribution", "maxZoom"],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "title": { "type": "string" },
-          "url": { "type": "string", "pattern": "^https://.*\\{z\\}.*" },
-          "labelsUrl": { "type": "string", "pattern": "^https://" },
-          "attribution": { "type": "string", "minLength": 1 },
-          "maxZoom": { "type": "integer", "minimum": 0, "maximum": 22 },
-          "thumbnail": { "type": "string" }
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://.*\\{z\\}.*"
+          },
+          "labelsUrl": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "attribution": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxZoom": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "thumbnail": {
+            "type": "string"
+          }
         }
       }
     },
-    "featuredLayers": { "type": "array", "items": { "type": "string" } },
+    "featuredLayers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "relay": {
       "type": "object",
       "additionalProperties": false,
       "required": ["url"],
-      "properties": { "url": { "type": ["string", "null"], "pattern": "^https://" } }
+      "properties": {
+        "url": {
+          "type": ["string", "null"],
+          "pattern": "^https://"
+        }
+      }
     },
     "hosts": {
       "type": "object",
@@ -66,29 +120,70 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["cors"],
-        "properties": { "cors": { "type": "boolean" } }
+        "properties": {
+          "cors": {
+            "type": "boolean"
+          }
+        }
       }
     },
-    "layerFiles": { "type": "array", "items": { "type": "string", "pattern": "^layers/.+\\.json$" } },
-    "modules": { "type": "object", "additionalProperties": { "type": "boolean" } },
-    "snapshotsPath": { "type": "string" },
+    "layerFiles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^layers/.+\\.json$"
+      }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "snapshotsPath": {
+      "type": "string"
+    },
     "links": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["name", "url"],
-        "properties": { "name": { "type": "string" }, "url": { "type": "string", "format": "uri" } }
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
       }
+    },
+    "defaultDaysBack": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30
     }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
     "lonLat": {
       "type": "array",
       "prefixItems": [
-        { "type": "number", "minimum": -180, "maximum": 180 },
-        { "type": "number", "minimum": -90, "maximum": 90 }
+        {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
       ],
       "minItems": 2,
       "maxItems": 2
