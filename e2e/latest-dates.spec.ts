@@ -1,0 +1,68 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { openApp, state } from "./helpers";
+
+// Fixed clock: today is 2026-12-14, so the default start date is 2026-12-12.
+const LAG = "ghrsst-blended-ospo"; // "Blended 5km Night (2016-present)"
+const LAG_TITLE = "Blended 5km Night (2016-present)";
+
+const mockLatest = (page: Page, status = 200) =>
+  page.route("**/snapshots/latest.json", (route) =>
+    status === 200
+      ? route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({
+            generated: "2026-12-14T00:00:00Z",
+            layers: { [LAG]: { latest: "2026-12-08" }, sla: { latest: "2026-12-13" } },
+          }),
+        })
+      : route.fulfill({ status, body: "" }),
+  );
+
+test.describe("latest dates", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-14T12:00:00Z") });
+  });
+
+  test("first load starts at the first layer's latest date; a URL date wins", async ({ page }) => {
+    await mockLatest(page);
+    await openApp(page, `?l=${LAG}`);
+    expect((await state(page)).date).toBe("2026-12-08");
+    await page.getByRole("button", { name: "Active layers" }).click();
+    await expect(page.locator("cw-active-panel").getByText("Latest: 8 Dec 2026")).toBeVisible();
+    await page.goto(`/?d=2026-12-12&l=${LAG}`);
+    await page.waitForFunction(() => Boolean((window as unknown as { __cw?: unknown }).__cw));
+    expect((await state(page)).date).toBe("2026-12-12");
+  });
+
+  test("turning on a lagging layer offers to go to its latest date", async ({ page }) => {
+    await mockLatest(page);
+    await openApp(page, "?d=2026-12-12&l=sla");
+    expect((await state(page)).date).toBe("2026-12-12");
+    const rail = page.getByRole("button", { name: "Layers", exact: true });
+    if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
+    const panel = page.locator("cw-layers-panel");
+    await panel.getByRole("searchbox").fill("blended night 2016-present");
+    await panel.getByLabel(LAG_TITLE).check();
+    const status = page.locator("cw-status");
+    await expect(status.getByRole("status")).toContainText(`${LAG_TITLE}: newest data is 8 Dec 2026`);
+    expect((await state(page)).date).toBe("2026-12-12"); // not moved automatically
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(axe.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
+    const go = status.getByRole("button", { name: "Go to that date" });
+    await go.focus();
+    await page.keyboard.press("Enter");
+    expect((await state(page)).date).toBe("2026-12-08");
+    await expect(go).toHaveCount(0);
+  });
+
+  test("a missing snapshot changes nothing", async ({ page }) => {
+    await mockLatest(page, 404);
+    await openApp(page, `?l=${LAG}`);
+    expect((await state(page)).date).toBe("2026-12-12");
+    await page.getByRole("button", { name: "Active layers" }).click();
+    await expect(page.locator("cw-active-panel").getByText(/Latest:/)).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Go to that date" })).toHaveCount(0);
+  });
+});
