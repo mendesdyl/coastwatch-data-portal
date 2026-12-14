@@ -91,7 +91,7 @@ function htmlToText(html) {
 }
 
 function sampleImage(html) {
-  const m = /<img[^>]+src=["']([^"']+)["']/i.exec(String(html ?? ""));
+  const m = /<img[^>]+src\s*=\s*["']([^"']+)["']/i.exec(String(html ?? ""));
   if (!m) return undefined;
   try {
     return new URL(m[1], "https://coastwatch.noaa.gov/cw_html/").href;
