@@ -6,6 +6,7 @@ import {
   latestSlot,
   parseStep,
   slotsOfDay,
+  snapStateTime,
   snapDateTime,
   snapToStep,
   stepDate,
@@ -163,5 +164,27 @@ describe("slot grid", () => {
       date: "2026-12-14",
       time: "09:30",
     });
+  });
+});
+
+describe("snapStateTime", () => {
+  const cfg = {
+    layers: new Map([
+      ["g", { id: "g", source: { type: "xyz-time", time: { code: "t", step: "PT10M" } } }],
+      ["d", { id: "d", source: { type: "thredds-wms", time: { code: "d", step: "P1D" } } }],
+    ]),
+  } as unknown as Config;
+  const s = (id: string, time: string | null, date = "2026-12-14") =>
+    ({ date, time, layers: [{ uid: "u", id, opacity: 1, visible: true }] }) as unknown as AppState;
+  const now = new Date("2026-12-14T12:34:00Z");
+  it("snaps and clamps a URL time to the finest layer's slots", () => {
+    expect(snapStateTime(s("g", "23:50"), cfg, now).time).toBe("12:30");
+    expect(snapStateTime(s("g", "10:07", "2026-12-10"), cfg, now).time).toBe("10:00");
+  });
+  it("leaves daily states and null times alone", () => {
+    const daily = s("d", "10:07");
+    expect(snapStateTime(daily, cfg, now)).toBe(daily);
+    const none = s("g", null);
+    expect(snapStateTime(none, cfg, now)).toBe(none);
   });
 });

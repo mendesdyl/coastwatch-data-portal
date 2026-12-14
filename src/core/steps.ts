@@ -138,3 +138,15 @@ export function atLatest(date: IsoDate, time: IsoTime | null, step: Step, now: D
   const n = stepDate(date, time, step, 1, now);
   return n.date === date && (isSubDaily(step) ? n.time === snapToStep(time ?? "00:00", step) : true);
 }
+
+/**
+ * Snap a state's time (from a URL, say) to the slot grid of the finest active layer and clamp it to
+ * `now`, so the date bar, the stepper and the requests all agree. No-op without a time or a sub-daily layer.
+ */
+export function snapStateTime(state: AppState, config: Config, now: Date = new Date()): AppState {
+  if (state.time === null) return state;
+  const step = finestStep(state, config);
+  if (!isSubDaily(step)) return state;
+  const r = snapDateTime(state.date, state.time, step, now);
+  return r.date === state.date && r.time === state.time ? state : { ...state, date: r.date, time: r.time };
+}

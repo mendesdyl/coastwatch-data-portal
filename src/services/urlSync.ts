@@ -5,6 +5,7 @@ import type { Store } from "../core/store";
 import type { AppState, Config } from "../core/types";
 import { latestDate, nowTimeUtc, todayUtc } from "../core/dates";
 import { legacyIndex } from "../core/config";
+import { snapStateTime } from "../core/steps";
 import { decodeState, encodeState, hasState, reconcileUids, type CodecContext } from "../url/codec";
 
 export interface UrlSyncOptions {
@@ -25,7 +26,8 @@ export function codecContext(config: Config, now = new Date()): CodecContext {
 /** Initial state: the URL's, over the defaults; or the defaults (with a featured layer) when it has none. */
 export function stateFromUrl(search: string, defaults: AppState, config: Config, now = new Date()): AppState {
   if (!hasState(search)) return defaults;
-  return decodeState(search, { ...defaults, layers: [], selected: null }, codecContext(config, now));
+  const decoded = decodeState(search, { ...defaults, layers: [], selected: null }, codecContext(config, now));
+  return snapStateTime(decoded, config, now);
 }
 
 export function startUrlSync(store: Store<AppState>, config: Config, opts: UrlSyncOptions = {}): () => void {
@@ -79,7 +81,7 @@ export function startUrlSync(store: Store<AppState>, config: Config, opts: UrlSy
     const layers = reconcileUids(cur.layers, decoded.layers);
     const selected = layers.some((l) => l.uid === cur.selected) ? cur.selected : (layers.at(-1)?.uid ?? null);
     restoring = true;
-    store.update(() => ({ ...decoded, layers, selected }));
+    store.update(() => snapStateTime({ ...decoded, layers, selected }, config));
     restoring = false;
     written = win.location.search;
   };
