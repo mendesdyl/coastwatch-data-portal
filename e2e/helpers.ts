@@ -1,0 +1,61 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Open the app and wait until the shell is mounted and the map has rendered once. */
+export async function openApp(page: Page, query = ""): Promise<void> {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`/${query}`);
+  await page.waitForFunction(() => Boolean((window as unknown as { __cw?: unknown }).__cw));
+  await waitForRender(page);
+  expect(errors, "uncaught page errors").toEqual([]);
+}
+
+/** Resolve on the next OpenLayers rendercomplete (all visible tiles loaded or failed). */
+export async function waitForRender(page: Page, timeout = 20_000): Promise<void> {
+  await page.evaluate(
+    (ms) =>
+      new Promise<void>((resolve, reject) => {
+        const { map } = (window as unknown as { __cw: { map: { map: import("ol/Map").default } } }).__cw.map;
+        const t = setTimeout(() => reject(new Error("map did not finish rendering")), ms);
+        map.once("rendercomplete", () => {
+          clearTimeout(t);
+          resolve();
+        });
+        map.render();
+      }),
+    timeout,
+  );
+}
+
+/**
+ * Fraction of sampled canvas pixels that are painted (non-transparent and not the page background).
+ * Only meaningful when every visible layer is CORS-enabled (otherwise the canvas is tainted).
+ */
+export async function paintedFraction(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const canvases = [...document.querySelectorAll<HTMLCanvasElement>("#map canvas")];
+    let painted = 0;
+    let total = 0;
+    for (const c of canvases) {
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      if (!ctx || !c.width || !c.height) continue;
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 0; i < data.length; i += 4 * 97) {
+        total++;
+        if ((data[i + 3] ?? 0) > 0) painted++;
+      }
+    }
+    return total ? painted / total : 0;
+  });
+}
+
+export async function state(page: Page) {
+  return page.evaluate(() =>
+    (window as unknown as { __cw: { store: { get(): unknown } } }).__cw.store.get(),
+  ) as Promise<{
+    date: string;
+    basemap: string;
+    layers: { id: string; uid: string }[];
+    view: { center: [number, number]; zoom: number };
+  }>;
+}
