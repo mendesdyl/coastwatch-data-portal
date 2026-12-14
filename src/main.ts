@@ -5,6 +5,7 @@ import { createStore } from "./core/store";
 import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
 import { createStatusBus } from "./services/status";
+import { startUrlSync, stateFromUrl } from "./services/urlSync";
 import "./map/sources/index";
 import "./ui/cw-app";
 import "./ui/panels/index";
@@ -13,7 +14,8 @@ import type { AppContext } from "./ui/context";
 
 async function start(): Promise<void> {
   const config = await loadConfig(import.meta.env.BASE_URL);
-  const store = createStore(defaultState(config));
+  const store = createStore(stateFromUrl(window.location.search, defaultState(config), config));
+  startUrlSync(store, config);
   const status = createStatusBus();
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");

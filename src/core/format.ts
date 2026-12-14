@@ -2,13 +2,15 @@
 
 /** 23.5, -68.25 → "23.5000° N, 68.2500° W". Longitudes are wrapped to [-180, 180). */
 export function formatLonLat(lon: number, lat: number, digits = 4): string {
-  const wrapped = ((((lon + 180) % 360) + 360) % 360) - 180;
+  const wrapped = wrapLon(lon);
   const ns = lat >= 0 ? "N" : "S";
   const ew = wrapped >= 0 ? "E" : "W";
   return `${Math.abs(lat).toFixed(digits)}° ${ns}, ${Math.abs(wrapped).toFixed(digits)}° ${ew}`;
 }
 
+/** Wrap to [-180, 180). In-range values are returned untouched (no float drift). */
 export function wrapLon(lon: number): number {
+  if (lon >= -180 && lon < 180) return lon;
   return ((((lon + 180) % 360) + 360) % 360) - 180;
 }
 

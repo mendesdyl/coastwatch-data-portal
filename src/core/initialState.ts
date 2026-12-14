@@ -1,7 +1,7 @@
 // State used when the URL names nothing: config defaults plus one featured layer picked at random,
 // as the original portal does.
 import { makeInstance } from "./actions";
-import { todayUtc } from "./dates";
+import { addDays, todayUtc } from "./dates";
 import type { AppState, Config } from "./types";
 
 export function defaultState(
@@ -15,7 +15,7 @@ export function defaultState(
   const layers = pick ? [makeInstance(pick)] : [];
   return {
     view: { center: app.view.center, zoom: app.view.zoom },
-    date: todayUtc(now),
+    date: addDays(todayUtc(now), -app.defaultDaysBack),
     time: null,
     dateEnd: null,
     basemap: app.defaultBasemap,

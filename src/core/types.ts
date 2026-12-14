@@ -33,6 +33,8 @@ export interface AppConfig {
   shortTitle: string;
   view: { center: LonLat; zoom: number; minZoom: number; maxZoom: number };
   defaultBasemap: string;
+  /** Start date = today − N days when the URL names none (data lag; the portal uses 2). */
+  defaultDaysBack: number;
   basemaps: BasemapConfig[];
   /** Layers shown when the URL names none. One is picked at random, as the original portal does. */
   featuredLayers: string[];
