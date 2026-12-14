@@ -1,0 +1,46 @@
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  { ignores: ["dist", "coverage", "research", "playwright-report", "test-results", "public"] },
+  js.configs.recommended,
+  ...tseslint.configs.strict,
+  {
+    languageOptions: {
+      globals: {
+        window: "readonly",
+        document: "readonly",
+        console: "readonly",
+        process: "readonly",
+        URL: "readonly",
+        fetch: "readonly",
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      // Layer rules: pure modules must stay free of OL, Lit and the DOM.
+      "no-restricted-imports": "off",
+    },
+  },
+  {
+    // Tests may assert presence with `!`; a wrong assumption fails the test anyway.
+    files: ["**/*.test.ts", "e2e/**"],
+    rules: { "@typescript-eslint/no-non-null-assertion": "off" },
+  },
+  {
+    files: ["src/core/**", "src/time/**", "src/url/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["ol", "ol/*", "lit", "lit/*", "../map/*", "../ui/*"],
+              message: "core/time/url must stay pure (no OL, Lit or DOM).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+);
