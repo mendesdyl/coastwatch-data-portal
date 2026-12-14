@@ -9,6 +9,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "ended",
+      "attribution": "NOAA/NASA VIIRS, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/viirs/KML/{YYYYMMDD}.kml",
@@ -24,6 +25,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "NOAA/NASA VIIRS, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/viirs/KML/{YYYYMMDD}_N20.kml",
@@ -38,6 +40,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/S3/kml/{YYYYMMDD}_S3F.kml",
@@ -52,6 +55,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/S3B/kml/{YYYYMMDD}_S3BF.kml",
@@ -66,6 +70,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "ended",
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1a/sar/nrcs/kml/{YYYYMMDD}_S1A_nrcs.kml",
@@ -81,6 +86,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "ended",
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1b/sar/nrcs/kml/{YYYYMMDD}_S1B_nrcs.kml",
@@ -96,6 +102,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "ended",
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1a/sar/nrcsx/kml/{YYYYMMDD}_S1A_nrcsx.kml",
@@ -111,6 +118,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "ended",
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1b/sar/nrcsx/kml/{YYYYMMDD}_S1B_nrcsx.kml",
@@ -126,6 +134,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-2 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/S2/kml/{YYYYMMDD}_S2.kml",
@@ -140,6 +149,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "NASA/CNES SWOT, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_swot.kmz",
@@ -153,6 +163,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Jason-3 (NASA, CNES, EUMETSAT, NOAA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_jason3.kmz",
@@ -166,6 +177,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_sral.kmz",
@@ -179,6 +191,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_sralb.kmz",
@@ -192,6 +205,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "ISRO/CNES SARAL, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_saral.kmz",
@@ -205,6 +219,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "ESA CryoSat-2, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_cryosat2.kmz",
@@ -218,6 +233,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-6 (ESA, EUMETSAT, NASA, NOAA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_poseidon4.kmz",
@@ -231,6 +247,7 @@
       "group": "reference",
       "kind": "overlay",
       "status": "ended",
+      "attribution": "NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/sunmoon/{YYYYMMDD}_sunmoon.kml",
@@ -245,6 +262,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "NOAA/NASA VIIRS, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/viirs/KML/{YYYYMMDD}_N21.kml",
@@ -259,6 +277,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/data/socd1/coastwatch/portal/S3/slstr/L2/kml/{YYYYMMDD}_S3ASLSTR.kml",
@@ -273,6 +292,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/data/socd1/coastwatch/portal/S3/slstr/L2/kml/{YYYYMMDD}_S3ASLSTR_descending.kml",
@@ -287,6 +307,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/data/socd1/coastwatch/portal/S3B/slstr/L2/KML/{YYYYMMDD}_S3BSLSTR.kml",
@@ -301,6 +322,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-3 (ESA, EUMETSAT), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/data/socd1/coastwatch/portal/S3B/slstr/L2/KML/{YYYYMMDD}_S3BSLSTR_descending.kml",
@@ -315,6 +337,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "NASA PACE, NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/pace/{YYYYMMDD}_PACE.kml",
@@ -329,6 +352,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "test",
+      "attribution": "NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/data/pub0016/coastwatch/static/netcdf_test_cases/eddy/kml/{YYYYMMDD}_eddy.kml",
@@ -343,6 +367,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1c/sar/nrcs/kml/{YYYYMMDD}_S1C_nrcs.kml",
@@ -357,6 +382,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-1 (ESA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1d/sar/nrcs/kml/{YYYYMMDD}_S1D_nrcs.kml",
@@ -371,6 +397,7 @@
       "group": "swaths",
       "kind": "overlay",
       "status": "active",
+      "attribution": "Copernicus Sentinel-6 (ESA, EUMETSAT, NASA, NOAA), NOAA CoastWatch",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_poseidon4b.kmz",

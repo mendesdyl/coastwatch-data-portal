@@ -1,7 +1,17 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyOverrides, generate, kebab, layerId, parseWms, serialize, statusOf } from "./gen-config.mjs";
+import {
+  applyOverrides,
+  creditFor,
+  generate,
+  swathCreditFor,
+  kebab,
+  layerId,
+  parseWms,
+  serialize,
+  statusOf,
+} from "./gen-config.mjs";
 import { validate } from "./validate-config.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -17,6 +27,20 @@ describe("gen-config helpers", () => {
     expect(statusOf("ACSPO H-8 (v2.9, Ended 2022)")).toBe("ended");
     expect(statusOf("TEST S-NPP VIIRS Chlorophyll")).toBe("test");
     expect(statusOf("Chlorophyll (Experimental, daily)")).toBe("test");
+  });
+  it("derives credits by host and product family", () => {
+    const c = (dataset, threddsBase = "https://coastwatch.noaa.gov/thredds/wms/x/") =>
+      creditFor({ dataset, threddsBase });
+    expect(c("ghrsstBlendedOSPOd")).toBe("NOAA OSPO");
+    expect(c("CRWSSTd")).toBe("NOAA Coral Reef Watch");
+    expect(c("MURSSTeezd")).toBe("NASA JPL MUR");
+    expect(c("chlN20VIIRSp")).toMatch(/VIIRS/);
+    expect(c("chls3aOLCIp")).toMatch(/Sentinel-3/);
+    expect(c("OHCna14d")).toBe("NOAA AOML");
+    expect(c("gfstempd", "https://www.ncei.noaa.gov/thredds/wms/model-gfs-003-files/")).toMatch(/GFS/);
+    expect(c("somethingNew", "https://example.org/")).toBe("NOAA CoastWatch");
+    expect(swathCreditFor("L2s1anrcsx")).toMatch(/Sentinel-1/);
+    expect(swathCreditFor("sunmoon")).toBe("NOAA CoastWatch");
   });
   it("splits a WMS string and keeps STYLES apart", () => {
     const w = parseWms(
