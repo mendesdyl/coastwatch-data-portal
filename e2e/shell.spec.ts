@@ -32,7 +32,11 @@ test.describe("app shell", () => {
 
   test("steps the date with buttons and [ ] keys", async ({ page }) => {
     await openApp(page);
+    // Opens two days back (data lag), like the original portal.
+    const opened = (await state(page)).date;
+    await page.getByRole("button", { name: "Today" }).click();
     const today = (await state(page)).date;
+    expect(opened < today).toBe(true);
     await expect(page.getByRole("button", { name: "Next date" })).toBeDisabled();
     await page.getByRole("button", { name: "Previous date" }).click();
     const prev = (await state(page)).date;
