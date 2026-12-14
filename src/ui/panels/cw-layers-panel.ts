@@ -4,17 +4,42 @@ import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerTreeNode } from "../../core/types";
 import { toggleLayer } from "../../core/actions";
 import { groupTitles, searchLayers } from "../../core/search";
+import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
 
 export class CwLayersPanel extends CwElement {
-  static override properties = { ...CwElement.properties, query: { state: true } };
+  static override properties = {
+    ...CwElement.properties,
+    query: { state: true },
+    unavailable: { state: true },
+  };
   declare query: string;
+  /** layer id → reason, from runtime availability checks (e.g. a missing snapshot). */
+  declare unavailable: Map<string, string>;
   private groups: Map<string, string[]> | null = null;
+  private checked = false;
 
   constructor() {
     super();
     this.query = "";
+    this.unavailable = new Map();
+  }
+
+  /** Ask each family that can know (snapshots) whether its layers can be shown right now. */
+  protected override updated(): void {
+    if (this.checked || !this.ctx) return;
+    this.checked = true;
+    const { config, snapshots } = this.ctx;
+    const env = { app: config.app, snapshots };
+    const todo = [...config.layers.values()].filter(
+      (l) => l.status !== "unavailable" && hasAvailabilityCheck(l),
+    );
+    void Promise.all(todo.map(async (l) => [l.id, await checkAvailability(l, env)] as const)).then((rs) => {
+      const next = new Map<string, string>();
+      for (const [id, reason] of rs) if (reason) next.set(id, reason);
+      if (next.size) this.unavailable = next;
+    });
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
@@ -31,7 +56,8 @@ export class CwLayersPanel extends CwElement {
 
   private row(cfg: LayerConfig, on: boolean): TemplateResult {
     const id = `chk-${cfg.id}`;
-    const disabled = cfg.status === "unavailable";
+    const reason = this.unavailable.get(cfg.id);
+    const disabled = cfg.status === "unavailable" || (reason !== undefined && !on);
     return html`<li class="row">
       <input
         type="checkbox"
@@ -40,8 +66,14 @@ export class CwLayersPanel extends CwElement {
         ?disabled=${disabled}
         @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
       />
-      <label for=${id} title=${cfg.statusNote ?? cfg.title}>${cfg.title}</label>
-      ${cfg.status !== "active" ? html`<span class=${`badge ${cfg.status}`}>${cfg.status}</span>` : nothing}
+      <label for=${id} title=${reason ?? cfg.statusNote ?? cfg.title}>${cfg.title}</label>
+      ${
+        reason
+          ? html`<span class="badge unavailable" title=${reason}>unavailable</span>`
+          : cfg.status !== "active"
+            ? html`<span class=${`badge ${cfg.status}`} title=${cfg.statusNote ?? ""}>${cfg.status}</span>`
+            : nothing
+      }
     </li>`;
   }
 

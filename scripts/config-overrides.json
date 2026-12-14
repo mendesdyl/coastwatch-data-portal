@@ -10,10 +10,19 @@
       "statusNote": "NGDC VIIRS DNB ImageServer returns 404 (Service not found) as of 2026-12-14."
     },
     "xnoaaEEZz": {
+      "title": "US Maritime Limits and Boundaries (EEZ)",
       "kind": "reference",
       "group": "reference",
-      "source": { "time": null },
-      "statusNote": "Static boundaries; not date-dependent."
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/USMaritimeLimitsAndBoundariesKML.kmz",
+        "format": "kmz",
+        "params": null,
+        "time": null
+      },
+      "data": null,
+      "info": { "metadataUrl": null, "coverageUrl": null },
+      "statusNote": "Static boundaries from the portal's own KMZ (CORS-enabled); the maritimeboundaries.noaa.gov MapServer is not used."
     },
     "L1nppviirs": {
       "title": "S-NPP VIIRS Level-2 swaths",
@@ -44,7 +53,12 @@
     "cryosat": { "title": "CryoSat-2 significant wave height" },
     "poseidon4": { "title": "Sentinel-6A Poseidon-4 significant wave height" },
     "poseidon4b": { "title": "Sentinel-6B Poseidon-4 significant wave height" },
-    "sunmoon": { "title": "Sun and Moon ground tracks", "group": "reference" },
+    "sunmoon": {
+      "title": "Sun and Moon ground tracks",
+      "group": "reference",
+      "status": "ended",
+      "statusNote": "No daily file exists after 2024-12-31 (404 for every date since 2025-01-01, checked 2026-12-14)."
+    },
     "eddy": { "title": "Ocean eddies" }
   }
 }

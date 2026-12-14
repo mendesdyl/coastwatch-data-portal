@@ -1,0 +1,103 @@
+// "kml": daily (or static) KML/KMZ overlays read in the browser. The URL comes from the time engine for
+// the selected date and is requested again when the date changes. star.nesdis.noaa.gov sends CORS
+// headers; a host that doesn't can only be read from a snapshot (source.snapshot), else the layer is
+// unavailable. Never sets crossOrigin on anything: this family fetches text, it doesn't draw images.
+import VectorLayer from "ol/layer/Vector";
+import VectorSource from "ol/source/Vector";
+import { isCorsHost } from "../../core/config";
+import { todayUtc } from "../../core/dates";
+import type { AppState, KmlSource, LayerConfig, LayerInstance } from "../../core/types";
+import { registerAvailability } from "../../services/availability";
+import { isDated, overlayUrls } from "../../time/datedUrl";
+import { registerLayerFactory } from "../registry";
+import {
+  applySymbol,
+  fetchBytes,
+  HttpError,
+  kmlText,
+  layerLabel,
+  parseKml,
+  symbolStyle,
+} from "./vectorShared";
+
+type KmlCfg = LayerConfig & { source: KmlSource };
+
+/** Why this layer can't be read, or null. Pure: depends on config only. */
+export function kmlUnavailable(cfg: KmlCfg, app: Parameters<typeof isCorsHost>[0]): string | null {
+  const src = cfg.source;
+  if (src.snapshot || isCorsHost(app, src.url)) return null;
+  return "The data host does not allow browsers to read it, and no snapshot is configured.";
+}
+
+registerAvailability("kml", (cfg, env) => kmlUnavailable(cfg as KmlCfg, env.app));
+
+registerLayerFactory("kml", (cfg, inst, state, ctx) => {
+  const c = cfg as KmlCfg;
+  const src = c.source;
+  const title = layerLabel(c);
+  const source = new VectorSource();
+  const layer = new VectorLayer({
+    source,
+    style: symbolStyle(src.symbol),
+    ...(c.minZoom != null ? { minZoom: c.minZoom } : {}),
+    ...(c.maxZoom != null ? { maxZoom: c.maxZoom } : {}),
+  });
+  let key = "";
+  let abort: AbortController | null = null;
+
+  const blocked = kmlUnavailable(c, ctx.app);
+  if (blocked) {
+    ctx.status({ level: "error", text: `${title}: unavailable. ${blocked}`, uid: inst.uid });
+    return { layer, update() {}, dispose: () => ctx.clearStatus?.(inst.uid) };
+  }
+
+  const load = (i: LayerInstance, st: AppState) => {
+    const date = i.date ?? st.date;
+    const urls = src.snapshot
+      ? [ctx.snapshots.url(src.snapshot)]
+      : overlayUrls(src, date, todayUtc(), Date.now());
+    const k = urls[urls.length - 1] ?? "";
+    if (k === key) return;
+    key = k;
+    abort?.abort();
+    const ctl = (abort = new AbortController());
+    source.clear();
+    ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+    void (async () => {
+      let lastError: unknown;
+      for (const url of urls) {
+        try {
+          const features = parseKml(kmlText(await fetchBytes(url, ctl.signal)));
+          if (ctl.signal.aborted) return;
+          applySymbol(features, src.symbol);
+          source.addFeatures(features);
+          ctx.clearStatus?.(inst.uid);
+          return;
+        } catch (e) {
+          if (ctl.signal.aborted) return;
+          lastError = e;
+        }
+      }
+      const missing = lastError instanceof HttpError && lastError.status === 404;
+      const what = isDated(src.url) ? ` for ${date}` : "";
+      ctx.status({
+        level: "error",
+        text: missing
+          ? `${title}: no file${what}`
+          : `${title}: could not load${what} (${(lastError as Error)?.message ?? "error"})`,
+        uid: inst.uid,
+      });
+    })();
+  };
+
+  load(inst, state);
+  return {
+    layer,
+    update: load,
+    dispose() {
+      abort?.abort();
+      ctx.clearStatus?.(inst.uid);
+      source.dispose();
+    },
+  };
+});

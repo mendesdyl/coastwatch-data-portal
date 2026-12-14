@@ -226,12 +226,13 @@
       "title": "Sun and Moon ground tracks",
       "group": "reference",
       "kind": "overlay",
-      "status": "active",
+      "status": "ended",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/sunmoon/{YYYYMMDD}_sunmoon.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "No daily file exists after 2024-12-31 (404 for every date since 2025-01-01, checked 2026-12-14)."
     },
     {
       "id": "swath-l1n21viirs",
