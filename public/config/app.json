@@ -10,6 +10,10 @@
   },
   "defaultBasemap": "esri-imagery",
   "defaultDaysBack": 2,
+  "ui": {
+    "defaultPanel": "layers",
+    "theme": "system"
+  },
   "basemaps": [
     {
       "id": "esri-imagery",

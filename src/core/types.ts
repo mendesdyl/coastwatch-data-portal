@@ -28,6 +28,8 @@ export interface HostPolicy {
   cors: boolean;
 }
 
+export type ThemeMode = "system" | "dark" | "light";
+
 export interface AppConfig {
   title: string;
   shortTitle: string;
@@ -35,6 +37,8 @@ export interface AppConfig {
   defaultBasemap: string;
   /** Start date = today − N days when the URL names none (data lag; the portal uses 2). */
   defaultDaysBack: number;
+  /** Shell defaults. Optional; see resolveUi() for the fallbacks. */
+  ui?: { defaultPanel?: string | null; theme?: ThemeMode };
   basemaps: BasemapConfig[];
   /** Layers shown when the URL names none. One is picked at random, as the original portal does. */
   featuredLayers: string[];

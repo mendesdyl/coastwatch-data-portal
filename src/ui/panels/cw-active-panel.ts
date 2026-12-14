@@ -7,6 +7,7 @@ import { clearLayers, moveLayer, removeLayers, selectLayer, updateLayer } from "
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
 import { layerButtons, layerEditors } from "../layerTools";
+import { styleEditorStyles } from "../tools/styleEditor";
 
 export class CwActivePanel extends CwElement {
   protected override watches(n: AppState, p: AppState): boolean {
@@ -135,6 +136,7 @@ export class CwActivePanel extends CwElement {
 
   static override styles = [
     ...CwElement.styles,
+    styleEditorStyles,
     css`
       :host {
         display: block;

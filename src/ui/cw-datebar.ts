@@ -6,8 +6,8 @@ import { CwElement } from "./base";
 import { icon } from "./icons";
 import type { AppState } from "../core/types";
 import { setDate, setDateEnd } from "../core/actions";
-import { addDays, isIsoDate, isIsoTime, parseIsoDate, todayUtc } from "../core/dates";
-import { finestStep, isSubDaily, stepDate } from "../core/steps";
+import { addDays, isIsoDate, isIsoTime, parseIsoDate, latestDate } from "../core/dates";
+import { atLatest, finestStep, isSubDaily, stepDate } from "../core/steps";
 
 const STRIP_DAYS = 14;
 const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
@@ -49,13 +49,16 @@ export class CwDatebar extends CwElement {
 
   step(dir: 1 | -1): void {
     const s = this.state;
+    // Stepping forward past today / now is a no-op (stepDate clamps to now).
     const next = stepDate(s.date, s.time, finestStep(s, this.ctx.config), dir);
     this.ctx.store.update((st) => setDate(st, next.date, next.time));
   }
 
   private onDate(e: Event) {
     const v = (e.target as HTMLInputElement).value;
-    if (isIsoDate(v) && v <= todayUtc()) this.ctx.store.update((s) => setDate(s, v));
+    if (isIsoDate(v)) this.ctx.store.update((s) => setDate(s, v)); // future dates clamp to today
+    // Re-sync the input when the clamped value equals the current state (no re-render happens).
+    (e.target as HTMLInputElement).value = this.state.date;
   }
 
   private onTime(e: Event) {
@@ -66,28 +69,25 @@ export class CwDatebar extends CwElement {
   private onEnd(e: Event) {
     const v = (e.target as HTMLInputElement).value;
     if (isIsoDate(v)) this.ctx.store.update((s) => setDateEnd(s, v));
+    (e.target as HTMLInputElement).value = this.state.dateEnd ?? this.state.date;
   }
 
   private toggleRange() {
     this.rangeOn = !(this.rangeOn || this.state.dateEnd !== null);
     if (!this.rangeOn) this.ctx.store.update((s) => setDateEnd(s, null));
-    else
-      this.ctx.store.update((s) =>
-        setDateEnd(s, addDays(s.date, 7) > todayUtc() ? todayUtc() : addDays(s.date, 7)),
-      );
+    else this.ctx.store.update((s) => setDateEnd(s, addDays(s.date, 7))); // setDateEnd caps at today
   }
 
   override render() {
     const s = this.state;
-    const today = todayUtc();
+    const today = latestDate();
     const step = finestStep(s, this.ctx.config);
     const subDaily = isSubDaily(step);
     const range = this.rangeOn || s.dateEnd !== null;
-    // Strip ends at today, or at the selected date + a week if the selection is far back.
+    // Strip ends at today (never later), or at the selected date + a week if the selection is far back.
     const stripEnd = addDays(s.date, 7) < today ? addDays(s.date, 7) : today;
     const days = Array.from({ length: STRIP_DAYS }, (_, i) => addDays(stripEnd, i - STRIP_DAYS + 1));
-    const atMax =
-      s.date >= today && (!subDaily || (s.time ?? "00:00") >= new Date().toISOString().slice(11, 16));
+    const atMax = atLatest(s.date, s.time, step);
     return html`
       <div class="bar" role="group" aria-label="Date">
         <button
@@ -117,6 +117,7 @@ export class CwDatebar extends CwElement {
           aria-label="Next date"
           title="Next (])"
           ?disabled=${atMax}
+          aria-disabled=${atMax ? "true" : "false"}
           @click=${() => this.step(1)}
         >
           ${icon("chevronRight")}

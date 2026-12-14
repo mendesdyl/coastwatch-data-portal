@@ -1,7 +1,28 @@
 import { expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const tile = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
+const mocked = new WeakMap<Page, string[]>();
+
+/**
+ * Answer every THREDDS WMS tile request with a fixture PNG, so e2e never depends on NOAA being up.
+ * Returns the list of requested URLs (live array). Safe to call twice per page.
+ */
+export async function mockThredds(page: Page): Promise<string[]> {
+  const known = mocked.get(page);
+  if (known) return known;
+  const urls: string[] = [];
+  mocked.set(page, urls);
+  await page.route("**/coastwatch.noaa.gov/thredds/wms/**", (route) => {
+    urls.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "image/png", body: tile });
+  });
+  return urls;
+}
 
 /** Open the app and wait until the shell is mounted and the map has rendered once. */
 export async function openApp(page: Page, query = ""): Promise<void> {
+  await mockThredds(page);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`/${query}`);

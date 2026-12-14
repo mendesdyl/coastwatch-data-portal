@@ -4,6 +4,7 @@ import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
 import { icon } from "./icons";
 import { listPanels, type PanelDef } from "./panels";
+import { resolveUi } from "../core/ui";
 import "./cw-datebar";
 import "./cw-legend";
 import "./cw-readout";
@@ -14,6 +15,9 @@ export class CwApp extends CwElement {
   declare open: string | null;
   declare fullMap: boolean;
   private panelEls = new Map<string, HTMLElement & { ctx?: unknown }>();
+  private initialised = false;
+  /** Panel that was open when Full map was entered; restored by Show panels. */
+  private restoreOpen: string | null = null;
 
   constructor() {
     super();
@@ -38,10 +42,21 @@ export class CwApp extends CwElement {
     this.removeEventListener("cw-open-panel", this.onOpenPanel as EventListener);
   }
 
+  // Open app.json ui.defaultPanel once the context arrives. Focus is left where it is.
+  protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    super.willUpdate(changed);
+    if (this.initialised || !this.ctx) return;
+    this.initialised = true;
+    const id = resolveUi(this.ctx.config.app).defaultPanel;
+    // On phones the drawer covers the whole map, so it stays closed until asked for.
+    const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
+    if (id && !phone && listPanels(this.ctx.config.app.modules).some((p) => p.id === id)) this.open = id;
+  }
+
   /** Open a panel by id (or close with null). Focus moves into the drawer. */
-  async openPanel(id: string | null): Promise<void> {
+  async openPanel(id: string | null, toggle = true): Promise<void> {
     const prev = this.open;
-    this.open = this.open === id ? null : id;
+    this.open = toggle && this.open === id ? null : id;
     await this.updateComplete;
     if (this.open) {
       const el = this.panelEls.get(this.open) as (HTMLElement & { focusFirst?: () => void }) | undefined;
@@ -67,7 +82,7 @@ export class CwApp extends CwElement {
     const panel = listPanels(this.ctx.config.app.modules).find((p) => p.key === e.key);
     if (panel) {
       e.preventDefault();
-      void this.openPanel(panel.id);
+      void this.openPanel(panel.id, false); // a shortcut for the open panel just moves focus into it
     }
   };
 
@@ -114,6 +129,7 @@ export class CwApp extends CwElement {
             class="icon-btn"
             aria-label="Full map"
             title="Full map (hide panels)"
+            data-action="full-map"
             @click=${() => this.setFull(true)}
           >
             ${icon("fullscreen")}
@@ -146,24 +162,28 @@ export class CwApp extends CwElement {
       </section>
       ${
         this.fullMap
-          ? html`<button class="btn restore" @click=${() => this.setFull(false)}>
+          ? html`<button class="btn restore" aria-label="Show panels" @click=${() => this.setFull(false)}>
               ${icon("fullscreen")} Show panels
             </button>`
           : nothing
       }
       <cw-status .ctx=${this.ctx}></cw-status>
-      <div class="bottom" ?hidden=${this.fullMap}>
-        <cw-readout .ctx=${this.ctx}></cw-readout>
+      <cw-readout class="bl" .ctx=${this.ctx} ?hidden=${this.fullMap}></cw-readout>
+      <div class="bottombar" ?hidden=${this.fullMap}>
         <cw-datebar .ctx=${this.ctx}></cw-datebar>
         <cw-legend .ctx=${this.ctx}></cw-legend>
       </div>
     `;
   }
 
-  private setFull(on: boolean) {
+  private async setFull(on: boolean) {
+    if (on) this.restoreOpen = this.open;
     this.fullMap = on;
-    if (on) this.open = null;
+    this.open = on ? null : this.restoreOpen;
     document.body.classList.toggle("full-map", on);
+    await this.updateComplete;
+    // Keep keyboard focus on the control that replaced the one just used.
+    this.renderRoot.querySelector<HTMLElement>(on ? ".restore" : '[data-action="full-map"]')?.focus();
   }
 
   static override styles = [
@@ -181,7 +201,8 @@ export class CwApp extends CwElement {
       }
       .rail,
       .drawer,
-      .bottom > *,
+      .bottombar > *,
+      cw-readout,
       .restore,
       cw-status {
         pointer-events: auto;
@@ -219,11 +240,16 @@ export class CwApp extends CwElement {
       }
       .drawer {
         position: absolute;
-        inset-block: 0 var(--cw-bottom-h);
-        inset-inline-start: var(--cw-rail-w);
-        inline-size: min(380px, calc(100vw - var(--cw-rail-w)));
+        /* Floating panel: height fits its content, capped to leave the bottom-left stack
+           (readout + scale lines) free. The body scrolls. */
+        inset-block-start: 8px;
+        inset-inline-start: calc(var(--cw-rail-w) + 8px);
+        inline-size: min(320px, calc(100vw - var(--cw-rail-w) - 16px));
+        max-block-size: calc(100% - 16px - var(--cw-bl-h));
         background: var(--cw-surface);
-        border-inline-end: 1px solid var(--cw-border);
+        border: 1px solid var(--cw-border);
+        border-radius: 12px;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         box-shadow: var(--cw-shadow);
@@ -253,13 +279,16 @@ export class CwApp extends CwElement {
         font-weight: 600;
       }
       .drawer-body {
-        flex: 1;
+        flex: 1 1 auto;
+        min-block-size: 0;
         overflow: auto;
         overscroll-behavior: contain;
       }
-      .bottom {
+      /* Not ".bottom": that class also names the rail's lower button group. */
+      .bottombar {
         position: absolute;
-        inset-inline: var(--cw-rail-w) 0;
+        /* Clear of the bottom-left stack (readout + scale lines). */
+        inset-inline: calc(var(--cw-rail-w) + var(--cw-bl-w) + 8px) 0;
         inset-block-end: 0;
         display: flex;
         align-items: flex-end;
@@ -267,7 +296,10 @@ export class CwApp extends CwElement {
         padding: 8px;
       }
       cw-readout {
-        flex: 0 0 auto;
+        position: absolute;
+        inset-block-end: 8px;
+        inset-inline-start: calc(var(--cw-rail-w) + 8px);
+        inline-size: var(--cw-bl-w);
       }
       cw-datebar {
         flex: 1 1 auto;
@@ -286,11 +318,16 @@ export class CwApp extends CwElement {
       }
       @media (max-width: 640px) {
         .drawer {
-          inset-block-end: 0;
-          inline-size: calc(100vw - var(--cw-rail-w));
+          inset: 0 0 0 var(--cw-rail-w);
+          inline-size: auto;
+          max-block-size: none;
+          border-radius: 0;
+          border-block: 0;
+          border-inline-end: 0;
           z-index: 2;
         }
-        .bottom {
+        .bottombar {
+          inset-inline-start: var(--cw-rail-w);
           flex-wrap: wrap;
         }
         cw-readout {

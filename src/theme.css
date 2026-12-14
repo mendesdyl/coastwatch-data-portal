@@ -1,50 +1,44 @@
 /* Design tokens (dark default) and light-DOM styles for the map and OpenLayers controls. */
 @import "ol/ol.css";
 
+/*
+ * Each colour token is written once as light-dark(light, dark). Which side applies follows
+ * color-scheme: "light dark" tracks the OS (prefers-color-scheme) live, with no JS; main.ts sets
+ * <html data-theme="dark|light"> only when app.json ui.theme forces one.
+ */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --cw-font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --cw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --cw-bg: #0b1117;
-  --cw-surface: rgb(17 24 32 / 0.94);
-  --cw-surface-2: #18222d;
-  --cw-surface-3: #243140;
-  --cw-border: #2c3a49;
-  --cw-border-soft: #1f2a36;
-  --cw-hover: rgb(255 255 255 / 0.07);
-  --cw-fg: #e8eef4;
-  --cw-fg-muted: #a3b1bf; /* 7.4:1 on surface */
-  --cw-accent: #4cc2ff; /* 8.9:1 on surface */
-  --cw-accent-bg: rgb(76 194 255 / 0.16);
-  --cw-on-accent: #04121c;
-  --cw-focus: #ffd34d;
-  --cw-warn: #ffcf66;
+  --cw-bg: light-dark(#f4f6f8, #0b1117);
+  --cw-surface: light-dark(rgb(255 255 255 / 0.96), rgb(17 24 32 / 0.94));
+  --cw-surface-2: light-dark(#f1f4f7, #18222d);
+  --cw-surface-3: light-dark(#e3e8ee, #243140);
+  --cw-border: light-dark(#cbd4dd, #2c3a49);
+  --cw-border-soft: light-dark(#e3e8ee, #1f2a36);
+  --cw-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07));
+  --cw-fg: light-dark(#14202b, #e8eef4);
+  --cw-fg-muted: light-dark(#4b5b6b, #a3b1bf); /* dark 7.4:1 on surface */
+  --cw-accent: light-dark(#005ea2, #4cc2ff); /* dark 8.9:1 on surface */
+  --cw-accent-bg: light-dark(rgb(0 94 162 / 0.1), rgb(76 194 255 / 0.16));
+  --cw-on-accent: light-dark(#ffffff, #04121c);
+  --cw-focus: light-dark(#b35c00, #ffd34d);
+  --cw-warn: light-dark(#7a4d00, #ffcf66);
   --cw-warn-bg: rgb(255 207 102 / 0.14);
-  --cw-error: #ff8a80;
+  --cw-error: light-dark(#b3261e, #ff8a80);
   --cw-error-bg: rgb(255 138 128 / 0.14);
-  --cw-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  --cw-shadow: light-dark(0 4px 16px rgb(0 0 0 / 0.15), 0 4px 16px rgb(0 0 0 / 0.35));
   --cw-rail-w: 52px;
   --cw-bottom-h: 64px;
+  /* Bottom-left stack under the drawer: cursor readout plus two scale lines. */
+  --cw-bl-h: 104px;
+  --cw-bl-w: 200px;
 }
-
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 :root[data-theme="light"] {
   color-scheme: light;
-  --cw-bg: #f4f6f8;
-  --cw-surface: rgb(255 255 255 / 0.96);
-  --cw-surface-2: #f1f4f7;
-  --cw-surface-3: #e3e8ee;
-  --cw-border: #cbd4dd;
-  --cw-border-soft: #e3e8ee;
-  --cw-hover: rgb(0 0 0 / 0.05);
-  --cw-fg: #14202b;
-  --cw-fg-muted: #4b5b6b;
-  --cw-accent: #005ea2;
-  --cw-accent-bg: rgb(0 94 162 / 0.1);
-  --cw-on-accent: #ffffff;
-  --cw-focus: #b35c00;
-  --cw-warn: #7a4d00;
-  --cw-error: #b3261e;
-  --cw-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
 }
 
 html,
@@ -129,30 +123,49 @@ body.full-map #map {
 .ol-attribution:not(.ol-collapsed) {
   background: rgb(255 255 255 / 0.9);
 }
-.ol-scale-line {
+/* Scale lines sit bottom-left, stacked above the cursor readout (cw-app) and under the drawer.
+   OL names the inner bar "<className>-inner", so these classes avoid "ol-scale-line" (which
+   would also match the inner element). */
+.cw-scale-metric,
+.cw-scale-imperial {
+  position: absolute;
+  left: 8px;
   background: var(--cw-surface);
+  border: 1px solid var(--cw-border);
   border-radius: 6px;
-  left: auto;
-  right: 8px;
   padding: 2px 4px;
-}
-.cw-scale-metric {
-  bottom: auto;
-  top: 140px;
+  pointer-events: none;
 }
 .cw-scale-imperial {
-  bottom: auto;
-  top: 166px;
+  bottom: 44px;
 }
-.ol-scale-line-inner {
-  border-color: var(--cw-fg);
+.cw-scale-metric {
+  bottom: 72px;
+}
+.cw-scale-metric-inner,
+.cw-scale-imperial-inner {
+  border: 1px solid var(--cw-fg);
+  border-top: none;
   color: var(--cw-fg);
   font-size: 10px;
+  text-align: center;
+  margin: 1px;
+  will-change: contents, width;
+  transition: all 0.25s;
 }
 
 @media (max-width: 640px) {
   :root {
     --cw-rail-w: 48px;
+  }
+  /* No readout on phones and the bottom bar wraps: park the scale lines top-left. */
+  .cw-scale-metric {
+    top: 8px;
+    bottom: auto;
+  }
+  .cw-scale-imperial {
+    top: 36px;
+    bottom: auto;
   }
 }
 

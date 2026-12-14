@@ -3,7 +3,7 @@
 // replace the current entry. Writes are debounced so dragging a slider doesn't flood history.
 import type { Store } from "../core/store";
 import type { AppState, Config } from "../core/types";
-import { todayUtc } from "../core/dates";
+import { latestDate, nowTimeUtc, todayUtc } from "../core/dates";
 import { legacyIndex } from "../core/config";
 import { decodeState, encodeState, hasState, reconcileUids, type CodecContext } from "../url/codec";
 
@@ -13,7 +13,13 @@ export interface UrlSyncOptions {
 }
 
 export function codecContext(config: Config, now = new Date()): CodecContext {
-  return { config, legacy: legacyIndex(config), today: todayUtc(now) };
+  return {
+    config,
+    legacy: legacyIndex(config),
+    today: latestDate(now),
+    // The time cap only applies when the latest date is the UTC date (not the user's earlier local day).
+    nowTime: latestDate(now) === todayUtc(now) ? nowTimeUtc(now) : undefined,
+  };
 }
 
 /** Initial state: the URL's, over the defaults; or the defaults (with a featured layer) when it has none. */

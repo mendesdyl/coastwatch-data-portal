@@ -1,0 +1,126 @@
+// Pure helpers for THREDDS ncWMS requests (no OpenLayers): GetMap parameters, the dated URL and the
+// GetLegendGraphic URL. Verified against coastwatch.noaa.gov: GetMap accepts CRS=EPSG:3857 and
+// STYLES=<syntax>/<palette>, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE; GetLegendGraphic accepts
+// PALETTE, STYLES, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE on top of the config's legend URL.
+import type {
+  AppState,
+  IsoDate,
+  IsoTime,
+  LayerConfig,
+  LayerInstance,
+  ScaleType,
+  ThreddsWmsSource,
+} from "../../core/types";
+import { buildDatedPart, type DatedPart } from "../../time/engine";
+
+export interface ThreddsStyle {
+  palette: string;
+  range: [number, number];
+  scale: ScaleType;
+}
+
+/** Effective palette / range / scale: instance overrides, else the layer's config defaults. */
+export function effectiveStyle(cfg: LayerConfig, inst: LayerInstance): ThreddsStyle {
+  const s = cfg.style;
+  return {
+    palette: inst.palette ?? s?.palette ?? "Rainbow",
+    range: inst.range ?? [s?.min ?? 0, s?.max ?? 1],
+    scale: inst.scale ?? s?.scale ?? "linear",
+  };
+}
+
+export function isThredds(cfg: LayerConfig): cfg is LayerConfig & { source: ThreddsWmsSource } {
+  return cfg.source.type === "thredds-wms";
+}
+
+/** Dated file path and TIME parameter for the instance (pinned date wins over the app date). */
+export function datedPart(
+  src: ThreddsWmsSource,
+  instDate: IsoDate | undefined,
+  state: Pick<AppState, "date" | "time">,
+): DatedPart | null {
+  return buildDatedPart(src.time, instDate ?? state.date, state.time as IsoTime | null);
+}
+
+/** `STYLES` value: boxfill/raster/barb/vector + palette. */
+export function stylesParam(src: ThreddsWmsSource, palette: string): string {
+  return `${src.styleSyntax}/${palette}`;
+}
+
+const fmt = (n: number): string => String(Number(n.toPrecision(8)));
+
+/** Everything TileWMS needs except the URL, in WMS 1.3.0. */
+export function getMapParams(
+  cfg: LayerConfig & { source: ThreddsWmsSource },
+  inst: LayerInstance,
+  dated: DatedPart | null,
+): Record<string, string> {
+  const src = cfg.source;
+  const st = effectiveStyle(cfg, inst);
+  const params: Record<string, string> = {
+    ...src.params,
+    LAYERS: src.layer,
+    VERSION: "1.3.0",
+    STYLES: stylesParam(src, st.palette),
+    COLORSCALERANGE: `${fmt(st.range[0])},${fmt(st.range[1])}`,
+    ...(dated?.params ?? {}),
+  };
+  // Log scale comes from the instance/config scale, not from the passthrough params.
+  delete params["LOGSCALE"];
+  if (st.scale === "log") params["LOGSCALE"] = "true";
+  return params;
+}
+
+/** Full WMS endpoint for the date: base + dated file path. Null when the layer has no file per date. */
+export function getMapUrl(
+  src: ThreddsWmsSource,
+  instDate: IsoDate | undefined,
+  state: Pick<AppState, "date" | "time">,
+): string | null {
+  const d = datedPart(src, instDate, state);
+  return d ? src.base + d.path : null;
+}
+
+/** File name of the product for the date (the legend caption, like the original's "file" label). */
+export function fileName(
+  src: ThreddsWmsSource,
+  instDate: IsoDate | undefined,
+  state: Pick<AppState, "date" | "time">,
+): string | null {
+  const d = datedPart(src, instDate, state);
+  return d ? (d.path.split("/").pop() ?? null) : null;
+}
+
+/**
+ * GetLegendGraphic URL reflecting palette, range and scale. Uses the config's legend URL when there
+ * is one (a small static colour-bar file), else the dated data file itself.
+ */
+export function legendUrlFor(
+  cfg: LayerConfig,
+  inst: LayerInstance,
+  state: Pick<AppState, "date" | "time">,
+): string | null {
+  if (!isThredds(cfg)) return cfg.legend?.url ?? null;
+  const src = cfg.source;
+  const st = effectiveStyle(cfg, inst);
+  let url: URL;
+  if (cfg.legend?.url) {
+    url = new URL(cfg.legend.url);
+  } else {
+    const dated = getMapUrl(src, inst.date, state);
+    if (!dated) return null;
+    url = new URL(dated);
+    url.searchParams.set("REQUEST", "GetLegendGraphic");
+    url.searchParams.set("LAYER", src.layer);
+    url.searchParams.set("TRANSPARENT", "true");
+    url.searchParams.set("LEGEND_OPTIONS", "fontColor:0x000000");
+  }
+  const q = url.searchParams;
+  q.set("COLORSCALERANGE", `${fmt(st.range[0])},${fmt(st.range[1])}`);
+  q.set("PALETTE", st.palette);
+  q.set("STYLES", `${src.styleSyntax === "raster" ? "raster" : "boxfill"}/${st.palette}`);
+  if (src.params["NUMCOLORBANDS"]) q.set("NUMCOLORBANDS", src.params["NUMCOLORBANDS"]);
+  if (st.scale === "log") q.set("LOGSCALE", "true");
+  else q.delete("LOGSCALE");
+  return url.toString();
+}
