@@ -358,6 +358,11 @@
         "statusNote": {
           "type": "string"
         },
+        "latencyDays": {
+          "description": "Observed publication lag of the newest file, in days (documentation and the live smoke check only; the app ignores it).",
+          "type": "number",
+          "minimum": 0
+        },
         "exclusiveGroup": {
           "type": "string"
         },

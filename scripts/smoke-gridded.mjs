@@ -5,6 +5,7 @@
 // the whole Web Mercator world in EPSG:3857 and record the latest date that loads, the HTTP status, and
 // whether the image has any non-transparent pixel (scripts/lib/png-alpha.mjs decodes the PNG alpha).
 // At most 6 requests in flight, 30 s timeout, one retry on network errors / 5xx.
+// Layers with `latencyDays` in config start walking back that many days before today (LATENCY_DAYS=n overrides, for probing).
 // Writes reports/gridded-smoke.md.  LIMIT=n limits layers; ONLY=id,id selects some.
 if (process.env.LIVE !== "1") {
   console.error("Live check: hits NOAA servers. Re-run with LIVE=1 (pnpm smoke:gridded sets it).");
@@ -15,6 +16,7 @@ const { readFile, writeFile, mkdir } = await import("node:fs/promises");
 const path = await import("node:path");
 const { createServer } = await import("vite");
 const { pngStats } = await import("./lib/png-alpha.mjs");
+const { smokeLag } = await import("./lib/smoke-lag.mjs");
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const vite = await createServer({
@@ -80,7 +82,10 @@ async function get(url) {
 }
 
 /** Candidate dates, newest first, spaced by the product's native step. */
-function candidates(layer, today) {
+function candidates(layer, rawToday) {
+  // Layers with a known publication lag start their walk that many days back (config `latencyDays`).
+  const lag = smokeLag(layer, process.env.LATENCY_DAYS);
+  const today = lag > 0 ? addDays(rawToday, -lag) : rawToday;
   const step = layer.source.time.step;
   const n =
     step === "P1M"
