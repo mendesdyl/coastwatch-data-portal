@@ -20,9 +20,40 @@ export async function mockThredds(page: Page): Promise<string[]> {
   return urls;
 }
 
+const imageryMocked = new WeakMap<Page, string[]>();
+
+/**
+ * Answer OCView (star) and GOES (oceanwatch) tile requests with a fixture PNG for tiles whose
+ * column is even and 404 for the rest, like the real sparse grid. Returns the requested URLs (live
+ * array). The star host is CORS-enabled in app.json, so its responses carry the CORS header.
+ */
+export async function mockImagery(page: Page): Promise<string[]> {
+  const known = imageryMocked.get(page);
+  if (known) return known;
+  const urls: string[] = [];
+  imageryMocked.set(page, urls);
+  const handler = (route: import("@playwright/test").Route) => {
+    const url = route.request().url();
+    urls.push(url);
+    const m = /\/(?:(\d+)_(\d+)|(\d+)\/(\d+))\.png$/.exec(url);
+    const col = Number(m?.[2] ?? m?.[3] ?? 0);
+    if (col % 2 === 1) return route.fulfill({ status: 404, body: "" });
+    return route.fulfill({
+      status: 200,
+      contentType: "image/png",
+      headers: { "access-control-allow-origin": "*" },
+      body: tile,
+    });
+  };
+  await page.route("**/www.star.nesdis.noaa.gov/socd/mecb/color/ocview/**", handler);
+  await page.route("**/oceanwatch.aoml.noaa.gov/GOES*_TRUECOLOR/**", handler);
+  return urls;
+}
+
 /** Open the app and wait until the shell is mounted and the map has rendered once. */
 export async function openApp(page: Page, query = ""): Promise<void> {
   await mockThredds(page);
+  await mockImagery(page);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`/${query}`);
