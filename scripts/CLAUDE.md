@@ -1,12 +1,13 @@
 # scripts: Node tooling (plain ESM JS, run with `node`)
 
-| Script                  | What                                                                                                                                    | When                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `extract-catalog.mjs`   | Downloads the live portal JS into `research/source/` (git-ignored) and writes `research/catalog/*`                                      | When the live portal changes. Don't reformat it (it is in `.prettierignore`). |
-| `gen-config.mjs`        | `research/catalog/*.raw.json` + `config-overrides.json` → `public/config/layers/{gridded,swaths}.json`                                  | After extraction or an override edit (`pnpm gen:config`)                      |
-| `gen-time-fixtures.mjs` | Runs the ORIGINAL `createFilename()` (via `lib/portal-time.mjs`) for every product on edge dates → `src/time/fixtures/portal-urls.json` | After re-extracting the portal                                                |
-| `check-time-live.mjs`   | One product per time code against live THREDDS; compares with the original → `reports/time-live.md`                                     | After engine changes (`pnpm check:time-live`)                                 |
-| `validate-config.mjs`   | JSON Schema + cross-file checks for `public/config`                                                                                     | `pnpm build` and CI run it                                                    |
+| Script                  | What                                                                                                                                    | When                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `extract-catalog.mjs`   | Downloads the live portal JS into `research/source/` (git-ignored) and writes `research/catalog/*`                                      | When the live portal changes. Don't reformat it (it is in `.prettierignore`).     |
+| `gen-config.mjs`        | `research/catalog/*.raw.json` + `config-overrides.json` → `public/config/layers/{gridded,swaths}.json`                                  | After extraction or an override edit (`pnpm gen:config`)                          |
+| `gen-time-fixtures.mjs` | Runs the ORIGINAL `createFilename()` (via `lib/portal-time.mjs`) for every product on edge dates → `src/time/fixtures/portal-urls.json` | After re-extracting the portal                                                    |
+| `check-time-live.mjs`   | One product per time code against live THREDDS; compares with the original → `reports/time-live.md`                                     | After engine changes (`pnpm check:time-live`)                                     |
+| `snapshot/index.mjs`    | Writes `public/snapshots/` (latest dates, `f` sectors, NDBC, NHC, fire, EPA, SDD); one failing source keeps its previous file           | `pnpm snapshot [--only=a,b --budget=s]`; the Snapshots workflow runs it every 3 h |
+| `validate-config.mjs`   | JSON Schema + cross-file checks for `public/config`                                                                                     | `pnpm build` and CI run it                                                        |
 
 Rules:
 
