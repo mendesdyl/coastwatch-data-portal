@@ -7,7 +7,7 @@ import type { LayerConfig, LayerInstance } from "../../core/types";
 import { METHOD_LABELS, type DataMethod } from "../../services/dataAccess";
 import { icon } from "../icons";
 import "./cw-extent-setting";
-import { addToCart, linksFor, requestFor, triggerDownload } from "./dataAccessState";
+import { addToCart, downloadSettings, linksFor, requestFor, triggerDownload } from "./dataAccessState";
 
 const HELP: Record<DataMethod, string> = {
   fileserver: "The whole NetCDF file for the date, whatever the extent.",
@@ -36,8 +36,12 @@ export class CwDataMenu extends CwElement {
     this.hiddenWhileDrawing = false;
   }
 
+  private offSettings: (() => void) | null = null;
+
   override connectedCallback(): void {
     super.connectedCallback();
+    // The URLs follow the extent setting, which the embedded setting component edits.
+    this.offSettings = downloadSettings.subscribe(() => this.requestUpdate());
     document.addEventListener("keydown", this.onKey, true);
     document.addEventListener("pointerdown", this.onPointer, true);
     this.addEventListener("cw-draw-start", () => (this.hiddenWhileDrawing = true));
@@ -49,6 +53,7 @@ export class CwDataMenu extends CwElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.offSettings?.();
     document.removeEventListener("keydown", this.onKey, true);
     document.removeEventListener("pointerdown", this.onPointer, true);
   }
@@ -156,7 +161,7 @@ export class CwDataMenu extends CwElement {
                       <button
                         class="btn"
                         data-act="copy"
-                        aria-label=${`Copy ${METHOD_LABELS[l.method]} URL`}
+                        aria-label=${`Copy URL for ${METHOD_LABELS[l.method]}`}
                         @click=${() => this.copy(l.url)}
                       >
                         ${icon("copy")} Copy URL
@@ -164,7 +169,7 @@ export class CwDataMenu extends CwElement {
                       <button
                         class="btn"
                         data-act="cart"
-                        aria-label=${`Add ${METHOD_LABELS[l.method]} to cart`}
+                        aria-label=${`Add to cart: ${METHOD_LABELS[l.method]}`}
                         @click=${() => (this.notice = addToCart(cfg, req, l))}
                       >
                         ${icon("cart")} Add to cart

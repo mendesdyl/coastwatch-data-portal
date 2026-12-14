@@ -59,7 +59,7 @@ export function extentTools(api: MapApi): ExtentTools {
     },
     draw(onDone, onCancel) {
       tools.cancelDraw();
-      const draw = new Draw({ source: undefined, type: "Circle", geometryFunction: createBox() });
+      const draw = new Draw({ type: "Circle", geometryFunction: createBox(), freehand: true });
       const onKey = (ev: KeyboardEvent) => {
         if (ev.key === "Escape") {
           tools.cancelDraw();
