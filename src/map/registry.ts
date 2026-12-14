@@ -8,6 +8,8 @@ export interface LayerContext {
   app: AppConfig;
   /** Report load progress and errors to the status bar. */
   status: (msg: StatusMessage) => void;
+  /** Remove the layer's busy/info messages once it has finished loading. */
+  clearStatus?: (uid: string) => void;
   /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
   snapshots: SnapshotClient;
 }

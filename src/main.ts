@@ -21,7 +21,12 @@ async function start(): Promise<void> {
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");
   const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
-  const map = createMap(mapEl, config, store, { app: config.app, status: (m) => status.push(m), snapshots });
+  const map = createMap(mapEl, config, store, {
+    app: config.app,
+    status: (m) => status.push(m),
+    clearStatus: (uid) => status.clearFor(uid),
+    snapshots,
+  });
   const ctx: AppContext = { config, store, map, status, snapshots };
   const app = document.querySelector<CwApp>("cw-app");
   if (app) app.ctx = ctx;
