@@ -19,6 +19,8 @@ export interface StatusMessage {
   text: string;
   /** Layer uid this message belongs to, so the UI can group or clear it. */
   uid?: string;
+  /** Optional button. A message with an action stays until it is dismissed or the action is run. */
+  action?: { label: string; run: () => void };
 }
 
 export interface LayerHandle {
