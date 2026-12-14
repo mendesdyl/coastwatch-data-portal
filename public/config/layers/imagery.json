@@ -1,0 +1,431 @@
+{
+  "$schema": "../../../schemas/layers.schema.json",
+  "$comment": "Hand-curated (10 entries): the true/false colour radio group of RESEARCH 2.2. The special-imagery group (DNB, NNVL) is generated into gridded.json. See public/config/CLAUDE.md.",
+  "layers": [
+    {
+      "id": "tc-snpp",
+      "legacyId": "TCsnppviirs",
+      "title": "S-NPP VIIRS True Color",
+      "shortTitle": "S-NPP True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "ended",
+      "statusNote": "No data after 2026-11-20",
+      "exclusiveGroup": "imagery",
+      "description": "Daily true colour from VIIRS on Suomi NPP (OCView). Tiles fill in through the day; empty tiles are blank.",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRS/truecolor/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRS/truecolor/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "tc-n20",
+      "legacyId": "TCn20viirs",
+      "title": "NOAA-20 VIIRS True Color",
+      "shortTitle": "NOAA-20 True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "Daily true colour from VIIRS on NOAA-20 (OCView). Tiles fill in through the day; empty tiles are blank.",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRSJ1/truecolor/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRSJ1/truecolor/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "tc-n21",
+      "legacyId": "TCsn21viirs",
+      "title": "NOAA-21 VIIRS True Color",
+      "shortTitle": "NOAA-21 True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "Daily true colour from VIIRS on NOAA-21 (OCView). Tiles fill in through the day; empty tiles are blank.",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRSJ2/truecolor/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRSJ2/truecolor/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "tc-s3a-olci",
+      "legacyId": "TCs3aolci",
+      "title": "Sentinel-3A OLCI True Color",
+      "shortTitle": "S3A OLCI True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "Daily true colour from OLCI on Sentinel-3A (OCView).",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/OLCI/truecolor/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/OLCI/truecolor/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "tc-s3b-olci",
+      "legacyId": "TCs3bolci",
+      "title": "Sentinel-3B OLCI True Color",
+      "shortTitle": "S3B OLCI True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "Daily true colour from OLCI on Sentinel-3B (OCView).",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/OLCIB/truecolor/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/OLCIB/truecolor/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "tc-gcom-sgli",
+      "legacyId": "TCgc1sgli",
+      "title": "GCOM-C SGLI True Color",
+      "shortTitle": "GCOM-C True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "Daily true colour from SGLI on GCOM-C (OCView).",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/SGLI_GC1/truecolor/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/SGLI_GC1/truecolor/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "fc-snpp-veggie",
+      "legacyId": "TCfnppviirs",
+      "title": "S-NPP VIIRS False Color (vegetation)",
+      "shortTitle": "S-NPP False Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "ended",
+      "statusNote": "No data after 2026-11-20",
+      "exclusiveGroup": "imagery",
+      "description": "Daily false colour from VIIRS on Suomi NPP, vegetation-enhancing band combination (OCView).",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRS/falsecolor_veggie/{YYYY}/{YYYYMMDD}/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 512,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        },
+        "latest": {
+          "listing": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/VIIRS/falsecolor_veggie/{YYYY}/"
+        }
+      }
+    },
+    {
+      "id": "landmask",
+      "legacyId": "TClandmask",
+      "title": "Land mask",
+      "shortTitle": "Land mask",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "Static land/water mask (not date dependent).",
+      "attribution": "NOAA STAR OCView",
+      "info": {
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/"
+      },
+      "source": {
+        "type": "xyz-time",
+        "url": "https://www.star.nesdis.noaa.gov/socd/mecb/color/ocview/landmask/LonLat/v4/{z}/{y}_{x}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 1350,
+        "minZoom": 0,
+        "maxZoom": 7,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 8,
+          "zoomOffset": 0
+        }
+      }
+    },
+    {
+      "id": "tc-goes19",
+      "legacyId": "TCg16abi",
+      "title": "GOES-19 ABI True Color (10 min)",
+      "shortTitle": "GOES-19 True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "GOES-19 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 20 to 50 minutes after the nominal time.",
+      "attribution": "NOAA AOML OceanWatch, GOES-R ABI",
+      "source": {
+        "type": "xyz-time",
+        "url": "https://oceanwatch.aoml.noaa.gov/GOES19_TRUECOLOR/{YYYY}{DOY}{HH}{mm}/{z}/{x}/{-y}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 256,
+        "minZoom": 0,
+        "maxZoom": 6,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 7,
+          "zoomOffset": 1
+        },
+        "time": {
+          "code": "t",
+          "step": "PT10M",
+          "lagMinutes": 40
+        }
+      }
+    },
+    {
+      "id": "tc-goes18",
+      "legacyId": "TCg17abi",
+      "title": "GOES-18 ABI True Color (10 min)",
+      "shortTitle": "GOES-18 True Color",
+      "group": "imagery",
+      "kind": "imagery",
+      "status": "active",
+      "exclusiveGroup": "imagery",
+      "description": "GOES-18 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 20 to 50 minutes after the nominal time.",
+      "attribution": "NOAA AOML OceanWatch, GOES-R ABI",
+      "source": {
+        "type": "xyz-time",
+        "url": "https://oceanwatch.aoml.noaa.gov/GOES18_TRUECOLOR/{YYYY}{DOY}{HH}{mm}/{z}/{x}/{-y}.png",
+        "projection": "EPSG:4326",
+        "tileSize": 256,
+        "minZoom": 0,
+        "maxZoom": 6,
+        "grid": {
+          "origin": [
+            -180,
+            90
+          ],
+          "extent": [
+            -180,
+            -90,
+            180,
+            90
+          ],
+          "levels": 7,
+          "zoomOffset": 1
+        },
+        "time": {
+          "code": "t",
+          "step": "PT10M",
+          "lagMinutes": 40
+        }
+      }
+    }
+  ]
+}

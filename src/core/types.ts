@@ -79,6 +79,8 @@ export interface TimeTemplate {
   step: string;
   /** Latest-date lag in days the UI should assume before snapshots load. */
   lagDays?: number;
+  /** Latest-slot lag in minutes for sub-daily layers (GOES tiles appear 20 to 50 minutes late). */
+  lagMinutes?: number;
 }
 
 interface LayerBase {
@@ -130,6 +132,11 @@ export interface XyzTimeSource {
   /** Tile grid origin and resolutions for non-standard grids (OCView 4326, 512 px). */
   grid?: { origin: LonLat; extent: Extent4326; levels: number; zoomOffset: number };
   time?: TimeTemplate;
+  /**
+   * CORS-readable directory listing that names the available dates as `YYYYMMDD/` entries; the
+   * template may use {YYYY}. Lets the app find the latest date with data (services/latestDate.ts).
+   */
+  latest?: { listing: string };
 }
 
 export interface KmlSource {

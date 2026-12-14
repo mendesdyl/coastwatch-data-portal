@@ -2,13 +2,16 @@
   "$comment": "Hand curation applied by scripts/gen-config.mjs on top of the extracted catalog. Keys are portal (legacy) ids; values are deep-merged into the generated layer. Use null to delete a field.",
   "layers": {
     "xVIIRSdnbz": {
+      "exclusiveGroup": "special-imagery",
       "status": "unavailable",
       "statusNote": "NGDC VIIRS DNB ImageServer returns 404 (Service not found) as of 2026-12-14."
     },
     "xXVIIRSdnbz": {
+      "exclusiveGroup": "special-imagery",
       "status": "unavailable",
       "statusNote": "NGDC VIIRS DNB ImageServer returns 404 (Service not found) as of 2026-12-14."
     },
+    "xsnppVIIRSz": { "exclusiveGroup": "special-imagery" },
     "xnoaaEEZz": {
       "kind": "reference",
       "group": "reference",

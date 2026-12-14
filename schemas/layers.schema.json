@@ -78,6 +78,10 @@
         "lagDays": {
           "type": "number",
           "minimum": 0
+        },
+        "lagMinutes": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },
@@ -230,6 +234,16 @@
               },
               "time": {
                 "$ref": "#/$defs/time"
+              },
+              "latest": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["listing"],
+                "properties": {
+                  "listing": {
+                    "$ref": "#/$defs/url"
+                  }
+                }
               }
             },
             "type": "object"
