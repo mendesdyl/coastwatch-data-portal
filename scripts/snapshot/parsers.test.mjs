@@ -7,7 +7,9 @@ import {
   parseCsv,
   parseEpaEstuaries,
   kmlToFeatures,
+  ndbcSummary,
   parseDateListing,
+  parseNdbcKml,
   parseNhcStorms,
   parseSddPonds,
   parseSectorFiles,
@@ -186,5 +188,66 @@ describe("kmlToFeatures", () => {
     expect(f[0].properties).toEqual({ name: "Cone", storm: "al092026", kind: "cone" });
     expect(f[1].geometry.type).toBe("GeometryCollection");
     expect(f[1].geometry.geometries.map((g) => g.type)).toEqual(["Point", "LineString"]);
+  });
+});
+
+describe("parseNdbcKml", () => {
+  const fc = parseNdbcKml(fixture("ndbc.sample.kml"));
+
+  it("writes one Point per placemark that has a position and drops the rest", () => {
+    expect(fc.type).toBe("FeatureCollection");
+    expect(fc.features.map((f) => f.properties.id)).toEqual(["46108", "46265", "SHIP"]);
+  });
+  it("keeps the owner folders in an index table (minus ' Stations')", () => {
+    expect(fc.owners).toEqual(["Alaska Ocean Observing System", "Ships"]);
+    expect(fc.features.map((f) => f.properties.owner)).toEqual([0, 0, 1]);
+  });
+  it("reads the name from the Snippet and rounds coordinates to 4 decimals", () => {
+    expect(fc.features[0]).toEqual({
+      type: "Feature",
+      properties: {
+        id: "46108",
+        name: "Lower Cook Inlet (204)",
+        owner: 0,
+        obs: "12/14/2026 2200 UTC; Significant Wave Height: 12.5 ft; Water Temperature: 43.7 °F",
+      },
+      geometry: { type: "Point", coordinates: [-151.8281, 59.598] },
+    });
+  });
+  it("omits type for stations and sets it for ships and TAO", () => {
+    expect(fc.features[0].properties).not.toHaveProperty("type");
+    expect(fc.features[2].properties.type).toBe("ship");
+  });
+  it("keeps 'No recent data' as the observation text", () => {
+    expect(fc.features[1].properties.obs).toBe("No recent data");
+    expect(fc.features[1].properties.name).toBe("Nome, AK (241)");
+  });
+  it("keeps links separately and drops the 'Location:' line that repeats the geometry", () => {
+    expect(fc.features[2].properties.links).toEqual([
+      { text: "See more", href: "https://www.ndbc.noaa.gov/station_page.php?station=SHIP" },
+    ]);
+    expect(fc.features[2].properties.obs).toBe("11S 35.4W; See more; Atmospheric Pressure: 29.89 in");
+    expect(JSON.stringify(fc)).not.toMatch(/Location:/);
+  });
+  it("is compact: no pretty-printing, no styles or balloon text", () => {
+    const json = JSON.stringify(fc);
+    expect(json).not.toMatch(/IconStyle|LookAt|BalloonStyle|<br|<b>/);
+    expect(json).not.toMatch(/\n\s{2}/);
+  });
+  it("returns no features for an HTML error page", () => {
+    expect(parseNdbcKml("<!DOCTYPE html><html><body>503</body></html>").features).toEqual([]);
+  });
+});
+
+describe("ndbcSummary", () => {
+  it("drops styling tags, decodes entities and keeps only http(s) links", () => {
+    const out = ndbcSummary(
+      `<b>Owner</b><br/><a href="javascript:alert(1)">bad</a> <a href="https://example.org/x?a=1&amp;b=2">Plot</a><br/>Temp &#176;F`,
+    );
+    expect(out.text).toBe("bad Plot; Temp °F");
+    expect(out.links).toEqual([{ text: "Plot", href: "https://example.org/x?a=1&b=2" }]);
+  });
+  it("is empty for an empty description", () => {
+    expect(ndbcSummary("")).toEqual({ text: "", links: [] });
   });
 });

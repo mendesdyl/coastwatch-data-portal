@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T23:07:03.048Z",
+ "generated": "2026-12-14T23:13:21.598Z",
  "files": {
   "epa-estuaries.json": {
    "generated": "2026-12-14T23:02:15.433Z",
@@ -16,10 +16,10 @@
    "ok": true,
    "note": "130/164 layers refreshed"
   },
-  "ndbc-buoys.kml": {
-   "generated": "2026-12-01T00:00:00.000Z",
+  "ndbc-buoys.geojson": {
+   "generated": "2026-12-14T23:13:21.598Z",
    "ok": true,
-   "note": "seed: first 100 of 1621 placemarks only; the first scheduled run replaces it"
+   "note": "1630 stations, 110 owners"
   },
   "nhc-storms.geojson": {
    "generated": "2026-12-14T23:07:00.258Z",

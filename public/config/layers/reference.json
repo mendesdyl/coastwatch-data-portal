@@ -200,12 +200,17 @@
       "status": "active",
       "source": {
         "type": "snapshot-vector",
-        "file": "ndbc-buoys.kml",
-        "format": "kml",
-        "origin": "https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php?sort=owner"
+        "file": "ndbc-buoys.geojson",
+        "format": "geojson",
+        "origin": "https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php?sort=owner",
+        "symbol": {
+          "fill": "#0b5394",
+          "stroke": "#ffffff",
+          "radius": 4
+        }
       },
       "attribution": "NOAA National Data Buoy Center",
-      "statusNote": "Needs a snapshot: ndbc.noaa.gov sends no CORS headers. The snapshot action must write public/snapshots/ndbc-buoys.kml (the NetworkLink target of marineobs_by_owner.kml, not the wrapper)."
+      "statusNote": "Needs a snapshot: ndbc.noaa.gov sends no CORS headers. The snapshot action condenses the NDBC KML (marineobs_as_kml.php?sort=owner) into public/snapshots/ndbc-buoys.geojson: one Point per station, owner as an index into the top-level owners array."
     },
     {
       "id": "ref-goes-fire",

@@ -102,10 +102,20 @@ test.describe("snapshot-backed layers", () => {
   });
 
   test("render when the snapshot exists", async ({ page }) => {
-    await page.route("**/snapshots/ndbc-buoys.kml", (route) =>
+    await page.route("**/snapshots/ndbc-buoys.geojson", (route) =>
       route.fulfill({
-        body: `<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Point><coordinates>-70,32</coordinates></Point></Placemark></kml>`,
-        contentType: "application/vnd.google-earth.kml+xml",
+        body: JSON.stringify({
+          type: "FeatureCollection",
+          owners: ["Test owner"],
+          features: [
+            {
+              type: "Feature",
+              properties: { id: "46108", owner: 0 },
+              geometry: { type: "Point", coordinates: [-70, 32] },
+            },
+          ],
+        }),
+        contentType: "application/geo+json",
       }),
     );
     await openApp(page, "?v=-68,32,4&d=2026-12-10&l=ref-ndbc");
