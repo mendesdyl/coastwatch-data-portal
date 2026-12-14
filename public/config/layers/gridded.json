@@ -893,7 +893,8 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEODYRANL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEODYRANL3SWW00/"
-      }
+      },
+      "latencyDays": 75
     },
     {
       "id": "acsporan-dyl3-sfr",
@@ -943,7 +944,8 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEODYRANL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEODYRANL3SWW00/"
-      }
+      },
+      "latencyDays": 75
     },
     {
       "id": "acsporan-anl3-s",
@@ -993,7 +995,8 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOAMRANL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMRANL3SWW00/"
-      }
+      },
+      "latencyDays": 64
     },
     {
       "id": "acsporan-pnl3-s",
@@ -1043,7 +1046,8 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOPMRANL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMRANL3SWW00/"
-      }
+      },
+      "latencyDays": 64
     },
     {
       "id": "acsporan-adl3-s",
@@ -1093,7 +1097,8 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOAMRANL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMRANL3SWW00/"
-      }
+      },
+      "latencyDays": 64
     },
     {
       "id": "acsporan-pdl3-s",
@@ -1143,7 +1148,8 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=l3s_sst_reference&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOPMRANL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMRANL3SWW00/"
-      }
+      },
+      "latencyDays": 64
     },
     {
       "id": "acsponppviirscw",
@@ -1296,7 +1302,8 @@
         "ncssVars": "var=sea_surface_temperature,dt_analysis,l2p_flags,or_number_of_pixels,quality_level,satellite_zenith_angle,sses_bias,sses_standard_deviation,sst_dtime,wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridNPPVIIRSNRTL3UWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridNPPVIIRSNRTL3UWW00/"
-      }
+      },
+      "latencyDays": 42
     },
     {
       "id": "acspon20-viirsl3-u",
@@ -2457,7 +2464,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/SCIENCE/chlora/Daily2/WW00?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/chlora/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "chl-viirs-w",
@@ -2819,7 +2827,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/npp/chloranom/DailyGlobal/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranomVIIRSnppDailyGlobalWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranomVIIRSnppDailyGlobalWW00/"
-      }
+      },
+      "latencyDays": 37
     },
     {
       "id": "chlnppanomrat-viirs",
@@ -2870,7 +2879,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/npp/chloranomp/DailyGlobal/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranompVIIRSnppDailyGlobalWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranompVIIRSnppDailyGlobalWW00/"
-      }
+      },
+      "latencyDays": 37
     },
     {
       "id": "chlnppanomsci-viirs",
@@ -2921,7 +2931,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/npp/chloranom/DailyGlobalSCI/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranomVIIRSnppDailyGlobalSCIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranomVIIRSnppDailyGlobalSCIWW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "chlnppanomratsci-viirs",
@@ -2972,7 +2983,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/npp/chloranomp/DailyGlobal/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranompVIIRSnppDailyGlobalSCIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranompVIIRSnppDailyGlobalSCIWW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "k490n20-viirs",
@@ -3081,7 +3093,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/kd490VIIRSnppGlobalDailyWW00/",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kd490VIIRSnppGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490VIIRSnppGlobalDailyWW00/"
-      }
+      },
+      "latencyDays": 31
     },
     {
       "id": "k490-viirs-d",
@@ -3135,7 +3148,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/kd490/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kd490/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "k490-viirs-w",
@@ -3349,7 +3363,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/kdparVIIRSnppGlobalDailyWW00/",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kdparVIIRSnppGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparVIIRSnppGlobalDailyWW00/"
-      }
+      },
+      "latencyDays": 31
     },
     {
       "id": "k-parviirs-d",
@@ -3403,7 +3418,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/kdpar/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kdpar/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "k-parviirs-w",
@@ -3565,7 +3581,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw410/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw410/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw410NPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "nlw410-viirs-w",
@@ -3724,7 +3741,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw443/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw443/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw443NPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "nlw443-viirs-w",
@@ -3877,7 +3895,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw486/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw486/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw486NPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "nlw486-viirs-w",
@@ -4030,7 +4049,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw551/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw551/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw551NPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "nlw551-viirs-w",
@@ -4181,7 +4201,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw671/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw671/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw671NPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "nlw671-viirs-w",
@@ -4334,7 +4355,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw638ag/Daily2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw638ag/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/"
-      }
+      },
+      "latencyDays": 38
     },
     {
       "id": "638ag-viirs-w",
@@ -5061,7 +5083,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/uvcompNCEIBlendedGlobalSCISixHourWW00?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalSCISixHourWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCISixHourWW00/"
-      }
+      },
+      "latencyDays": 46
     },
     {
       "id": "nceiblendwindb",
@@ -5113,7 +5136,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/uvcompNCEIBlendedGlobalSCIDailyWW00?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalSCIDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIDailyWW00/"
-      }
+      },
+      "latencyDays": 46
     },
     {
       "id": "nceiblendwind",
@@ -5166,7 +5190,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/uvcompNCEIBlendedGlobalSCIDailyWW00?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalSCIDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIDailyWW00/"
-      }
+      },
+      "latencyDays": 46
     },
     {
       "id": "nceiblendmthwindb",
@@ -5218,7 +5243,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/uvcompNCEIBlendedGlobalSCIMonthlyWW00?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalSCIMonthlyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIMonthlyWW00/"
-      }
+      },
+      "latencyDays": 44
     },
     {
       "id": "nceiblendmthwind",
@@ -6286,7 +6312,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/SLA/EddyTracking/Munster/MESIGlobal/WW00?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/MunsterSLAEddyTrackingGlobalMESIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/MunsterSLAEddyTrackingGlobalMESIWW00/"
-      }
+      },
+      "latencyDays": 41
     },
     {
       "id": "acyclonic-eddy",
@@ -7607,7 +7634,8 @@
       "data": {
         "wcs": "https://cwcgom.aoml.noaa.gov/thredds/wcs/TCHP/TCHP.nc?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://cwcgom.aoml.noaa.gov/thredds/iso/TCHP"
-      }
+      },
+      "latencyDays": 96
     },
     {
       "id": "cbofsvib00",
@@ -8137,7 +8165,8 @@
         "timeseries": "https://cwcgom.aoml.noaa.gov/erddap/griddap/noaa_aoml_seascapes_8day.json?CLASS%5B(SSSST00%3a00%3a00Z)%3a1%3a(EEEET00%3a00%3a00Z)%5D%5B(PPPP)%3a1%3a(PPPP)%5D%5B(GGGG)%3a1%3a(GGGG)%5D",
         "wcs": "https://cwcgom.aoml.noaa.gov/thredds/wcs/SEASCAPE_8DAY/SEASCAPES.nc?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://cwcgom.aoml.noaa.gov/thredds/iso/SEASCAPES_8DAY"
-      }
+      },
+      "latencyDays": 168
     },
     {
       "id": "seascapes-p8",
@@ -8187,6 +8216,7 @@
         "wcs": "https://cwcgom.aoml.noaa.gov/thredds/wcs/SEASCAPE_8DAY/SEASCAPES.nc?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://cwcgom.aoml.noaa.gov/thredds/iso/SEASCAPES_8DAY"
       },
+      "latencyDays": 168,
       "statusNote": "The original portal pointed this 8-day layer at SEASCAPE_MONTH, whose time axis is monthly (15th), so every 8-day TIME was rejected with HTTP 400. SEASCAPE_8DAY also serves layer P (verified 2026-12-14)."
     },
     {
