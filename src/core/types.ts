@@ -96,6 +96,8 @@ interface LayerBase {
   kind: LayerKind;
   status: LayerStatus;
   statusNote?: string;
+  /** Observed lag of the newest file in days. Documentation and the live smoke check only; the app ignores it. */
+  latencyDays?: number;
   /** Layers sharing an exclusive group behave like a radio set (one active at a time). */
   exclusiveGroup?: string;
   description?: string;
