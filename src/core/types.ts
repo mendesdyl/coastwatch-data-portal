@@ -152,6 +152,17 @@ export interface KmlSource {
   format: "kml" | "kmz";
   /** True when the host blocks CORS and the file is read from public/snapshots instead. */
   snapshot?: string;
+  /** Overrides the KML's own styles (reference layers that should look uniform). */
+  symbol?: VectorSymbol;
+}
+
+/** Plain vector styling from config, so no colours live in `src/`. CSS colours. */
+export interface VectorSymbol {
+  stroke?: string;
+  strokeWidth?: number;
+  fill?: string;
+  /** Point radius in px. */
+  radius?: number;
 }
 
 export interface ArcGisServiceSource {
@@ -159,6 +170,21 @@ export interface ArcGisServiceSource {
   url: string;
   tiled?: boolean;
   layers?: string;
+  symbol?: VectorSymbol;
+}
+
+/**
+ * A vector file the scheduled Action mirrors into public/snapshots/ because its origin sends no
+ * CORS headers (NDBC buoys, NHC storms, GOES fire). Unavailable when the file is missing.
+ */
+export interface SnapshotVectorSource {
+  type: "snapshot-vector";
+  /** Path under the snapshots folder. */
+  file: string;
+  format: "kml" | "kmz" | "geojson";
+  /** The live (non-CORS) URL the snapshot is made from, for documentation and info links. */
+  origin?: string;
+  symbol?: VectorSymbol;
 }
 
 export interface GeoJsonSource {
@@ -167,7 +193,13 @@ export interface GeoJsonSource {
 }
 
 export type LayerSource =
-  ThreddsWmsSource | ArcGisImageSource | XyzTimeSource | KmlSource | ArcGisServiceSource | GeoJsonSource;
+  | ThreddsWmsSource
+  | ArcGisImageSource
+  | XyzTimeSource
+  | KmlSource
+  | ArcGisServiceSource
+  | GeoJsonSource
+  | SnapshotVectorSource;
 
 export interface DataAccess {
   erddapId?: string;

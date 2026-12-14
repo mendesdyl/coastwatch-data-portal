@@ -1,0 +1,245 @@
+{
+  "$schema": "../../../schemas/layers.schema.json",
+  "$comment": "Hand-written reference layers (not generated; the catalog has no entry for them). The EEZ layer comes from gridded.json via scripts/config-overrides.json; the Sun/Moon track is in swaths.json.",
+  "layers": [
+    {
+      "id": "ref-graticules",
+      "legacyId": "graticules",
+      "title": "Graticules",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "arcgis-mapserver",
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/graticule/MapServer"
+      },
+      "attribution": "NOAA NCEI graticule service"
+    },
+    {
+      "id": "ref-mpa",
+      "legacyId": "NMS",
+      "title": "US Marine Protected Areas and National Marine Sanctuaries",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "arcgis-featureserver",
+        "url": "https://services2.arcgis.com/C8EMgrsFcRFL6LrL/ArcGIS/rest/services/MPAI_2020_WMS/FeatureServer/0",
+        "symbol": {
+          "stroke": "#c6c6c6",
+          "strokeWidth": 1.5
+        }
+      },
+      "minZoom": 3,
+      "attribution": "NOAA Marine Protected Areas Center (MPA Inventory 2020)",
+      "statusNote": "Shown from zoom 3 in, loaded per view. Uses the MPAI 2020 service the original portal uses; newer inventories (2023) exist but are not wired in."
+    },
+    {
+      "id": "ref-lme",
+      "legacyId": "LME",
+      "title": "Large Marine Ecosystems",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/LME_overlay.kmz",
+        "format": "kmz"
+      },
+      "attribution": "LME boundaries simplified by NOAA CoastWatch from University of Rhode Island shapefiles"
+    },
+    {
+      "id": "ref-contours",
+      "legacyId": "contours",
+      "title": "GEBCO 2019 contours",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "arcgis-mapserver",
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/wgs84/gebco_2019_contours/MapServer"
+      },
+      "attribution": "GEBCO 2019 via NOAA NCEI",
+      "statusNote": "Dynamic MapServer (the service no longer has a tile cache)."
+    },
+    {
+      "id": "ref-coastline",
+      "legacyId": "coasts",
+      "title": "Coastline (medium resolution shoreline)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "unavailable",
+      "source": {
+        "type": "arcgis-mapserver",
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/reference/coastlines/MapServer"
+      },
+      "statusNote": "NGDC service reference/coastlines returns 404 (Service not found), checked 2026-12-14."
+    },
+    {
+      "id": "ref-countries",
+      "legacyId": "countries",
+      "title": "World countries",
+      "group": "reference",
+      "kind": "reference",
+      "status": "unavailable",
+      "source": {
+        "type": "arcgis-mapserver",
+        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/reference/world_countries_overlay/MapServer"
+      },
+      "statusNote": "NGDC service reference/world_countries_overlay returns 404 (Service not found), checked 2026-12-14."
+    },
+    {
+      "id": "ref-currents",
+      "legacyId": "gcurrents",
+      "title": "Global common currents",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "arcgis-featureserver",
+        "url": "https://services1.arcgis.com/VAI453sU9tG9rSmh/ArcGIS/rest/services/WorldGeo_Physical_Climate_features/FeatureServer/11",
+        "symbol": {
+          "stroke": "#2b8cbe",
+          "strokeWidth": 1,
+          "fill": "rgba(43,140,190,0.35)"
+        }
+      },
+      "attribution": "Esri, derived from NOAA National Weather Service and US Army data"
+    },
+    {
+      "id": "ref-mgrs",
+      "legacyId": "S2regions",
+      "title": "Military Grid Reference System (Sentinel-2 / Landsat tiles)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/S2/kml/S2_MGRS.kmz",
+        "format": "kmz"
+      },
+      "attribution": "Subset of National Geospatial-Intelligence Agency data"
+    },
+    {
+      "id": "ref-regions",
+      "legacyId": "cwregions",
+      "title": "CoastWatch regions (VIIRS sectors)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/viirs/KML/VIIRS_regions2.kml",
+        "format": "kml"
+      }
+    },
+    {
+      "id": "ref-olci-sectors",
+      "legacyId": "OLCIregions",
+      "title": "CoastWatch OLCI sectors",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/OLCI_sectors.kml",
+        "format": "kml"
+      }
+    },
+    {
+      "id": "ref-moby",
+      "legacyId": "MOBY",
+      "title": "MOBY nominal position",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/moby.kml",
+        "format": "kml"
+      }
+    },
+    {
+      "id": "ref-cruise-track",
+      "legacyId": "ctrack",
+      "title": "NOAA ocean color cruise track (2019)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/Cruise_track.kmz",
+        "format": "kmz"
+      },
+      "attribution": "Ship location data courtesy NOAA OMAO"
+    },
+    {
+      "id": "ref-cruise-stations",
+      "legacyId": "cpoint",
+      "title": "NOAA ocean color cruise stations (2019)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/Cruise_points.kmz",
+        "format": "kmz"
+      },
+      "attribution": "Ship location data courtesy NOAA OMAO"
+    },
+    {
+      "id": "ref-ndbc",
+      "legacyId": "NDBCbuoys",
+      "title": "NDBC buoy observations (by owner)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "snapshot-vector",
+        "file": "ndbc-buoys.kml",
+        "format": "kml",
+        "origin": "https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php?sort=owner"
+      },
+      "attribution": "NOAA National Data Buoy Center",
+      "statusNote": "Needs a snapshot: ndbc.noaa.gov sends no CORS headers. The snapshot action must write public/snapshots/ndbc-buoys.kml (the NetworkLink target of marineobs_by_owner.kml, not the wrapper)."
+    },
+    {
+      "id": "ref-goes-fire",
+      "legacyId": "goesfire",
+      "title": "GOES-West active fire detections",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "snapshot-vector",
+        "file": "goes-fire.kmz",
+        "format": "kmz",
+        "origin": "https://www.ospo.noaa.gov/data/spl/kmlfiles/fire/GOESWfire.kmz"
+      },
+      "attribution": "NOAA NESDIS OSPO",
+      "statusNote": "Needs a snapshot: the OSPO file allows only earth.google.com. The origin file itself was last modified 2021-01-25, so the data may be stale."
+    },
+    {
+      "id": "ref-storms",
+      "legacyId": "cyclone",
+      "title": "Tropical cyclones (NHC Storm Watcher)",
+      "group": "reference",
+      "kind": "reference",
+      "status": "active",
+      "source": {
+        "type": "snapshot-vector",
+        "file": "nhc-storms.geojson",
+        "format": "geojson",
+        "origin": "https://www.nhc.noaa.gov/gis/",
+        "symbol": {
+          "stroke": "#e31a1c",
+          "strokeWidth": 2,
+          "fill": "rgba(227,26,28,0.12)",
+          "radius": 5
+        }
+      },
+      "attribution": "NOAA National Hurricane Center",
+      "statusNote": "Seasonal. Needs a snapshot: nhc.noaa.gov sends no CORS headers. The snapshot action merges the active storms' cone, track and best-track KMZ into public/snapshots/nhc-storms.geojson (an empty FeatureCollection when no storm is active)."
+    }
+  ]
+}

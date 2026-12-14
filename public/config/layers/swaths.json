@@ -65,13 +65,14 @@
       "title": "Sentinel-1A SAR NRCS",
       "group": "swaths",
       "kind": "overlay",
-      "status": "active",
+      "status": "ended",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1a/sar/nrcs/kml/{YYYYMMDD}_S1A_nrcs.kml",
         "todayUrl": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1a/sar/nrcs/kml/today_S1A.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "No daily file for any date since at least 2026-09-01 (last found 2026-03-01; checked 2026-12-14)."
     },
     {
       "id": "swath-l2s1bnrcs",
@@ -79,13 +80,14 @@
       "title": "Sentinel-1B SAR NRCS",
       "group": "swaths",
       "kind": "overlay",
-      "status": "active",
+      "status": "ended",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1b/sar/nrcs/kml/{YYYYMMDD}_S1B_nrcs.kml",
         "todayUrl": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1b/sar/nrcs/kml/today_S1B.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "No daily files found (404 for every sampled date back to 2021-12; checked 2026-12-14)."
     },
     {
       "id": "swath-l2s1anrcsx",
@@ -93,13 +95,14 @@
       "title": "Sentinel-1A SAR NRCS, cross-polarization",
       "group": "swaths",
       "kind": "overlay",
-      "status": "active",
+      "status": "ended",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1a/sar/nrcsx/kml/{YYYYMMDD}_S1A_nrcsx.kml",
         "todayUrl": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1a/sar/nrcsx/kml/today_S1A.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "No daily file for any date since at least 2026-09-01 (last found 2026-03-01; checked 2026-12-14)."
     },
     {
       "id": "swath-l2s1bnrcsx",
@@ -107,13 +110,14 @@
       "title": "Sentinel-1B SAR NRCS, cross-polarization",
       "group": "swaths",
       "kind": "overlay",
-      "status": "active",
+      "status": "ended",
       "source": {
         "type": "kml",
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1b/sar/nrcsx/kml/{YYYYMMDD}_S1B_nrcsx.kml",
         "todayUrl": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1b/sar/nrcsx/kml/today_S1B.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "No daily files found (404 for every sampled date back to 2021-12; checked 2026-12-14)."
     },
     {
       "id": "swath-l1s2amsi",
@@ -226,12 +230,13 @@
       "title": "Sun and Moon ground tracks",
       "group": "reference",
       "kind": "overlay",
-      "status": "active",
+      "status": "ended",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/sunmoon/{YYYYMMDD}_sunmoon.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "No daily file exists after 2024-12-31 (404 for every date since 2025-01-01, checked 2026-12-14)."
     },
     {
       "id": "swath-l1n21viirs",
@@ -323,12 +328,13 @@
       "title": "Ocean eddies",
       "group": "swaths",
       "kind": "overlay",
-      "status": "active",
+      "status": "test",
       "source": {
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/data/pub0016/coastwatch/static/netcdf_test_cases/eddy/kml/{YYYYMMDD}_eddy.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "Test-case directory: no file found for the last 8 days or any sampled date (checked 2026-12-14)."
     },
     {
       "id": "swath-l2s1cnrcs",

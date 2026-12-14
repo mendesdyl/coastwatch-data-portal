@@ -8325,34 +8325,20 @@
     {
       "id": "xnoaa-eez",
       "legacyId": "xnoaaEEZz",
-      "title": "US EEZ and Maritime Boundaries",
+      "title": "US Maritime Limits and Boundaries (EEZ)",
       "shortTitle": "Maritime Boundaries",
       "group": "reference",
       "kind": "reference",
       "status": "active",
       "info": {
-        "url": "https://maritimeboundaries.noaa.gov/arcgis/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities",
-        "metadataUrl": "https://maritimeboundaries.noaa.gov/arcgis/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities",
-        "coverageUrl": "https://maritimeboundaries.noaa.gov/arcgis/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
+        "url": "https://maritimeboundaries.noaa.gov/arcgis/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
       },
       "source": {
-        "type": "arcgis-image",
-        "url": "https://maritimeboundaries.noaa.gov/arcgis/rest/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/export",
-        "params": {
-          "imageSR": "102100",
-          "bboxSR": "102100",
-          "dpi": "96",
-          "format": "png32",
-          "transparent": "true",
-          "layers": "show:0",
-          "f": "image"
-        }
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/USMaritimeLimitsAndBoundariesKML.kmz",
+        "format": "kmz"
       },
-      "data": {
-        "wcs": "https://maritimeboundaries.noaa.gov/arcgis/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities",
-        "iso": "https://maritimeboundaries.noaa.gov/arcgis/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities"
-      },
-      "statusNote": "Static boundaries; not date-dependent."
+      "statusNote": "Static boundaries from the portal's own KMZ (CORS-enabled); the maritimeboundaries.noaa.gov MapServer is not used."
     },
     {
       "id": "xsnpp-viirs",

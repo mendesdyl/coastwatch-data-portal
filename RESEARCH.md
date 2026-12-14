@@ -262,6 +262,14 @@ Helper functions to port with the rule: `createDate`, `DOY`, `dayNo`, `dateFromJ
 | NDBC KML, NHC KMZ, OSPO fire KMZ | n/a | ❌ |
 | star EPA locations CSV | n/a | ✅ |
 
+Verified live 2026-12-14 for M7 (`pnpm check:overlays-live`, `reports/overlays-live.md`):
+
+- `maritimeboundaries.noaa.gov` MapServer **is CORS-enabled** (echoes the request Origin, including a github.io origin). The portal's own star KMZ is used for the EEZ layer anyway.
+- `gis.ngdc.noaa.gov` MapServer JSON and `export` images: CORS yes. `reference/coastlines` and `reference/world_countries_overlay` now return **404 Service not found**; those two layers are marked unavailable. `wgs84/gebco_2019_contours` is no longer a tile cache (`singleFusedMapCache: false`; `/tile/..` 404), so it is drawn as dynamic export images.
+- MPA FeatureServer: `MPAI_2020_WMS` is the only year that resolves (2021-2026 URLs: "Invalid URL"); `NOAA_MPA_Inventory_2023` and `NOAA_MPA_2023_GL` also exist. CORS yes (services2.arcgis.com).
+- NDBC: `marineobs_by_owner.kml` is a NetworkLink wrapper pointing at `marineobs_as_kml.php?sort=owner`; no CORS. NHC: no CORS. OSPO GOES fire KMZ: `Access-Control-Allow-Origin: earth.google.com` only, and the file was last modified 2021-01-25.
+- Sun/Moon daily KML: files exist through 2024-12-31 and none since 2025-01-01. Sentinel-1A/1B daily KML: none found recently (1A last seen between 2026-03 and 2026-09).
+
 Consequences for OpenLayers:
 - Use **EPSG:3857** for the view. Request THREDDS WMS in 3857 directly. Reproject the 4326-gridded OCView tiles in the browser (OpenLayers does raster reprojection; it needs `crossOrigin: 'anonymous'`, which star allows). Any 4326-only source on a non-CORS host can't be reprojected on canvas, so request it as a 3857 WMS image or keep a 4326 view option.
 - Leave `crossOrigin` unset on non-CORS image sources, or they will fail to load. Those layers taint the canvas, so "export map as PNG" only works when every visible layer is CORS-enabled. Disable export otherwise.

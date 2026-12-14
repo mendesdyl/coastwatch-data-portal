@@ -23,3 +23,4 @@ Everything the app shows is defined here; `src/` has no layer ids.
   (TMS row from the bottom), and time tokens `{YYYY} {MM} {DD} {YYYYMMDD} {DOY} {HH} {mm}`. Level z has
   tiles of `180/2^z` degrees and resolution `180/tileSize/2^z`. `time.code` is informational for these;
   `time.step` drives the date bar (`PT10M` shows the time input), `time.lagMinutes` sets the default slot.
+- `layers/reference.json` is **hand-written** (the catalog has no reference layers). `snapshot-vector` layers name a file under `public/snapshots/`; if it is missing the layer list disables the layer with a reason.

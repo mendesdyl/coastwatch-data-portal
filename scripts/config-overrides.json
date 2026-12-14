@@ -13,14 +13,25 @@
     },
     "xsnppVIIRSz": {
       "exclusiveGroup": "special-imagery",
-      "source": { "url": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily/ImageServer/exportImage" },
+      "source": {
+        "url": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily/ImageServer/exportImage"
+      },
       "statusNote": "The service moved from TRUE_daily_750m to TRUE_daily (the old path returns 404 as of 2026-12-14)."
     },
     "xnoaaEEZz": {
+      "title": "US Maritime Limits and Boundaries (EEZ)",
       "kind": "reference",
       "group": "reference",
-      "source": { "time": null },
-      "statusNote": "Static boundaries; not date-dependent."
+      "source": {
+        "type": "kml",
+        "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/USMaritimeLimitsAndBoundariesKML.kmz",
+        "format": "kmz",
+        "params": null,
+        "time": null
+      },
+      "data": null,
+      "info": { "metadataUrl": null, "coverageUrl": null },
+      "statusNote": "Static boundaries from the portal's own KMZ (CORS-enabled); the maritimeboundaries.noaa.gov MapServer is not used."
     },
     "L1nppviirs": {
       "title": "S-NPP VIIRS Level-2 swaths",
@@ -35,12 +46,28 @@
     "L1s3aslstrd": { "title": "Sentinel-3A SLSTR Level-1/2 swaths (descending)" },
     "L1s3bslstr": { "title": "Sentinel-3B SLSTR Level-1/2 swaths (ascending)" },
     "L1s3bslstrd": { "title": "Sentinel-3B SLSTR Level-1/2 swaths (descending)" },
-    "L2s1anrcs": { "title": "Sentinel-1A SAR NRCS" },
-    "L2s1bnrcs": { "title": "Sentinel-1B SAR NRCS" },
+    "L2s1anrcs": {
+      "title": "Sentinel-1A SAR NRCS",
+      "status": "ended",
+      "statusNote": "No daily file for any date since at least 2026-09-01 (last found 2026-03-01; checked 2026-12-14)."
+    },
+    "L2s1bnrcs": {
+      "title": "Sentinel-1B SAR NRCS",
+      "status": "ended",
+      "statusNote": "No daily files found (404 for every sampled date back to 2021-12; checked 2026-12-14)."
+    },
     "L2s1cnrcs": { "title": "Sentinel-1C SAR NRCS" },
     "L2s1dnrcs": { "title": "Sentinel-1D SAR NRCS" },
-    "L2s1anrcsx": { "title": "Sentinel-1A SAR NRCS, cross-polarization" },
-    "L2s1bnrcsx": { "title": "Sentinel-1B SAR NRCS, cross-polarization" },
+    "L2s1anrcsx": {
+      "title": "Sentinel-1A SAR NRCS, cross-polarization",
+      "status": "ended",
+      "statusNote": "No daily file for any date since at least 2026-09-01 (last found 2026-03-01; checked 2026-12-14)."
+    },
+    "L2s1bnrcsx": {
+      "title": "Sentinel-1B SAR NRCS, cross-polarization",
+      "status": "ended",
+      "statusNote": "No daily files found (404 for every sampled date back to 2021-12; checked 2026-12-14)."
+    },
     "L1s2amsi": { "title": "Sentinel-2 MSI Level-1C tiles" },
     "L2paceoci": { "title": "PACE OCI Level-1/2 swaths" },
     "swot": { "title": "SWOT significant wave height" },
@@ -51,7 +78,16 @@
     "cryosat": { "title": "CryoSat-2 significant wave height" },
     "poseidon4": { "title": "Sentinel-6A Poseidon-4 significant wave height" },
     "poseidon4b": { "title": "Sentinel-6B Poseidon-4 significant wave height" },
-    "sunmoon": { "title": "Sun and Moon ground tracks", "group": "reference" },
-    "eddy": { "title": "Ocean eddies" }
+    "sunmoon": {
+      "title": "Sun and Moon ground tracks",
+      "group": "reference",
+      "status": "ended",
+      "statusNote": "No daily file exists after 2024-12-31 (404 for every date since 2025-01-01, checked 2026-12-14)."
+    },
+    "eddy": {
+      "title": "Ocean eddies",
+      "status": "test",
+      "statusNote": "Test-case directory: no file found for the last 8 days or any sampled date (checked 2026-12-14)."
+    }
   }
 }
