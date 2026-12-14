@@ -5,7 +5,8 @@ import { openApp, state } from "./helpers";
 test.describe("layer catalogue", () => {
   test("lists config groups and every layer", async ({ page }) => {
     await openApp(page);
-    await page.getByRole("button", { name: "Layers", exact: true }).click();
+    const rail = page.getByRole("button", { name: "Layers", exact: true });
+    if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click(); // open on load on desktop
     const panel = page.locator("cw-layers-panel");
     await expect(panel.getByRole("searchbox")).toHaveAttribute("placeholder", "Search 192 layers");
     for (const group of [

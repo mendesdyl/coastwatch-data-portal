@@ -160,6 +160,20 @@
         }
       }
     },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultPanel": {
+          "type": ["string", "null"],
+          "description": "Drawer panel open on load (a registered panel id such as \"layers\"); null = none."
+        },
+        "theme": {
+          "enum": ["system", "dark", "light"],
+          "description": "system follows the OS (prefers-color-scheme); dark or light force a theme."
+        }
+      }
+    },
     "defaultDaysBack": {
       "type": "integer",
       "minimum": 0,
