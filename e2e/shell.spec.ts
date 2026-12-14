@@ -4,12 +4,16 @@ import { openApp, paintedFraction, state, waitForRender } from "./helpers";
 
 test.describe("app shell", () => {
   test("renders basemap tiles onto the map canvas", async ({ page }) => {
-    await openApp(page);
+    // A URL that names a view but no layers opens a bare map; the random featured layer is a non-CORS
+    // THREDDS layer and would taint the canvas.
+    await openApp(page, "?v=-68,23,3");
     expect(await paintedFraction(page)).toBeGreaterThan(0.9);
   });
 
   test("switches basemap, including a dated GIBS basemap", async ({ page }) => {
-    await openApp(page);
+    // A URL that names a view but no layers opens a bare map; the random featured layer is a non-CORS
+    // THREDDS layer and would taint the canvas.
+    await openApp(page, "?v=-68,23,3");
     await page.getByRole("button", { name: "Basemaps" }).click();
     await page.getByRole("radio", { name: /VIIRS NOAA-20/ }).check();
     expect((await state(page)).basemap).toBe("gibs-viirs-n20");

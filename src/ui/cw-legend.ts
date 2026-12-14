@@ -4,7 +4,7 @@ import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
 import type { AppState } from "../core/types";
 import { removeLayers, selectLayer } from "../core/actions";
-import { legendUrl } from "../services/legend";
+import { legendCaption, legendUrl } from "../services/legend";
 import { icon } from "./icons";
 
 export class CwLegend extends CwElement {
@@ -23,7 +23,7 @@ export class CwLegend extends CwElement {
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
-    return n.layers !== p.layers || n.selected !== p.selected || n.date !== p.date;
+    return n.layers !== p.layers || n.selected !== p.selected || n.date !== p.date || n.time !== p.time;
   }
 
   override render() {
@@ -60,7 +60,8 @@ export class CwLegend extends CwElement {
                 const cfg = this.ctx.config.layers.get(inst.id);
                 if (!cfg) return nothing;
                 const sel = inst.uid === s.selected;
-                const url = sel ? legendUrl(cfg, inst) : null;
+                const url = sel ? legendUrl(cfg, inst, s) : null;
+                const file = sel ? legendCaption(cfg, inst, s) : null;
                 const units = cfg.style?.units;
                 return html`<li class=${sel ? "sel" : ""}>
                   <div class="chip">
@@ -92,6 +93,7 @@ export class CwLegend extends CwElement {
                             loading="lazy"
                           />
                           ${units ? html`<figcaption class="muted">${units}</figcaption>` : nothing}
+                          ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
                         </figure>`
                       : nothing
                   }
@@ -175,6 +177,9 @@ export class CwLegend extends CwElement {
       }
       figcaption {
         font-size: 11px;
+      }
+      figcaption.file {
+        overflow-wrap: anywhere;
       }
       .bar {
         display: flex;
