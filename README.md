@@ -1,0 +1,30 @@
+# CoastWatch Data Portal
+
+An open-source, static map viewer for NOAA CoastWatch satellite ocean data: sea surface temperature, ocean colour, winds, altimetry, sea ice, satellite imagery and more. It is rebuilt with OpenLayers and has no backend. It is modelled on the NOAA CoastWatch Data Portal.
+
+This is not an official NOAA product. It is not affiliated with or endorsed by NOAA.
+
+**Live site: https://mendesdyl.github.io/coastwatch-data-portal/**
+
+<!-- screenshot: add once the display is final -->
+
+## Data and credits
+
+- Satellite data is from NOAA CoastWatch / OceanWatch and the other providers credited on the map for each layer.
+- Basemaps are from Esri and NASA GIBS.
+- Attribution for every layer is shown in the app.
+
+## Development
+
+```sh
+pnpm install
+pnpm dev     # local dev server
+pnpm build   # validate config, type-check, build to dist/
+pnpm test    # unit tests
+```
+
+See `CLAUDE.md`, `PLAN.md` and `RESEARCH.md` for architecture, status and how the portal works.
+
+## Licence
+
+Apache-2.0. See `LICENSE` and `NOTICE`.
