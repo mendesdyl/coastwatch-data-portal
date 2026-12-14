@@ -46,14 +46,26 @@ export function todayUtc(now: Date = new Date()): IsoDate {
   return toIsoDate(now);
 }
 
+/**
+ * The latest selectable date: the earlier of today's UTC date and the user's local date. Data dates
+ * are UTC, but west of Greenwich the UTC date rolls over before the user's own day does (from 16:00
+ * in California), and a date that is tomorrow on the user's clock must not be offered.
+ */
+export function latestDate(now: Date = new Date()): IsoDate {
+  const utc = todayUtc(now);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const local = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return local < utc ? local : utc;
+}
+
 /** The current UTC time of day, "HH:mm". */
 export function nowTimeUtc(now: Date = new Date()): IsoTime {
   return now.toISOString().slice(11, 16);
 }
 
-/** A date no later than today (UTC). Future dates are not selectable. */
+/** A date no later than `latestDate`. Future dates are not selectable. */
 export function clampDate(date: IsoDate, now: Date = new Date()): IsoDate {
-  const today = todayUtc(now);
+  const today = latestDate(now);
   return date > today ? today : date;
 }
 
