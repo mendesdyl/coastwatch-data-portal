@@ -22,7 +22,8 @@
     "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test",
     "gen:time-fixtures": "node scripts/gen-time-fixtures.mjs",
     "check:time-live": "node scripts/check-time-live.mjs",
-    "smoke:gridded": "LIVE=1 node scripts/smoke-gridded.mjs"
+    "smoke:gridded": "LIVE=1 node scripts/smoke-gridded.mjs",
+    "smoke:imagery": "LIVE=1 node scripts/smoke-imagery.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",

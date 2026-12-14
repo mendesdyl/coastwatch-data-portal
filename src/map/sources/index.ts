@@ -5,3 +5,5 @@ import "./threddsWms";
 import "./kml";
 import "./arcgis";
 import "./snapshotVector";
+import "./xyzTime";
+import "./arcgisImage";

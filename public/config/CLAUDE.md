@@ -15,3 +15,11 @@ Everything the app shows is defined here; `src/` has no layer ids.
   `src/map/sources/`.
 - Hosts: add any new host to `app.json` `hosts` with `cors: true` only after checking for an
   `Access-Control-Allow-Origin` response header.
+- `layers/imagery.json` is **hand-curated** (10 entries, not generated): the OCView and GOES true-colour
+  radio group (`exclusiveGroup: "imagery"`, `legacyId` = the old radio id). The special-imagery group
+  (`exclusiveGroup: "special-imagery"`: DNB, NNVL) lives in generated `gridded.json` and is set through
+  `scripts/config-overrides.json`.
+- `xyz-time` URL tokens: `{z}` (grid level + `grid.zoomOffset`), `{x}`, `{y}` (row from the top), `{-y}`
+  (TMS row from the bottom), and time tokens `{YYYY} {MM} {DD} {YYYYMMDD} {DOY} {HH} {mm}`. Level z has
+  tiles of `180/2^z` degrees and resolution `180/tileSize/2^z`. `time.code` is informational for these;
+  `time.step` drives the date bar (`PT10M` shows the time input), `time.lagMinutes` sets the default slot.
