@@ -1,12 +1,13 @@
 # scripts: Node tooling (plain ESM JS, run with `node`)
 
-| Script | What | When |
-|---|---|---|
-| `extract-catalog.mjs` | Downloads the live portal JS into `research/source/` (git-ignored) and writes `research/catalog/*` | When the live portal changes. Don't reformat it (it is in `.prettierignore`). |
-| `gen-config.mjs` | `research/catalog/*.raw.json` + `config-overrides.json` → `public/config/layers/{gridded,swaths}.json` | After extraction or an override edit (`pnpm gen:config`) |
-| `validate-config.mjs` | JSON Schema + cross-file checks for `public/config` | `pnpm build` and CI run it |
+| Script                | What                                                                                                   | When                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `extract-catalog.mjs` | Downloads the live portal JS into `research/source/` (git-ignored) and writes `research/catalog/*`     | When the live portal changes. Don't reformat it (it is in `.prettierignore`). |
+| `gen-config.mjs`      | `research/catalog/*.raw.json` + `config-overrides.json` → `public/config/layers/{gridded,swaths}.json` | After extraction or an override edit (`pnpm gen:config`)                      |
+| `validate-config.mjs` | JSON Schema + cross-file checks for `public/config`                                                    | `pnpm build` and CI run it                                                    |
 
 Rules:
+
 - Generation is deterministic. `gen-config.test.mjs` fails when the committed layer files differ from
   the generator's output, so commit the regenerated files with the change that caused them.
 - Curate generated layers only through `config-overrides.json` (keyed by portal/legacy id; deep merge;
