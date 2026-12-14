@@ -91,6 +91,8 @@ export function moveLayer(s: AppState, uid: string, toIndex: number): AppState {
 export function cloneAtDate(s: AppState, uid: string, date: IsoDate = s.date): AppState {
   const src = s.layers.find((l) => l.uid === uid);
   if (!src) return s;
+  const twin = s.layers.find((l) => l.id === src.id && l.date === date);
+  if (twin) return s.selected === twin.uid ? s : { ...s, selected: twin.uid };
   const { uid: _u, ...rest } = src;
   const inst: LayerInstance = { ...rest, uid: newUid(), date };
   return { ...s, layers: [...s.layers, inst], selected: inst.uid };
