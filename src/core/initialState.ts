@@ -1,0 +1,25 @@
+// State used when the URL names nothing: config defaults plus one featured layer picked at random,
+// as the original portal does.
+import { makeInstance } from "./actions";
+import { todayUtc } from "./dates";
+import type { AppState, Config } from "./types";
+
+export function defaultState(
+  config: Config,
+  now: Date = new Date(),
+  random: () => number = Math.random,
+): AppState {
+  const { app } = config;
+  const featured = app.featuredLayers.filter((id) => config.layers.has(id));
+  const pick = featured.length ? featured[Math.floor(random() * featured.length)] : undefined;
+  const layers = pick ? [makeInstance(pick)] : [];
+  return {
+    view: { center: app.view.center, zoom: app.view.zoom },
+    date: todayUtc(now),
+    time: null,
+    dateEnd: null,
+    basemap: app.defaultBasemap,
+    layers,
+    selected: layers[0]?.uid ?? null,
+  };
+}
