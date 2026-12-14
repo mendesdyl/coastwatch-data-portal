@@ -93,7 +93,7 @@ describe("state round trip", () => {
       const back = decodeLayer(encodeLayer(inst, config), ctx);
       expect(back, id).toMatchObject({ id, opacity: 0.5 });
     }
-    expect(config.layers.size).toBe(192);
+    expect(config.layers.size).toBeGreaterThanOrEqual(192);
   });
 
   it("makes a layer added to config addressable with no code change", () => {

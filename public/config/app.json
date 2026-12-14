@@ -109,7 +109,7 @@
       "cors": true
     }
   },
-  "layerFiles": ["layers/gridded.json", "layers/swaths.json"],
+  "layerFiles": ["layers/imagery.json", "layers/gridded.json", "layers/swaths.json"],
   "modules": {},
   "snapshotsPath": "snapshots/",
   "links": [

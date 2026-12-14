@@ -8,7 +8,9 @@ test.describe("layer catalogue", () => {
     const rail = page.getByRole("button", { name: "Layers", exact: true });
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click(); // open on load on desktop
     const panel = page.locator("cw-layers-panel");
-    await expect(panel.getByRole("searchbox")).toHaveAttribute("placeholder", "Search 192 layers");
+    const search = panel.getByRole("searchbox");
+    await expect(search).toHaveAttribute("placeholder", /^Search \d+ layers$/);
+    const total = Number(/\d+/.exec((await search.getAttribute("placeholder")) ?? "")?.[0]);
     for (const group of [
       "Sea Surface Temperature",
       "Ocean Color",
@@ -17,7 +19,7 @@ test.describe("layer catalogue", () => {
     ]) {
       await expect(panel.getByText(group, { exact: true })).toBeVisible();
     }
-    await expect(panel.locator("input[type=checkbox]")).toHaveCount(192);
+    await expect(panel.locator("input[type=checkbox]")).toHaveCount(total);
   });
 
   test("searches, toggles a layer on and off, and shows it in Active layers and the legend", async ({

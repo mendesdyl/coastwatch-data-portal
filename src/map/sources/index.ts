@@ -2,3 +2,5 @@
 // registerLayerFactory(); import it here.
 export {};
 import "./threddsWms";
+import "./xyzTime";
+import "./arcgisImage";
