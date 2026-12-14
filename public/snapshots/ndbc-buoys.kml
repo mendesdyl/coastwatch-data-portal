@@ -1,0 +1,3120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://earth.google.com/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom">
+<Document>
+  <name>Marine Obs via NDBC</name>
+  <atom:author>
+    <atom:name>NOAA National Data Buoy Center (NDBC)</atom:name>
+  </atom:author>
+  <atom:link href="https://www.ndbc.noaa.gov/" />
+  <open>1</open>
+  <Style id="stationStyle">
+    <BalloonStyle>
+      <!-- a background color for the balloon -->
+      <color>80ffffff</color>
+      <!-- styling of the balloon text -->
+      <text><![CDATA[
+      <table border="0" cellpadding="0" cellspacing="0" width="300" align="left"><tr><td>
+      <b>Station $[name]</b>
+      <br/>
+      $[description]
+      <br/><br/>
+      <a href="https://www.ndbc.noaa.gov/station_page.php?station=$[name]">See more observations from $[name]</a>
+      </td></tr></table>
+      ]]></text>
+    </BalloonStyle>
+  </Style>
+  <Style id="shipStyle">
+    <BalloonStyle>
+      <!-- a background color for the balloon -->
+      <color>80ffffff</color>
+      <!-- styling of the balloon text -->
+      <text><![CDATA[
+      <table border="0" cellpadding="0" cellspacing="0" width="300" align="left"><tr><td>
+      <b>$[name]</b>
+      <br/>
+      $[description]
+      </td></tr></table>
+      ]]></text>
+    </BalloonStyle>
+  </Style>
+  <Style id="taoStyle">
+    <BalloonStyle>
+      <!-- a background color for the balloon -->
+      <color>80ffffff</color>
+      <!-- styling of the balloon text -->
+      <text><![CDATA[
+      <table border="0" cellpadding="0" cellspacing="0" width="300" align="left"><tr><td>
+      <b>Station $[name]</b>
+      <br/><br/>
+      $[description]
+      </td></tr></table>
+      ]]></text>
+    </BalloonStyle>
+  </Style>
+<Folder>
+<name>Marine Obs by Station Owner</name>
+<open>1</open>
+<description>List of active stations by Station Owner with their recent marine observations (when available).</description>
+<Folder>
+	<name>Alaska Ocean Observing System Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Alaska Ocean Observing System</description>
+	<Placemark>
+		<name>46108</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46108 - Lower Cook Inlet (204)</Snippet>
+		<description><![CDATA[<b>Alaska Ocean Observing System</b><br /><b>Location:</b> 59.598N 151.828W
+<br /><b>12/14/2026 2200 UTC</b><br /><b>Significant Wave Height:</b> 12.5 ft<br />
+<b>Dominant Wave period:</b> 8 sec<br />
+<b>Mean Wave Direction:</b> WSW (244&#176;)<br />
+<b>Water Temperature:</b> 43.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-151.828,59.598,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-151.828</longitude>
+			<latitude>59.598</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>46265</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46265 - Nome, AK (241)</Snippet>
+		<description><![CDATA[<b>Alaska Ocean Observing System</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-165.479,64.474,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-165.479</longitude>
+			<latitude>64.474</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>APL-UW, University of Washington Applied Physics Laboratory Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by APL-UW, University of Washington Applied Physics Laboratory</description>
+	<Placemark>
+		<name>46246</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46246 - Ocean Station PAPA  (166)</Snippet>
+		<description><![CDATA[<b>APL-UW, University of Washington Applied Physics Laboratory</b><br /><b>Location:</b> 49.903N 145.246W
+<br /><b>12/14/2026 2056 UTC</b><br /><b>Significant Wave Height:</b> 21.7 ft<br />
+<b>Dominant Wave period:</b> 13 sec<br />
+<b>Mean Wave Direction:</b> WSW (254&#176;)<br />
+<b>Water Temperature:</b> 46.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-145.246,49.903,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-145.246</longitude>
+			<latitude>49.903</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Australian Bureau of Meteorology Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Australian Bureau of Meteorology</description>
+	<Placemark>
+		<name>55012</name>
+		<visibility>1</visibility>
+		<Snippet>Station 55012 - Coral Sea 1     -     1285km ENE of Townsville</Snippet>
+		<description><![CDATA[<b>Australian Bureau of Meteorology</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=55012&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 55012"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>158.453,-15.664,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>158.453</longitude>
+			<latitude>-15.664</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>55015</name>
+		<visibility>1</visibility>
+		<Snippet>Station 55015 - TASMAN SEA 1     -     1110km ESE of Hobart</Snippet>
+		<description><![CDATA[<b>Australian Bureau of Meteorology</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=55015&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 55015"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>160.343,-46.956,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>160.343</longitude>
+			<latitude>-46.956</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>55023</name>
+		<visibility>1</visibility>
+		<Snippet>Station 55023 - Coral Sea 2     -     870km NE of Townsville</Snippet>
+		<description><![CDATA[<b>Australian Bureau of Meteorology</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=55023&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 55023"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>153.537,-14.715,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>153.537</longitude>
+			<latitude>-14.715</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>55042</name>
+		<visibility>1</visibility>
+		<Snippet>Station 55042 - Tasman Sea 2     -     1175km ESE of Hobart</Snippet>
+		<description><![CDATA[<b>Australian Bureau of Meteorology</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=55042&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 55042"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>161.7,-44.79,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>161.7</longitude>
+			<latitude>-44.79</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>56001</name>
+		<visibility>1</visibility>
+		<Snippet>Station 56001 - Indian Ocean 1     -      1025km NW of Dampier</Snippet>
+		<description><![CDATA[<b>Australian Bureau of Meteorology</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=56001&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 56001"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>110.028,-14.046,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>110.028</longitude>
+			<latitude>-14.046</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>56003</name>
+		<visibility>1</visibility>
+		<Snippet>Station 56003 - Indian Ocean 2     -     630km NNE of Dampier</Snippet>
+		<description><![CDATA[<b>Australian Bureau of Meteorology</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=56003&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 56003"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>118.073,-15.019,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>118.073</longitude>
+			<latitude>-15.019</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Bay Mills Indian Community Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Bay Mills Indian Community</description>
+	<Placemark>
+		<name>4403587</name>
+		<visibility>1</visibility>
+		<Snippet>Station 4403587 - Whitefish Bay</Snippet>
+		<description><![CDATA[<b>Bay Mills Indian Community</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-84.769,46.545,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-84.769</longitude>
+			<latitude>46.545</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>California Polytechnic State University Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by California Polytechnic State University</description>
+	<Placemark>
+		<name>CPXC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station CPXC1 - Cal Poly Pier, CA</Snippet>
+		<description><![CDATA[<b>California Polytechnic State University</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-120.741,35.17,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-120.741</longitude>
+			<latitude>35.17</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>MBXC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station MBXC1 - Morro Bay - BM1 T-Pier, CA</Snippet>
+		<description><![CDATA[<b>California Polytechnic State University</b><br /><b>Location:</b> 35.371N 120.859W
+<br /><b>12/14/2026 2040 UTC</b><br /><b>Water Temperature:</b> 64.6 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-120.859,35.371,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-120.859</longitude>
+			<latitude>35.371</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Caribbean Integrated Coastal Ocean Observing System (CarICoos) Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Caribbean Integrated Coastal Ocean Observing System (CarICoos)</description>
+	<Placemark>
+		<name>41052</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41052 - South of St. John, VI</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-64.763,18.249,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-64.763</longitude>
+			<latitude>18.249</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41053</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41053 - San Juan, PR</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><b>Location:</b> 18.474N 66.099W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Winds:</b> E (100&#176;) at 17.5 kts gusting to 21.4<br />
+<b>Atmospheric Pressure:</b> 29.98 in <br />
+<b>Air Temperature:</b> 82.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-66.099,18.474,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-66.099</longitude>
+			<latitude>18.474</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41056</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41056 - Vieques Island, PR</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><b>Location:</b> 18.261N 65.464W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Winds:</b> E (100&#176;) at 17.5 kts gusting to 21.4<br />
+<b>Atmospheric Pressure:</b> 29.99 in <br />
+<b>Air Temperature:</b> 81.9 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-65.464,18.261,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-65.464</longitude>
+			<latitude>18.261</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41058</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41058 - North of St. Thomas, VI</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-65.157,18.476,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-65.157</longitude>
+			<latitude>18.476</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41115</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41115 - Rincon, Puerto Rico (181)</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><b>Location:</b> 18.376N 67.28W
+<br /><b>12/14/2026 2226 UTC</b><br /><b>Significant Wave Height:</b> 5.6 ft<br />
+<b>Dominant Wave period:</b> 11 sec<br />
+<b>Mean Wave Direction:</b> N (358&#176;)<br />
+<b>Water Temperature:</b> 83.8 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-67.28,18.376,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-67.28</longitude>
+			<latitude>18.376</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41121</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41121 - Arecibo, Puerto Rico (249)</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><b>Location:</b> 18.491N 66.701W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Significant Wave Height:</b> 6.2 ft<br />
+<b>Dominant Wave period:</b> 8 sec<br />
+<b>Mean Wave Direction:</b> NE (34&#176;)<br />
+<b>Air Temperature:</b> 81.9 &#176;F<br />
+<b>Water Temperature:</b> 84.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-66.701,18.491,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-66.701</longitude>
+			<latitude>18.491</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42085</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42085 - Southeast of Ponce, PR</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><b>Location:</b> 17.87N 66.537W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Winds:</b> E (90&#176;) at 19.4 kts gusting to 23.3<br />
+<b>Atmospheric Pressure:</b> 29.96 in <br />
+<b>Air Temperature:</b> 83.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-66.537,17.87,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-66.537</longitude>
+			<latitude>17.87</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>PTRP4</name>
+		<visibility>1</visibility>
+		<Snippet>Station PTRP4 - Puntas Rincon, PR</Snippet>
+		<description><![CDATA[<b>Caribbean Integrated Coastal Ocean Observing System (CarICoos)</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-67.251,18.367,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-67.251</longitude>
+			<latitude>18.367</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Central and Northern California Ocean Observing System Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Central and Northern California Ocean Observing System</description>
+	<Placemark>
+		<name>CQUC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station CQUC1 - Carquinez, CA</Snippet>
+		<description><![CDATA[<b>Central and Northern California Ocean Observing System</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-122.23,38.066,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-122.23</longitude>
+			<latitude>38.066</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>HBXC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station HBXC1 - Humboldt, CA</Snippet>
+		<description><![CDATA[<b>Central and Northern California Ocean Observing System</b><br /><b>Location:</b> 40.777N 124.197W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Water Temperature:</b> 56.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-124.197,40.777,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-124.197</longitude>
+			<latitude>40.777</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>MYXC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station MYXC1 - Monterrey, CA</Snippet>
+		<description><![CDATA[<b>Central and Northern California Ocean Observing System</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-121.889,36.605,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-121.889</longitude>
+			<latitude>36.605</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>TDPC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station TDPC1 - Trinidad Pier Trinidad, CA</Snippet>
+		<description><![CDATA[<b>Central and Northern California Ocean Observing System</b><br /><b>Location:</b> 41.055N 124.147W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Water Temperature:</b> 56.8 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-124.147,41.055,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-124.147</longitude>
+			<latitude>41.055</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>TIBC1</name>
+		<visibility>1</visibility>
+		<Snippet>Station TIBC1 - Tiburon Pier, San Francisco Bay, CA</Snippet>
+		<description><![CDATA[<b>Central and Northern California Ocean Observing System</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-122.447,37.892,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-122.447</longitude>
+			<latitude>37.892</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Chesapeake Bay Interpretive Buoy System (CBIBS) Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Chesapeake Bay Interpretive Buoy System (CBIBS)</description>
+	<Placemark>
+		<name>44042</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44042 - Potomac, MD</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><b>Location:</b> 38.033N 76.335W
+<br /><b>12/14/2026 2236 UTC</b><br /><b>Winds:</b> SSE (160&#176;) at 25.3 kts gusting to 31.1<br />
+<b>Significant Wave Height:</b> 3.0 ft<br />
+<b>Dominant Wave period:</b> 4 sec<br />
+<b>Air Temperature:</b> 56.3 &#176;F<br />
+<b>Water Temperature:</b> 52.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.335,38.033,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.335</longitude>
+			<latitude>38.033</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44058</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44058 - Stingray Point, VA</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><b>Location:</b> 37.567N 76.257W
+<br /><b>12/14/2026 2236 UTC</b><br /><b>Winds:</b> S (170&#176;) at 25.3 kts gusting to 33.0<br />
+<b>Significant Wave Height:</b> 2.0 ft<br />
+<b>Dominant Wave period:</b> 5 sec<br />
+<b>Air Temperature:</b> 55.6 &#176;F<br />
+<b>Water Temperature:</b> 52.5 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.257,37.567,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.257</longitude>
+			<latitude>37.567</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44062</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44062 - Gooses Reef, MD</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><b>Location:</b> 38.556N 76.415W
+<br /><b>12/14/2026 2236 UTC</b><br /><b>Winds:</b> SSE (160&#176;) at 25.3 kts gusting to 33.0<br />
+<b>Significant Wave Height:</b> 2.0 ft<br />
+<b>Dominant Wave period:</b> 4 sec<br />
+<b>Air Temperature:</b> 51.6 &#176;F<br />
+<b>Water Temperature:</b> 50.9 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.415,38.556,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.415</longitude>
+			<latitude>38.556</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44063</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44063 - Annapolis, MD</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><b>Location:</b> 38.963N 76.448W
+<br /><b>12/14/2026 2236 UTC</b><br /><b>Winds:</b> S (170&#176;) at 21.4 kts gusting to 35.0<br />
+<b>Significant Wave Height:</b> 2.3 ft<br />
+<b>Dominant Wave period:</b> 3 sec<br />
+<b>Air Temperature:</b> 53.1 &#176;F<br />
+<b>Water Temperature:</b> 50.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.448,38.963,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.448</longitude>
+			<latitude>38.963</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44064</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44064 - First Landing, VA</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.087,36.998,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.087</longitude>
+			<latitude>36.998</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44072</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44072 - York Spit, VA</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><b>Location:</b> 37.201N 76.266W
+<br /><b>12/14/2026 2236 UTC</b><br /><b>Winds:</b> S (180&#176;) at 17.5 kts gusting to 21.4<br />
+<b>Significant Wave Height:</b> 3.3 ft<br />
+<b>Dominant Wave period:</b> 5 sec<br />
+<b>Air Temperature:</b> 55.9 &#176;F<br />
+<b>Water Temperature:</b> 53.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.266,37.201,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.266</longitude>
+			<latitude>37.201</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44080</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44080 - Baltimore</Snippet>
+		<description><![CDATA[<b>Chesapeake Bay Interpretive Buoy System (CBIBS)</b><br /><b>Location:</b> 39.223N 76.528W
+<br /><b>12/14/2026 2236 UTC</b><br /><b>Winds:</b> SSE (150&#176;) at 13.6 kts gusting to 17.5<br />
+<b>Significant Wave Height:</b> 0.7 ft<br />
+<b>Atmospheric Pressure:</b> 29.70 in <br />
+<b>Air Temperature:</b> 55.0 &#176;F<br />
+<b>Water Temperature:</b> 49.5 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.528,39.223,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.528</longitude>
+			<latitude>39.223</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Chicago Park District Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Chicago Park District</description>
+	<Placemark>
+		<name>45177</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45177 - Ohio St. Beach, Chicago, IL</Snippet>
+		<description><![CDATA[<b>Chicago Park District</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.613,41.894,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.613</longitude>
+			<latitude>41.894</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>FSTI2</name>
+		<visibility>1</visibility>
+		<Snippet>Station FSTI2 - Foster Ave., Chicago, IL</Snippet>
+		<description><![CDATA[<b>Chicago Park District</b><br /><b>Location:</b> 41.976N 87.648W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Air Temperature:</b> 34.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.648,41.976,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.648</longitude>
+			<latitude>41.976</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>JAKI2</name>
+		<visibility>1</visibility>
+		<Snippet>Station JAKI2 - 63rd St., Chicago, IL</Snippet>
+		<description><![CDATA[<b>Chicago Park District</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.573,41.781,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.573</longitude>
+			<latitude>41.781</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>OKSI2</name>
+		<visibility>1</visibility>
+		<Snippet>Station OKSI2 - Oak St., Chicago, IL</Snippet>
+		<description><![CDATA[<b>Chicago Park District</b><br /><b>Location:</b> 41.912N 87.624W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Winds:</b> NE (50&#176;) at 15.0 kts gusting to 20.0<br />
+<b>Air Temperature:</b> 36.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.624,41.912,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.624</longitude>
+			<latitude>41.912</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Cleveland Water Alliance Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Cleveland Water Alliance</description>
+	<Placemark>
+		<name>45200</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45200 - Maumee Bay Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-83.37,41.724,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-83.37</longitude>
+			<latitude>41.724</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45201</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45201 - Erie Islands Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-82.781,41.601,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-82.781</longitude>
+			<latitude>41.601</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45202</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45202 - Port Clinton Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-82.941,41.532,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-82.941</longitude>
+			<latitude>41.532</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45203</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45203 - Huron Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-82.512,41.393,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-82.512</longitude>
+			<latitude>41.393</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45204</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45204 - Sheffield Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-82.115,41.508,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-82.115</longitude>
+			<latitude>41.508</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45205</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45205 - Edgewater Beach Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-81.748,41.501,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-81.748</longitude>
+			<latitude>41.501</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45206</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45206 - Euclid Beach Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-81.583,41.585,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-81.583</longitude>
+			<latitude>41.585</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45207</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45207 - Mentor Harbor Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-81.367,41.731,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-81.367</longitude>
+			<latitude>41.731</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45208</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45208 - Ashtabula Buoy</Snippet>
+		<description><![CDATA[<b>Cleveland Water Alliance</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-80.807,41.913,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-80.807</longitude>
+			<latitude>41.913</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Columbia River Inter-Tribal Fish Commission Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Columbia River Inter-Tribal Fish Commission</description>
+	<Placemark>
+		<name>46096</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46096 - Columbia River Entrance - SATURN Station #02 Offshore</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-124.127,46.173,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-124.127</longitude>
+			<latitude>46.173</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>46116</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46116 - SATURN Estuary Station #07, Baker Bay, WA</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-124.016,46.287,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-124.016</longitude>
+			<latitude>46.287</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>46117</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46117 - SATURN Estuary Station #09, Youngs Bay, OR</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-123.869,46.176,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-123.869</longitude>
+			<latitude>46.176</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>SEFO3</name>
+		<visibility>1</visibility>
+		<Snippet>Station SEFO3 - SATURN Estuary Station #04 at Mott Basin</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-123.759,46.204,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-123.759</longitude>
+			<latitude>46.204</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>SETO3</name>
+		<visibility>1</visibility>
+		<Snippet>Station SETO3 - SATURN Estuary Station #03</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-123.941,46.2,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-123.941</longitude>
+			<latitude>46.2</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>SRAW1</name>
+		<visibility>1</visibility>
+		<Snippet>Station SRAW1 - SATURN River Station #08, Camas, WA</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-122.379,45.572,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-122.379</longitude>
+			<latitude>45.572</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>SRFW1</name>
+		<visibility>1</visibility>
+		<Snippet>Station SRFW1 - SATURN River Station #05</Snippet>
+		<description><![CDATA[<b>Columbia River Inter-Tribal Fish Commission</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-123.188,46.185,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-123.188</longitude>
+			<latitude>46.185</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>COMPS (University of South Florida) Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by COMPS (University of South Florida)</description>
+	<Placemark>
+		<name>42013</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42013 - C10 - WFS Central Buoy, 25m Isobath</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><b>Location:</b> 27.173N 82.924W
+<br /><b>12/14/2026 2135 UTC</b><br /><b>Winds:</b> S (180&#176;) at 17.5 kts gusting to 19.4<br />
+<b>Atmospheric Pressure:</b> 29.75 in <br />
+<b>Water Temperature:</b> 72.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-82.924,27.173,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-82.924</longitude>
+			<latitude>27.173</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42022</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42022 - C12 - WFS Central Buoy, 50m Isobath</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><b>Location:</b> 27.505N 83.741W
+<br /><b>12/14/2026 2135 UTC</b><br /><b>Water Temperature:</b> 75.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-83.741,27.505,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-83.741</longitude>
+			<latitude>27.505</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42023</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42023 - C13 - WFS South Buoy, 50m Isobath</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><b>Location:</b> 26.01N 83.086W
+<br /><b>12/14/2026 2135 UTC</b><br /><b>Winds:</b> S (180&#176;) at 13.6 kts gusting to 15.6<br />
+<b>Atmospheric Pressure:</b> 29.79 in <br />
+<b>Air Temperature:</b> 78.4 &#176;F<br />
+<b>Dew Point:</b> 77.2 &#176;F<br />
+<b>Water Temperature:</b> 77.9 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-83.086,26.01,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-83.086</longitude>
+			<latitude>26.01</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42026</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42026 - C22 - Loop Current Pressure Point Buoy, 70m Isobath</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><b>Location:</b> 25.171N 83.475W
+<br /><b>12/14/2026 2135 UTC</b><br /><b>Winds:</b> S (180&#176;) at 9.7 kts gusting to 11.7<br />
+<b>Atmospheric Pressure:</b> 29.80 in <br />
+<b>Air Temperature:</b> 80.8 &#176;F<br />
+<b>Dew Point:</b> 77.9 &#176;F<br />
+<b>Water Temperature:</b> 80.6 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-83.475,25.171,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-83.475</longitude>
+			<latitude>25.171</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42027</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42027 - C23 - FLRACEP nWFS Buoy, 45m isobath</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><b>Location:</b> 29.045N 85.305W
+<br /><b>12/14/2026 2135 UTC</b><br /><b>Winds:</b> SE (130&#176;) at 17.5 kts gusting to 23.3<br />
+<b>Atmospheric Pressure:</b> 29.71 in <br />
+<b>Air Temperature:</b> 67.8 &#176;F<br />
+<b>Water Temperature:</b> 74.5 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-85.305,29.045,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-85.305</longitude>
+			<latitude>29.045</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42028</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42028 - C24 - FLRACEP nWFS Buoy, 58m isobath</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-86.227,29.745,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-86.227</longitude>
+			<latitude>29.745</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>ARPF1</name>
+		<visibility>1</visibility>
+		<Snippet>Station ARPF1 - APK - Aripeka, FL</Snippet>
+		<description><![CDATA[<b>COMPS (University of South Florida)</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-82.667,28.433,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-82.667</longitude>
+			<latitude>28.433</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Conrad Blucher Institute (CBI) for Surveying and Science, Texas A&amp;M University-Corpus Christi Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Conrad Blucher Institute (CBI) for Surveying and Science, Texas A&amp;M University-Corpus Christi</description>
+	<Placemark>
+		<name>42092</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42092 - Aransas Pass Channel Entrance S, TX (252)</Snippet>
+		<description><![CDATA[<b>Conrad Blucher Institute (CBI) for Surveying and Science, Texas A&M University-Corpus Christi</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-97.012,27.639,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-97.012</longitude>
+			<latitude>27.639</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Cooperative Effort DART 4G Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Cooperative Effort DART 4G</description>
+	<Placemark>
+		<name>32403</name>
+		<visibility>1</visibility>
+		<Snippet>Station 32403 - 91NM West of Antofagasta, Chile</Snippet>
+		<description><![CDATA[<b>Cooperative Effort DART 4G</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=32403&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 32403"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-72.037,-23.163,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-72.037</longitude>
+			<latitude>-23.163</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>32404</name>
+		<visibility>1</visibility>
+		<Snippet>Station 32404 - 120 NM NW of Valparaiso</Snippet>
+		<description><![CDATA[<b>Cooperative Effort DART 4G</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=32404&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 32404"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-73.797,-32.13,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-73.797</longitude>
+			<latitude>-32.13</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>34420</name>
+		<visibility>1</visibility>
+		<Snippet>Station 34420 - 119NM NW of Concepcion, Chile</Snippet>
+		<description><![CDATA[<b>Cooperative Effort DART 4G</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=34420&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 34420"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-75.243,-35.758,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-75.243</longitude>
+			<latitude>-35.758</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>CORMP Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by CORMP</description>
+	<Placemark>
+		<name>41024</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41024 - Sunset Nearshore, NC (SUN2)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 33.837N 78.477W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> SSW (200&#176;) at 9.7 kts gusting to 15.6<br />
+<b>Atmospheric Pressure:</b> 29.70 in <br />
+<b>Air Temperature:</b> 63.1 &#176;F<br />
+<b>Dew Point:</b> 60.6 &#176;F<br />
+<b>Water Temperature:</b> 59.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-78.477,33.837,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-78.477</longitude>
+			<latitude>33.837</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41029</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41029 - Capers Nearshore, SC (CAP2)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 32.803N 79.624W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> SW (230&#176;) at 11.7 kts gusting to 17.5<br />
+<b>Atmospheric Pressure:</b> 29.70 in <br />
+<b>Air Temperature:</b> 63.1 &#176;F<br />
+<b>Dew Point:</b> 61.0 &#176;F<br />
+<b>Water Temperature:</b> 59.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-79.624,32.803,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-79.624</longitude>
+			<latitude>32.803</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41033</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41033 - Fripp Nearshore, SC (FRP2)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 32.279N 80.406W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> SW (220&#176;) at 9.7 kts gusting to 15.6<br />
+<b>Atmospheric Pressure:</b> 29.72 in <br />
+<b>Air Temperature:</b> 63.9 &#176;F<br />
+<b>Dew Point:</b> 60.4 &#176;F<br />
+<b>Water Temperature:</b> 61.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-80.406,32.279,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-80.406</longitude>
+			<latitude>32.279</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41037</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41037 - Wrightsville Beach Offshore, NC (ILM3)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 33.988N 77.362W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> S (190&#176;) at 17.5 kts gusting to 25.3<br />
+<b>Atmospheric Pressure:</b> 29.77 in <br />
+<b>Air Temperature:</b> 70.9 &#176;F<br />
+<b>Dew Point:</b> 67.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-77.362,33.988,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-77.362</longitude>
+			<latitude>33.988</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41038</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41038 - Wrightsville Beach Nearshore, NC (ILM2)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.141N 77.715W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> SSW (210&#176;) at 11.7 kts gusting to 15.6<br />
+<b>Atmospheric Pressure:</b> 29.71 in <br />
+<b>Air Temperature:</b> 64.9 &#176;F<br />
+<b>Dew Point:</b> 61.7 &#176;F<br />
+<b>Water Temperature:</b> 60.4 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-77.715,34.141,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-77.715</longitude>
+			<latitude>34.141</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41064</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41064 - Onslow Bay Outer, NC (LEJ3)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.207N 76.949W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> SW (220&#176;) at 27.2 kts gusting to 35.0<br />
+<b>Atmospheric Pressure:</b> 29.80 in <br />
+<b>Air Temperature:</b> 70.7 &#176;F<br />
+<b>Dew Point:</b> 67.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.949,34.207,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.949</longitude>
+			<latitude>34.207</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41065</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41065 - Capers Nearshore Waves (CAP2WAVE)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 32.802N 79.619W
+<br /><b>12/14/2026 2155 UTC</b><br /><b>Significant Wave Height:</b> 6.6 ft<br />
+<b>Dominant Wave period:</b> 11 sec<br />
+<b>Mean Wave Direction:</b> SSE (148&#176;)<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-79.619,32.802,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-79.619</longitude>
+			<latitude>32.802</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41066</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41066 - CHR60</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 32.536N 79.656W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> SW (230&#176;) at 21.4 kts gusting to 27.2<br />
+<b>Atmospheric Pressure:</b> 29.69 in <br />
+<b>Air Temperature:</b> 68.2 &#176;F<br />
+<b>Dew Point:</b> 65.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-79.656,32.536,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-79.656</longitude>
+			<latitude>32.536</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41067</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41067 - FRP2WAVE</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 32.276N 80.406W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Significant Wave Height:</b> 5.2 ft<br />
+<b>Dominant Wave period:</b> 10 sec<br />
+<b>Mean Wave Direction:</b> SSE (147&#176;)<br />
+<b>Water Temperature:</b> 61.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-80.406,32.276,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-80.406</longitude>
+			<latitude>32.276</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41068</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41068 - Fort Pierce, FL (FTP)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 27.593N 80.189W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> S (170&#176;) at 19.4 kts gusting to 25.3<br />
+<b>Atmospheric Pressure:</b> 29.79 in <br />
+<b>Air Temperature:</b> 80.1 &#176;F<br />
+<b>Dew Point:</b> 75.9 &#176;F<br />
+<b>Water Temperature:</b> 79.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-80.189,27.593,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-80.189</longitude>
+			<latitude>27.593</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41069</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41069 - Ponce de Leon Inlet, FL (PNC)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 29.289N 80.803W
+<br /><b>12/14/2026 2208 UTC</b><br /><b>Winds:</b> N (10&#176;) at 9.7 kts gusting to 13.6<br />
+<b>Atmospheric Pressure:</b> 29.76 in <br />
+<b>Air Temperature:</b> 67.6 &#176;F<br />
+<b>Dew Point:</b> 67.1 &#176;F<br />
+<b>Water Temperature:</b> 70.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-80.803,29.289,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-80.803</longitude>
+			<latitude>29.289</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41070</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41070 - Ponce de Leon Inlet Waves (PNCWAVE)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 29.289N 80.803W
+<br /><b>12/14/2026 2225 UTC</b><br /><b>Significant Wave Height:</b> 5.9 ft<br />
+<b>Dominant Wave period:</b> 11 sec<br />
+<b>Mean Wave Direction:</b> E (85&#176;)<br />
+<b>Water Temperature:</b> 70.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-80.803,29.289,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-80.803</longitude>
+			<latitude>29.289</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41076</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41076 - CHR60WAVE</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-79.659,32.536,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-79.659</longitude>
+			<latitude>32.536</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41110</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41110 - Masonboro Inlet, ILM2, NC (150)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.144N 77.715W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Significant Wave Height:</b> 8.2 ft<br />
+<b>Dominant Wave period:</b> 11 sec<br />
+<b>Mean Wave Direction:</b> SE (133&#176;)<br />
+<b>Air Temperature:</b> 64.4 &#176;F<br />
+<b>Water Temperature:</b> 60.6 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-77.715,34.144,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-77.715</longitude>
+			<latitude>34.144</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>41159</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41159 - Onslow Bay Outer, NC (217)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.211N 76.944W
+<br /><b>12/14/2026 2156 UTC</b><br /><b>Significant Wave Height:</b> 15.7 ft<br />
+<b>Dominant Wave period:</b> 11 sec<br />
+<b>Mean Wave Direction:</b> SE (139&#176;)<br />
+<b>Water Temperature:</b> 67.8 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.944,34.211,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.944</longitude>
+			<latitude>34.211</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>MBIN7</name>
+		<visibility>1</visibility>
+		<Snippet>Station MBIN7 - Masonboro Island, NC (MSNB_S)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.091N 77.868W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Winds:</b> SW (230&#176;) at 8.9 kts gusting to 14.0<br />
+<b>Atmospheric Pressure:</b> 29.72 in <br />
+<b>Air Temperature:</b> 70.5 &#176;F<br />
+<b>Dew Point:</b> 64.0 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-77.868,34.091,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-77.868</longitude>
+			<latitude>34.091</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>MBNN7</name>
+		<visibility>1</visibility>
+		<Snippet>Station MBNN7 - Masonboro Island, NC (MSNB_N)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.171N 77.824W
+<br /><b>12/14/2026 2230 UTC</b><br /><b>Winds:</b> SSW (210&#176;) at 5.1 kts gusting to 8.0<br />
+<b>Atmospheric Pressure:</b> 29.69 in <br />
+<b>Air Temperature:</b> 68.9 &#176;F<br />
+<b>Dew Point:</b> 66.6 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-77.824,34.171,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-77.824</longitude>
+			<latitude>34.171</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>SSBN7</name>
+		<visibility>1</visibility>
+		<Snippet>Station SSBN7 - Sunset Beach Nearshore Waves (SUN2WAVE)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 33.838N 78.484W
+<br /><b>12/14/2026 2200 UTC</b><br /><b>Significant Wave Height:</b> 5.6 ft<br />
+<b>Dominant Wave period:</b> 11 sec<br />
+<b>Mean Wave Direction:</b> SSE (155&#176;)<br />
+<b>Water Temperature:</b> 59.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-78.484,33.838,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-78.484</longitude>
+			<latitude>33.838</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Dauphin Island Sea Lab Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Dauphin Island Sea Lab</description>
+	<Placemark>
+		<name>42031</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42031 - West End CP, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.212,30.09,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.212</longitude>
+			<latitude>30.09</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>42357</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42357 - DISL Sofar Spotter</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><b>Location:</b> 30.092N 88.212W
+<br /><b>12/14/2026 2050 UTC</b><br /><b>Significant Wave Height:</b> 5.6 ft<br />
+<b>Dominant Wave period:</b> 9 sec<br />
+<b>Mean Wave Direction:</b> SSE (159&#176;)<br />
+<b>Atmospheric Pressure:</b> 29.75 in <br />
+<b>Water Temperature:</b> 65.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.212,30.092,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.212</longitude>
+			<latitude>30.092</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>BSCA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station BSCA1 - Bon Secour, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.829,30.329,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.829</longitude>
+			<latitude>30.329</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>CRTA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station CRTA1 - Cedar Point, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.14,30.308,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.14</longitude>
+			<latitude>30.308</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>DPHA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station DPHA1 - Dauphin Island Sea Lab, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><b>Location:</b> 30.251N 88.078W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Winds:</b> 2.9 kts<br />
+<b>Atmospheric Pressure:</b> 29.65 in  and falling<br />
+<b>Air Temperature:</b> 66.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.078,30.251,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.078</longitude>
+			<latitude>30.251</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>KATA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station KATA1 - Katrina Cut, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><b>Location:</b> 30.258N 88.213W
+<br /><b>12/14/2026 2130 UTC</b><br /><b>Winds:</b> 5.1 kts<br />
+<b>Atmospheric Pressure:</b> 29.67 in <br />
+<b>Air Temperature:</b> 64.8 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.213,30.258,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.213</longitude>
+			<latitude>30.258</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>MBLA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station MBLA1 - Middle Bay Lighthouse, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.011,30.437,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.011</longitude>
+			<latitude>30.437</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>MHPA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station MHPA1 - Meaher Park, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.936,30.667,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.936</longitude>
+			<latitude>30.667</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>PPTA1</name>
+		<visibility>1</visibility>
+		<Snippet>Station PPTA1 - Perdido Pass, AL</Snippet>
+		<description><![CDATA[<b>Dauphin Island Sea Lab</b><br /><b>Location:</b> 30.279N 87.556W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Winds:</b> 1.9 kts<br />
+<b>Atmospheric Pressure:</b> 29.70 in  and steady<br />
+<b>Air Temperature:</b> 76.3 &#176;F<br />
+<b>Water Temperature:</b> 63.7 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/fixed.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-87.556,30.279,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-87.556</longitude>
+			<latitude>30.279</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>DIMAR Colombia Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by DIMAR Colombia</description>
+	<Placemark>
+		<name>32489</name>
+		<visibility>1</visibility>
+		<Snippet>Station 32489 - Colombia   121NM SW of Buenaventura, Colombia</Snippet>
+		<description><![CDATA[<b>DIMAR Colombia</b><br /><br /><img src="https://www.ndbc.noaa.gov/plot?station=32489&amp;meas=hght&amp;uom=M&amp;width=400&amp;height=220" height="220" width="400" alt="Five-day plot of water level at 32489"/>]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/tsunamiicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-79.101,2.998,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-79.101</longitude>
+			<latitude>2.998</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Folder>
+
+<Folder>
+	<name>Environment and Climate Change Canada Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Environment and Climate Change Canada</description>
+	<Placemark>
+		<name>44137</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44137 - East Scotia Slope</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 42.26N 62.03W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Winds:</b> SSE (160&#176;) at 13.6 kts gusting to 15.6<br />
+<b>Significant Wave Height:</b> 3.3 ft<br />
+<b>Dominant Wave period:</b> 5 sec<br />
+<b>Atmospheric Pressure:</b> 30.51 in  and steady<br />
+<b>Air Temperature:</b> 58.5 &#176;F<br />
+<b>Water Temperature:</b> 60.8 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-62.03,42.26,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-62.03</longitude>
+			<latitude>42.26</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44139</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44139 - Banqureau Banks</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 44.24N 57.1W
+<br /><b>12/14/2026 2200 UTC</b><br /><b>Winds:</b> SSW (200&#176;) at 13.6 kts gusting to 17.5<br />
+<b>Significant Wave Height:</b> 4.3 ft<br />
+<b>Dominant Wave period:</b> 7 sec<br />
+<b>Atmospheric Pressure:</b> 30.58 in <br />
+<b>Air Temperature:</b> 45.1 &#176;F<br />
+<b>Water Temperature:</b> 44.4 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-57.1,44.24,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-57.1</longitude>
+			<latitude>44.24</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44150</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44150 - La Have Bank</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 42.5N 64.02W
+<br /><b>12/14/2026 2200 UTC</b><br /><b>Winds:</b> SSE (160&#176;) at 13.6 kts gusting to 15.6<br />
+<b>Significant Wave Height:</b> 3.6 ft<br />
+<b>Dominant Wave period:</b> 6 sec<br />
+<b>Atmospheric Pressure:</b> 30.40 in <br />
+<b>Air Temperature:</b> 68.0 &#176;F<br />
+<b>Water Temperature:</b> 46.8 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-64.02,42.5,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-64.02</longitude>
+			<latitude>42.5</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44258</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44258 - Halifax Harbour</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 44.5N 63.4W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Winds:</b> S (190&#176;) at 15.6 kts gusting to 19.4<br />
+<b>Significant Wave Height:</b> 3.0 ft<br />
+<b>Dominant Wave period:</b> 5 sec<br />
+<b>Atmospheric Pressure:</b> 30.39 in  and falling<br />
+<b>Air Temperature:</b> 47.3 &#176;F<br />
+<b>Water Temperature:</b> 44.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-63.4,44.5,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-63.4</longitude>
+			<latitude>44.5</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44488</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44488 - East of Chedabucto Bay</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 45.44N 60.95W
+<br /><b>12/14/2026 2300 UTC</b><br /><b>Winds:</b> S (170&#176;) at 17.5 kts gusting to 21.4<br />
+<b>Significant Wave Height:</b> 2.0 ft<br />
+<b>Dominant Wave period:</b> 3 sec<br />
+<b>Atmospheric Pressure:</b> 30.41 in  and falling<br />
+<b>Air Temperature:</b> 45.3 &#176;F<br />
+<b>Water Temperature:</b> 42.4 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-60.95,45.44,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-60.95</longitude>
+			<latitude>45.44</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44489</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44489 - West Chedabucto Bay</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 45.49N 61.14W
+<br /><b>12/14/2026 2100 UTC</b><br /><b>Winds:</b> SSW (200&#176;) at 11.7 kts gusting to 13.6<br />
+<b>Significant Wave Height:</b> 1.3 ft<br />
+<b>Dominant Wave period:</b> 3 sec<br />
+<b>Atmospheric Pressure:</b> 30.45 in  and falling<br />
+<b>Air Temperature:</b> 44.1 &#176;F<br />
+<b>Water Temperature:</b> 42.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-61.14,45.49,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-61.14</longitude>
+			<latitude>45.49</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>44490</name>
+		<visibility>1</visibility>
+		<Snippet>Station 44490 - West Bay of Fundy</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-66.37,44.66,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-66.37</longitude>
+			<latitude>44.66</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45132</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45132 - Port Stanley</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-81.22,42.46,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-81.22</longitude>
+			<latitude>42.46</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+	<Placemark>
+		<name>45135</name>
+		<visibility>1</visibility>
+		<Snippet>Station 45135 - Prince Edward Pt</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><br /><b>No recent data</b><br />]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.87,43.78,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.87</longitude>
+			<latitude>43.78</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark>
+</Document>
+</kml>
