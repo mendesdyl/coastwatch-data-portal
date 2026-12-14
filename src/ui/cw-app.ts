@@ -167,7 +167,7 @@ export class CwApp extends CwElement {
             </button>`
           : nothing
       }
-      <cw-status .ctx=${this.ctx}></cw-status>
+      <cw-status class=${current && !this.fullMap ? "beside-drawer" : ""} .ctx=${this.ctx}></cw-status>
       <cw-readout class="bl" .ctx=${this.ctx} ?hidden=${this.fullMap}></cw-readout>
       <div class="bottombar" ?hidden=${this.fullMap}>
         <cw-datebar .ctx=${this.ctx}></cw-datebar>
@@ -203,9 +203,16 @@ export class CwApp extends CwElement {
       .drawer,
       .bottombar > *,
       cw-readout,
-      .restore,
-      cw-status {
+      .restore {
         pointer-events: auto;
+      }
+      cw-status {
+        --cw-status-start: calc(var(--cw-rail-w) + 8px);
+      }
+      cw-status.beside-drawer {
+        --cw-status-start: calc(
+          var(--cw-rail-w) + 8px + min(320px, calc(100vw - var(--cw-rail-w) - 16px)) + 8px
+        );
       }
       .rail {
         position: absolute;
@@ -332,6 +339,11 @@ export class CwApp extends CwElement {
         }
         cw-readout {
           display: none;
+        }
+        /* The drawer covers the map on phones; messages sit over it, beside the rail. */
+        cw-status.beside-drawer {
+          --cw-status-start: calc(var(--cw-rail-w) + 8px);
+          z-index: 3;
         }
       }
     `,
