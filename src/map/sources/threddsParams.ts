@@ -91,6 +91,9 @@ export function fileName(
   return d ? (d.path.split("/").pop() ?? null) : null;
 }
 
+/** Opaque white legend background: the only way to get dark text out of ncWMS. */
+export const LEGEND_BGCOLOR = "0xFFFFFF";
+
 /**
  * GetLegendGraphic URL reflecting palette, range and scale. Uses the config's legend URL when there
  * is one (a small static colour-bar file), else the dated data file itself.
@@ -112,10 +115,13 @@ export function legendUrlFor(
     url = new URL(dated);
     url.searchParams.set("REQUEST", "GetLegendGraphic");
     url.searchParams.set("LAYER", src.layer);
-    url.searchParams.set("TRANSPARENT", "true");
-    url.searchParams.set("LEGEND_OPTIONS", "fontColor:0x000000");
   }
   const q = url.searchParams;
+  // ncWMS ignores LEGEND_OPTIONS=fontColor and draws white text on a transparent (TRANSPARENT=true)
+  // or black background; an opaque white BGCOLOR makes it draw black text (see src/map/CLAUDE.md).
+  q.delete("TRANSPARENT");
+  q.delete("LEGEND_OPTIONS");
+  q.set("BGCOLOR", LEGEND_BGCOLOR);
   q.set("COLORSCALERANGE", `${fmt(st.range[0])},${fmt(st.range[1])}`);
   q.set("PALETTE", st.palette);
   q.set("STYLES", `${src.styleSyntax === "raster" ? "raster" : "boxfill"}/${st.palette}`);
