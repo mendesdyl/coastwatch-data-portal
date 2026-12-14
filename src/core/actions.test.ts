@@ -96,9 +96,28 @@ describe("layer actions", () => {
 
 describe("date and view actions", () => {
   it("drops a range end that falls before the new date", () => {
-    const r = setDateEnd(base, "2026-12-20");
-    expect(setDate(r, "2026-12-25").dateEnd).toBeNull();
-    expect(setDate(r, "2026-12-15").dateEnd).toBe("2026-12-20");
+    const later = new Date("2026-12-31T12:00:00Z");
+    const r = setDateEnd(base, "2026-12-20", later);
+    expect(setDate(r, "2026-12-25", null, later).dateEnd).toBeNull();
+    expect(setDate(r, "2026-12-15", null, later).dateEnd).toBe("2026-12-20");
+  });
+  describe("never selects the future", () => {
+    const now = new Date("2026-12-14T09:30:00Z");
+    it("clamps a future date to today", () => {
+      expect(setDate(base, "2026-12-20", null, now).date).toBe("2026-12-14");
+      expect(setDate(base, "2026-12-10", null, now).date).toBe("2026-12-10");
+    });
+    it("is a no-op when the clamped value equals the state", () => {
+      expect(setDate(base, "2030-01-01", base.time, now)).toBe(base);
+    });
+    it("clamps a time later than now on today, not on past days", () => {
+      expect(setDate(base, "2026-12-14", "18:00", now)).toMatchObject({ date: "2026-12-14", time: "09:30" });
+      expect(setDate(base, "2026-12-13", "18:00", now)).toMatchObject({ date: "2026-12-13", time: "18:00" });
+      expect(setDate(base, "2026-12-20", "18:00", now)).toMatchObject({ date: "2026-12-14", time: "09:30" });
+    });
+    it("caps the range end at today", () => {
+      expect(setDateEnd(base, "2026-12-25", now).dateEnd).toBe("2026-12-14");
+    });
   });
   it("clamps a range end to the start date", () => {
     expect(setDateEnd(base, "2026-12-01").dateEnd).toBe("2026-12-14");

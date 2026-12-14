@@ -38,8 +38,38 @@ export function addMonths(s: IsoDate, n: number): IsoDate {
   return toIsoDate(d);
 }
 
+/**
+ * "Today" is the UTC calendar date, the same clock `defaultDaysBack`, the URL codec and the time
+ * engine use. Every function that needs the current time takes `now` so tests can inject a clock.
+ */
 export function todayUtc(now: Date = new Date()): IsoDate {
   return toIsoDate(now);
+}
+
+/** The current UTC time of day, "HH:mm". */
+export function nowTimeUtc(now: Date = new Date()): IsoTime {
+  return now.toISOString().slice(11, 16);
+}
+
+/** A date no later than today (UTC). Future dates are not selectable. */
+export function clampDate(date: IsoDate, now: Date = new Date()): IsoDate {
+  const today = todayUtc(now);
+  return date > today ? today : date;
+}
+
+/**
+ * Clamp a date and optional time so the pair is not later than `now`. A future date becomes today;
+ * on today a time later than the current UTC time becomes the current time. `null` time stays null.
+ */
+export function clampDateTime(
+  date: IsoDate,
+  time: IsoTime | null,
+  now: Date = new Date(),
+): { date: IsoDate; time: IsoTime | null } {
+  const d = clampDate(date, now);
+  const nowT = nowTimeUtc(now);
+  const t = time !== null && d === todayUtc(now) && time > nowT ? nowT : time;
+  return { date: d, time: t };
 }
 
 /** "YYYYMMDD" (legacy portal format) → IsoDate, or null when invalid. */
