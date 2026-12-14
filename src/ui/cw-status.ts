@@ -25,7 +25,7 @@ export class CwStatus extends CwElement {
       this.entries = l;
       // Info messages fade on their own; errors stay until dismissed.
       for (const e of l) {
-        if (e.level === "info" && !this.timers.has(e.id)) {
+        if (e.level === "info" && !e.action && !this.timers.has(e.id)) {
           this.timers.set(
             e.id,
             window.setTimeout(() => this.ctx.status.clear(e.id), 3000),
@@ -49,7 +49,12 @@ export class CwStatus extends CwElement {
             ${e.level === "busy" ? html`<span class="spinner" aria-hidden="true"></span>` : ""}
             <span>${e.text}</span>
             ${
-              e.level === "error"
+              e.action
+                ? html`<button class="btn act" @click=${() => e.action?.run()}>${e.action.label}</button>`
+                : ""
+            }
+            ${
+              e.level === "error" || e.action
                 ? html`<button
                     class="icon-btn"
                     aria-label="Dismiss"
@@ -88,6 +93,10 @@ export class CwStatus extends CwElement {
         border: 1px solid var(--cw-border);
         box-shadow: var(--cw-shadow);
         font-size: 13px;
+      }
+      .act {
+        padding-block: 2px;
+        white-space: nowrap;
       }
       .msg.error {
         border-color: var(--cw-error);

@@ -4,6 +4,7 @@ import { html, css, nothing } from "lit";
 import { CwElement } from "../base";
 import type { AppState, LayerInstance } from "../../core/types";
 import { clearLayers, moveLayer, removeLayers, selectLayer, updateLayer } from "../../core/actions";
+import { formatLatest } from "../../services/latestDates";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
 import { layerButtons, layerEditors } from "../layerTools";
@@ -48,6 +49,7 @@ export class CwActivePanel extends CwElement {
           if (!cfg) return nothing;
           const sel = inst.uid === s.selected;
           const titleId = `t-${inst.uid}`;
+          const lt = this.ctx.latest.latestFor(inst.id);
           return html`<li data-uid=${inst.uid} class=${sel ? "sel" : ""} aria-labelledby=${titleId}>
             <div class="head">
               <button
@@ -92,6 +94,7 @@ export class CwActivePanel extends CwElement {
                 ${icon("delete")}
               </button>
             </div>
+            ${lt ? html`<div class="latest muted">Latest: ${formatLatest(lt)}</div>` : nothing}
             <div class="opacity">
               <label for=${`op-${inst.uid}`}>Opacity</label>
               <input
@@ -185,6 +188,10 @@ export class CwActivePanel extends CwElement {
       .head .icon-btn {
         inline-size: 30px;
         block-size: 30px;
+      }
+      .latest {
+        padding: 0 12px 2px;
+        font-size: 12px;
       }
       .opacity {
         display: flex;
