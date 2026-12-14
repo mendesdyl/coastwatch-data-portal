@@ -1,11 +1,11 @@
-// Overlays whose hosts send no CORS headers: NDBC buoys and GOES fire (KML/KMZ mirrored as-is) and NHC
-// active storms (cone, track and best track KMZ merged into one GeoJSON). File names match the
+// Overlays whose hosts send no CORS headers: NDBC buoys (KML condensed to GeoJSON), GOES fire (KMZ mirrored
+// as-is) and NHC active storms (cone, track and best track KMZ merged into one GeoJSON). File names match the
 // `snapshot-vector` layers in public/config/layers/reference.json.
 import { strFromU8, unzipSync } from "fflate";
-import { kmlToFeatures, looksLikeZip, parseNhcStorms } from "../lib/parsers.mjs";
+import { kmlToFeatures, looksLikeZip, parseNdbcKml, parseNhcStorms } from "../lib/parsers.mjs";
 
 const HOUR = 3_600_000;
-/** The NDBC file is about 1.5 MB of live observations; refreshing it every run would bloat the repo. */
+/** The NDBC feed is about 1.5 MB of KML; the GeoJSON is much smaller, but a refresh every run would still churn git. */
 const NDBC_MIN_AGE_H = 6;
 const STALE_DAYS = 30;
 
@@ -18,7 +18,7 @@ async function get(ctx, url) {
 export const ndbcSource = {
   name: "ndbc",
   async run(ctx) {
-    const file = "ndbc-buoys.kml";
+    const file = "ndbc-buoys.geojson";
     await ctx.attempt(file, async () => {
       const prev = ctx.index[file];
       if (
@@ -34,8 +34,13 @@ export const ndbcSource = {
       }
       const r = await get(ctx, "https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php?sort=owner");
       if (!/<kml\b/.test(r.body.subarray(0, 600).toString("utf8"))) throw new Error("not a KML file");
-      const { written } = await ctx.store.writeBinary(file, r.body);
-      return { binary: true, written, note: `${Math.round(r.body.length / 1024)} KiB` };
+      const body = parseNdbcKml(r.body.toString("utf8"));
+      if (body.features.length === 0) throw new Error("no stations parsed");
+      return {
+        compact: true,
+        body,
+        note: `${body.features.length} stations, ${body.owners.length} owners`,
+      };
     });
   },
 };

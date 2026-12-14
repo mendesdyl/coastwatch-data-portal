@@ -3,11 +3,13 @@
 
 const decode = (s) =>
   s
-    .replace(/&amp;/g, "&")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'");
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
 
 /**
  * THREDDS catalog.xml → the files (leaf datasets that have a urlPath) in one directory.
@@ -278,4 +280,84 @@ export function kmlToFeatures(kml, extra = {}) {
     });
   }
   return features;
+}
+
+/** Coordinates to 4 decimals (about 11 m): enough for a buoy marker, and short in the JSON. */
+const round4 = (n) => Math.round(n * 1e4) / 1e4;
+
+/**
+ * The observation summary of an NDBC placemark description: the owner heading and inline styling are
+ * dropped, `<br>` becomes "; ", and links are kept apart as `{ text, href }` (http/https only).
+ */
+export function ndbcSummary(description) {
+  const links = [];
+  let html = unCdata(description).replace(/^\s*<b>[^<]*<\/b>/, "");
+  html = html.replace(/<a\b[^>]*\bhref="(https?:\/\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, inner) => {
+    const text = decode(inner.replace(/<[^>]+>/g, ""))
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text) links.push({ text, href: decode(href) });
+    return text;
+  });
+  const text = html
+    .split(/<br\s*\/?>/i)
+    .map((line) =>
+      decode(line.replace(/<[^>]+>/g, " "))
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter((line) => line && !/^Location:/.test(line))
+    .join("; ");
+  return { text, links };
+}
+
+/**
+ * NDBC `marineobs_as_kml.php?sort=owner` → a compact GeoJSON FeatureCollection, one Point per station.
+ * Properties: `id` (station id), `name` (from the Snippet: "Station 46108 - Lower Cook Inlet (204)" → the part
+ * after the dash), `owner` (an index into the top-level `owners` array: the owner folder minus " Stations"),
+ * `type` (from the style, only when it is not "station": ship, tao), `obs` (the observation summary, minus the
+ * "Location:" line that repeats the geometry; omitted when empty) and `links` (omitted when none).
+ * Styles, icons, LookAt and the balloon template are dropped. Coordinates are rounded to 4 decimals.
+ */
+export function parseNdbcKml(kml) {
+  const features = [];
+  const owners = [];
+  let owner = "";
+  // Folders are visited in document order, so each placemark gets the nearest owner folder before it.
+  for (const m of kml.matchAll(
+    /<Folder\b[^>]*>\s*<name>([\s\S]*?)<\/name>|<Placemark\b[\s\S]*?<\/Placemark>/g,
+  )) {
+    if (m[1] !== undefined) {
+      owner = decode(unCdata(m[1])).replace(/\s+Stations$/, "");
+      continue;
+    }
+    const pm = m[0];
+    const c = /<Point>[\s\S]*?<coordinates>([\s\S]*?)<\/coordinates>/.exec(pm)?.[1];
+    const [lon, lat] = (c ?? "").trim().split(",").map(Number);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+
+    const id = decode(unCdata(/<name>([\s\S]*?)<\/name>/.exec(pm)?.[1] ?? "")).trim();
+    if (!id) continue;
+    const snippet = decode(unCdata(/<Snippet[^>]*>([\s\S]*?)<\/Snippet>/.exec(pm)?.[1] ?? "")).trim();
+    const name = /^Station\s+\S+\s+-\s+(.+)$/.exec(snippet)?.[1] ?? (snippet || id);
+    let ownerIndex = owners.indexOf(owner);
+    if (ownerIndex < 0) ownerIndex = owners.push(owner) - 1;
+    const style = /<styleUrl>\s*#?([^<]*?)\s*<\/styleUrl>/.exec(pm)?.[1] ?? "";
+    const type = style.replace(/Style$/, "") || "station";
+    const { text, links } = ndbcSummary(/<description>([\s\S]*?)<\/description>/.exec(pm)?.[1] ?? "");
+
+    features.push({
+      type: "Feature",
+      properties: {
+        id,
+        name,
+        owner: ownerIndex,
+        ...(type !== "station" ? { type } : {}),
+        ...(text ? { obs: text } : {}),
+        ...(links.length ? { links } : {}),
+      },
+      geometry: { type: "Point", coordinates: [round4(lon), round4(lat)] },
+    });
+  }
+  return { type: "FeatureCollection", owners, features };
 }
