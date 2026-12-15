@@ -60,30 +60,32 @@ export class CwPaletteBar extends CwElement {
     if (!m) return nothing;
     const inst = this.instance();
     const title = (inst && this.ctx.config.layers.get(inst.id)?.title) ?? "";
-    // The whole bar is one button that opens the palette editor; the img inside keeps the text
-    // description, which the button exposes as its description.
-    return html`<button
-      type="button"
-      class="wrap"
-      aria-label=${`Edit palette: ${title}`}
-      aria-describedby="desc"
-      title="Edit palette"
-      @click=${this.open}
-    >
-      <div
-        class="bar"
-        id="desc"
-        role="img"
-        aria-label=${m.ariaLabel}
-        style=${`background-image:${m.gradient}`}
-      ></div>
+    // Only the colour bar is the button (it has no visible text, so its name need not repeat the
+    // labels); the img inside keeps the text description, which the button exposes as its description.
+    return html`<div class="wrap">
+      <button
+        type="button"
+        class="barbtn"
+        aria-label=${`Edit palette: ${title}`}
+        aria-describedby="desc"
+        title="Edit palette"
+        @click=${this.open}
+      >
+        <span
+          class="bar"
+          id="desc"
+          role="img"
+          aria-label=${m.ariaLabel}
+          style=${`background-image:${m.gradient}`}
+        ></span>
+      </button>
       <div class="labels" aria-hidden="true">
         <span class="end min">${m.minLabel}</span>
         ${m.ticks.map((t) => html`<span class="tick" style=${`inset-inline-start:${(t.pos * 100).toFixed(2)}%`}>${t.label}</span>`)}
         <span class="end max">${m.maxLabel}</span>
       </div>
       ${m.units ? html`<div class="units" aria-hidden="true">${m.units}</div>` : nothing}
-    </button>`;
+    </div>`;
   }
 
   static override styles = [
@@ -97,17 +99,19 @@ export class CwPaletteBar extends CwElement {
         display: none;
       }
       .wrap {
+        padding: 2px 8px 6px var(--cw-palette-bar-inset, 24px);
+      }
+      .barbtn {
         display: block;
         inline-size: 100%;
-        text-align: start;
-        padding: 2px 8px 6px var(--cw-palette-bar-inset, 24px);
-        border-radius: 6px;
+        border-radius: 4px;
         cursor: pointer;
       }
-      .wrap:hover .bar {
+      .barbtn:hover .bar {
         border-color: var(--cw-fg-muted);
       }
       .bar {
+        display: block;
         block-size: 14px;
         border: 1px solid var(--cw-border);
         border-radius: 3px;
