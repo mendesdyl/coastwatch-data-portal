@@ -75,6 +75,11 @@ describe("palette choices and reset", () => {
     expect(paletteChoices(all, "z").map((p) => p.id)).toEqual(["z", "a", "b"]);
   });
   it("reset clears palette, range and scale", () => {
-    expect(resetPatch()).toEqual({ palette: undefined, range: undefined, scale: undefined });
+    expect(resetPatch()).toEqual({
+      palette: undefined,
+      range: undefined,
+      scale: undefined,
+      outside: undefined,
+    });
   });
 });

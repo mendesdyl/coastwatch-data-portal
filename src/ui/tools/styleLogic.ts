@@ -97,5 +97,5 @@ export function paletteChoices<T extends { id: string; featured?: boolean }>(all
 
 /** Patch that returns an instance to the layer's configured style. */
 export function resetPatch(): Partial<LayerInstance> {
-  return { palette: undefined, range: undefined, scale: undefined };
+  return { palette: undefined, range: undefined, scale: undefined, outside: undefined };
 }

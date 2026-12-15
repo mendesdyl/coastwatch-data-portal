@@ -9,8 +9,9 @@ import { live } from "lit/directives/live.js";
 import { CwElement } from "../base";
 import { updateLayer } from "../../core/actions";
 import { resolveWindow } from "../../core/ui";
-import type { AppState, LayerConfig, LayerInstance, ScaleType } from "../../core/types";
-import { effectiveStyle } from "../../map/sources/threddsParams";
+import type { AppState, LayerConfig, LayerInstance, OutsideMode, ScaleType } from "../../core/types";
+import { effectiveOutside } from "../../core/outsideRange";
+import { effectiveStyle, supportsOutsideRange } from "../../map/sources/threddsParams";
 import type { AppContext } from "../context";
 import "../cw-float-window";
 import type { CwFloatWindow } from "../cw-float-window";
@@ -220,12 +221,48 @@ export class CwPaletteWindow extends CwElement {
 
   // ---------- render ----------
 
-  /**
-   * Where the "outside the range" controls plug in (what to draw below and above the handles).
-   * Rendered between the scale and the temperature readout; it returns `nothing` until that model exists.
-   */
-  protected renderOutsideRange(): unknown {
-    return nothing;
+  /** "Below minimum" / "Above maximum": what the server draws outside the colour range (hosts that support it). */
+  protected renderOutsideRange(inst: LayerInstance): unknown {
+    if (!supportsOutsideRange(this.cfg, this.ctx.config.app)) return nothing;
+    const cur = effectiveOutside(this.cfg, inst);
+    const opts: [OutsideMode, string][] = [
+      ["default", "Black (server default)"],
+      ["extend", "Palette end colour"],
+      ["transparent", "Transparent"],
+    ];
+    const group = (side: "below" | "above", legend: string) =>
+      html`<fieldset class="outside" data-outside=${side}>
+        <legend>${legend}</legend>
+        ${opts.map(
+          ([mode, label]) =>
+            html`<label class="radio"
+              ><input
+                type="radio"
+                name=${`outside-${side}`}
+                .checked=${live(cur[side] === mode)}
+                @change=${() => this.patch({ outside: { ...cur, [side]: mode } })}
+              />
+              ${label}</label
+            >`,
+        )}
+      </fieldset>`;
+    return html`<div class="outside-row">
+      ${group("below", "Below minimum")} ${group("above", "Above maximum")}
+    </div>`;
+  }
+
+  /** Small cap beside an end of the bar showing what is drawn outside the range there. */
+  private renderCap(side: "below" | "above", inst: LayerInstance, colors: string[]) {
+    if (!supportsOutsideRange(this.cfg, this.ctx.config.app)) return nothing;
+    const mode = effectiveOutside(this.cfg, inst)[side];
+    const end = (side === "below" ? colors[0] : colors[colors.length - 1]) ?? "#000000";
+    const cls = mode === "transparent" ? "cap checker" : "cap";
+    const bg = mode === "extend" ? end : mode === "default" ? "#000000" : "";
+    return html`<span
+      class="${cls} ${side}"
+      aria-hidden="true"
+      style=${bg ? `background:${bg}` : ""}
+    ></span>`;
   }
 
   private renderBar(g: NonNullable<ReturnType<CwPaletteWindow["geometry"]>>) {
@@ -266,6 +303,7 @@ export class CwPaletteWindow extends CwElement {
         @pointerup=${() => this.onTrackUp()}
         @pointercancel=${() => this.onTrackUp()}
       >
+        ${this.renderCap("below", g.inst, colors)}${this.renderCap("above", g.inst, colors)}
         <div class="bar" aria-hidden="true">
           <div
             class="seg"
@@ -384,7 +422,7 @@ export class CwPaletteWindow extends CwElement {
               >`,
           )}
         </fieldset>
-        ${this.renderOutsideRange()}
+        ${this.renderOutsideRange(inst)}
         ${
           k
             ? html`<dl class="conv" aria-label="Range in other temperature units">
@@ -451,6 +489,32 @@ export class CwPaletteWindow extends CwElement {
         border-radius: 6px;
         overflow: hidden;
         forced-color-adjust: none;
+      }
+      .cap {
+        position: absolute;
+        inset-block: 18px;
+        inline-size: 12px;
+        border: 1px solid var(--cw-fg-muted);
+        forced-color-adjust: none;
+      }
+      .cap.below {
+        inset-inline-start: -18px;
+        border-radius: 4px 0 0 4px;
+      }
+      .cap.above {
+        inset-inline-end: -18px;
+        border-radius: 0 4px 4px 0;
+      }
+      .checker {
+        background: repeating-conic-gradient(#999 0 25%, #fff 0 50%) 50% / 8px 8px;
+      }
+      .outside-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px 16px;
+      }
+      .outside {
+        display: grid;
       }
       .seg {
         position: absolute;
@@ -549,7 +613,8 @@ export class CwPaletteWindow extends CwElement {
         flex-wrap: wrap;
         gap: 4px 16px;
       }
-      .scale legend {
+      .scale legend,
+      .outside legend {
         inline-size: 100%;
       }
       .radio {

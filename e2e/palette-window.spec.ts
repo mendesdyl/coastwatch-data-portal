@@ -11,10 +11,10 @@ const layerField = async (page: Page, key: string) =>
     return new RegExp(`:${k}=([^:;]*)`).exec(raw)?.[1] ?? null;
   }, key);
 
-async function openWindow(page: Page) {
-  await openApp(page, URL_Q);
+async function openWindow(page: Page, query = URL_Q, title = TITLE) {
+  await openApp(page, query);
   await page.getByRole("button", { name: "Active layers" }).click();
-  const btn = page.locator("cw-active-panel").getByRole("button", { name: `Edit palette: ${TITLE}` });
+  const btn = page.locator("cw-active-panel").getByRole("button", { name: `Edit palette: ${title}` });
   await btn.click();
   const win = page.locator("cw-palette-window");
   await expect(win).toBeVisible();
@@ -85,5 +85,34 @@ test.describe("palette window", () => {
     const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  });
+
+  test("outside-the-range controls set the URL and the tile request, and Reset clears them", async ({
+    page,
+  }) => {
+    const { win } = await openWindow(page);
+    const urls: string[] = [];
+    page.on("request", (r) => urls.push(r.url()));
+    await win
+      .getByRole("group", { name: "Above maximum" })
+      .getByRole("radio", { name: "Transparent" })
+      .check();
+    await expect.poll(() => layerField(page, "x")).toBe("dt");
+    await expect.poll(() => urls.some((u) => u.includes("ABOVEMAXCOLOR=transparent"))).toBe(true);
+    await win.getByRole("button", { name: "Reset" }).click();
+    await expect.poll(() => layerField(page, "x")).toBeNull();
+    await expect(
+      win.getByRole("group", { name: "Above maximum" }).getByRole("radio", { name: /Black/ }),
+    ).toBeChecked();
+  });
+
+  test("hosts without outside-range support get no such controls", async ({ page }) => {
+    const { win } = await openWindow(
+      page,
+      "?v=-68,23,3&d=2026-12-10&l=gfstemp",
+      "GFS Forecast Surface Temperature",
+    );
+    await expect(win.getByRole("slider", { name: "Maximum" })).toBeVisible();
+    await expect(win.getByRole("group", { name: "Above maximum" })).toHaveCount(0);
   });
 });
