@@ -1,6 +1,6 @@
 // Inline SVG icons (paths from Google Material Icons, Apache-2.0; see NOTICE).
 // Icons are decorative: the button that holds one always carries the accessible name.
-import { svg, type SVGTemplateResult } from "lit";
+import { html, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 
 const P = {
   layers:
@@ -50,4 +50,14 @@ export type IconName = keyof typeof P;
 
 export function icon(name: IconName): SVGTemplateResult {
   return svg`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d=${P[name]}></path></svg>`;
+}
+
+/**
+ * A number inside a circle outline, for rail buttons that show a count in place of an icon. The digits
+ * are CSS generated content (`data-n`), not text, so the button's accessible name ("Active layers (2)")
+ * is the only text and axe's label-content-name-mismatch has nothing to compare it with.
+ */
+export function countIcon(n: number): TemplateResult {
+  const text = n > 99 ? "99+" : String(n);
+  return html`<span class="count-icon" data-n=${text} data-len=${text.length} aria-hidden="true"></span>`;
 }

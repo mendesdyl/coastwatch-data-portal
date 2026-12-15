@@ -239,6 +239,7 @@ test.describe("data access: cart", () => {
     // A subset from the menu.
     await active.getByRole("button", { name: `Download data: ${SST}` }).click();
     const menu = page.getByRole("dialog", { name: `Download ${SST}` });
+    await expect(menu.locator(".what")).toContainText(SST); // the title, not the short code
     await menu.getByRole("button", { name: "Add to cart: Subset (ERDDAP)" }).click();
     await expect(menu.getByRole("status")).toContainText("Added to cart");
     await page.keyboard.press("Escape");
@@ -246,10 +247,12 @@ test.describe("data access: cart", () => {
     const railButton = page.getByRole("button", { name: /^Download cart, 2 items$/ });
     await expect(railButton).toBeVisible();
     await expect(railButton).toContainText("2");
+    await expect(page.locator("cw-app .rail-badge")).toHaveText("2");
     await railButton.click();
     const panel = page.locator("cw-cart-panel");
     await expect(panel.getByRole("heading", { name: "2 items in the cart" })).toBeVisible();
     await expect(panel.getByRole("listitem")).toHaveCount(2);
+    await expect(panel.getByRole("listitem").first()).toContainText(`${SST}, 2026-12-10, full file`);
 
     await panel.getByRole("button", { name: "Copy URL list" }).click();
     const text = await page.evaluate(() => navigator.clipboard.readText());

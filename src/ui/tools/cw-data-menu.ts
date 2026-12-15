@@ -133,7 +133,7 @@ export class CwDataMenu extends CwElement {
           ${icon("close")}
         </button>
       </header>
-      <p class="what">${cfg.shortTitle ?? cfg.title}<br /><span class="muted">${range}</span></p>
+      <p class="what">${cfg.title}<br /><span class="muted">${range}</span></p>
       <cw-extent-setting .ctx=${this.ctx}></cw-extent-setting>
       ${
         links.length

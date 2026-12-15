@@ -62,7 +62,9 @@ export function itemFor(cfg: LayerConfig, req: DataRequest, link: DataLink): Car
   return {
     url: link.url,
     filename: link.filename,
-    label: `${cfg.shortTitle ?? cfg.title}, ${when}, ${SHORT[link.method]}`,
+    label: `${cfg.title}, ${when}, ${SHORT[link.method]}`,
+    title: cfg.title,
+    detail: `${when}, ${SHORT[link.method]}`,
     method: link.method,
   };
 }
@@ -78,7 +80,7 @@ export function addDefaultToCart(ctx: AppContext, inst: LayerInstance, cfg: Laye
 export function addToCart(cfg: LayerConfig, req: DataRequest, link: DataLink): string {
   const added = cart.add(itemFor(cfg, req, link));
   const n = cart.list().length;
-  const what = `${cfg.shortTitle ?? cfg.title}, ${req.date}`;
+  const what = `${cfg.title}, ${req.date}`;
   return added ? `Added to cart: ${what} (${n} item${n === 1 ? "" : "s"})` : `Already in the cart: ${what}`;
 }
 

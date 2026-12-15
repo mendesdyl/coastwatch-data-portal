@@ -12,6 +12,9 @@
   --cw-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --cw-bg: light-dark(#f4f6f8, #0b1117);
   --cw-surface: light-dark(rgb(255 255 255 / 0.96), rgb(17 24 32 / 0.94));
+  /* Translucent surface for text laid straight over the map (the Source line): enough alpha that
+     --cw-fg stays above 4.5:1 over both white and black imagery, with a blur on top. */
+  --cw-glass: light-dark(rgb(255 255 255 / 0.78), rgb(17 24 32 / 0.74));
   --cw-surface-2: light-dark(#f1f4f7, #18222d);
   --cw-surface-3: light-dark(#e3e8ee, #243140);
   --cw-border: light-dark(#cbd4dd, #2c3a49);

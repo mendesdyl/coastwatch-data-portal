@@ -9,7 +9,15 @@ export interface CartItem {
   filename: string;
   /** What the user sees in the list, e.g. "GHRSST-Blended Night OSPO, 2026-01-08". */
   label: string;
+  /** Layer title and the rest of the label ("2026-01-08, full file"). Absent on items saved by older versions. */
+  title?: string;
+  detail?: string;
   method: DataMethod;
+}
+
+/** What to show for an item: "Title, detail" when stored, else the stored label (older items). */
+export function itemLabel(i: CartItem): string {
+  return i.title && i.detail ? `${i.title}, ${i.detail}` : i.label;
 }
 
 export type CartStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;

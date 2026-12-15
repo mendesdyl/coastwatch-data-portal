@@ -7,7 +7,7 @@
 - All state changes go through `core/actions.ts` via `ctx.store.update(...)`. Components hold only
   ephemeral UI state (an open section, a search string).
 - Extension points, so features stay in their own files:
-  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`).
+  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button.
   - `layerTools.ts` → `registerLayerButton()` / `registerLayerEditor()` add per-layer tools to the
     Active Layers panel (info, ERDDAP, download, style editor, …).
   - `services/legend.ts` → `registerLegendBuilder()` per source type.
@@ -19,4 +19,4 @@
   returns to the rail button.
 - Data access (`tools/dataButtons.ts`, `tools/cw-data-menu.ts`, `tools/cw-extent-setting.ts`, `panels/cw-cart-panel.ts`):
   URLs come from `services/dataAccess.ts` (pure); the cart and extent setting live in `tools/dataAccessState.ts`.
-  `tools/railBadge.ts` puts the cart count on the rail button from outside, because the shell has no badge slot.
+  A panel can show a number on its rail button via `PanelDef.count` (`mode: "badge"` corner badge, or `"icon"` number in a circle); counts outside AppState (the cart) pass `subscribe`.

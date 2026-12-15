@@ -34,31 +34,38 @@ export class CwAttribution extends CwElement {
   static override styles = [
     ...CwElement.styles,
     css`
+      /* Bottom-right, only as wide as the text, capped at the space available (cw-app places the host). */
       :host {
         display: block;
+        max-inline-size: 100%;
       }
       .line {
         display: block;
-        inline-size: 100%;
         box-sizing: border-box;
+        inline-size: max-content;
+        max-inline-size: 100%;
+        margin-inline-start: auto;
         padding: 0 8px;
         font-size: 11px;
         line-height: calc(var(--cw-attr-h) - 1px);
-        text-align: start;
-        color: var(--cw-fg-muted);
-        background: var(--cw-surface);
+        text-align: end;
+        color: var(--cw-fg);
+        background: var(--cw-glass);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
         border-block-start: 1px solid var(--cw-border);
+        border-inline-start: 1px solid var(--cw-border);
+        border-start-start-radius: 8px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      /* Tap or click shows all of it, wrapped, growing upward from the corner. */
       .line.open {
         white-space: normal;
         line-height: 1.4;
         padding-block: 3px;
-      }
-      .line:hover {
-        color: var(--cw-fg);
+        max-inline-size: min(100%, 44em);
       }
       .line:focus-visible {
         outline-offset: -2px;

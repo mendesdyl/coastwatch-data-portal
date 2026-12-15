@@ -1,6 +1,21 @@
 // Drawer panels shown in the icon rail. Milestones add panels by calling registerPanel() from
 // their own module; the rail and drawer render whatever is registered, in `order`.
+import type { AppState } from "../core/types";
 import type { IconName } from "./icons";
+
+/**
+ * A number the shell shows on a panel's rail button. "badge" draws a small corner badge (hidden at
+ * 0) over the icon; "icon" replaces the icon with the number in a circle (0 is shown).
+ */
+export interface PanelCount {
+  mode: "badge" | "icon";
+  /** The number to show. Called on every shell render and after each state change. */
+  get: (state: AppState) => number;
+  /** For counts that live outside AppState: call `fn` when it may have changed; returns an unsubscribe. */
+  subscribe?: (fn: () => void) => () => void;
+  /** Accessible name (and tooltip base) for the button. Default: `${label} (${n})`. */
+  name?: (label: string, n: number) => string;
+}
 
 export interface PanelDef {
   id: string;
@@ -14,6 +29,8 @@ export interface PanelDef {
   placement?: "top" | "bottom";
   /** Keyboard shortcut (single key, no modifiers) that opens the panel. */
   key?: string;
+  /** A count shown on the rail button (see PanelCount). */
+  count?: PanelCount;
 }
 
 const panels = new Map<string, PanelDef>();
