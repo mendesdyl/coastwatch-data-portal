@@ -113,7 +113,11 @@ export class CwTimeseries extends CwElement {
     this.lon = formatCoord(lon);
     this.lat = formatCoord(lat);
     const st = this.ctx.store.get();
-    const w = initialWindow(this.inst.date ?? st.date, this.inst.date ? null : st.dateEnd, this.latestAllowed());
+    const w = initialWindow(
+      this.inst.date ?? st.date,
+      this.inst.date ? null : st.dateEnd,
+      this.latestAllowed(),
+    );
     this.start = w.start;
     this.end = w.end;
     this.apply();
