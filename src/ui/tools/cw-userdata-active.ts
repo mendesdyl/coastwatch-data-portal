@@ -1,4 +1,4 @@
-// "My data" section of the Active layers panel: the user's own layers beside the portal's, with the
+// "My data" part of the "On the map" section: the user's own layers beside the portal's, with the
 // same hide / remove controls. Titles are the file names.
 import { css, html, nothing } from "lit";
 import { icon } from "../icons";

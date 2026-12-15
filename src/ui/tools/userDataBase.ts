@@ -1,6 +1,7 @@
 // Base for components that show the user's own layers: re-renders when that store changes (it is not part
 // of AppState, so CwElement's own subscription does not see it).
 import { CwElement } from "../base";
+import type { AppState } from "../../core/types";
 import { userDataTools, type UserDataTools } from "../../map/userData";
 import type { UserLayer } from "../../services/userDataStore";
 
@@ -13,7 +14,7 @@ export abstract class UserDataElement extends CwElement {
   protected get userLayers(): UserLayer[] {
     return this.tools?.data.store.get().layers ?? [];
   }
-  protected override watches(): boolean {
+  protected override watches(_next: AppState, _prev: AppState): boolean {
     return false;
   }
 
