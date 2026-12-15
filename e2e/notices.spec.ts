@@ -107,4 +107,16 @@ test.describe("notices", () => {
       r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
     ).toEqual([]);
   });
+
+  test("come before the rail in tab order", async ({ page }) => {
+    await withNotices(page, [notice("a")]);
+    const order: string[] = [];
+    for (let i = 0; i < 8 && !order.includes("cw-app"); i++) {
+      await page.keyboard.press("Tab");
+      const host = await page.evaluate(() => document.activeElement?.tagName.toLowerCase() ?? "");
+      if (order.at(-1) !== host) order.push(host);
+    }
+    expect(order.indexOf("cw-notices")).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("cw-notices")).toBeLessThan(order.indexOf("cw-app"));
+  });
 });

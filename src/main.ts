@@ -63,11 +63,13 @@ async function start(): Promise<void> {
   bindToolkit(ctx);
   bindToolkitChart(ctx);
   if (app) app.ctx = ctx;
-  // Notices banner (with the first-visit tour prompt) and the guided tour live beside the shell.
+  // Notices banner (with the first-visit tour prompt) sits at the top of the screen, so it comes
+  // before the shell in the DOM and in tab order. The guided tour is a non-modal overlay after it.
   for (const tag of ["cw-notices", "cw-tour"]) {
     const el = document.createElement(tag) as HTMLElement & { ctx?: AppContext };
     el.ctx = ctx;
-    document.body.append(el);
+    if (tag === "cw-notices" && app) app.before(el);
+    else document.body.append(el);
   }
   // Test and debugging hook (read-only use, see e2e/).
   (window as unknown as { __cw: AppContext }).__cw = ctx;
