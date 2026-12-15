@@ -2,7 +2,7 @@
 //
 //   ?v=-70.12,35.4,5.2          center lon,lat and zoom   (or bbox=w,s,e,n)
 //   &d=2026-12-12[T18:30Z]      date (UTC), optional time for sub-daily layers
-//   &d2=2026-12-20              range end
+//   (d2=YYYY-MM-DD, the old range end, is still read from old links and ignored)
 //   &bm=esri-dark-gray          basemap (omitted when default)
 //   &l=<id>:o=80:p=alg&l=...    one per active layer, bottom → top
 //
@@ -92,7 +92,6 @@ export function encodeState(s: AppState, config: Config): string {
     `v=${fmtNum(round(s.view.center[0], 4))},${fmtNum(round(s.view.center[1], 4))},${fmtNum(round(s.view.zoom, 2))}`,
   );
   q.push(`d=${s.date}${s.time ? `T${s.time}Z` : ""}`);
-  if (s.dateEnd) q.push(`d2=${s.dateEnd}`);
   if (s.basemap !== config.app.defaultBasemap) q.push(`bm=${esc(s.basemap)}`);
   for (const l of s.layers) q.push(`l=${encodeLayer(l, config)}`);
   return `?${q.join("&")}`;
@@ -190,8 +189,7 @@ export function decodeState(search: string, base: AppState, ctx: CodecContext): 
         }
         break;
       }
-      case "d2":
-        if (isIsoDate(v)) s.dateEnd = v;
+      case "d2": // legacy/modern range end: accepted so old links parse, but not kept
         break;
       case "bm":
         if (ctx.config.app.basemaps.some((b) => b.id === v)) s.basemap = v;
@@ -209,9 +207,7 @@ export function decodeState(search: string, base: AppState, ctx: CodecContext): 
   }
   // Future dates are not selectable: clamp to today, and cap a time of day at the current time.
   if (s.date > ctx.today) s.date = ctx.today;
-  if (s.dateEnd && s.dateEnd > ctx.today) s.dateEnd = ctx.today;
   if (s.time && s.date === ctx.today && ctx.nowTime && s.time > ctx.nowTime) s.time = ctx.nowTime;
-  if (s.dateEnd && s.dateEnd < s.date) s.dateEnd = null;
   if (!sawLayers) s.layers = base.layers;
   s.selected = s.layers.at(-1)?.uid ?? null;
   return s;

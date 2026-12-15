@@ -21,7 +21,6 @@ const base: AppState = {
   view: { center: [-68, 23], zoom: 3 },
   date: "2026-12-12",
   time: null,
-  dateEnd: null,
   basemap: config.app.defaultBasemap,
   layers: [],
   selected: null,
