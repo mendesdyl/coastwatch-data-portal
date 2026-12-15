@@ -3,7 +3,9 @@ import {
   DEFAULT_WINDOW,
   normaliseCollapseHeight,
   normalisePanelFraction,
+  normalisePanelHeightFraction,
   panelMaxCss,
+  panelMaxHeightCss,
   resolveUi,
   resolveWindow,
   themeAttribute,
@@ -16,6 +18,8 @@ describe("resolveUi", () => {
       theme: "system",
       dateStripDays: 5,
       maxPanelFraction: 2 / 3,
+      maxPanelHeightFraction: 0.6,
+      legendStartCollapsed: true,
       dateBarCollapseHeight: 420,
       windows: {},
     });
@@ -26,6 +30,8 @@ describe("resolveUi", () => {
       theme: "light",
       dateStripDays: 5,
       maxPanelFraction: 2 / 3,
+      maxPanelHeightFraction: 0.6,
+      legendStartCollapsed: true,
       dateBarCollapseHeight: 420,
       windows: {},
     });
@@ -48,6 +54,19 @@ describe("resolveUi", () => {
     expect(normalisePanelFraction("x")).toBe(2 / 3);
     expect(panelMaxCss(2 / 3)).toBe("66.667vw");
     expect(panelMaxCss(0.5)).toBe("50vw");
+  });
+  it("reads ui.maxPanelHeight as a fraction, 0.3 to 1, default 0.6", () => {
+    expect(resolveUi({ ui: { maxPanelHeight: 0.5 } }).maxPanelHeightFraction).toBe(0.5);
+    expect(normalisePanelHeightFraction(5)).toBe(1);
+    expect(normalisePanelHeightFraction(0.01)).toBe(0.3);
+    expect(normalisePanelHeightFraction("x")).toBe(0.6);
+    expect(panelMaxHeightCss(0.6)).toBe("60vh");
+    expect(panelMaxHeightCss(0.5)).toBe("50vh");
+  });
+  it("reads ui.legend.startCollapsed, default true", () => {
+    expect(resolveUi({ ui: { legend: { startCollapsed: false } } }).legendStartCollapsed).toBe(false);
+    expect(resolveUi({ ui: { legend: {} } }).legendStartCollapsed).toBe(true);
+    expect(resolveUi({}).legendStartCollapsed).toBe(true);
   });
   it("ignores an unknown theme", () => {
     expect(resolveUi({ ui: { theme: "sepia" as never } }).theme).toBe("system");

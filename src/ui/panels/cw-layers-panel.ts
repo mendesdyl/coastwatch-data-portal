@@ -3,6 +3,7 @@ import { html, css, nothing, type TemplateResult } from "lit";
 import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerTreeNode } from "../../core/types";
 import { toggleLayer } from "../../core/actions";
+import { ancestorsOf } from "../../core/layerTree";
 import { groupTitles, searchLayers } from "../../core/search";
 import { formatRange, layerRange, rangeLabel } from "../../core/layerRange";
 import type { LatestSnapshot } from "../../services/snapshots";
@@ -26,6 +27,9 @@ export class CwLayersPanel extends CwElement {
   declare latest: LatestSnapshot["layers"] | null;
   private groups: Map<string, string[]> | null = null;
   private checked = false;
+  /** Tree nodes opened for the layers active when the panel first rendered; fixed for this instance. */
+  private autoOpen: Set<string> | null = null;
+  private revealed = false;
 
   constructor() {
     super();
@@ -36,6 +40,7 @@ export class CwLayersPanel extends CwElement {
 
   /** Ask each family that can know (snapshots) whether its layers can be shown right now. */
   protected override updated(): void {
+    this.reveal();
     if (this.checked || !this.ctx) return;
     this.checked = true;
     const { config, snapshots } = this.ctx;
@@ -51,6 +56,29 @@ export class CwLayersPanel extends CwElement {
       for (const [id, reason] of rs) if (reason) next.set(id, reason);
       if (next.size) this.unavailable = next;
     });
+  }
+
+  /** Once, after the first render: scroll the selected (else newest) active layer's row into view. */
+  private reveal(): void {
+    if (this.revealed || !this.ctx) return;
+    this.revealed = true;
+    const tree = this.renderRoot.querySelector(".tree");
+    if (!tree) return;
+    const inList = new Set<string>();
+    for (const el of tree.querySelectorAll<HTMLInputElement>("input[type=checkbox]")) {
+      if (el.checked) inList.add(el.id.replace(/^chk-/, ""));
+    }
+    const pinnable = this.state.layers.filter((l) => !l.date && inList.has(l.id));
+    const target = pinnable.find((l) => l.uid === this.state.selected) ?? pinnable.at(-1);
+    if (!target) return;
+    const row = this.renderRoot
+      .querySelector<HTMLElement>(`#${CSS.escape(`chk-${target.id}`)}`)
+      ?.closest("li");
+    if (!row) return;
+    const bar = row.querySelector<HTMLElement & { updateComplete?: Promise<unknown> }>("cw-palette-bar");
+    void (bar?.updateComplete ?? Promise.resolve()).then(() =>
+      requestAnimationFrame(() => row.scrollIntoView({ block: "nearest" })),
+    );
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
@@ -125,7 +153,7 @@ export class CwLayersPanel extends CwElement {
 
   private node(n: LayerTreeNode, active: Set<string>, depth: number): TemplateResult {
     const count = countActive(n, active);
-    return html`<details ?open=${n.open ?? false} class=${`depth-${depth}`}>
+    return html`<details ?open=${n.open || this.autoOpen?.has(n.id) || false} class=${`depth-${depth}`}>
       <summary>
         <span>${n.title}</span>
         ${count ? html`<span class="count" aria-label=${`${count} active`}>${count}</span>` : nothing}
@@ -147,6 +175,7 @@ export class CwLayersPanel extends CwElement {
   override render() {
     const { config } = this.ctx;
     const active = this.active();
+    this.autoOpen ??= ancestorsOf(config.tree, active);
     this.groups ??= groupTitles(config.tree);
     const results = this.query.trim() ? searchLayers(config.layers.values(), this.query, this.groups) : null;
     return html`
@@ -259,24 +288,30 @@ export class CwLayersPanel extends CwElement {
         text-align: center;
       }
       .row {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         align-items: center;
-        gap: 8px;
+        column-gap: 8px;
         padding: 0 4px;
         border-radius: 6px;
         font-size: 13px;
+        /* keep the row clear of the sticky search bar when scrolled into view */
+        scroll-margin-block-start: 56px;
+        scroll-margin-block-end: 8px;
       }
-      /* An active row wraps so its colour bar gets a line of its own; the name keeps room for the
-         checkbox, the info button and a badge on the first line. */
-      .row:has(cw-palette-bar:not([hidden])) {
-        flex-wrap: wrap;
+      .row .pick {
+        grid-column: 1;
       }
-      .row:has(cw-palette-bar:not([hidden])) label {
-        min-inline-size: 0;
-        max-inline-size: calc(100% - 64px);
+      .row .badge {
+        grid-column: 2;
       }
+      /* The info button always takes the last column of the first line, badge or not. */
+      .row .info {
+        grid-column: 3;
+      }
+      /* The colour bar takes a full-width line of its own below; a hidden one leaves no gap. */
       .row cw-palette-bar {
-        flex: 1 0 100%;
+        grid-column: 1 / -1;
       }
       .row:hover {
         background: var(--cw-hover);
@@ -296,7 +331,6 @@ export class CwLayersPanel extends CwElement {
       /* The label wraps the checkbox and the name, so the whole of it (not just the text) is the
          click target; the info button and the colour bar are separate controls beside it. */
       .row .pick {
-        flex: 1 1 0;
         min-inline-size: 0;
         display: flex;
         align-items: center;

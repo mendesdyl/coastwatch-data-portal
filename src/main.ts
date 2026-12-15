@@ -1,7 +1,7 @@
 // Bootstrap: load config, build state, create the map, mount the shell.
 import "./theme.css";
 import { loadConfig } from "./core/config";
-import { panelMaxCss, resolveUi, themeAttribute } from "./core/ui";
+import { panelMaxCss, panelMaxHeightCss, resolveUi, themeAttribute } from "./core/ui";
 import { createStore } from "./core/store";
 import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
@@ -38,6 +38,10 @@ async function start(): Promise<void> {
   const ui = resolveUi(config.app);
   const forced = themeAttribute(ui.theme);
   document.documentElement.style.setProperty("--cw-panel-max", panelMaxCss(ui.maxPanelFraction));
+  document.documentElement.style.setProperty(
+    "--cw-panel-max-h",
+    panelMaxHeightCss(ui.maxPanelHeightFraction),
+  );
   if (forced) document.documentElement.dataset.theme = forced;
   if (!snapshots || !latestP) throw new Error("config loaded without app.json");
   const latest = await latestP;

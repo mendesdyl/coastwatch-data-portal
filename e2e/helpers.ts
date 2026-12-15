@@ -120,3 +120,12 @@ export async function openTo(page: Page) {
   if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
   return page.getByLabel("To", { exact: true });
 }
+
+/** Expand the legend if it is collapsed (it loads collapsed, see app.json ui.legend.startCollapsed). Returns the legend locator. */
+export async function expandLegend(page: Page) {
+  const legend = page.locator("cw-legend");
+  const toggle = legend.getByRole("button", { name: /^Legend/ }).first();
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  return legend;
+}

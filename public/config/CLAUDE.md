@@ -5,6 +5,7 @@ Everything the app shows is defined here; `src/` has no layer ids.
 - `app.json`: view, basemaps, featured layers, relay URL (`null` = off), host CORS table, layer
   files to load, modules on/off.
 - `app.json` `ui.windows.<id>`: size (`width`, `height`, `minWidth`, `minHeight`), `phoneHeight` and first `anchor`/`x`/`y` of the movable windows (`timeseries`, `l2results`).
+- `app.json` `ui.maxPanelHeight` (fraction of window height, 0.3 to 1, default 0.6): tallest the left drawer may be on desktop (never below 240px; phones use the full sheet). `ui.legend.startCollapsed` (default true): the legend loads showing only its Legend (N) toggle and close button; phones always do.
 - `app.json` `ui.dateBar.collapseBelowHeight`: viewport height (CSS px, default 420, 0 = off) below which the date bar retracts to its pill.
 - `layertree.json`: drawer groups → ordered layer ids.
 - `palettes.json`: palette ids, labels and swatch colours.

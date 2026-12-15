@@ -92,4 +92,49 @@ test.describe("layer list colour bar", () => {
     await expect(box).toBeChecked();
     await expect(panel.locator("cw-palette-bar:not([hidden])")).toHaveCount(0);
   });
+
+  test.describe("active layer in the list", () => {
+    test.skip(({ viewport }) => (viewport?.width ?? 0) <= 640, "desktop drawer layout");
+
+    test("opens on the active layer, shows its palette, and keeps the (i) button pinned right", async ({
+      page,
+    }) => {
+      await openApp(page, "?l=ghrsst-blended-ospo");
+      const panel = page.locator("cw-layers-panel");
+      if (!(await panel.isVisible())) await page.keyboard.press("l");
+      await expect(panel).toBeVisible();
+      const row = panel.locator("li.row", { has: page.getByLabel(NAME, { exact: true }) });
+      await expect(row.getByLabel(NAME, { exact: true })).toBeChecked();
+      await expect(row.locator("cw-palette-bar")).toBeVisible();
+      // let the scroll-into-view (after the bar rendered) settle
+      await expect
+        .poll(async () => {
+          const [r, p, bar] = await Promise.all([
+            row.boundingBox(),
+            panel.boundingBox(),
+            row.locator("cw-palette-bar").boundingBox(),
+          ]);
+          if (!r || !p || !bar) return false;
+          return r.y >= p.y && bar.y + bar.height <= p.y + p.height + 1;
+        })
+        .toBe(true);
+
+      const sibling = panel
+        .locator("details[open] > ul > li.row", { hasNot: page.locator("cw-palette-bar") })
+        .filter({ has: page.locator("button.info") })
+        .first();
+      const [ar, ai, ir, ii] = await Promise.all([
+        row.boundingBox(),
+        row.locator("button.info").boundingBox(),
+        sibling.boundingBox(),
+        sibling.locator("button.info").boundingBox(),
+      ]);
+      expect(ar && ai && ir && ii).toBeTruthy();
+      expect(Math.abs(ai!.x + ai!.width - (ii!.x + ii!.width))).toBeLessThanOrEqual(1);
+      expect(ar!.x + ar!.width - (ai!.x + ai!.width)).toBeLessThanOrEqual(8);
+      // the colour bar sits on its own line under the first line
+      const bar = await row.locator("cw-palette-bar").boundingBox();
+      expect(bar!.y).toBeGreaterThanOrEqual(ai!.y + ai!.height - 1);
+    });
+  });
 });
