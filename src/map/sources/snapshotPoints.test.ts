@@ -30,7 +30,7 @@ describe("pointFeatures", () => {
     const fs = pointFeatures(json, src);
     expect(fs.map((f) => f.getId())).toEqual(["A-1", "A-2", "A-3"]);
     expect(fs[0]!.get("name")).toBe("One");
-    expect(fs[0]!.getGeometry()!.getCoordinates()[0]).toBeCloseTo(-7836000, -4);
+    expect(fs[0]!.getGeometry()!.getCoordinates()[0]).toBeCloseTo(-7825760, -2);
   });
   it("returns nothing for a missing key or a non-object", () => {
     expect(pointFeatures({}, src)).toEqual([]);
