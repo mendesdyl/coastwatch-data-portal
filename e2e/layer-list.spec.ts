@@ -143,28 +143,25 @@ test.describe("(i) button in the layer list", () => {
   });
 });
 
-test.describe("date range moved out of the date bar", () => {
-  test("the bar has one date input and no range toggle; d2= in a link is ignored", async ({ page }) => {
+test.describe("shared To date", () => {
+  test("d2= in a link fills the date bar's To date and stays in the URL", async ({ page }) => {
     await openApp(page, "?d=2026-12-10&d2=2026-12-12&l=ghrsst-blended-ospo");
     await expect(page.locator("cw-datebar").getByRole("button", { name: "Date range" })).toHaveCount(0);
-    await expect(page.locator("cw-datebar input[type=date]")).toHaveCount(1);
-    expect(page.url()).not.toContain("d2=");
+    await expect(page.getByLabel("To", { exact: true })).toHaveValue("2026-12-12");
+    await expect.poll(() => page.url()).toContain("d2=2026-12-12");
   });
 
-  test("the ERDDAP subset has its own optional To date, empty by default", async ({ page }) => {
+  test("the ERDDAP subset uses the date bar's To date (no separate field in the menu)", async ({ page }) => {
     await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
+    const to = page.getByLabel("To", { exact: true });
+    await to.fill("2026-12-12");
+    await to.dispatchEvent("change");
     await page.getByRole("button", { name: "Active layers" }).click();
     await page.getByRole("button", { name: `Download data: ${NAME}` }).click();
     const menu = page.getByRole("dialog", { name: `Download ${NAME}` });
-    const to = menu.getByLabel("To (optional)");
-    await expect(to).toHaveValue("");
-    const url = menu.getByLabel("Subset (ERDDAP) URL");
-    await expect(url).toContainText("(2026-12-10T00:00:00Z)%3a1%3a(2026-12-10T00%3a00%3a00Z)");
-    await to.fill("2026-12-12");
-    await expect(url).toContainText("(2026-12-10T00:00:00Z)%3a1%3a(2026-12-12T00%3a00%3a00Z)");
-    await to.fill("2026-12-01"); // before the start: ignored
-    await expect(to).toHaveValue("");
-    await expect(to).toHaveAttribute("min", "2026-12-10");
-    expect((await state(page)).date).toBe("2026-12-10");
+    await expect(menu.getByLabel("To (optional)")).toHaveCount(0);
+    await expect(menu.getByLabel("Subset (ERDDAP) URL")).toContainText(
+      "(2026-12-10T00:00:00Z)%3a1%3a(2026-12-12T00%3a00%3a00Z)",
+    );
   });
 });

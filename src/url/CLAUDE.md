@@ -5,7 +5,7 @@ Format (query string, built by hand so `:` `,` `=` stay readable):
 ```
 ?v=<lon>,<lat>,<zoom>        view (or bbox=w,s,e,n on input)
 &d=YYYY-MM-DD[THH:mmZ]       app date, optional UTC time
-&d2=YYYY-MM-DD               ignored on input (old range end), never written
+&d2=YYYY-MM-DD               range end (optional; never before d=, never in the future)
 &bm=<basemap id>             only when not the default
 &l=<layer id>[:<k>=<v>]...   one per active layer, bottom → top
 ```

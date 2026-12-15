@@ -7,6 +7,7 @@ import {
   defaultWindow,
   fillTimeseries,
   hasTimeseries,
+  initialWindow,
   normalizePoint,
   parseErddapJson,
   pointErddapUrl,
@@ -86,6 +87,19 @@ describe("date window", () => {
   });
   it("never ends after the latest selectable date", () => {
     expect(defaultWindow("2026-12-20", "2026-12-14")).toEqual({ start: "2026-11-29", end: "2026-12-14" });
+  });
+  it("opens as selected date to the date bar's range end when one is set", () => {
+    expect(initialWindow("2026-12-01", "2026-12-10", "2026-12-14")).toEqual({
+      start: "2026-12-01",
+      end: "2026-12-10",
+    });
+    expect(initialWindow("2026-12-01", "2026-12-30", "2026-12-14")).toEqual({
+      start: "2026-12-01",
+      end: "2026-12-14",
+    });
+    expect(initialWindow("2026-12-10", null, "2026-12-14")).toEqual(
+      defaultWindow("2026-12-10", "2026-12-14"),
+    );
   });
   it("orders and clamps a typed window", () => {
     expect(clampWindow({ start: "2026-12-10", end: "2026-12-01" }, "2026-12-14")).toEqual({

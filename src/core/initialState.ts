@@ -17,6 +17,7 @@ export function defaultState(
     view: { center: app.view.center, zoom: app.view.zoom },
     date: addDays(latestDate(now), -app.defaultDaysBack),
     time: null,
+    dateEnd: null,
     basemap: app.defaultBasemap,
     layers,
     selected: layers[0]?.uid ?? null,

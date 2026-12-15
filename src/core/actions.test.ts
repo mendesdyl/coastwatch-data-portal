@@ -6,6 +6,7 @@ import {
   moveLayer,
   removeLayers,
   setDate,
+  setDateEnd,
   setView,
   toggleLayer,
   updateLayer,
@@ -32,6 +33,7 @@ const base: AppState = {
   view: { center: [0, 0], zoom: 3 },
   date: "2026-12-14",
   time: null,
+  dateEnd: null,
   basemap: "x",
   layers: [],
   selected: null,
@@ -93,6 +95,12 @@ describe("layer actions", () => {
 });
 
 describe("date and view actions", () => {
+  it("drops a range end that falls before the new date", () => {
+    const later = new Date("2026-12-31T12:00:00Z");
+    const r = setDateEnd(base, "2026-12-20", later);
+    expect(setDate(r, "2026-12-25", null, later).dateEnd).toBeNull();
+    expect(setDate(r, "2026-12-15", null, later).dateEnd).toBe("2026-12-20");
+  });
   describe("never selects the future", () => {
     const now = new Date("2026-12-14T09:30:00Z");
     it("clamps a future date to today", () => {
@@ -107,6 +115,16 @@ describe("date and view actions", () => {
       expect(setDate(base, "2026-12-13", "18:00", now)).toMatchObject({ date: "2026-12-13", time: "18:00" });
       expect(setDate(base, "2026-12-20", "18:00", now)).toMatchObject({ date: "2026-12-14", time: "09:30" });
     });
+    it("keeps the time of day when the date changes, whatever the layers", () => {
+      const t = setDate(base, "2026-12-10", "18:20", now);
+      expect(setDate(t, "2026-12-11", t.time, now)).toMatchObject({ date: "2026-12-11", time: "18:20" });
+    });
+    it("caps the range end at today", () => {
+      expect(setDateEnd(base, "2026-12-25", now).dateEnd).toBe("2026-12-14");
+    });
+  });
+  it("clamps a range end to the start date", () => {
+    expect(setDateEnd(base, "2026-12-01").dateEnd).toBe("2026-12-14");
   });
   it("ignores sub-epsilon view changes", () => {
     expect(setView(base, { center: [0, 0], zoom: 3 })).toBe(base);

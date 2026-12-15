@@ -66,21 +66,55 @@ test.describe("rolling day strip", () => {
     test.skip(!isMobile, "phone project only");
     await openApp(page, "?l=sla&d=2026-12-10");
     const bar = (await page.locator("cw-datebar .bar").boundingBox())!;
-    expect(bar.height).toBeLessThanOrEqual(150);
+    expect(bar.height).toBeLessThanOrEqual(180);
     expect(bar.x).toBeGreaterThanOrEqual(0);
     expect(bar.x + bar.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 });
 
+test.describe("To date", () => {
+  test("is in the date bar, writes d2= to the URL and can be cleared", async ({ page }) => {
+    await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01");
+    const to = page.getByLabel("To", { exact: true });
+    await expect(to).toBeVisible();
+    await expect(to).toHaveValue("");
+    await to.fill("2026-12-05");
+    await to.dispatchEvent("change");
+    expect((await state(page)).dateEnd).toBe("2026-12-05");
+    await expect.poll(() => new URL(page.url()).search).toContain("d2=2026-12-05");
+    // Moving the date past the end drops it; clearing removes d2=.
+    await page.getByLabel("Date (UTC)").fill("2026-12-08");
+    await page.getByLabel("Date (UTC)").dispatchEvent("change");
+    expect((await state(page)).dateEnd).toBeNull();
+    await to.fill("2026-12-09");
+    await to.dispatchEvent("change");
+    await page.getByRole("button", { name: "Clear the To date" }).click();
+    expect((await state(page)).dateEnd).toBeNull();
+    await expect.poll(() => new URL(page.url()).search).not.toContain("d2=");
+  });
+
+  test("stays inside the bar on a phone with 40px targets", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01&d2=2026-12-05");
+    const bar = (await page.locator("cw-datebar .bar").boundingBox())!;
+    expect(bar.x + bar.width).toBeLessThanOrEqual(390);
+    for (const loc of [page.getByLabel("To", { exact: true }), page.getByLabel("Clear the To date")]) {
+      const b = (await loc.boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(40 - 0.5);
+      expect(b.x + b.width).toBeLessThanOrEqual(390);
+    }
+  });
+});
+
 test.describe("hour and minute selects", () => {
-  test("are shown disabled, with a UTC suffix and a tooltip, for a daily layer", async ({ page }) => {
+  test("are shown enabled, with a UTC suffix and a tooltip, for a daily layer", async ({ page }) => {
     await openApp(page, "?l=sla&d=2026-12-10");
     const hour = page.getByLabel("Hour (UTC)");
     const minute = page.getByLabel("Minute (UTC)");
     await expect(hour).toBeVisible();
-    await expect(hour).toBeDisabled();
-    await expect(minute).toBeDisabled();
-    await expect(hour).toHaveAttribute("title", /Only hourly and 10-minute layers use the time/);
+    await expect(hour).toBeEnabled();
+    await expect(minute).toBeEnabled();
+    await expect(hour).toHaveAttribute("title", /used by hourly and 10-minute layers/);
     await expect(page.locator("cw-datebar .utc")).toHaveText("UTC");
     await expect(page.locator("cw-datebar label[for=hour]")).toHaveText("Hour");
     await expect(page.locator("cw-datebar label[for=minute]")).toHaveText("Min");

@@ -1,11 +1,11 @@
 // Bottom date control: step back/forward by the active layers' finest native step, pick a date,
-// time of day for sub-daily layers, and a scrubbable strip of recent days.
+// optional range end (To), time of day (used by sub-daily layers), and a scrubbable strip of recent days.
 // Keyboard: [ and ] step the date anywhere outside text inputs.
 import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
 import { icon } from "./icons";
 import type { AppState } from "../core/types";
-import { setDate } from "../core/actions";
+import { setDate, setDateEnd } from "../core/actions";
 import { isIsoDate, parseIsoDate, latestDate, stripWindow } from "../core/dates";
 import { resolveUi } from "../core/ui";
 import {
@@ -21,14 +21,15 @@ import {
 } from "../core/steps";
 import { latestSlotFor } from "../services/latestDates";
 
-const TIME_HINT = "Only hourly and 10-minute layers use the time";
+const TIME_HINT = "Time of day (UTC), used by hourly and 10-minute layers";
+const TEN_MIN: Step = { months: 0, days: 0, minutes: 10 };
 const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
 const fmtWeekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 const fmtLong = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
 
 export class CwDatebar extends CwElement {
   protected override watches(n: AppState, p: AppState): boolean {
-    return n.date !== p.date || n.time !== p.time || n.layers !== p.layers;
+    return n.date !== p.date || n.time !== p.time || n.dateEnd !== p.dateEnd || n.layers !== p.layers;
   }
 
   override connectedCallback(): void {
@@ -68,7 +69,8 @@ export class CwDatebar extends CwElement {
   /** Hour or minute picked: combine with the other part, snap to the slot grid and never pass now. */
   private onTimePart(part: "hour" | "minute", e: Event) {
     const v = (e.target as HTMLSelectElement).value;
-    const step = finestStep(this.state, this.ctx.config);
+    const fine = finestStep(this.state, this.ctx.config);
+    const step = isSubDaily(fine) ? fine : TEN_MIN; // daily only: keep the chosen time on the 10-minute grid
     this.ctx.store.update((s) => {
       const [hh = "00", mm = "00"] = snapToStep(s.time ?? "00:00", step).split(":");
       const next = part === "hour" ? `${v}:${mm}` : `${hh}:${v}`;
@@ -89,42 +91,42 @@ export class CwDatebar extends CwElement {
     );
   }
 
-  /** Hour / minute selects: always present; disabled unless a sub-daily layer is active. */
+  /**
+   * Hour / minute selects: always enabled. With a sub-daily layer active they follow its slot grid;
+   * otherwise they offer 00-23 and 00,10,...,50, and the choice is kept in state.time so it applies
+   * as soon as an hourly or 10-minute layer is added. Never a time later than now on today.
+   */
   private timeControls(step: Step, date: string, time: string | null) {
-    const enabled = isSubDaily(step);
-    const slots = enabled ? slotsOfDay(step) : [];
-    const [hh = "00", mm = "00"] = enabled ? snapToStep(time ?? "00:00", step).split(":") : [];
+    const sub = isSubDaily(step);
+    const slots = sub ? slotsOfDay(step) : [];
+    // Without a sub-daily layer the minutes still sit on a 10-minute grid, so the select shows the value.
+    const [hh = "00", mm = "00"] = snapToStep(time ?? "00:00", sub ? step : TEN_MIN).split(":");
     const now = snapDateTime(latestDate(), new Date().toISOString().slice(11, 16), step);
-    const limit = enabled && date === now.date ? (now.time ?? "23:59") : "99:99";
-    const hours = enabled
+    const limit = date === now.date ? (now.time ?? new Date().toISOString().slice(11, 16)) : "99:99";
+    const hours = sub
       ? [...new Set(slots.map((t) => t.slice(0, 2)))]
       : Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
-    const minutes = enabled
-      ? [...new Set(slots.map((t) => t.slice(3)))]
-      : ["00", "10", "20", "30", "40", "50"];
-    const hint = enabled ? "Time of day (UTC)" : TIME_HINT;
-    return html`<span class=${`time ${enabled ? "" : "off"}`} title=${hint}>
+    const minutes = sub ? [...new Set(slots.map((t) => t.slice(3)))] : ["00", "10", "20", "30", "40", "50"];
+    return html`<span class="time" title=${TIME_HINT}>
       <label for="hour">Hour</label>
       <select
         id="hour"
         class="time-part"
         aria-label="Hour (UTC)"
-        title=${enabled ? "Hour (UTC)" : TIME_HINT}
-        ?disabled=${!enabled}
+        title=${TIME_HINT}
         .value=${hh}
         @change=${(e: Event) => this.onTimePart("hour", e)}
       >
         ${hours.map((h) => html`<option value=${h} ?selected=${h === hh} ?disabled=${`${h}:00` > limit}>${h}</option>`)}
       </select>
       ${
-        minutes.length > 1 || !enabled
+        minutes.length > 1
           ? html`<label for="minute">Min</label>
               <select
                 id="minute"
                 class="time-part"
                 aria-label="Minute (UTC)"
-                title=${enabled ? "Minute (UTC)" : TIME_HINT}
-                ?disabled=${!enabled}
+                title=${TIME_HINT}
                 .value=${mm}
                 @change=${(e: Event) => this.onTimePart("minute", e)}
               >
@@ -139,6 +141,13 @@ export class CwDatebar extends CwElement {
       }
       <span class="utc">UTC</span>
     </span>`;
+  }
+
+  private onEnd(e: Event) {
+    const v = (e.target as HTMLInputElement).value;
+    // Empty clears the range; a typed date is clamped to [date, latest] by setDateEnd.
+    this.ctx.store.update((s) => setDateEnd(s, isIsoDate(v) ? v : null));
+    (e.target as HTMLInputElement).value = this.state.dateEnd ?? "";
   }
 
   override render() {
@@ -180,13 +189,38 @@ export class CwDatebar extends CwElement {
         >
           Today
         </button>
+        <span class="to">
+          <label for="end">To</label>
+          <input
+            id="end"
+            type="date"
+            title="Range end (UTC), optional: used by time series and downloads. Empty = a single date."
+            .value=${s.dateEnd ?? ""}
+            min=${s.date}
+            max=${today}
+            @change=${this.onEnd}
+          />
+          ${
+            s.dateEnd
+              ? html`<button
+                  class="icon-btn to-clear"
+                  aria-label="Clear the To date"
+                  title="Clear the To date"
+                  @click=${() => this.ctx.store.update((st) => setDateEnd(st, null))}
+                >
+                  ${icon("close")}
+                </button>`
+              : nothing
+          }
+        </span>
         <ol class="strip" aria-label="Days around the selected date">
           ${days.map((d) => {
             const sel = d === s.date;
+            const inRange = s.dateEnd !== null && d > s.date && d <= s.dateEnd;
             const date = parseIsoDate(d);
             return html`<li>
               <button
-                class=${`day ${sel ? "sel" : ""}`}
+                class=${`day ${sel ? "sel" : ""} ${inRange ? "in-range" : ""}`}
                 aria-pressed=${sel}
                 aria-current=${sel ? "date" : nothing}
                 title=${fmtLong.format(date)}
@@ -243,6 +277,20 @@ export class CwDatebar extends CwElement {
         opacity: 1;
         cursor: not-allowed;
       }
+      .to {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .to label {
+        font-size: 12px;
+        color: var(--cw-fg-muted);
+      }
+      .to-clear {
+        inline-size: 32px;
+        block-size: 32px;
+      }
       .today {
         padding-block: 4px;
       }
@@ -283,6 +331,9 @@ export class CwDatebar extends CwElement {
       .day .wd {
         font-size: 10px;
       }
+      .day.in-range {
+        background: var(--cw-accent-bg);
+      }
       .day.sel {
         background: var(--cw-accent);
         color: var(--cw-on-accent);
@@ -296,11 +347,20 @@ export class CwDatebar extends CwElement {
           inline-size: 40px;
           block-size: 40px;
         }
+        .to-clear {
+          inline-size: 40px;
+          block-size: 40px;
+        }
         .time-part,
         input[type="date"] {
           min-block-size: 40px;
         }
-        /* Row 1: date and arrows; row 2: time; row 3: the days. Three short rows, ~130px in all. */
+        /* Row 1: date and arrows; row 2: time; row 3: To (with its clear button); row 4: the days. */
+        .to {
+          flex: 1 1 100%;
+          justify-content: center;
+          order: 1;
+        }
         .time {
           flex: 1 1 100%;
           justify-content: center;
