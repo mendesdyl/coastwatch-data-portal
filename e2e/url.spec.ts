@@ -36,7 +36,10 @@ test.describe("URL state", () => {
     await openApp(page, "?v=-68,23,3&d=2026-12-10&l=sla");
     await page.keyboard.press("l");
     await page.locator("cw-layers-panel").getByRole("searchbox").fill("blended night 2016-present");
-    await page.locator("cw-layers-panel").getByLabel("Blended 5km Night (2016-present)", { exact: true }).check();
+    await page
+      .locator("cw-layers-panel")
+      .getByLabel("Blended 5km Night (2016-present)", { exact: true })
+      .check();
     await expect.poll(() => search(page)).toContain("l=ghrsst-blended-ospo");
     await page.goBack();
     await expect.poll(async () => (await state(page)).layers.map((l) => l.id)).toEqual(["sla"]);

@@ -69,7 +69,9 @@ test.describe("layer list stays in step with the legend", () => {
     await expect(panel.locator(".count")).toHaveCount(0);
   });
 
-  test("the Active layers panel and rail count are current after a removal made elsewhere", async ({ page }) => {
+  test("the Active layers panel and rail count are current after a removal made elsewhere", async ({
+    page,
+  }) => {
     await openApp(page);
     await clearLayers(page);
     await addFromList(page);
@@ -77,7 +79,10 @@ test.describe("layer list stays in step with the legend", () => {
     await expect(page.locator("cw-active-panel")).toContainText("Night");
     await page.locator('cw-app [data-panel="layers"]').click();
     await removeViaLegend(page);
-    await expect(page.locator('cw-app [data-panel="active"]')).toHaveAttribute("aria-label", "Active layers (0)");
+    await expect(page.locator('cw-app [data-panel="active"]')).toHaveAttribute(
+      "aria-label",
+      "Active layers (0)",
+    );
     await page.locator('cw-app [data-panel="active"]').click();
     await expect(page.locator("cw-active-panel")).not.toContainText("Night");
   });
