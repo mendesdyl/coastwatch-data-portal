@@ -7,25 +7,41 @@ import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
 import { effectiveStyle } from "../../map/sources/threddsParams";
 import { buildPaletteBar, type PaletteBarModel } from "./paletteBar";
+import { openPaletteEditor } from "./paletteEditor";
 
 export class CwPaletteBar extends CwElement {
-  static override properties = { ...CwElement.properties, layerId: { attribute: false } };
+  static override properties = {
+    ...CwElement.properties,
+    layerId: { attribute: false },
+    uid: { attribute: false },
+  };
   declare layerId: string;
+  /** Show this exact instance (a study copy); absent, the date-less instance of `layerId`. */
+  declare uid: string | undefined;
 
   protected override watches(n: AppState, p: AppState): boolean {
     return n.layers !== p.layers;
   }
 
-  /** The Layers panel lists layers that follow the app date; study layers pinned to a date are separate. */
+  /** By `uid` when given; else the layer that follows the app date (study copies pinned to a date are separate). */
   private instance(): LayerInstance | undefined {
-    return this.state.layers.find((l) => l.id === this.layerId && !l.date);
+    const { layers } = this.state;
+    return this.uid
+      ? layers.find((l) => l.uid === this.uid)
+      : layers.find((l) => l.id === this.layerId && !l.date);
+  }
+
+  private open(e: Event): void {
+    const inst = this.instance();
+    const cfg = inst && this.ctx.config.layers.get(inst.id);
+    if (inst && cfg) openPaletteEditor(this.ctx, inst, cfg, e.currentTarget as HTMLElement);
   }
 
   private model(): PaletteBarModel | null {
     const { config } = this.ctx;
     if (config.app.ui?.layerListPalette === false) return null;
-    const cfg: LayerConfig | undefined = config.layers.get(this.layerId);
     const inst = this.instance();
+    const cfg: LayerConfig | undefined = inst && config.layers.get(inst.id);
     if (!cfg?.style || !inst) return null;
     const st = effectiveStyle(cfg, inst);
     const bands = cfg.source.type === "thredds-wms" ? Number(cfg.source.params?.["NUMCOLORBANDS"]) : NaN;
@@ -42,15 +58,32 @@ export class CwPaletteBar extends CwElement {
     const m = this.model();
     this.hidden = m === null;
     if (!m) return nothing;
-    return html`<div class="wrap">
-      <div class="bar" role="img" aria-label=${m.ariaLabel} style=${`background-image:${m.gradient}`}></div>
+    const inst = this.instance();
+    const title = (inst && this.ctx.config.layers.get(inst.id)?.title) ?? "";
+    // The whole bar is one button that opens the palette editor; the img inside keeps the text
+    // description, which the button exposes as its description.
+    return html`<button
+      type="button"
+      class="wrap"
+      aria-label=${`Edit palette: ${title}`}
+      aria-describedby="desc"
+      title="Edit palette"
+      @click=${this.open}
+    >
+      <div
+        class="bar"
+        id="desc"
+        role="img"
+        aria-label=${m.ariaLabel}
+        style=${`background-image:${m.gradient}`}
+      ></div>
       <div class="labels" aria-hidden="true">
         <span class="end min">${m.minLabel}</span>
         ${m.ticks.map((t) => html`<span class="tick" style=${`inset-inline-start:${(t.pos * 100).toFixed(2)}%`}>${t.label}</span>`)}
         <span class="end max">${m.maxLabel}</span>
       </div>
       ${m.units ? html`<div class="units" aria-hidden="true">${m.units}</div>` : nothing}
-    </div>`;
+    </button>`;
   }
 
   static override styles = [
@@ -64,7 +97,15 @@ export class CwPaletteBar extends CwElement {
         display: none;
       }
       .wrap {
-        padding: 2px 8px 6px 24px;
+        display: block;
+        inline-size: 100%;
+        text-align: start;
+        padding: 2px 8px 6px var(--cw-palette-bar-inset, 24px);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .wrap:hover .bar {
+        border-color: var(--cw-fg-muted);
       }
       .bar {
         block-size: 14px;
