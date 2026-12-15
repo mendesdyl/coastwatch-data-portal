@@ -9,6 +9,8 @@ import { userDataTools } from "../map/userData";
 import type { UserLayer } from "../services/userDataStore";
 import { resolveUi } from "../core/ui";
 import { icon } from "./icons";
+import { renderUnits, unitStyles } from "./tooltip";
+import { formatUnits, unitFullName } from "./tools/paletteBar";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
 const TIP_DELAY_MS = 500;
@@ -225,10 +227,16 @@ export class CwLegend extends CwElement {
                         ? html`<figure>
                             <img
                               src=${url}
-                              alt=${`Colour scale for ${cfg.title}${units ? ` in ${units}` : ""}`}
+                              alt=${`Colour scale for ${cfg.title}${units ? ` in ${unitFullName(this.ctx.config.units, units) ?? formatUnits(units)}` : ""}`}
                               decoding="async"
                             />
-                            ${units ? html`<figcaption class="muted">${units}</figcaption>` : nothing}
+                            ${
+                              units
+                                ? html`<figcaption class="muted" aria-hidden="true">
+                                    ${renderUnits(this.ctx.config, units)}
+                                  </figcaption>`
+                                : nothing
+                            }
                             ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
                           </figure>`
                         : nothing
@@ -276,6 +284,7 @@ export class CwLegend extends CwElement {
 
   static override styles = [
     ...CwElement.styles,
+    unitStyles,
     css`
       .legend {
         display: flex;

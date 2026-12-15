@@ -175,6 +175,10 @@
       "type": "string",
       "pattern": "^[^/]+\\.json$"
     },
+    "unitsFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
     "snapshotsPath": {
       "type": "string"
     },

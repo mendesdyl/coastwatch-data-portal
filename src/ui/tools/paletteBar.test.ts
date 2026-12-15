@@ -11,6 +11,7 @@ import {
   logTicks,
   paletteColors,
   tickPosition,
+  unitFullName,
 } from "./paletteBar";
 
 const pal = (extra: Partial<PaletteConfig> = {}): PaletteConfig => ({
@@ -149,5 +150,36 @@ describe("buildPaletteBar", () => {
   it("is null for an unknown palette or an empty range", () => {
     expect(buildPaletteBar({ palette: undefined, range: [0, 1], scale: "linear" })).toBeNull();
     expect(buildPaletteBar({ palette: p, range: [1, 1], scale: "linear" })).toBeNull();
+  });
+});
+
+describe("unitFullName", () => {
+  const glossary = {
+    units: { Kelvin: { name: "kelvin" }, m: { name: "meters" }, Probability: { name: "probability" } },
+  };
+  it("finds the name by the raw units string", () => {
+    expect(unitFullName(glossary, "Kelvin")).toBe("kelvin");
+    expect(unitFullName(glossary, " m ")).toBe("meters");
+  });
+  it("is undefined when missing, empty or without a glossary", () => {
+    expect(unitFullName(glossary, "furlongs")).toBeUndefined();
+    expect(unitFullName(glossary, "")).toBeUndefined();
+    expect(unitFullName(glossary, undefined)).toBeUndefined();
+    expect(unitFullName(undefined, "m")).toBeUndefined();
+  });
+  it("is undefined when the short text already is the full name", () => {
+    expect(unitFullName(glossary, "Probability")).toBeUndefined();
+  });
+  it("puts the full name in the palette bar's accessible name", () => {
+    const bar = buildPaletteBar({
+      palette: { id: "p", title: "P", swatch: ["#000000", "#ffffff"] },
+      range: [271, 310],
+      scale: "linear",
+      units: "Kelvin",
+      glossary,
+    });
+    expect(bar?.ariaLabel).toBe("Palette: 271 to 310 kelvin");
+    expect(bar?.units).toBe("K");
+    expect(bar?.unitsName).toBe("kelvin");
   });
 });

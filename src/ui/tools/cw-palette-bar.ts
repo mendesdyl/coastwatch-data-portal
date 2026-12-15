@@ -8,6 +8,7 @@ import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
 import { effectiveStyle } from "../../map/sources/threddsParams";
 import { buildPaletteBar, type PaletteBarModel } from "./paletteBar";
 import { openPaletteEditor } from "./paletteEditor";
+import { unitLabel, unitStyles } from "../tooltip";
 
 export class CwPaletteBar extends CwElement {
   static override properties = {
@@ -50,6 +51,7 @@ export class CwPaletteBar extends CwElement {
       range: st.range,
       scale: st.scale,
       units: cfg.style.units,
+      glossary: config.units,
       bands: Number.isFinite(bands) ? bands : undefined,
     });
   }
@@ -84,12 +86,13 @@ export class CwPaletteBar extends CwElement {
         ${m.ticks.map((t) => html`<span class="tick" style=${`inset-inline-start:${(t.pos * 100).toFixed(2)}%`}>${t.label}</span>`)}
         <span class="end max">${m.maxLabel}</span>
       </div>
-      ${m.units ? html`<div class="units" aria-hidden="true">${m.units}</div>` : nothing}
+      ${m.units ? html`<div class="units" aria-hidden="true">${unitLabel(m.units, m.unitsName)}</div>` : nothing}
     </div>`;
   }
 
   static override styles = [
     ...CwElement.styles,
+    unitStyles,
     css`
       :host {
         display: block;

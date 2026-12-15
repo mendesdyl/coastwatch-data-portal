@@ -101,6 +101,8 @@ export interface AppConfig {
   tourFile?: string;
   /** Notices (file under config/); absent = none. */
   noticesFile?: string;
+  /** Units glossary (file under config/): full names for the short units layers show; absent = none. */
+  unitsFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -460,8 +462,15 @@ export interface UserDataConfig {
   icons: { id: string; label: string; path: string; anchor?: [number, number] }[];
 }
 
+/** `units.json`: raw `style.units` string (as in the layer configs) → its full name. */
+export interface UnitsConfig {
+  units: Record<string, { name: string }>;
+}
+
 export interface Config {
   app: AppConfig;
+  /** Units glossary; undefined when app.json names no `unitsFile`. */
+  units?: UnitsConfig;
   /** Toolkit modules; undefined when app.json names no `toolkitFile`. */
   toolkit?: ToolkitConfig;
   /** My data options; undefined when app.json names no `userDataFile`. */

@@ -112,8 +112,41 @@ export function crossChecks(docs) {
     for (const l of docs.get(f)?.layers ?? []) layerSources.set(l.id, l.source);
   errors.push(...toolkitChecks(app, docs.get(app.toolkitFile ?? ""), layerSources));
   errors.push(...userDataChecks(app, docs.get(app.userDataFile ?? "")));
+  errors.push(...unitsChecks(app, docs.get(app.unitsFile ?? ""), layerUnits(app, docs)));
   errors.push(...uniqueIdChecks(app.tourFile, docs.get(app.tourFile ?? ""), "steps", "step"));
   errors.push(...uniqueIdChecks(app.noticesFile, docs.get(app.noticesFile ?? ""), "notices", "notice"));
+  return errors;
+}
+
+/** Every distinct non-empty `style.units` string used by the layer files, with the layer ids that use it. */
+function layerUnits(app, docs) {
+  /** @type {Map<string, string[]>} */
+  const used = new Map();
+  for (const f of app.layerFiles ?? [])
+    for (const l of docs.get(f)?.layers ?? []) {
+      const u = l.style?.units;
+      if (typeof u === "string" && u.trim() !== "") used.set(u, [...(used.get(u) ?? []), l.id]);
+    }
+  return used;
+}
+
+/**
+ * Units glossary: when layers use any non-empty unit, app.json must name a unitsFile that exists and has an
+ * entry (with a name) for every one of them, so a new layer can't silently miss its tooltip.
+ * @param {Map<string, string[]>} used unit string -> layer ids
+ */
+export function unitsChecks(app, doc, used) {
+  const errors = [];
+  if (app.unitsFile && !doc) return [`app.json unitsFile: ${app.unitsFile} not found`];
+  if (used.size === 0) return errors;
+  if (!doc) return [`app.json: no unitsFile, but layers use units: ${[...used.keys()].join(", ")}`];
+  for (const [u, ids] of used) {
+    const name = doc.units?.[u]?.name;
+    if (typeof name !== "string" || name.trim() === "")
+      errors.push(
+        `${app.unitsFile}: no entry for unit "${u}" (used by ${ids.slice(0, 3).join(", ")}${ids.length > 3 ? `, +${ids.length - 3}` : ""})`,
+      );
+  }
   return errors;
 }
 

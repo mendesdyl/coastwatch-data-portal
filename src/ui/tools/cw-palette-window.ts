@@ -16,6 +16,7 @@ import type { AppContext } from "../context";
 import "../cw-float-window";
 import type { CwFloatWindow } from "../cw-float-window";
 import { buildPaletteBar, paletteColors } from "./paletteBar";
+import { renderUnits, unitLabel, unitStyles } from "../tooltip";
 import {
   COMMIT_DELAY_MS,
   debounce,
@@ -351,7 +352,13 @@ export class CwPaletteWindow extends CwElement {
     const bands = Number(
       this.cfg.source.type === "thredds-wms" ? this.cfg.source.params?.["NUMCOLORBANDS"] : NaN,
     );
-    const input = { palette, scale: st.scale, units, bands: Number.isFinite(bands) ? bands : undefined };
+    const input = {
+      palette,
+      scale: st.scale,
+      units,
+      glossary: this.ctx.config.units,
+      bands: Number.isFinite(bands) ? bands : undefined,
+    };
     const mid = buildPaletteBar({ ...input, range });
     const axis = buildPaletteBar({ ...input, range: trackRange(b, st.scale) });
     const colors = paletteColors(palette);
@@ -435,7 +442,7 @@ export class CwPaletteWindow extends CwElement {
                 ${axis.ticks.map((t) => html`<span class="tick" style=${`left:${(t.pos * 100).toFixed(2)}%`}>${t.label}</span>`)}
                 <span class="tick" style="left:100%">${axis.maxLabel}</span>
               </div>
-              ${axis.units ? html`<div class="units" aria-hidden="true">${axis.units}</div>` : nothing}`
+              ${axis.units ? html`<div class="units" aria-hidden="true">${unitLabel(axis.units, axis.unitsName)}</div>` : nothing}`
           : nothing
       }
     </div>`;
@@ -490,7 +497,10 @@ export class CwPaletteWindow extends CwElement {
           </div>
         </fieldset>
         <fieldset class="manual">
-          <legend>Data range${units ? html` <span class="muted">(${units})</span>` : nothing}</legend>
+          <legend>
+            Data
+            range${units ? html` <span class="muted">(${renderUnits(this.ctx.config, units, { focusable: true })})</span>` : nothing}
+          </legend>
           <div class="row">
             <label
               >Min
@@ -550,6 +560,7 @@ export class CwPaletteWindow extends CwElement {
 
   static override styles = [
     ...CwElement.styles,
+    unitStyles,
     css`
       :host {
         position: fixed;
