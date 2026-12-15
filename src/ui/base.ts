@@ -9,6 +9,8 @@ export abstract class CwElement extends LitElement {
   static override styles = [sharedStyles];
   declare ctx: AppContext;
   private unsub: (() => void) | null = null;
+  /** The state this element last rendered, so a reattached element can tell it is stale. */
+  private rendered: AppState | null = null;
 
   /** Override to limit re-renders to a slice of state. Default: any change. */
   protected watches(next: AppState, prev: AppState): boolean {
@@ -25,12 +27,17 @@ export abstract class CwElement extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    this.rendered = this.ctx ? this.ctx.store.get() : null;
     if (changed.has("ctx") && this.ctx && this.isConnected) this.subscribe();
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (this.ctx) this.subscribe();
+    if (this.ctx) {
+      this.subscribe();
+      // Not subscribed while detached (a drawer panel that is not showing): catch up on what changed.
+      if (this.rendered && this.watches(this.ctx.store.get(), this.rendered)) this.requestUpdate();
+    }
   }
 
   override disconnectedCallback(): void {

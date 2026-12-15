@@ -37,12 +37,12 @@ test.describe("imagery layers", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("true color");
-    await panel.getByLabel("NOAA-21 VIIRS True Color").check();
+    await panel.getByLabel("NOAA-21 VIIRS True Color", { exact: true }).check();
     expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-n21"]);
-    await expect(panel.getByLabel("NOAA-20 VIIRS True Color")).not.toBeChecked();
-    await panel.getByLabel("GOES-18 ABI True Color (10 min)").check();
+    await expect(panel.getByLabel("NOAA-20 VIIRS True Color", { exact: true })).not.toBeChecked();
+    await panel.getByLabel("GOES-18 ABI True Color (10 min)", { exact: true }).check();
     expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-goes18"]);
-    await expect(panel.getByLabel("NOAA-21 VIIRS True Color")).not.toBeChecked();
+    await expect(panel.getByLabel("NOAA-21 VIIRS True Color", { exact: true })).not.toBeChecked();
   });
 
   test("GOES shows the time stepper and requests the 10-minute slot", async ({ page }) => {
@@ -71,6 +71,6 @@ test.describe("imagery layers", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("night-time radiance");
-    await expect(panel.getByLabel("S-NPP VIIRS Night-time Radiance (nightly)").first()).toBeDisabled();
+    await expect(panel.getByLabel("S-NPP VIIRS Night-time Radiance (nightly)", { exact: true }).first()).toBeDisabled();
   });
 });

@@ -32,7 +32,6 @@ const base: AppState = {
   view: { center: [-68, 23], zoom: 3 },
   date: "2026-12-12",
   time: null,
-  dateEnd: null,
   basemap: config.app.defaultBasemap,
   layers: [],
   selected: null,
@@ -44,13 +43,12 @@ const strip = (s: AppState) => ({
 });
 
 describe("state round trip", () => {
-  it("encodes view, date, time, range, basemap and layers compactly", () => {
+  it("encodes view, date, time, basemap and layers compactly", () => {
     const s: AppState = {
       ...base,
       view: { center: [-70.123456, 35.4], zoom: 5.234 },
       date: "2026-12-10",
       time: "18:30",
-      dateEnd: "2026-12-12",
       basemap: "esri-dark-gray",
       layers: [
         makeInstance("ghrsst-blended-ospo", { opacity: 0.8, palette: "alg", range: [271, 305] }),
@@ -59,7 +57,7 @@ describe("state round trip", () => {
     };
     const q = encodeState(s, config);
     expect(q).toBe(
-      "?v=-70.1235,35.4,5.23&d=2026-12-10T18:30Z&d2=2026-12-12&bm=esri-dark-gray" +
+      "?v=-70.1235,35.4,5.23&d=2026-12-10T18:30Z&bm=esri-dark-gray" +
         "&l=ghrsst-blended-ospo:o=80:p=alg:r=271,305&l=sla:h=1:d=2026-11-01",
     );
     const back = decodeState(q, base, ctx);
@@ -71,7 +69,6 @@ describe("state round trip", () => {
     expect(back).toMatchObject({
       date: "2026-12-10",
       time: "18:30",
-      dateEnd: "2026-12-12",
       basemap: "esri-dark-gray",
     });
     expect(back.selected).toBe(back.layers[1]!.uid);
@@ -142,18 +139,24 @@ describe("decoding is forgiving", () => {
     const s = decodeState("?l=nope&l=sla:o=abc:r=5,1:p=bad%20name:d=2026-02-30", base, ctx);
     expect(strip(s).layers).toEqual([{ id: "sla", opacity: 1, visible: true }]);
   });
-  it("clamps future dates, bad range ends and wild views", () => {
+  it("clamps future dates and wild views", () => {
     const s = decodeState("?d=2030-01-01&d2=2020-01-01&v=400,95,99", base, ctx);
     expect(s.date).toBe("2026-12-14");
-    expect(s.dateEnd).toBeNull();
+    expect("dateEnd" in s).toBe(false);
     expect(s.view).toEqual({ center: [40, 85], zoom: config.app.view.maxZoom });
   });
   it("clamps future dates from d=, legacy date=, d2= and pinned layer dates to today", () => {
     expect(decodeState("?d=2026-12-15", base, ctx).date).toBe("2026-12-14");
     expect(decodeState("?layer1=sla&date=20270101", base, ctx).date).toBe("2026-12-14");
-    const r = decodeState("?d=2026-12-01&d2=2026-12-30", base, ctx);
-    expect(r.dateEnd).toBe("2026-12-14");
     expect(decodeState("?l=sla:d=2027-05-05", base, ctx).layers[0]?.date).toBe("2026-12-14");
+  });
+  it("reads an old d2= range end without error, ignores it and never writes it", () => {
+    const r = decodeState("?d=2026-12-01&d2=2026-12-10&l=sla", base, ctx);
+    expect(r.date).toBe("2026-12-01");
+    expect(strip(r).layers).toEqual([{ id: "sla", opacity: 1, visible: true }]);
+    expect("dateEnd" in r).toBe(false);
+    expect(encodeState(r, config)).not.toContain("d2=");
+    expect(decodeState("?date=20261201&d2=2026-12-10", base, ctx).date).toBe("2026-12-01");
   });
   it("caps a time of day later than now when today is selected", () => {
     const c = { ...ctx, nowTime: "09:30" };
