@@ -47,7 +47,9 @@ test.describe("source line placement", () => {
       await openApp(page, "?v=-68,23,3&l=sla");
       const attr = await box(page, "cw-attribution .line");
       expect(attr.x + attr.width).toBeGreaterThan(size.width - 2); // flush right
-      expect(attr.x).toBeGreaterThan(size.width * 0.1);
+      // The line may fill all the space cw-app gives it (fonts differ by OS), but never reaches the rail.
+      for (const b of await page.locator("cw-app .rail-btn").all())
+        if (await b.isVisible()) expect(hit(attr, (await b.boundingBox())!), "rail").toBe(false);
       expect(attr.width).toBeLessThan(size.width * 0.95);
       for (const sel of ["cw-datebar", "cw-legend", ".cw-scale-metric", ".cw-scale-imperial"]) {
         if (await page.locator(sel).first().isVisible())
