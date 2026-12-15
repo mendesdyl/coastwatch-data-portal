@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T23:07:03.048Z",
+ "generated": "2026-12-14T23:57:35.300Z",
  "layers": {
   "crwsstanomaly": {
    "latest": "2026-12-13"
@@ -8,12 +8,10 @@
    "latest": "2026-12-13"
   },
   "acsponrt-dyl3-s": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "acsponrt-dyl3-sfr": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "crwssthot-spot": {
    "latest": "2026-12-13"
@@ -22,28 +20,22 @@
    "latest": "2026-12-13"
   },
   "acsponrt-anl3-s": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "acsponrt-anl3-sfr": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "acsponrt-adl3-s": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "acsponrt-pnl3-s": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "acsponrt-pnl3-sfr": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "acsponrt-pdl3-s": {
-   "latest": "2026-12-13",
-   "latestTime": "23:50"
+   "latest": "2026-12-13"
   },
   "ghrsst-bld-diurn-ospo": {
    "latest": "2026-12-13"
@@ -56,7 +48,7 @@
   },
   "acspon20-viirsl3-u": {
    "latest": "2026-12-14",
-   "latestTime": "21:50"
+   "latestTime": "22:50"
   },
   "acspomcavhrrl3-u": {
    "latest": "2026-12-14",
@@ -64,22 +56,22 @@
   },
   "acspombavhrrl3-u": {
    "latest": "2026-12-14",
-   "latestTime": "13:20"
+   "latestTime": "14:10"
   },
   "acspoh09-ahil3-c": {
    "latest": "2026-12-14",
-   "latestTime": "20:00"
+   "latestTime": "21:00"
   },
   "acspog19-abil3-c": {
    "latest": "2026-12-14",
-   "latestTime": "21:00"
+   "latestTime": "22:00"
   },
   "acsponppviirscw": {
    "latest": "2026-01-14"
   },
   "acspog18-abil3-c": {
    "latest": "2026-12-14",
-   "latestTime": "20:00"
+   "latestTime": "21:00"
   },
   "smos3day": {
    "latest": "2026-12-09"
@@ -379,7 +371,7 @@
    "latest": "2026-06-15"
   },
   "seascapes-p8": {
-   "latest": "2026-06-15"
+   "latest": "2026-06-26"
   },
   "seascapesprob-m": {
    "latest": "2026-06-15"
@@ -400,10 +392,22 @@
    "latest": "2026-12-12"
   },
   "tc-s3b-olci": {
-   "latest": "2026-12-12"
+   "latest": "2026-12-14"
   },
   "fc-snpp-veggie": {
    "latest": "2026-11-20"
+  },
+  "acsponppviirsl3-u": {
+   "latest": "2026-11-02",
+   "latestTime": "15:20"
+  },
+  "tc-goes19": {
+   "latest": "2026-12-14",
+   "latestTime": "23:40"
+  },
+  "tc-goes18": {
+   "latest": "2026-12-14",
+   "latestTime": "23:40"
   }
  }
 }
