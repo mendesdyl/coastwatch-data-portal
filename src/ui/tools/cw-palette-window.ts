@@ -33,6 +33,17 @@ import { checkManualRange, kelvinRange, paletteChoices, resetPatch, sliderBounds
 
 const fmt = (n: number) => String(Number(n.toPrecision(6)));
 
+const TIP_DELAY_MS = 300;
+const TIP_ID = "handle-tip";
+
+interface HandleTip {
+  which: Which;
+  /** Viewport px: horizontal centre of the handle, and where the tooltip sits (above, or below when there is no room). */
+  x: number;
+  top: number | null;
+  bottom: number | null;
+}
+
 interface Drag {
   which: Which;
   /** Pointer position minus handle position when grabbed, so the handle does not jump. */
@@ -47,6 +58,8 @@ export class CwPaletteWindow extends CwElement {
     trigger: { attribute: false },
     draft: { state: true },
     error: { state: true },
+    tipFor: { state: true },
+    tip: { state: true },
   };
   /** The layer instance being edited; the window closes if it is removed. */
   declare uid: string;
@@ -55,6 +68,10 @@ export class CwPaletteWindow extends CwElement {
   /** The range while a drag or key press is waiting to reach the store. */
   declare draft: Range | null;
   declare error: string;
+  /** The handle whose tooltip is wanted (shown once `tip` has a position), or null. */
+  declare tipFor: Which | null;
+  declare tip: HandleTip | null;
+  private tipTimer = 0;
   private drag: Drag | null = null;
   private closing = false;
 
@@ -70,6 +87,8 @@ export class CwPaletteWindow extends CwElement {
     this.trigger = null;
     this.draft = null;
     this.error = "";
+    this.tipFor = null;
+    this.tip = null;
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
@@ -85,11 +104,56 @@ export class CwPaletteWindow extends CwElement {
       this.commitRange.flush();
       this.draft = null;
       this.error = "";
+      this.hideTip();
+    }
+  }
+
+  protected override updated(changed: Map<PropertyKey, unknown>): void {
+    super.updated(changed);
+    // Keep the tooltip on its handle (the value, and so the position, change while dragging).
+    if (this.tipFor) this.placeTip(this.tipFor);
+    else if (this.tip) this.tip = null;
+  }
+
+  private placeTip(which: Which): void {
+    const h = this.renderRoot.querySelector<HTMLElement>(`[data-handle="${which}"]`);
+    if (!h) return;
+    const r = h.getBoundingClientRect();
+    const above = r.top > 48;
+    const next: HandleTip = {
+      which,
+      x: Math.round(Math.min(Math.max(r.left + r.width / 2, 48), window.innerWidth - 48)),
+      top: above ? null : Math.round(r.bottom + 4),
+      bottom: above ? Math.round(window.innerHeight - r.top + 4) : null,
+    };
+    const t = this.tip;
+    if (!t || t.which !== next.which || t.x !== next.x || t.top !== next.top || t.bottom !== next.bottom)
+      this.tip = next;
+  }
+
+  /** Show the tooltip for a handle, after `delay` ms (0 = now). */
+  private showTip(which: Which, delay: number): void {
+    window.clearTimeout(this.tipTimer);
+    if (delay <= 0) this.tipFor = which;
+    else this.tipTimer = window.setTimeout(() => (this.tipFor = which), delay);
+  }
+
+  private hideTip(): void {
+    window.clearTimeout(this.tipTimer);
+    this.tipFor = null;
+  }
+
+  /** Esc: the first press only hides a tooltip that is showing; the window's own Esc handler sees it as handled. */
+  private onBodyKey(e: KeyboardEvent): void {
+    if (e.key === "Escape" && this.tipFor) {
+      e.preventDefault();
+      this.hideTip();
     }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.clearTimeout(this.tipTimer);
     this.commitRange.flush();
   }
 
@@ -109,6 +173,11 @@ export class CwPaletteWindow extends CwElement {
         this.renderRoot.querySelector<HTMLElement>('[data-handle="min"]')?.focus(),
       );
     });
+  }
+
+  /** Dock the window beside the drawer again (every open and retarget does). */
+  redock(): void {
+    this.win?.redock();
   }
 
   close(): void {
@@ -152,6 +221,7 @@ export class CwPaletteWindow extends CwElement {
     const which = grabbed ?? nearestHandle(pos, g.range, g.b, g.st.scale);
     const at = handlePositions(g.range, g.b, g.st.scale)[which === "min" ? 0 : 1];
     this.drag = { which, offset: grabbed ? pos - at : 0 };
+    this.showTip(which, 0);
     track.setPointerCapture(e.pointerId);
     this.renderRoot.querySelector<HTMLElement>(`[data-handle="${which}"]`)?.focus();
     if (!grabbed) this.dragTo(e, track);
@@ -171,7 +241,10 @@ export class CwPaletteWindow extends CwElement {
 
   private onTrackUp(): void {
     if (!this.drag) return;
+    const which = this.drag.which;
     this.drag = null;
+    const h = this.renderRoot.querySelector<HTMLElement>(`[data-handle="${which}"]`);
+    if (!h?.matches(":hover") && !h?.matches(":focus-visible")) this.hideTip();
     this.commitRange.flush();
   }
 
@@ -181,6 +254,7 @@ export class CwPaletteWindow extends CwElement {
     const next = keyHandle(which, e.key, e.shiftKey, g.range, g.b, g.st.scale);
     if (!next) return;
     e.preventDefault();
+    this.showTip(which, 0);
     this.setDraft(next);
   }
 
@@ -291,8 +365,24 @@ export class CwPaletteWindow extends CwElement {
         aria-valuemax=${fmt(a.max)}
         aria-valuenow=${fmt(a.now)}
         aria-valuetext=${a.text}
+        aria-describedby=${TIP_ID}
         style=${`left:${at}%;z-index:${which === "min" && lo > 50 ? 3 : 2}`}
         @keydown=${(e: KeyboardEvent) => this.onHandleKey(e, which)}
+        @pointerenter=${(e: PointerEvent) => {
+          if (e.pointerType === "mouse" && !this.drag) this.showTip(which, TIP_DELAY_MS);
+        }}
+        @pointerleave=${(e: PointerEvent) => {
+          if (
+            e.pointerType === "mouse" &&
+            !this.drag &&
+            !(e.currentTarget as HTMLElement).matches(":focus-visible")
+          )
+            this.hideTip();
+        }}
+        @focus=${(e: FocusEvent) => {
+          if ((e.currentTarget as HTMLElement).matches(":focus-visible")) this.showTip(which, 0);
+        }}
+        @blur=${() => this.hideTip()}
       ></div>`;
     };
     return html`<div class="bar-wrap" role="group" aria-label=${mid?.ariaLabel ?? "Palette bar"}>
@@ -319,6 +409,19 @@ export class CwPaletteWindow extends CwElement {
           ></div>
         </div>
         ${handle("min")} ${handle("max")}
+      </div>
+      <div
+        id=${TIP_ID}
+        class="tip"
+        role="tooltip"
+        ?data-show=${this.tip !== null && this.tipFor !== null}
+        style=${
+          this.tip
+            ? `left:${this.tip.x}px;${this.tip.top !== null ? `top:${this.tip.top}px` : `bottom:${this.tip.bottom}px`}`
+            : ""
+        }
+      >
+        ${this.tipFor ? handleAria(this.tipFor, range, b, st.scale, units).text : ""}
       </div>
       ${
         axis
@@ -352,7 +455,7 @@ export class CwPaletteWindow extends CwElement {
         this.close();
       }}
     >
-      <div class="body">
+      <div class="body" @keydown=${(e: KeyboardEvent) => this.onBodyKey(e)}>
         ${
           inst.date
             ? html`<p class="study muted">Study copy pinned to <span class="badge">${inst.date}</span></p>`
@@ -546,6 +649,32 @@ export class CwPaletteWindow extends CwElement {
         outline: 3px solid var(--cw-focus);
         outline-offset: 2px;
       }
+      /* Fixed to the viewport so the window's scroll area cannot clip it; placed from the handle's box. */
+      .tip {
+        position: fixed;
+        z-index: 1000;
+        transform: translateX(-50%);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        background: var(--cw-fg);
+        color: var(--cw-bg);
+        box-shadow: var(--cw-shadow);
+        pointer-events: none;
+        visibility: hidden;
+        opacity: 0;
+      }
+      .tip[data-show] {
+        visibility: visible;
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .tip[data-show] {
+          transition: opacity 0.12s;
+        }
+      }
       .axis {
         position: relative;
         block-size: 18px;
@@ -690,8 +819,10 @@ export function showPaletteWindow(
     w.ctx = ctx;
     document.body.appendChild(w);
   }
+  const retarget = w.isConnected && w.uid !== "";
   w.uid = inst.uid;
   w.cfg = cfg;
   w.trigger = trigger ?? null;
+  if (retarget) w.redock();
   w.focusWindow();
 }
