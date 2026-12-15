@@ -288,24 +288,30 @@ export class CwLayersPanel extends CwElement {
         text-align: center;
       }
       .row {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
         align-items: center;
-        gap: 8px;
+        column-gap: 8px;
         padding: 0 4px;
         border-radius: 6px;
         font-size: 13px;
+        /* keep the row clear of the sticky search bar when scrolled into view */
+        scroll-margin-block-start: 56px;
+        scroll-margin-block-end: 8px;
       }
-      /* An active row wraps so its colour bar gets a line of its own; the name keeps room for the
-         checkbox, the info button and a badge on the first line. */
-      .row:has(cw-palette-bar:not([hidden])) {
-        flex-wrap: wrap;
+      .row .pick {
+        grid-column: 1;
       }
-      .row:has(cw-palette-bar:not([hidden])) label {
-        min-inline-size: 0;
-        max-inline-size: calc(100% - 64px);
+      .row .badge {
+        grid-column: 2;
       }
+      /* The info button always takes the last column of the first line, badge or not. */
+      .row .info {
+        grid-column: 3;
+      }
+      /* The colour bar takes a full-width line of its own below; a hidden one leaves no gap. */
       .row cw-palette-bar {
-        flex: 1 0 100%;
+        grid-column: 1 / -1;
       }
       .row:hover {
         background: var(--cw-hover);
@@ -325,7 +331,6 @@ export class CwLayersPanel extends CwElement {
       /* The label wraps the checkbox and the name, so the whole of it (not just the text) is the
          click target; the info button and the colour bar are separate controls beside it. */
       .row .pick {
-        flex: 1 1 0;
         min-inline-size: 0;
         display: flex;
         align-items: center;
