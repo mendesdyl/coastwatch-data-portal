@@ -315,8 +315,6 @@ export interface AppState {
   date: IsoDate;
   /** Optional time of day for sub-daily layers (GOES 10-minute steps). */
   time: IsoTime | null;
-  /** End of a date range (time series, L2 search). null = single date. */
-  dateEnd: IsoDate | null;
   basemap: string;
   /** Bottom → top draw order. */
   layers: LayerInstance[];
