@@ -44,7 +44,7 @@ for (const l of picks) {
       .replaceAll("PPPP", p.lat)
       .replaceAll("GGGG", p.lon);
     const url = `${m[1]}${m[2]}.png?${q}&.draw=linesAndMarkers&.marker=5%7C5&.color=0x000000&.size=720%7C420`;
-    let status = "error";
+    let status;
     let type = "";
     try {
       const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(45_000) });
