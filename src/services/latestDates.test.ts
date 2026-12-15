@@ -40,6 +40,28 @@ describe("latest dates service", () => {
     expect(latest.latestFor("toString")).toBeUndefined();
     expect(createLatestDates(null).latestFor("lag")).toBeUndefined();
   });
+  it("carries start and startTime, and tolerates entries without them", () => {
+    const l = createLatestDates({
+      generated: "x",
+      layers: {
+        old: { latest: "2026-12-10", start: "2012-01-02" },
+        hourly: { latest: "2026-12-11", latestTime: "23:50", start: "2018-05-01", startTime: "00:10" },
+        legacy: { latest: "2026-12-10" },
+        bad: { latest: "2026-12-10", start: "soon", startTime: "00:10" } as never,
+        badTime: { latest: "2026-12-10", start: "2012-01-02", startTime: "midnight" } as never,
+      },
+    });
+    expect(l.latestFor("old")).toEqual({ latest: "2026-12-10", start: "2012-01-02" });
+    expect(l.latestFor("hourly")).toEqual({
+      latest: "2026-12-11",
+      latestTime: "23:50",
+      start: "2018-05-01",
+      startTime: "00:10",
+    });
+    expect(l.latestFor("legacy")).toEqual({ latest: "2026-12-10" });
+    expect(l.latestFor("bad")).toEqual({ latest: "2026-12-10" });
+    expect(l.latestFor("badTime")).toEqual({ latest: "2026-12-10", start: "2012-01-02" });
+  });
   it("loads once through the client and survives failures", async () => {
     const client = {
       latest: vi.fn(async () => ({ generated: "x", layers: { a: { latest: "2026-01-02" } } })),
