@@ -5,7 +5,7 @@
 //     and Open in ERDDAP links.
 //   - With the relay: the JSON is fetched through relayFetch and drawn as an SVG line chart, with an
 //     accessible data table. "Keep earlier series" overlays another point or window (same units).
-// A floating dialog under the button on wide screens, a full-width sheet on phones.
+// Hosted in a movable <cw-float-window> (id "timeseries"; size from app.json ui.windows); a bottom sheet on phones.
 import { css, html, nothing, svg } from "lit";
 import { CwElement } from "../base";
 import { latestDate } from "../../core/dates";
@@ -23,6 +23,9 @@ import {
   type Series,
   type SeriesRequest,
 } from "../../services/timeseries";
+import { resolveWindow } from "../../core/ui";
+import "../cw-float-window";
+import type { CwFloatWindow } from "../cw-float-window";
 import { icon } from "../icons";
 import { hideDrawerForDrawing } from "./dataAccessState";
 import { buildChart, type ChartSeries } from "./lineChart";
@@ -146,7 +149,8 @@ export class CwTimeseries extends CwElement {
   }
 
   focusFirst(): void {
-    this.renderRoot.querySelector<HTMLElement>("#ts-lat")?.focus();
+    const win = this.renderRoot.querySelector<CwFloatWindow>("cw-float-window");
+    void win?.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>("#ts-lat")?.focus());
   }
 
   private get relay(): boolean {
@@ -412,99 +416,95 @@ export class CwTimeseries extends CwElement {
 
   override render() {
     const latest = this.latestAllowed();
-    return html`<div
-      class="panel"
-      role="dialog"
-      aria-label=${`Time series: ${this.cfg.title}`}
+    return html`<cw-float-window
+      window-id="timeseries"
+      .heading=${`Time series: ${this.cfg.title}`}
+      close-label="Close time series"
+      .spec=${resolveWindow(this.ctx.config.app, "timeseries")}
+      .trigger=${this.trigger}
       ?hidden=${this.picking}
+      @close=${(e: Event) => {
+        e.preventDefault();
+        this.close();
+      }}
     >
-      <header>
-        <h3>Time series</h3>
-        <button
-          class="icon-btn"
-          aria-label="Close time series"
-          title="Close (Esc)"
-          @click=${() => this.close()}
-        >
-          ${icon("close")}
-        </button>
-      </header>
-      <p class="what">${this.cfg.title}</p>
-      <form @submit=${this.onSubmit} novalidate>
-        <fieldset>
-          <legend>Point</legend>
-          <div class="grid2">
-            <label
-              >Latitude<input
-                id="ts-lat"
-                type="number"
-                step="any"
-                min="-90"
-                max="90"
-                inputmode="decimal"
-                .value=${this.lat}
-                @input=${(e: Event) => (this.lat = (e.target as HTMLInputElement).value)}
-            /></label>
-            <label
-              >Longitude<input
-                id="ts-lon"
-                type="number"
-                step="any"
-                min="-180"
-                max="360"
-                inputmode="decimal"
-                .value=${this.lon}
-                @input=${(e: Event) => (this.lon = (e.target as HTMLInputElement).value)}
-            /></label>
-          </div>
+      <div class="panel">
+        <form @submit=${this.onSubmit} novalidate>
+          <fieldset>
+            <legend>Point</legend>
+            <div class="grid2">
+              <label
+                >Latitude<input
+                  id="ts-lat"
+                  type="number"
+                  step="any"
+                  min="-90"
+                  max="90"
+                  inputmode="decimal"
+                  .value=${this.lat}
+                  @input=${(e: Event) => (this.lat = (e.target as HTMLInputElement).value)}
+              /></label>
+              <label
+                >Longitude<input
+                  id="ts-lon"
+                  type="number"
+                  step="any"
+                  min="-180"
+                  max="360"
+                  inputmode="decimal"
+                  .value=${this.lon}
+                  @input=${(e: Event) => (this.lon = (e.target as HTMLInputElement).value)}
+              /></label>
+            </div>
+            <div class="row">
+              <button type="button" id="ts-pick" class="btn" @click=${() => void this.pick()}>
+                Pick on map
+              </button>
+              <button type="button" id="ts-centre" class="btn" @click=${this.centre}>Use map centre</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Dates (UTC)</legend>
+            <div class="grid2">
+              <label
+                >Start<input
+                  id="ts-start"
+                  type="date"
+                  max=${latest}
+                  .value=${this.start}
+                  @input=${(e: Event) => (this.start = (e.target as HTMLInputElement).value)}
+              /></label>
+              <label
+                >End<input
+                  id="ts-end"
+                  type="date"
+                  max=${latest}
+                  .value=${this.end}
+                  @input=${(e: Event) => (this.end = (e.target as HTMLInputElement).value)}
+              /></label>
+            </div>
+          </fieldset>
+          ${
+            this.relay
+              ? html`<label class="check"
+                  ><input
+                    type="checkbox"
+                    .checked=${this.keep}
+                    @change=${(e: Event) => (this.keep = (e.target as HTMLInputElement).checked)}
+                  />
+                  Keep earlier series on the chart</label
+                >`
+              : nothing
+          }
           <div class="row">
-            <button type="button" id="ts-pick" class="btn" @click=${() => void this.pick()}>
-              Pick on map
-            </button>
-            <button type="button" id="ts-centre" class="btn" @click=${this.centre}>Use map centre</button>
+            <button type="submit" id="ts-show" class="btn primary">Show time series</button>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend>Dates (UTC)</legend>
-          <div class="grid2">
-            <label
-              >Start<input
-                id="ts-start"
-                type="date"
-                max=${latest}
-                .value=${this.start}
-                @input=${(e: Event) => (this.start = (e.target as HTMLInputElement).value)}
-            /></label>
-            <label
-              >End<input
-                id="ts-end"
-                type="date"
-                max=${latest}
-                .value=${this.end}
-                @input=${(e: Event) => (this.end = (e.target as HTMLInputElement).value)}
-            /></label>
-          </div>
-        </fieldset>
-        ${
-          this.relay
-            ? html`<label class="check"
-                ><input
-                  type="checkbox"
-                  .checked=${this.keep}
-                  @change=${(e: Event) => (this.keep = (e.target as HTMLInputElement).checked)}
-                />
-                Keep earlier series on the chart</label
-              >`
-            : nothing
-        }
-        <div class="row">
-          <button type="submit" id="ts-show" class="btn primary">Show time series</button>
-        </div>
-      </form>
-      <p class="msg err" role="alert">${this.error || nothing}</p>
-      <p class="msg muted" role="status">${this.notice || nothing}</p>
-      ${this.resultView()}
-    </div>`;
+        </form>
+        <p class="msg err" role="alert">${this.error || nothing}</p>
+        <p class="msg muted" role="status">${this.notice || nothing}</p>
+        ${this.resultView()}
+      </div>
+    </cw-float-window>`;
   }
 
   static override styles = [
@@ -520,35 +520,11 @@ export class CwTimeseries extends CwElement {
         display: none !important;
       }
       .panel {
-        pointer-events: auto;
-        position: fixed;
-        inset-block-start: 56px;
-        inset-inline-end: 8px;
-        inline-size: min(560px, calc(100vw - 16px));
-        max-block-size: calc(100vh - 72px);
-        overflow: auto;
-        overscroll-behavior: contain;
-        background: light-dark(#ffffff, #111820);
-        border: 1px solid var(--cw-border);
-        border-radius: 12px;
-        box-shadow: var(--cw-shadow);
-        padding: 4px 12px 12px;
+        padding: 8px 12px 12px;
         display: grid;
         gap: 8px;
+        align-content: start;
         font-size: 13px;
-      }
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      h3 {
-        margin: 0;
-        font-size: 15px;
-      }
-      .what {
-        margin: 0;
-        font-weight: 600;
       }
       form {
         display: grid;
@@ -739,15 +715,6 @@ export class CwTimeseries extends CwElement {
         position: sticky;
         inset-block-start: 0;
         background: var(--cw-surface-2);
-      }
-      @media (max-width: 640px) {
-        .panel {
-          inset-inline: 0;
-          inset-block: auto 0;
-          inline-size: auto;
-          max-block-size: 92vh;
-          border-radius: 12px 12px 0 0;
-        }
       }
     `,
   ];
