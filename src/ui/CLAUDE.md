@@ -20,3 +20,7 @@
 - Data access (`tools/dataButtons.ts`, `tools/cw-data-menu.ts`, `tools/cw-extent-setting.ts`, `panels/cw-cart-panel.ts`):
   URLs come from `services/dataAccess.ts` (pure); the cart and extent setting live in `tools/dataAccessState.ts`.
   A panel can show a number on its rail button via `PanelDef.count` (`mode: "badge"` corner badge, or `"icon"` number in a circle); counts outside AppState (the cart) pass `subscribe`.
+- L1/L2 search (`panels/cw-l2-panel.ts`, `map/l2Tools.ts`, `services/l2search.ts`, options in `public/config/l2search.json`): the panel owns its
+  From/To dates (default: the selected date, never after the latest). Drawing uses OL `Draw` (map-click tools yield to it) and survives the drawer closing
+  (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). With no relay,
+  Search opens the CGI in a new tab. `cwn_L2.cgi` ignores `offset` (verified live), so paging is client-side.

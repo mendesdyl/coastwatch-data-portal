@@ -88,10 +88,8 @@ export class CwL2Panel extends CwElement {
     return n.date !== p.date;
   }
 
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    if (this.drawing && this.ctx) l2Tools(this.ctx.map).cancelDraw();
-  }
+  // No disconnectedCallback cleanup on purpose: the drawer removes a closed panel from the DOM (phones
+  // close it while the user draws), and the drawing must survive that. Esc or Reset cancels it.
 
   focusFirst(): void {
     this.renderRoot.querySelector<HTMLElement>("select, button:not([disabled])")?.focus();
