@@ -120,6 +120,19 @@ test.describe("point value on click", () => {
     await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0);
   });
 
+  test("a click that draws a search point is not also a point query", async ({ page }) => {
+    await openApp(page, QUERY);
+    const btn = page.getByRole("button", { name: "Level-1/2 search" });
+    if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+    const panel = page.locator("cw-l2-panel");
+    await panel.getByRole("button", { name: "Draw point" }).click();
+    const box = (await page.locator("#map").boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.4);
+    await expect(panel.locator("[data-role=shape]")).toContainText("Point at");
+    await page.waitForTimeout(700); // past the single-click delay
+    await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0);
+  });
+
   test("with the relay: the value and units come from GetFeatureInfo", async ({ page }) => {
     const targets = await withRelay(page);
     await openApp(page, QUERY);

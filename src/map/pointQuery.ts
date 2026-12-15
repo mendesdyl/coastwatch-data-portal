@@ -94,10 +94,16 @@ export function pointQuery(api: MapApi): PointQuery {
     return [wrapLon(lon), lat];
   };
 
+  // A drawing tool removes itself just after the click that finishes a shape, but `singleclick` arrives
+  // ~250 ms later: remember whether a tool was active when the click itself happened.
+  let drawingAtClick = false;
+  map.on("click", () => {
+    drawingAtClick = drawingActive(map);
+  });
   // singleclick waits out a possible double click (which zooms), so a zoom gesture is not a query.
   map.on("singleclick", (e) => {
     if (picking) return stopPicking(lonLatOf(e.coordinate));
-    if (drawingActive(map)) return;
+    if (drawingAtClick || drawingActive(map)) return;
     const p: PointEvent = { lonLat: lonLatOf(e.coordinate), source: "click" };
     last = p.lonLat;
     fns.forEach((fn) => fn(p));
