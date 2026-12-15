@@ -39,7 +39,7 @@ test.describe("layer list colour bar", () => {
     await expect(bars).toHaveCount(0);
     await setLayer(panel, NAME, true);
     const img = bars.getByRole("img");
-    await expect(img).toHaveAttribute("aria-label", "Palette: 271 to 310 K");
+    await expect(img).toHaveAttribute("aria-label", "Palette: 271 to 310 kelvin");
     const box = await img.boundingBox();
     expect(box?.width ?? 0).toBeGreaterThan((box?.height ?? 0) * 5);
     await expect(bars.locator(".min")).toHaveText("271");
@@ -60,7 +60,7 @@ test.describe("layer list colour bar", () => {
     await setStyle(page, { range: [0, 32] });
     await expect(bars.locator(".min")).toHaveText("0");
     await expect(bars.locator(".max")).toHaveText("32");
-    await expect(bars.getByRole("img")).toHaveAttribute("aria-label", "Palette: 0 to 32 K");
+    await expect(bars.getByRole("img")).toHaveAttribute("aria-label", "Palette: 0 to 32 kelvin");
     await setStyle(page, { range: [1, 100], scale: "log" });
     await expect(bars.locator(".tick")).toHaveText(["10"]);
     await expect(bars.getByRole("img")).toHaveAttribute("aria-label", /logarithmic/);
