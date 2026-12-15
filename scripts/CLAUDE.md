@@ -23,3 +23,6 @@ Rules:
 - Each exported helper gets a unit test (`*.test.mjs`, picked up by Vitest).
 - Scripts that call NOAA live (smoke checks, snapshots) write their results to `reports/` or
   `public/snapshots/`, and send a generic User-Agent with no personal details.
+- `latest.json` records `latest` (+ `latestTime`) and each layer's first date `start` (+ `startTime` for sub-daily).
+  THREDDS aggregations read it from the capabilities for free; file layouts use `findEarliest` (oldest-first,
+  catalog folder lists), looked up only while `start` is missing. Ended layers are skipped once they have a `start`.

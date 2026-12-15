@@ -1,12 +1,14 @@
 // Gridded products: latest date per layer (latest.json) and high-res sector file lists (sectors/<id>.json).
-import { findLatest, isAggregation, catalogUrl } from "../lib/latest.mjs";
+import { findEarliest, findLatest, findLatestUnbounded, isAggregation, catalogUrl } from "../lib/latest.mjs";
 import {
   isoDay,
   isoSlot,
   parseSlotListing,
+  parseCatalogFolders,
   parseCatalogXml,
   parseDateListing,
   parseSectorFiles,
+  parseYearListing,
   parseWmsTimeDimension,
   sectorGrid,
   sectorGridFor,
@@ -25,18 +27,38 @@ async function pool(items, n, fn, stop = () => false) {
   );
 }
 
-/** Directory listings shared by every layer that reads the same THREDDS folder. */
+/** Directory listings shared by every layer that reads the same THREDDS folder: `{ files, folders }`, null if missing. */
 function dirLister(http) {
   const cache = new Map();
   return (url) => {
     if (!cache.has(url)) {
       cache.set(
         url,
-        http.text(url).then((xml) => (xml ? new Set(parseCatalogXml(xml).map((d) => d.name)) : null)),
+        http.text(url).then((xml) =>
+          xml
+            ? {
+                // NCEI titles files ("GFS Grid 3 ... .grb2"), so the file name is the end of urlPath as well.
+                files: new Set(parseCatalogXml(xml).flatMap((d) => [d.name, d.urlPath.split("/").at(-1)])),
+                folders: new Set(parseCatalogFolders(xml)),
+              }
+            : null,
+        ),
       );
     }
     return cache.get(url);
   };
+}
+
+/** OCView imagery: the oldest dated folder, read from the year folders of the parent listing. */
+async function oldestImageryDay(http, listing, today) {
+  const parent = listing.replace(/\{YYYY\}\/?$/, "");
+  const html = await http.text(parent);
+  for (const y of html ? parseYearListing(html) : []) {
+    const page = await http.text(listing.replace("{YYYY}", String(y)));
+    const days = page ? parseDateListing(page).filter((d) => d <= today) : [];
+    if (days.length) return days[0];
+  }
+  return null;
 }
 
 export const latestSource = {
@@ -46,45 +68,83 @@ export const latestSource = {
     await ctx.attempt("latest.json", async () => {
       const prev = (await ctx.store.readJson("latest.json"))?.layers ?? {};
       const out = { ...prev };
-      const listDir = dirLister(ctx.http);
+      const listing = dirLister(ctx.http);
+      const listDir = (url) => listing(url).then((l) => l?.files ?? null);
       let done = 0;
       let failed = 0;
       let skipped = 0;
-      const todo = layers.filter((l) => !(l.status === "ended" && prev[l.id]));
+      let starts = 0;
+      let startMisses = 0;
+      // Ended layers are looked up once; one that has an entry but no `start` yet is only backfilled.
+      const todo = layers.filter((l) => !(l.status === "ended" && prev[l.id]?.start));
       await pool(
         todo,
         POOL,
         async (layer) => {
           try {
+            const kept = prev[layer.id];
+            const backfill = layer.status === "ended" && kept;
             let found;
-            if (isAggregation(layer, ctx.today)) {
+            let start = kept?.start
+              ? { start: kept.start, ...(kept.startTime ? { startTime: kept.startTime } : {}) }
+              : null;
+            const agg = isAggregation(layer, ctx.today);
+            if (backfill && !agg) {
+              found = { ...kept };
+            } else if (agg) {
               const xml = await ctx.http.text(
                 `${layer.source.base}${layer.source.time.fileBase ?? ""}?service=WMS&version=1.3.0&request=GetCapabilities`,
               );
               const dim = xml && parseWmsTimeDimension(xml);
               const slot = dim && isoSlot(dim.last);
+              const subDaily = isSubDailyStep(layer.source.time.step);
               // Sub-daily aggregations also report the time of the newest step.
               found = slot
-                ? {
-                    latest: slot.date,
-                    ...(isSubDailyStep(layer.source.time.step) ? { latestTime: slot.time } : {}),
-                  }
+                ? { latest: slot.date, ...(subDaily ? { latestTime: slot.time } : {}) }
                 : dim && isoDay(dim.last)
                   ? { latest: isoDay(dim.last) }
                   : null;
+              // The capabilities already list the first step, so the start is refreshed for free.
+              const first = dim && isoSlot(dim.first);
+              if (first) start = { start: first.date, ...(subDaily ? { startTime: first.time } : {}) };
             } else {
               found = await findLatest(layer, ctx.today, listDir);
             }
             if (found === "unsupported") {
               skipped++;
               ctx.log(`  ${layer.id}: no catalog route, skipped`);
-            } else if (found) {
-              out[layer.id] = found;
-              done++;
-            } else
-              ctx.log(
-                `  ${layer.id}: nothing in the look-back window${prev[layer.id] ? " (kept previous)" : ""}`,
-              );
+              return;
+            }
+            if (!found && !kept && !agg && layer.status === "ended" && !ctx.expired()) {
+              // An ended product whose newest file is older than the look-back window: search without a window
+              // (bounded by the per-layer catalog cap). Once it has an entry it is skipped like any ended layer.
+              const r = await findLatestUnbounded(layer, ctx.today, listing);
+              if (r && r !== "unsupported") found = r;
+            }
+            if (!found) {
+              ctx.log(`  ${layer.id}: nothing in the look-back window${kept ? " (kept previous)" : ""}`);
+              if (!backfill) return;
+              found = { ...kept };
+            }
+            // File layouts: look the first date up only when it is missing (it rarely changes), within the budget.
+            if (!start && !ctx.expired() && !agg) {
+              const r = await findEarliest(layer, found.latest, listing);
+              if (r && r !== "unsupported") start = r;
+              else
+                ctx.log(
+                  `  ${layer.id}: first date not found${r === "unsupported" ? " (no catalog route)" : ""}`,
+                );
+            }
+            if (start) starts++;
+            else {
+              startMisses++;
+              if (agg) ctx.log(`  ${layer.id}: no first time in the capabilities`);
+            }
+            const entry = { ...found };
+            delete entry.start;
+            delete entry.startTime;
+            out[layer.id] = { ...entry, ...(start ?? {}) };
+            done++;
           } catch (e) {
             failed++;
             ctx.log(`  ${layer.id}: ${e.message}`);
@@ -95,7 +155,9 @@ export const latestSource = {
       // OCView imagery: the newest YYYYMMDD/ entry of the listing (this year, else last year's).
       const year = Number(ctx.today.slice(0, 4));
       await pool(
-        ctx.imageryLayers.filter((l) => !(l.status === "ended" && prev[l.id])),
+        ctx.imageryLayers.filter(
+          (l) => !(l.status === "ended" && prev[l.id] && (l.source.latest.format || prev[l.id].start)),
+        ),
         POOL,
         async (layer) => {
           try {
@@ -115,14 +177,28 @@ export const latestSource = {
               } else ctx.log(`  ${layer.id}: no slots in listing`);
               return;
             }
-            for (const y of [year, year - 1]) {
+            const kept = prev[layer.id];
+            let latest = layer.status === "ended" && kept ? kept.latest : null;
+            for (const y of latest ? [] : [year, year - 1]) {
               const html = await ctx.http.text(layer.source.latest.listing.replace("{YYYY}", String(y)));
               const days = html ? parseDateListing(html).filter((d) => d <= ctx.today) : [];
               if (days.length) {
-                out[layer.id] = { latest: days[days.length - 1] };
-                done++;
-                return;
+                latest = days[days.length - 1];
+                break;
               }
+            }
+            if (latest) {
+              // The first date rarely changes: look it up only when it is missing.
+              const start =
+                kept?.start ??
+                (ctx.expired()
+                  ? null
+                  : await oldestImageryDay(ctx.http, layer.source.latest.listing, ctx.today));
+              if (start) starts++;
+              else startMisses++;
+              out[layer.id] = { latest, ...(start ? { start } : {}) };
+              done++;
+              return;
             }
             ctx.log(`  ${layer.id}: no dates in listing`);
           } catch (e) {
@@ -134,7 +210,7 @@ export const latestSource = {
       );
       if (done === 0 && todo.length > 0)
         throw new Error(`no layer resolved (${failed} errors, ${skipped} unsupported)`);
-      const note = `${done}/${todo.length + ctx.imageryLayers.length} layers refreshed${failed ? `, ${failed} errors` : ""}${ctx.expired() ? ", time budget reached" : ""}`;
+      const note = `${done}/${todo.length + ctx.imageryLayers.length} layers refreshed${starts ? `, ${starts} with a start date${startMisses ? ` (${startMisses} without)` : ""}` : ""}${failed ? `, ${failed} errors` : ""}${ctx.expired() ? ", time budget reached" : ""}`;
       return { body: { layers: out }, note };
     });
   },
