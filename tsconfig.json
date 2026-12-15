@@ -16,7 +16,8 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src",
@@ -24,6 +25,7 @@
     "relay/validate.d.ts",
     "relay/validate.test.ts",
     "vite.config.ts",
+    "build",
     "playwright.config.ts"
   ]
 }

@@ -1,5 +1,6 @@
-Written by the scheduled snapshot workflow (`.github/workflows/snapshots.yml`, script `pnpm snapshot`,
-milestone M9). Do not edit by hand. Formats of the shared files: `src/services/snapshots.ts`.
+Written by `pnpm snapshot` (milestone M9). The deploy workflow (`.github/workflows/deploy.yml`) runs it every 3 h
+and before every deploy, and publishes the result without committing it, so the files in git are only a fallback
+that `pnpm snapshot` can refresh in a pull request. Do not edit by hand. Formats of the shared files: `src/services/snapshots.ts`.
 
 A file is rewritten only when its content changes, so `generated` is the time of the last change, not of
 the last run. `index.json` lists every file with `ok` and a short `note`; when a source fails, its previous
