@@ -66,9 +66,11 @@ export class CwReadout extends CwElement {
       .zoom {
         color: var(--cw-fg-muted);
       }
+      /* Phones keep the zoom too; just a little tighter so the pair fits beside the zoom buttons. */
       @media (max-width: 640px) {
-        .zoom {
-          display: none;
+        .readout {
+          font-size: 11px;
+          padding: 3px 6px;
         }
       }
     `,
