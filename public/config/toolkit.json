@@ -81,7 +81,7 @@
         { "name": "EPA EnviroMapper ArcGIS services", "url": "https://geopub.epa.gov/arcgis/rest/services" },
         {
           "name": "USGS National Map ArcGIS services",
-          "url": "https://hydromaintenance.nationalmap.gov/arcgis/rest/services/"
+          "url": "https://hydro.nationalmap.gov/arcgis/rest/services"
         }
       ]
     },
@@ -142,7 +142,7 @@
         { "name": "EPA EnviroMapper", "url": "https://geopub.epa.gov/arcgis/rest/services" },
         {
           "name": "USGS National Map (hydro)",
-          "url": "https://hydromaintenance.nationalmap.gov/arcgis/rest/services/"
+          "url": "https://hydro.nationalmap.gov/arcgis/rest/services"
         }
       ]
     },

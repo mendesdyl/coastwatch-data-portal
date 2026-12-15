@@ -253,7 +253,7 @@ test.describe("toolkit", () => {
       ["NOAA NWS Reference", "https://mapservices.weather.noaa.gov/static/rest/services/"],
       ["EPA EnviroMapper", "https://geopub.epa.gov/arcgis/rest/services"],
       ["NOAA Response Imagery", "https://disasters.geoplatform.gov/image/rest/services"],
-      ["USGS National Map (hydro)", "https://hydromaintenance.nationalmap.gov/arcgis/rest/services/"],
+      ["USGS National Map (hydro)", "https://hydro.nationalmap.gov/arcgis/rest/services"],
     ] as const) {
       const a = panel.getByRole("link", { name: new RegExp(`^${name.replace(/[()]/g, "\\$&")}`) });
       await expect(a).toHaveAttribute("href", href);

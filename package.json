@@ -27,6 +27,7 @@
     "check:data-access-live": "LIVE=1 node scripts/check-data-access-live.mjs",
     "check:time-live": "node scripts/check-time-live.mjs",
     "snapshot": "node scripts/snapshot/index.mjs",
+    "check:toolkit-live": "LIVE=1 node scripts/check-toolkit-live.mjs",
     "check:overlays-live": "LIVE=1 node scripts/check-overlays-live.mjs",
     "smoke:gridded": "LIVE=1 node scripts/smoke-gridded.mjs",
     "smoke:imagery": "LIVE=1 node scripts/smoke-imagery.mjs",

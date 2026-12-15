@@ -28,3 +28,7 @@
   From/To dates (default: the selected date, never after the latest). Drawing uses OL `Draw` (map-click tools yield to it) and survives the drawer closing
   (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). With no relay,
   Search opens the CGI in a new tab. `cwn_L2.cgi` ignores `offset` (verified live), so paging is client-side.
+- Toolkit (`panels/cw-toolkit-panel.ts`, `tools/toolkitState.ts`, `tools/cw-series-chart.ts`, `map/featurePick.ts`, `map/toolkitOverlay.ts`, `map/sources/snapshotPoints.ts`,
+  `services/toolkit.ts`, config `public/config/toolkit.json`): the selected record and current module live in `toolkitState` (bound once in `main.ts`) so a map click
+  opens the panel on the right module while it is closed. Graphs read `public/snapshots/*-series.json`; a missing snapshot shows a link to the source CSV. Chart: `buildChart`
+  plus extra series for the error bars, trend line and y bounds. A new points module is JSON only.
