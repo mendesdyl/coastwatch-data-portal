@@ -91,6 +91,13 @@ test.describe("L1/L2 search, no relay", () => {
     await expect(panel.locator("[data-role=no-relay]")).toContainText("movable window");
   });
 
+  test("To follows the date bar's To date (d2=) until the user edits it", async ({ page }) => {
+    await openApp(page, `${QUERY}&d2=2026-12-12`);
+    const panel = await openPanel(page);
+    await expect(panel.getByLabel("From")).toHaveValue("2026-12-10");
+    await expect(panel.getByLabel("To")).toHaveValue("2026-12-12");
+  });
+
   test("a typed point and Search show the CGI URL in a window, not a new tab", async ({ page }) => {
     await routeCgi(page);
     await openApp(page, QUERY);
