@@ -6,7 +6,8 @@ import { CwElement } from "./base";
 import { icon } from "./icons";
 import type { AppState } from "../core/types";
 import { setDate, setDateEnd } from "../core/actions";
-import { addDays, isIsoDate, parseIsoDate, latestDate } from "../core/dates";
+import { addDays, isIsoDate, parseIsoDate, latestDate, stripWindow } from "../core/dates";
+import { resolveUi } from "../core/ui";
 import {
   atLatest,
   finestStep,
@@ -20,7 +21,7 @@ import {
 } from "../core/steps";
 import { latestSlotFor } from "../services/latestDates";
 
-const STRIP_DAYS = 14;
+const TIME_HINT = "Only hourly and 10-minute layers use the time";
 const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
 const fmtWeekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 const fmtLong = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
@@ -96,24 +97,42 @@ export class CwDatebar extends CwElement {
     );
   }
 
+  /** Hour / minute selects: always present; disabled unless a sub-daily layer is active. */
   private timeControls(step: Step, date: string, time: string | null) {
-    const slots = slotsOfDay(step);
-    const [hh = "00", mm = "00"] = snapToStep(time ?? "00:00", step).split(":");
+    const enabled = isSubDaily(step);
+    const slots = enabled ? slotsOfDay(step) : [];
+    const [hh = "00", mm = "00"] = enabled ? snapToStep(time ?? "00:00", step).split(":") : [];
     const now = snapDateTime(latestDate(), new Date().toISOString().slice(11, 16), step);
-    const limit = date === now.date ? (now.time ?? "23:59") : "99:99";
-    const hours = [...new Set(slots.map((t) => t.slice(0, 2)))];
-    const minutes = [...new Set(slots.map((t) => t.slice(3)))];
-    return html`<label class="visually-hidden" for="hour">Hour (UTC)</label>
-      <select id="hour" class="time-part" .value=${hh} @change=${(e: Event) => this.onTimePart("hour", e)}>
+    const limit = enabled && date === now.date ? (now.time ?? "23:59") : "99:99";
+    const hours = enabled
+      ? [...new Set(slots.map((t) => t.slice(0, 2)))]
+      : Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+    const minutes = enabled
+      ? [...new Set(slots.map((t) => t.slice(3)))]
+      : ["00", "10", "20", "30", "40", "50"];
+    const hint = enabled ? "Time of day (UTC)" : TIME_HINT;
+    return html`<span class=${`time ${enabled ? "" : "off"}`} title=${hint}>
+      <label for="hour">Hour</label>
+      <select
+        id="hour"
+        class="time-part"
+        aria-label="Hour (UTC)"
+        title=${enabled ? "Hour (UTC)" : TIME_HINT}
+        ?disabled=${!enabled}
+        .value=${hh}
+        @change=${(e: Event) => this.onTimePart("hour", e)}
+      >
         ${hours.map((h) => html`<option value=${h} ?selected=${h === hh} ?disabled=${`${h}:00` > limit}>${h}</option>`)}
       </select>
       ${
-        minutes.length > 1
-          ? html`<span aria-hidden="true">:</span>
-              <label class="visually-hidden" for="minute">Minute (UTC)</label>
+        minutes.length > 1 || !enabled
+          ? html`<label for="minute">Min</label>
               <select
                 id="minute"
                 class="time-part"
+                aria-label="Minute (UTC)"
+                title=${enabled ? "Minute (UTC)" : TIME_HINT}
+                ?disabled=${!enabled}
                 .value=${mm}
                 @change=${(e: Event) => this.onTimePart("minute", e)}
               >
@@ -126,7 +145,8 @@ export class CwDatebar extends CwElement {
               </select>`
           : html`<span aria-hidden="true">:${mm}</span>`
       }
-      <span class="muted utc">UTC</span>`;
+      <span class="utc">UTC</span>
+    </span>`;
   }
 
   private onEnd(e: Event) {
@@ -147,9 +167,8 @@ export class CwDatebar extends CwElement {
     const step = finestStep(s, this.ctx.config);
     const subDaily = isSubDaily(step);
     const range = this.rangeOn || s.dateEnd !== null;
-    // Strip ends at today (never later), or at the selected date + a week if the selection is far back.
-    const stripEnd = addDays(s.date, 7) < today ? addDays(s.date, 7) : today;
-    const days = Array.from({ length: STRIP_DAYS }, (_, i) => addDays(stripEnd, i - STRIP_DAYS + 1));
+    // Rolling window centred on the selection, never past the latest selectable date.
+    const days = stripWindow(s.date, today, resolveUi(this.ctx.config.app).dateStripDays);
     const atMax = atLatest(s.date, s.time, step);
     return html`
       <div class="bar" role="group" aria-label="Date">
@@ -163,7 +182,7 @@ export class CwDatebar extends CwElement {
         </button>
         <label class="visually-hidden" for="date">Date (UTC)</label>
         <input id="date" type="date" .value=${s.date} max=${today} @change=${this.onDate} />
-        ${subDaily ? this.timeControls(step, s.date, s.time) : nothing}
+        ${this.timeControls(step, s.date, s.time)}
         <button
           class="icon-btn"
           aria-label="Next date"
@@ -205,7 +224,7 @@ export class CwDatebar extends CwElement {
         >
           Today
         </button>
-        <ol class="strip" aria-label="Recent days">
+        <ol class="strip" aria-label="Days around the selected date">
           ${days.map((d) => {
             const sel = d === s.date;
             const inRange = s.dateEnd !== null && d > s.date && d <= s.dateEnd;
@@ -214,6 +233,7 @@ export class CwDatebar extends CwElement {
               <button
                 class=${`day ${sel ? "sel" : ""} ${inRange ? "in-range" : ""}`}
                 aria-pressed=${sel}
+                aria-current=${sel ? "date" : nothing}
                 title=${fmtLong.format(date)}
                 @click=${() => this.ctx.store.update((st) => setDate(st, d))}
               >
@@ -244,13 +264,29 @@ export class CwDatebar extends CwElement {
         box-shadow: var(--cw-shadow);
         max-inline-size: 100%;
       }
+      .time {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .time label,
       .utc {
         font-size: 12px;
+        color: var(--cw-fg-muted);
       }
       .time-part {
         inline-size: auto;
         min-block-size: 32px;
         padding: 2px 4px;
+      }
+      /* Disabled: still readable (muted text on a flat surface), not faded below AA contrast. */
+      .time-part:disabled {
+        color: var(--cw-fg-muted);
+        background: var(--cw-surface);
+        border-style: dashed;
+        opacity: 1;
+        cursor: not-allowed;
       }
       .today {
         padding-block: 4px;
@@ -268,13 +304,22 @@ export class CwDatebar extends CwElement {
       }
       .day {
         display: grid;
-        inline-size: 28px;
+        align-content: center;
+        inline-size: 32px;
+        min-block-size: 36px;
         padding-block: 2px;
         border-radius: 6px;
         font-size: 12px;
         line-height: 1.2;
         color: var(--cw-fg-muted);
         text-align: center;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .day {
+          transition:
+            background-color 0.15s,
+            color 0.15s;
+        }
       }
       .day:hover {
         background: var(--cw-hover);
@@ -290,9 +335,41 @@ export class CwDatebar extends CwElement {
         background: var(--cw-accent);
         color: var(--cw-on-accent);
       }
-      @media (max-width: 900px) {
+      @media (max-width: 640px) {
+        .bar {
+          gap: 2px 4px;
+          padding: 4px 6px;
+        }
+        .icon-btn {
+          inline-size: 40px;
+          block-size: 40px;
+        }
+        .time-part,
+        input[type="date"] {
+          min-block-size: 40px;
+        }
+        /* Row 1: date and arrows; row 2: time; row 3: the days. Three short rows, ~130px in all. */
+        .time {
+          flex: 1 1 100%;
+          justify-content: center;
+          order: 1;
+        }
         .strip {
-          display: none;
+          order: 2;
+        }
+        /* The five days take a full row of equal 40px+ touch targets. */
+        .strip {
+          flex: 1 1 100%;
+          margin: 0;
+          gap: 4px;
+        }
+        .strip li {
+          flex: 1 1 0;
+          min-inline-size: 0;
+        }
+        .day {
+          inline-size: 100%;
+          min-block-size: 40px;
         }
       }
     `,
