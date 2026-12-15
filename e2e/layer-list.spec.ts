@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openApp, state } from "./helpers";
+import { openApp, openTo, state } from "./helpers";
 
 const NAME = "Blended 5km Night (2016-present)";
 
@@ -146,14 +146,14 @@ test.describe("(i) button in the layer list", () => {
 test.describe("shared To date", () => {
   test("d2= in a link fills the date bar's To date and stays in the URL", async ({ page }) => {
     await openApp(page, "?d=2026-12-10&d2=2026-12-12&l=ghrsst-blended-ospo");
-    await expect(page.locator("cw-datebar").getByRole("button", { name: "Date range" })).toHaveCount(0);
+    await expect(page.getByLabel("To", { exact: true })).toBeVisible();
     await expect(page.getByLabel("To", { exact: true })).toHaveValue("2026-12-12");
     await expect.poll(() => page.url()).toContain("d2=2026-12-12");
   });
 
   test("the ERDDAP subset uses the date bar's To date (no separate field in the menu)", async ({ page }) => {
     await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
-    const to = page.getByLabel("To", { exact: true });
+    const to = await openTo(page);
     await to.fill("2026-12-12");
     await to.dispatchEvent("change");
     await page.getByRole("button", { name: "Active layers" }).click();

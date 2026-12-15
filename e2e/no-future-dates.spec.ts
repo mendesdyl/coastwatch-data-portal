@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openApp, state } from "./helpers";
+import { openApp, openTo, state } from "./helpers";
 
 // Fixed clock: "today" is 2026-12-14 (UTC).
 test.describe("future dates are not selectable", () => {
@@ -36,7 +36,7 @@ test.describe("future dates are not selectable", () => {
 
   test("the To date cannot be in the future or before the date", async ({ page }) => {
     await openApp(page, "?d=2026-12-10");
-    const to = page.getByLabel("To", { exact: true });
+    const to = await openTo(page);
     await expect(to).toHaveAttribute("max", "2026-12-14");
     await expect(to).toHaveAttribute("min", "2026-12-10");
     await to.fill("2027-03-01");

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { openApp, state } from "./helpers";
+import { openApp, openTo, state } from "./helpers";
 
 // Fixed clock: today is 2026-12-14 (UTC), 12:34.
 const NOW = "2026-12-14T12:34:00Z";
@@ -73,24 +73,57 @@ test.describe("rolling day strip", () => {
 });
 
 test.describe("To date", () => {
-  test("is in the date bar, writes d2= to the URL and can be cleared", async ({ page }) => {
+  const toggle = (page: import("@playwright/test").Page) => page.locator("cw-datebar .to-toggle");
+
+  test("is hidden by default; the calendar button toggles it (aria-expanded)", async ({ page }) => {
     await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01");
-    const to = page.getByLabel("To", { exact: true });
-    await expect(to).toBeVisible();
-    await expect(to).toHaveValue("");
+    await expect(page.getByLabel("To", { exact: true })).toBeHidden();
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle(page)).toHaveAttribute("aria-controls", "to-control");
+    await expect(toggle(page)).toHaveAccessibleName("Show To date");
+    await toggle(page).click();
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByLabel("To", { exact: true })).toBeVisible();
+    await toggle(page).click();
+    await expect(page.getByLabel("To", { exact: true })).toBeHidden();
+  });
+
+  test("writes d2= to the URL; hiding keeps the value and shows it in the button name", async ({ page }) => {
+    await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01");
+    const to = await openTo(page);
     await to.fill("2026-12-05");
     await to.dispatchEvent("change");
     expect((await state(page)).dateEnd).toBe("2026-12-05");
     await expect.poll(() => new URL(page.url()).search).toContain("d2=2026-12-05");
-    // Moving the date past the end drops it; clearing removes d2=.
-    await page.getByLabel("Date (UTC)").fill("2026-12-08");
-    await page.getByLabel("Date (UTC)").dispatchEvent("change");
-    expect((await state(page)).dateEnd).toBeNull();
-    await to.fill("2026-12-09");
-    await to.dispatchEvent("change");
+    await toggle(page).click(); // hide
+    expect((await state(page)).dateEnd).toBe("2026-12-05");
+    await expect(toggle(page)).toHaveAccessibleName("Show To date (2026-12-05)");
+    await expect(toggle(page)).toHaveClass(/has-value/);
+    await toggle(page).click(); // show again
+    await expect(page.getByLabel("To", { exact: true })).toHaveValue("2026-12-05");
+  });
+
+  test("the clear button drops dateEnd and d2= and hides the control", async ({ page }) => {
+    await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01&d2=2026-12-05");
     await page.getByRole("button", { name: "Clear the To date" }).click();
     expect((await state(page)).dateEnd).toBeNull();
     await expect.poll(() => new URL(page.url()).search).not.toContain("d2=");
+    await expect(page.getByLabel("To", { exact: true })).toBeHidden();
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle(page)).toBeFocused();
+  });
+
+  test("moving the date past the end drops it", async ({ page }) => {
+    await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01&d2=2026-12-05");
+    await page.getByLabel("Date (UTC)").fill("2026-12-08");
+    await page.getByLabel("Date (UTC)").dispatchEvent("change");
+    expect((await state(page)).dateEnd).toBeNull();
+  });
+
+  test("d2= on load opens the control", async ({ page }) => {
+    await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01&d2=2026-12-05");
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByLabel("To", { exact: true })).toHaveValue("2026-12-05");
   });
 
   test("stays inside the bar on a phone with 40px targets", async ({ page }) => {
@@ -98,11 +131,81 @@ test.describe("To date", () => {
     await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-01&d2=2026-12-05");
     const bar = (await page.locator("cw-datebar .bar").boundingBox())!;
     expect(bar.x + bar.width).toBeLessThanOrEqual(390);
-    for (const loc of [page.getByLabel("To", { exact: true }), page.getByLabel("Clear the To date")]) {
+    for (const loc of [
+      page.getByLabel("To", { exact: true }),
+      page.getByLabel("Clear the To date"),
+      toggle(page),
+    ]) {
       const b = (await loc.boundingBox())!;
       expect(b.height).toBeGreaterThanOrEqual(40 - 0.5);
       expect(b.x + b.width).toBeLessThanOrEqual(390);
     }
+  });
+});
+
+test.describe("collapsible date bar", () => {
+  const pill = (page: import("@playwright/test").Page) => page.locator("cw-datebar .pill");
+  const box = async (page: import("@playwright/test").Page, sel: string) =>
+    (await page.locator(sel).first().boundingBox())!;
+  const overlaps = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+  test("collapse shows a pill with the date; the pill restores the bar and focus", async ({ page }) => {
+    await openApp(page, "?l=sla&d=2026-12-13");
+    await page.getByRole("button", { name: "Hide date bar" }).click();
+    await expect(page.locator("cw-datebar .bar")).toHaveCount(0);
+    await expect(pill(page)).toHaveText("2026-12-13");
+    await expect(pill(page)).toBeFocused();
+    await expect(pill(page)).toHaveAccessibleName(/^2026-12-13.*show date bar/i);
+    await pill(page).click();
+    await expect(page.locator("cw-datebar .bar")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Hide date bar" })).toBeFocused();
+  });
+
+  test("the pill follows the date and shows the time for a sub-daily layer", async ({ page }) => {
+    await openApp(page, "?l=tc-goes19&d=2026-12-13T12:00Z");
+    await page.getByRole("button", { name: "Hide date bar" }).click();
+    await expect(pill(page)).toHaveText("2026-12-13 12:00");
+    await expect(pill(page)).toHaveAccessibleName(/^2026-12-13 12:00 UTC/);
+    await page.keyboard.press("[");
+    await expect(pill(page)).not.toHaveText("2026-12-13 12:00");
+  });
+
+  test("the choice survives a reload and is not in the URL", async ({ page }) => {
+    await openApp(page, "?l=sla&d=2026-12-13");
+    await page.getByRole("button", { name: "Hide date bar" }).click();
+    await page.reload();
+    await expect(pill(page)).toBeVisible();
+    expect(new URL(page.url()).search).not.toMatch(/collaps|bar/);
+    await pill(page).click();
+    await page.reload();
+    await expect(page.locator("cw-datebar .bar")).toBeVisible();
+  });
+
+  test("does not overlap the scale line or the Source line, and frees the space", async ({ page }) => {
+    await openApp(page, "?l=sla&d=2026-12-13");
+    const open = await box(page, "cw-datebar .bar");
+    await page.getByRole("button", { name: "Hide date bar" }).click();
+    const p = (await pill(page).boundingBox())!;
+    expect(p.y + p.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(p.y).toBeGreaterThan(open.y);
+    for (const sel of ["cw-attribution", ".cw-scale-metric", ".cw-scale-imperial"]) {
+      const el = page.locator(sel).first();
+      if (!(await el.isVisible())) continue;
+      expect(overlaps(p, (await el.boundingBox())!), sel).toBe(false);
+    }
+  });
+
+  test("a collapsed pill is axe-clean", async ({ page }) => {
+    await openApp(page, "?l=sla&d=2026-12-13");
+    await page.getByRole("button", { name: "Hide date bar" }).click();
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const mine = r.violations.filter(
+      (v) =>
+        ["serious", "critical"].includes(v.impact ?? "") &&
+        v.nodes.some((n) => JSON.stringify(n.target).includes("cw-datebar")),
+    );
+    expect(mine).toEqual([]);
   });
 });
 
