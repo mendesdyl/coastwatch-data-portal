@@ -242,8 +242,8 @@ export class CwL2Results extends CwElement {
       .frame-wrap {
         display: flex;
         flex-direction: column;
+        flex: 1 1 0;
         min-block-size: 0;
-        block-size: 100%;
       }
       .line {
         padding: 6px 12px;

@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openApp } from "./helpers";
+import { routeCgi } from "./float-helpers";
 
 const thumb = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
 const QUERY = "?v=-68,38,5&d=2026-12-10";
@@ -87,21 +88,24 @@ test.describe("L1/L2 search, no relay", () => {
     // Both dates default to the selected date.
     await expect(panel.getByLabel("From")).toHaveValue("2026-12-10");
     await expect(panel.getByLabel("To")).toHaveValue("2026-12-10");
-    await expect(panel.locator("[data-role=no-relay]")).toContainText("new tab");
+    await expect(panel.locator("[data-role=no-relay]")).toContainText("movable window");
   });
 
-  test("a typed point and Search open the CGI URL in a new tab", async ({ page }) => {
+  test("a typed point and Search show the CGI URL in a window, not a new tab", async ({ page }) => {
+    await routeCgi(page);
     await openApp(page, QUERY);
     const panel = await openPanel(page);
     await fillQuery(panel);
     await expect(panel.locator("[data-role=shape]")).toContainText("40.200° N, 70.500° W");
     await panel.getByLabel("From").fill("2026-12-03");
     await panel.getByRole("button", { name: "Search", exact: true }).click();
-    const [o] = await opened(page);
-    expect(o?.url).toBe(
+    const win = page.locator("cw-l2-results");
+    await expect(win).toBeVisible();
+    await expect(win.locator("iframe")).toHaveAttribute(
+      "src",
       "https://coastwatch.noaa.gov/cgi-bin/cwn_L2.cgi?shape=POINT(-70.500 40.200)&offset=0&sensor=VIIRS_nrt&satellite=NOAA-20&product=sst&from_date=2026-12-03&to_date=2026-12-10",
     );
-    expect(o?.features).toContain("noopener");
+    expect(await opened(page)).toEqual([]);
   });
 
   test("Search without an area explains what to do and opens nothing", async ({ page }) => {
@@ -178,12 +182,14 @@ test.describe("L1/L2 search, with the relay", () => {
     await expect(panel.locator("[data-role=no-relay]")).toHaveCount(0);
     await fillQuery(panel);
     await panel.getByRole("button", { name: "Search", exact: true }).click();
-    const list = panel.getByRole("list", { name: "Search results" });
+    const win = page.locator("cw-l2-results");
+    const list = win.getByRole("list", { name: "Search results" });
     await expect(list.getByRole("listitem")).toHaveCount(12);
+    await expect(win.locator("iframe")).toHaveCount(0);
     expect(requested[0]).toContain(
       "cwn_L2.cgi?shape=POINT(-70.500 40.200)&offset=0&sensor=VIIRS_nrt&satellite=NOAA-20&product=sst",
     );
-    await expect(panel.getByText("Page 1 of 2 (15 granules)")).toBeVisible();
+    await expect(win.getByText("Page 1 of 2 (15 granules)")).toBeVisible();
     const first = list.getByRole("listitem").first();
     await expect(first.getByRole("img")).toBeVisible();
     await expect(first.getByRole("link", { name: /^PNG image/ })).toHaveAttribute(
@@ -195,10 +201,10 @@ test.describe("L1/L2 search, with the relay", () => {
       "https://coastwatch.noaa.gov/data/g0.nc",
     );
 
-    await panel.getByRole("button", { name: "Next" }).click();
+    await win.getByRole("button", { name: "Next" }).click();
     await expect(list.getByRole("listitem")).toHaveCount(3);
-    await expect(panel.getByText("Page 2 of 2")).toBeVisible();
-    await panel.getByRole("button", { name: "Previous" }).click();
+    await expect(win.getByText("Page 2 of 2")).toBeVisible();
+    await win.getByRole("button", { name: "Previous" }).click();
     await expect(list.getByRole("listitem")).toHaveCount(12);
 
     await first.getByRole("button", { name: /^Show footprint/ }).click();
@@ -229,9 +235,10 @@ test.describe("L1/L2 search, with the relay", () => {
     const panel = await openPanel(page);
     await fillQuery(panel);
     await panel.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(panel.getByRole("button", { name: "Save FTP list" })).toBeVisible();
+    const win = page.locator("cw-l2-results");
+    await expect(win.getByRole("button", { name: "Save FTP list" })).toBeVisible();
     const dl = page.waitForEvent("download");
-    await panel.getByRole("button", { name: "Save FTP list" }).click();
+    await win.getByRole("button", { name: "Save FTP list" }).click();
     const d = await dl;
     expect(d.suggestedFilename()).toBe("CoastWatch_files.txt");
     const text = readFileSync((await d.path()) as string, "utf8");
@@ -246,7 +253,7 @@ test.describe("L1/L2 search, with the relay", () => {
     const panel = await openPanel(page);
     await fillQuery(panel);
     await panel.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(panel.getByRole("status")).toContainText("No granules matched");
+    await expect(page.locator("cw-l2-results").getByRole("status")).toContainText("No granules matched");
   });
 
   test("axe on the results", async ({ page }) => {
@@ -255,7 +262,9 @@ test.describe("L1/L2 search, with the relay", () => {
     const panel = await openPanel(page);
     await fillQuery(panel);
     await panel.getByRole("button", { name: "Search", exact: true }).click();
-    await expect(panel.getByRole("list", { name: "Search results" }).getByRole("listitem")).toHaveCount(4);
+    await expect(
+      page.locator("cw-l2-results").getByRole("list", { name: "Search results" }).getByRole("listitem"),
+    ).toHaveCount(4);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
   });
@@ -267,7 +276,11 @@ test.describe("L1/L2 search, with the relay", () => {
     const panel = await openPanel(page);
     await fillQuery(panel);
     await panel.getByRole("button", { name: "Search", exact: true }).click();
-    const item = panel.getByRole("list", { name: "Search results" }).getByRole("listitem").first();
+    const item = page
+      .locator("cw-l2-results")
+      .getByRole("list", { name: "Search results" })
+      .getByRole("listitem")
+      .first();
     await expect(item).toBeVisible();
     const dir = await item.evaluate((el) => getComputedStyle(el).flexDirection);
     expect(dir).toBe("column");

@@ -26,5 +26,11 @@
   show ERDDAP links and the ERDDAP PNG in an `<img>`. The chart is a hand-rolled SVG (no Plotly).
 - L1/L2 search (`panels/cw-l2-panel.ts`, `map/l2Tools.ts`, `services/l2search.ts`, options in `public/config/l2search.json`): the panel owns its
   From/To dates (default: the selected date, never after the latest). Drawing uses OL `Draw` (map-click tools yield to it) and survives the drawer closing
-  (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). With no relay,
-  Search opens the CGI in a new tab. `cwn_L2.cgi` ignores `offset` (verified live), so paging is client-side.
+  (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). Search opens the
+  movable window `panels/cw-l2-results.ts` (one, reused): with no relay it holds an `<iframe>` of the CGI URL (sandbox `allow-popups allow-popups-to-escape-sandbox`,
+  no scripts or same-origin, `referrerpolicy="no-referrer"`, plus an "Open in new tab" link); with the relay it holds the parsed list. The panel owns the state and pushes it
+  into the window. `cwn_L2.cgi` ignores `offset` (verified live), so paging is client-side.
+- Movable windows (`cw-float-window.ts`, geometry in `floatMath.ts`): a generic non-modal `role="dialog"` with title-bar drag (pointer events), arrow-key move
+  (Shift bigger, Alt+arrows resize), Esc to close, a resize grip, click-to-front and per-id position in sessionStorage; a bottom sheet at <= 640px. Size, minimums,
+  `phoneHeight` and first anchor come from app.json `ui.windows.<id>` via `resolveWindow()` (`core/ui.ts`); never hard-code sizes in a component. Content is slotted, so in
+  e2e tests scope queries to the owning element (`cw-timeseries`, `cw-l2-results`), not to the dialog role.

@@ -134,9 +134,9 @@ export class CwFloatWindow extends LitElement {
         display: flex;
         flex-direction: column;
       }
+      /* Content keeps its natural height and the window scrolls; content that should fill (an iframe) sets its own flex. */
       ::slotted(*) {
-        flex: 1 1 auto;
-        min-block-size: 0;
+        flex: 1 0 auto;
       }
       .grip {
         position: absolute;
