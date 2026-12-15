@@ -103,6 +103,12 @@ export function pointQuery(api: MapApi): PointQuery {
   // singleclick waits out a possible double click (which zooms), so a zoom gesture is not a query.
   map.on("singleclick", (e) => {
     if (picking) return stopPicking(lonLatOf(e.coordinate));
+    // A click on one of the user's own features (layers flagged `claimsClicks`, see map/userData.ts) opens
+    // that feature's popup instead of the point-value popup.
+    if (
+      map.hasFeatureAtPixel(e.pixel, { hitTolerance: 8, layerFilter: (l) => l.get("claimsClicks") === true })
+    )
+      return;
     if (drawingAtClick || drawingActive(map)) return;
     const p: PointEvent = { lonLat: lonLatOf(e.coordinate), source: "click" };
     last = p.lonLat;

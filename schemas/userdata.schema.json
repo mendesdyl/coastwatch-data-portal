@@ -118,6 +118,17 @@
             "type": "string",
             "minLength": 1,
             "$comment": "SVG path data in a 24 x 24 box, filled with fill-rule evenodd"
+          },
+          "anchor": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "$comment": "Where the position sits in the icon (x, y as fractions from the top left). Default centre."
           }
         }
       }

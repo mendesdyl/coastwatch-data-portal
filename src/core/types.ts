@@ -290,7 +290,7 @@ export interface UserDataConfig {
     lineWidth: number;
   };
   colors: { id: string; label: string; value: string }[];
-  icons: { id: string; label: string; path: string }[];
+  icons: { id: string; label: string; path: string; anchor?: [number, number] }[];
 }
 
 export interface Config {
