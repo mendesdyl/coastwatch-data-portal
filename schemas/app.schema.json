@@ -220,6 +220,13 @@
           "default": 0.6667,
           "description": "Widest the left drawer, and menus that open from it, may reach from the left edge of the window, as a fraction of its width (0.6667 = two thirds), so the map stays visible. Phones (640px and narrower) use the full-width sheet regardless."
         },
+        "maxPanelHeight": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1,
+          "default": 0.6,
+          "description": "Tallest the left drawer may be, as a fraction of the window height (0.6 = just over half), so the map stays visible. Phones (640px and narrower) use the full sheet regardless."
+        },
         "legend": {
           "type": "object",
           "additionalProperties": false,

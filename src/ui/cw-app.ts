@@ -204,6 +204,9 @@ export class CwApp extends CwElement {
       this.ro.observe(pos);
     }
     this.placeCaret();
+    // The panel's own content renders after this; with the height cap the drawer may already be at its
+    // cap, so no resize fires. Place the caret again once it has laid out.
+    requestAnimationFrame(this.placeCaret);
   }
 
   private onOpenPanel = (e: CustomEvent<{ id: string }>) => void this.openPanel(e.detail.id);
@@ -478,7 +481,10 @@ export class CwApp extends CwElement {
         inset-block-start: 8px;
         inset-inline-start: var(--cw-drawer-x);
         inline-size: var(--cw-drawer-w);
-        max-block-size: calc(100% - 16px - var(--cw-attr-h) - var(--cw-bl-h));
+        max-block-size: min(
+          calc(100% - 16px - var(--cw-attr-h) - var(--cw-bl-h)),
+          max(var(--cw-panel-max-h), 240px)
+        );
         display: flex;
         flex-direction: column;
         z-index: 2; /* above the date bar when Help grows up from the bottom */
@@ -487,7 +493,7 @@ export class CwApp extends CwElement {
       /* Help sits in the bottom group: its drawer grows up from there. */
       .drawer-pos.from-bottom {
         inset-block: auto calc(var(--cw-attr-h) + 8px);
-        max-block-size: calc(100% - 16px - var(--cw-attr-h));
+        max-block-size: min(calc(100% - 16px - var(--cw-attr-h)), max(var(--cw-panel-max-h), 240px));
       }
       /* It overlays the date bar and scale lines, so it must not let them show through. */
       .from-bottom .drawer,

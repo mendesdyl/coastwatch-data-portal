@@ -9,6 +9,8 @@ export interface UiSettings {
   dateStripDays: number;
   /** Fraction (0.3 to 1) of the viewport width, from the left edge, that drawer panels and their menus may cover. */
   maxPanelFraction: number;
+  /** Fraction (0.3 to 1) of the viewport height the left drawer may take on desktop. */
+  maxPanelHeightFraction: number;
   /** The legend loads collapsed to its toggle bar (phones always do). */
   legendStartCollapsed: boolean;
   /** Viewports shorter than this many px (CSS) retract the date bar to its pill; 0 turns the rule off. */
@@ -97,6 +99,19 @@ export function panelMaxCss(fraction: number): string {
   return `${Math.round(fraction * 100000) / 1000}vw`;
 }
 
+export const DEFAULT_PANEL_HEIGHT_FRACTION = 0.6;
+
+/** A fraction in [0.3, 1]; absent or invalid gives 0.6. */
+export function normalisePanelHeightFraction(n: unknown): number {
+  if (typeof n !== "number" || !Number.isFinite(n)) return DEFAULT_PANEL_HEIGHT_FRACTION;
+  return Math.min(1, Math.max(0.3, n));
+}
+
+/** CSS length for `--cw-panel-max-h` (the tallest the left drawer may be), e.g. "60vh". */
+export function panelMaxHeightCss(fraction: number): string {
+  return `${Math.round(fraction * 100000) / 1000}vh`;
+}
+
 export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
   const ui = app.ui ?? {};
   const theme = ui.theme === "dark" || ui.theme === "light" ? ui.theme : "system";
@@ -105,6 +120,7 @@ export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
     theme,
     dateStripDays: normaliseStripDays(ui.dateStrip?.days),
     maxPanelFraction: normalisePanelFraction(ui.maxPanelWidth),
+    maxPanelHeightFraction: normalisePanelHeightFraction(ui.maxPanelHeight),
     legendStartCollapsed: ui.legend?.startCollapsed !== false,
     dateBarCollapseHeight: normaliseCollapseHeight(ui.dateBar?.collapseBelowHeight),
     windows: Object.fromEntries(Object.entries(ui.windows ?? {}).map(([id, c]) => [id, normaliseWindow(c)])),
