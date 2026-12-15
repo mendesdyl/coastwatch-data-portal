@@ -111,21 +111,42 @@ test("a fresh load starts at the layer's latest slot, not 00:00", async ({ page 
   expect(await st(page)).toMatchObject({ date: "2026-12-14", time: "11:30" });
 });
 
-test("daily layers show disabled time controls; adding a sub-daily layer enables them; the finest step wins", async ({
+test("daily layers leave the time controls enabled; the chosen time survives adding a sub-daily layer; the finest step wins", async ({
   page,
 }) => {
   await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
-  await expect(page.getByLabel("Hour (UTC)")).toBeDisabled();
-  await expect(page.getByLabel("Minute (UTC)")).toBeDisabled();
-  expect(search(page)).not.toContain("T");
-  await openApp(page, "?l=ghrsst-blended-ospo&l=acspog19-abil3-c&d=2026-12-12T09:00Z");
+  const hour = page.getByLabel("Hour (UTC)");
+  const minute = page.getByLabel("Minute (UTC)");
+  await expect(hour).toBeEnabled();
+  await expect(minute).toBeEnabled();
+  await expect(hour.locator("option")).toHaveCount(24);
+  await expect(minute.locator("option")).toHaveText(["00", "10", "20", "30", "40", "50"]);
+  await expect(hour).toHaveAttribute("title", /used by hourly and 10-minute layers/);
+  // Pick 09:20 with only a daily layer: it is stored (and written to the URL).
+  await hour.selectOption("09");
+  await minute.selectOption("20");
+  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:20" });
+  await expect.poll(() => search(page)).toContain("d=2026-12-12T09:20Z");
+  // Add the 10-minute layer from the Layers panel: the chosen time is still 09:20.
+  const layersBtn = page.getByRole("button", { name: "Layers", exact: true });
+  if ((await layersBtn.getAttribute("aria-expanded")) !== "true") await layersBtn.click();
+  await page.locator("cw-layers-panel").getByRole("searchbox").fill("GOES-19 ABI True Color (10 min)");
+  await page.getByLabel("GOES-19 ABI True Color (10 min)", { exact: true }).check();
+  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:20" });
   await expect(page.getByLabel("Hour (UTC)")).toBeEnabled();
-  await expect(page.getByLabel("Minute (UTC)")).toHaveCount(0);
-  // Add the 10-minute layer: the minute control appears and Next moves by 10 minutes.
-  await openApp(page, "?l=ghrsst-blended-ospo&l=acspog19-abil3-c&l=tc-goes19&d=2026-12-12T09:00Z");
-  await expect(page.getByLabel("Minute (UTC)")).toBeVisible();
+  await expect(page.getByLabel("Minute (UTC)")).toBeEnabled();
+  await page.keyboard.press("Escape"); // the drawer covers the bar on phones
   await page.getByRole("button", { name: "Next date" }).click();
-  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:10" });
+  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:30" });
+});
+
+test("on today the later hours and minutes stay disabled even with only a daily layer", async ({ page }) => {
+  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-14");
+  await expect(page.getByLabel("Hour (UTC)").locator("option[value='13']")).toBeDisabled();
+  await expect(page.getByLabel("Hour (UTC)").locator("option[value='12']")).toBeEnabled();
+  await page.getByLabel("Hour (UTC)").selectOption("12");
+  await expect(page.getByLabel("Minute (UTC)").locator("option[value='40']")).toBeDisabled();
+  await expect(page.getByLabel("Minute (UTC)").locator("option[value='30']")).toBeEnabled();
 });
 
 test("the time controls fit a 390 px wide screen", async ({ page }) => {

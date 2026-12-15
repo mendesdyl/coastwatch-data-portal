@@ -34,6 +34,21 @@ test.describe("future dates are not selectable", () => {
     await expect(input).toHaveValue("2026-12-14");
   });
 
+  test("the To date cannot be in the future or before the date", async ({ page }) => {
+    await openApp(page, "?d=2026-12-10");
+    const to = page.getByLabel("To", { exact: true });
+    await expect(to).toHaveAttribute("max", "2026-12-14");
+    await expect(to).toHaveAttribute("min", "2026-12-10");
+    await to.fill("2027-03-01");
+    await to.dispatchEvent("change");
+    expect((await state(page)).dateEnd).toBe("2026-12-14");
+    await to.fill("2026-12-01");
+    await to.dispatchEvent("change");
+    expect((await state(page)).dateEnd).toBe("2026-12-10");
+    await openApp(page, "?d=2026-12-01&d2=2030-01-01");
+    expect((await state(page)).dateEnd).toBe("2026-12-14");
+  });
+
   test("a future d= or legacy date= in the URL clamps to today and is rewritten", async ({ page }) => {
     await openApp(page, "?d=2030-01-01");
     expect((await state(page)).date).toBe("2026-12-14");

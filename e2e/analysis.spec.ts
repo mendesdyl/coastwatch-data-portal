@@ -147,6 +147,14 @@ test.describe("point value on click", () => {
 });
 
 test.describe("time series at a point", () => {
+  test("opens from the selected date to the date bar's To date when one is set", async ({ page }) => {
+    await mockErddap(page);
+    await openApp(page, `${QUERY}&d2=2026-12-12`);
+    const tool = await openTool(page);
+    await expect(tool.getByLabel("Start", { exact: true })).toHaveValue("2026-12-10");
+    await expect(tool.getByLabel("End", { exact: true })).toHaveValue("2026-12-12");
+  });
+
   test("opens with the default window and shows the ERDDAP PNG with CSV, JSON and ERDDAP links", async ({
     page,
   }) => {

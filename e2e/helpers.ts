@@ -106,6 +106,8 @@ export async function state(page: Page) {
     (window as unknown as { __cw: { store: { get(): unknown } } }).__cw.store.get(),
   ) as Promise<{
     date: string;
+    dateEnd: string | null;
+    time: string | null;
     basemap: string;
     layers: { id: string; uid: string }[];
     view: { center: [number, number]; zoom: number };
