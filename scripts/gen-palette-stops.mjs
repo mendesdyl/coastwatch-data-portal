@@ -1,0 +1,126 @@
+// Samples each palette's real colours from the THREDDS ncWMS server (GetLegendGraphic with
+// COLORBARONLY=true) and writes them to public/config/palettes.json as `stops` (the UI draws the
+// layer-list colour bar from them; `swatch` stays the approximate picker preview).
+// Usage: LIVE=1 node scripts/gen-palette-stops.mjs   (needs network; the result is committed)
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
+
+if (process.env.LIVE !== "1") {
+  console.error("Set LIVE=1 to fetch palettes from coastwatch.noaa.gov.");
+  process.exit(1);
+}
+const FILE = new URL("../public/config/palettes.json", import.meta.url);
+const BASE =
+  "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc" +
+  "?REQUEST=GetLegendGraphic&LAYER=sst_analysis&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
+const STOPS = 16;
+const GENERIC_HOST = new URL(BASE).host;
+
+// A palette name can mean different colours on different ncWMS servers (AOML's `seascapes` is not
+// coastwatch's), so sample each palette from a layer that really uses it: one on the generic
+// server when there is one, otherwise the first layer that has a legend URL. Palettes no layer
+// uses keep the generic sample.
+const LAYERS_DIR = new URL("../public/config/layers/", import.meta.url);
+const sampleLayers = new Map();
+for (const f of readdirSync(LAYERS_DIR).filter((n) => n.endsWith(".json"))) {
+  for (const l of JSON.parse(readFileSync(new URL(f, LAYERS_DIR), "utf8")).layers ?? []) {
+    const id = l.style?.palette;
+    if (!id || !l.legend?.url) continue;
+    const prev = sampleLayers.get(id);
+    const onGeneric = new URL(l.legend.url).host === GENERIC_HOST;
+    if (!prev || (!prev.onGeneric && onGeneric)) sampleLayers.set(id, { layer: l, onGeneric });
+  }
+}
+
+function colourBarUrl(id) {
+  const found = sampleLayers.get(id);
+  if (!found) return `${BASE}&PALETTE=${encodeURIComponent(id)}&STYLES=boxfill/${encodeURIComponent(id)}`;
+  const u = new URL(found.layer.legend.url);
+  const { min, max } = found.layer.style;
+  u.searchParams.set("COLORBARONLY", "true");
+  u.searchParams.set("WIDTH", "16");
+  u.searchParams.set("HEIGHT", "256");
+  u.searchParams.set("NUMCOLORBANDS", "250");
+  u.searchParams.set("COLORSCALERANGE", `${min},${max}`);
+  u.searchParams.set("PALETTE", id);
+  u.searchParams.set("STYLES", `boxfill/${id}`);
+  return u.toString();
+}
+
+/** Minimal 8-bit RGBA/RGB PNG decoder (non-interlaced), enough for ncWMS colour bars. */
+function decodePng(buf) {
+  let p = 8;
+  let w = 0,
+    h = 0,
+    ct = 0;
+  const idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p);
+    const type = buf.toString("latin1", p + 4, p + 8);
+    const data = buf.subarray(p + 8, p + 8 + len);
+    if (type === "IHDR") {
+      w = data.readUInt32BE(0);
+      h = data.readUInt32BE(4);
+      ct = data[9];
+      if (data[8] !== 8 || data[12] !== 0) throw new Error("unsupported PNG");
+    } else if (type === "IDAT") idat.push(data);
+    p += 12 + len;
+  }
+  const bpp = ct === 6 ? 4 : ct === 2 ? 3 : 0;
+  if (!bpp) throw new Error(`unsupported PNG colour type ${ct}`);
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = w * bpp;
+  const out = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const v = raw[y * (stride + 1) + 1 + x];
+      const a = x >= bpp ? out[y * stride + x - bpp] : 0;
+      const b = y ? out[(y - 1) * stride + x] : 0;
+      const c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
+      let r = v;
+      if (f === 1) r = v + a;
+      else if (f === 2) r = v + b;
+      else if (f === 3) r = v + ((a + b) >> 1);
+      else if (f === 4) {
+        const pp = a + b - c,
+          pa = Math.abs(pp - a),
+          pb = Math.abs(pp - b),
+          pc = Math.abs(pp - c);
+        r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+      }
+      out[y * stride + x] = r & 255;
+    }
+  }
+  return { w, h, bpp, px: out };
+}
+
+const hex = (n) => n.toString(16).padStart(2, "0");
+const doc = JSON.parse(readFileSync(FILE, "utf8"));
+for (const pal of doc.palettes) {
+  const res = await fetch(colourBarUrl(pal.id));
+  if (!res.ok || !(res.headers.get("content-type") ?? "").includes("png")) {
+    console.warn(`${pal.id}: HTTP ${res.status}, left without stops`);
+    continue;
+  }
+  const { w, h, bpp, px } = decodePng(Buffer.from(await res.arrayBuffer()));
+  const stops = [];
+  for (let i = 0; i < STOPS; i++) {
+    // Top of the vertical bar is the maximum: read bottom-up so stops run low to high.
+    const y = Math.min(h - 1, Math.round(((STOPS - 1 - i) / (STOPS - 1)) * (h - 1)));
+    const o = (y * w + (w >> 1)) * bpp;
+    stops.push(`#${hex(px[o])}${hex(px[o + 1])}${hex(px[o + 2])}`);
+  }
+  pal.stops = stops;
+  console.log(pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+}
+const lines = doc.palettes.map(
+  (p) =>
+    "    " +
+    JSON.stringify(p).replace(/^\{/, "{ ").replace(/\}$/, " }").replace(/":/g, '": ').replace(/,"/g, ', "'),
+);
+const { palettes: _omit, ...head } = doc;
+const headText = Object.entries(head)
+  .map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`)
+  .join("\n");
+writeFileSync(FILE, `{\n${headText}\n  "palettes": [\n${lines.join(",\n")}\n  ]\n}\n`);

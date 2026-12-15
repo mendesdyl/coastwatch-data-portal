@@ -59,6 +59,8 @@ export interface AppConfig {
     defaultPanel?: string | null;
     theme?: ThemeMode;
     dateStrip?: { days?: number };
+    /** Colour bar under each active layer in the Layers panel (default true). */
+    layerListPalette?: boolean;
     /** Date bar behaviour: `collapseBelowHeight` (CSS px, default 420, 0 = never) retracts it to its pill on short screens. */
     dateBar?: { collapseBelowHeight?: number };
     /** Widest the drawer (and menus opening from it) may reach from the left edge, as a fraction of the viewport width. */
@@ -325,6 +327,8 @@ export interface PaletteConfig {
   featured?: boolean;
   /** CSS gradient stops used to draw the swatch in the UI. */
   swatch: string[];
+  /** The server palette sampled low to high; the layer-list colour bar draws from these (else `swatch`). */
+  stops?: string[];
 }
 
 /** One selectable product of a spacecraft; sensor/satellite/product go to cwn_L2.cgi as they are. */

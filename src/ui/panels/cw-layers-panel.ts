@@ -10,6 +10,7 @@ import { checkAvailability, hasAvailabilityCheck } from "../../services/availabi
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
+import "../tools/cw-palette-bar";
 
 export class CwLayersPanel extends CwElement {
   static override properties = {
@@ -109,6 +110,7 @@ export class CwLayersPanel extends CwElement {
             </button>`
           : nothing
       }
+      ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
     </li>`;
   }
 
@@ -263,6 +265,18 @@ export class CwLayersPanel extends CwElement {
         padding: 0 4px;
         border-radius: 6px;
         font-size: 13px;
+      }
+      /* An active row wraps so its colour bar gets a line of its own; the name keeps room for the
+         checkbox, the info button and a badge on the first line. */
+      .row:has(cw-palette-bar:not([hidden])) {
+        flex-wrap: wrap;
+      }
+      .row:has(cw-palette-bar:not([hidden])) label {
+        min-inline-size: 0;
+        max-inline-size: calc(100% - 64px);
+      }
+      .row cw-palette-bar {
+        flex: 1 0 100%;
       }
       .row:hover {
         background: var(--cw-hover);
