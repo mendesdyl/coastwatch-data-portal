@@ -140,6 +140,10 @@
         "type": "boolean"
       }
     },
+    "toolkitFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
     "l2searchFile": {
       "type": "string",
       "pattern": "^[^/]+\\.json$"

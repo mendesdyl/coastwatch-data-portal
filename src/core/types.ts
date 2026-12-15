@@ -72,6 +72,8 @@ export interface AppConfig {
   modules: Record<string, boolean>;
   /** Spacecraft/product options of the L1/L2 search (file under config/); absent = no options. */
   l2searchFile?: string;
+  /** Toolkit modules (file under config/); absent = no toolkit. */
+  toolkitFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -218,6 +220,45 @@ export interface SnapshotVectorSource {
   symbol?: VectorSymbol;
 }
 
+/** One colour class of a class-break renderer. A value falls in the first break whose `max` it does not exceed. */
+export interface PointClass {
+  label: string;
+  color: string;
+  /** Lower bound, for the legend text only. */
+  min?: number;
+  /** Inclusive upper bound; absent on the last class. */
+  max?: number;
+}
+
+export interface PointClasses {
+  /** Record field the classes read. */
+  field: string;
+  title?: string;
+  unit?: string;
+  breaks: PointClass[];
+  /** Used for records whose field is missing. */
+  missing?: { label: string; color: string };
+}
+
+/**
+ * Points read from a JSON snapshot (`{ [records]: [{ id, lon, lat, ... }] }`). Used for point sets whose
+ * origin CSV sends no CORS headers; every record field becomes a feature property.
+ */
+export interface SnapshotPointsSource {
+  type: "snapshot-points";
+  /** File under the snapshots folder. */
+  file: string;
+  /** Key of the record array in that file. */
+  records: string;
+  idField?: string;
+  lonField?: string;
+  latField?: string;
+  labelField?: string;
+  origin?: string;
+  symbol?: VectorSymbol;
+  classes?: PointClasses;
+}
+
 export interface GeoJsonSource {
   type: "geojson" | "csv-points";
   url: string;
@@ -230,7 +271,8 @@ export type LayerSource =
   | KmlSource
   | ArcGisServiceSource
   | GeoJsonSource
-  | SnapshotVectorSource;
+  | SnapshotVectorSource
+  | SnapshotPointsSource;
 
 export interface DataAccess {
   erddapId?: string;
@@ -296,8 +338,76 @@ export interface L2SearchConfig {
   spacecraft: L2Spacecraft[];
 }
 
+// ---------- toolkit.json ----------
+
+export interface ToolkitLink {
+  name: string;
+  url: string;
+  description?: string;
+}
+
+export interface ToolkitLayerRef {
+  /** A layer id from config. */
+  layer: string;
+  note?: string;
+}
+
+export interface ToolkitGraph {
+  id: string;
+  label: string;
+  /** Which rows of a series the graph draws. */
+  rows: "annual" | "monthly";
+  /** Chart title; {name} and the other record fields, and {month}, are filled in. */
+  title: string;
+  /** Offer a month selector and keep only that month's rows. */
+  pickMonth?: boolean;
+  /** Offer a linear-regression trend line. */
+  trend?: boolean;
+  /** Join the points with a line (default true). */
+  lines?: boolean;
+}
+
+export interface ToolkitSeries {
+  /** Snapshot file: `series[id] = { annual, monthly }`, with `columns` naming each row's cells. */
+  file: string;
+  origin?: string;
+  valueColumn: string;
+  errorColumn?: string;
+  axisLabel: string;
+  valueLabel: string;
+  unit?: string;
+  yMin?: number;
+  yMax?: number;
+  graphs: ToolkitGraph[];
+}
+
+export interface ToolkitModule {
+  id: string;
+  /** services: layers to add; links: directory links; info: text and links; points: a point layer with graphs. */
+  type: "services" | "links" | "info" | "points";
+  title: string;
+  summary?: string;
+  paragraphs?: string[];
+  links?: ToolkitLink[];
+  layers?: ToolkitLayerRef[];
+  // points modules
+  layer?: string;
+  noun?: string;
+  labelTemplate?: string;
+  listTemplate?: string;
+  satellite?: { paragraphs: string[]; layers: ToolkitLayerRef[] };
+  extent?: { url: string; stroke?: string; strokeWidth?: number };
+  series?: ToolkitSeries;
+}
+
+export interface ToolkitConfig {
+  modules: ToolkitModule[];
+}
+
 export interface Config {
   app: AppConfig;
+  /** Toolkit modules; undefined when app.json names no `toolkitFile`. */
+  toolkit?: ToolkitConfig;
   /** L1/L2 search options; undefined when app.json names no `l2searchFile`. */
   l2search?: L2SearchConfig;
   layers: Map<string, LayerConfig>;

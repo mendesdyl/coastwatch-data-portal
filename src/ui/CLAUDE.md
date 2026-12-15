@@ -34,3 +34,7 @@
   (Shift bigger, Alt+arrows resize), Esc to close, a resize grip, click-to-front and per-id position in sessionStorage; a bottom sheet at <= 640px. Size, minimums,
   `phoneHeight` and first anchor come from app.json `ui.windows.<id>` via `resolveWindow()` (`core/ui.ts`); never hard-code sizes in a component. Content is slotted, so in
   e2e tests scope queries to the owning element (`cw-timeseries`, `cw-l2-results`), not to the dialog role.
+- Toolkit (`panels/cw-toolkit-panel.ts`, `tools/toolkitState.ts`, `tools/cw-series-chart.ts`, `map/featurePick.ts`, `map/toolkitOverlay.ts`, `map/sources/snapshotPoints.ts`,
+  `services/toolkit.ts`, config `public/config/toolkit.json`): the selected record and current module live in `toolkitState` (bound once in `main.ts`) so a map click
+  opens the panel on the right module while it is closed. Graphs read `public/snapshots/*-series.json`; a missing snapshot shows a link to the source CSV. Chart: `buildChart`
+  plus extra series for the error bars, trend line and y bounds. A new points module is JSON only.

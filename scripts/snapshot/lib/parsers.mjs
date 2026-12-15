@@ -194,6 +194,45 @@ export function parseSddPonds(text) {
   return { year: col ? Number(col.slice(4)) : null, ponds };
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const round3 = (n) => (n === null ? null : Math.round(n * 1000) / 1000);
+
+/**
+ * Long-format series CSV (one row per id, aggregation, date) -> compact per-id series for the toolkit graphs.
+ * `annual` rows are `[year, ...values]` and `monthly` rows `[year, month 1-12, ...values]`; a missing value is
+ * null. Rows come out oldest first. Rows with another aggregation or without a year are ignored.
+ * @param {string} text
+ * @param {{ idKey: string, valueKeys: string[] }} spec
+ * @returns {Record<string, { annual: (number | null)[][], monthly: (number | null)[][] }>}
+ */
+export function parseSeriesCsv(text, { idKey, valueKeys }) {
+  const out = {};
+  for (const r of parseCsv(text)) {
+    const id = r[idKey];
+    const year = num(r.year);
+    if (!id || year === null) continue;
+    const values = valueKeys.map((k) => round3(num(r[k] ?? "")));
+    const entry = (out[id] ??= { annual: [], monthly: [] });
+    if (r.aggregation === "Annual") entry.annual.push([year, ...values]);
+    else if (r.aggregation === "Monthly") {
+      const month = MONTHS.indexOf(r.month) + 1 || Number(String(r.date ?? "").slice(5, 7)) || 0;
+      if (month >= 1 && month <= 12) entry.monthly.push([year, month, ...values]);
+    }
+  }
+  for (const e of Object.values(out)) {
+    e.annual.sort((a, b) => a[0] - b[0]);
+    e.monthly.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  }
+  return out;
+}
+
+/** EPA estuary SST (EstuaryID, sea_surface_temperature, standard_deviation): rows are `[year, sst, sd]`. */
+export const parseEpaSeries = (text) =>
+  parseSeriesCsv(text, { idKey: "EstuaryID", valueKeys: ["sea_surface_temperature", "standard_deviation"] });
+
+/** Cape Cod pond Secchi disk depth (id, ssd): rows are `[year, ssd]`. */
+export const parseSddSeries = (text) => parseSeriesCsv(text, { idKey: "id", valueKeys: ["ssd"] });
+
 /**
  * NHC CurrentStorms.json → active storms. The three KMZ URLs follow the portal's patterns (RESEARCH §2.6),
  * built from the storm id (e.g. "al092024"), not read from the response.

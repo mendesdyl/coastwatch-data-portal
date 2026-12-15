@@ -20,6 +20,11 @@
     },
     { "id": "imagery", "title": "Imagery", "include": { "group": "imagery" } },
     { "id": "swaths", "title": "Overlays & data (L1/L2)", "include": { "group": "swaths" } },
-    { "id": "reference", "title": "Reference layers", "include": { "group": "reference" } }
+    { "id": "reference", "title": "Reference layers", "include": { "group": "reference" } },
+    {
+      "id": "toolkit",
+      "title": "Toolkit layers (water, estuaries, ponds)",
+      "include": { "group": "toolkit" }
+    }
   ]
 }
