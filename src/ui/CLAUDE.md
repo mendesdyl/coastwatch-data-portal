@@ -20,3 +20,7 @@
 - Data access (`tools/dataButtons.ts`, `tools/cw-data-menu.ts`, `tools/cw-extent-setting.ts`, `panels/cw-cart-panel.ts`):
   URLs come from `services/dataAccess.ts` (pure); the cart and extent setting live in `tools/dataAccessState.ts`.
   A panel can show a number on its rail button via `PanelDef.count` (`mode: "badge"` corner badge, or `"icon"` number in a circle); counts outside AppState (the cart) pass `subscribe`.
+- Analysis (`tools/cw-point-popup.ts`, `tools/cw-timeseries.ts`, `tools/timeseriesButton.ts`, `tools/lineChart.ts`): the popup and the ⌖ time-series tool
+  share `map/pointQuery.ts` (click, Enter on the map, one-shot pick; ignored while a Draw/DragBox tool is active). URLs come from
+  `map/pointValue.ts` (GetFeatureInfo) and `services/timeseries.ts` (ERDDAP). Both need `relayFetch`; with `relay.url` null they
+  show ERDDAP links and the ERDDAP PNG in an `<img>`. The chart is a hand-rolled SVG (no Plotly).
