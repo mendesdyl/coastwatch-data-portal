@@ -28,3 +28,4 @@ Everything the app shows is defined here; `src/` has no layer ids.
   credits are derived by the generator (`CREDIT_RULES` and `SWATH_CREDIT_RULES` in `scripts/gen-config.mjs`: serving host first, then
   product family from the portal id; fallback "NOAA CoastWatch"). Change a single layer through `config-overrides.json`
   (`"attribution": "..."`). Hand-written layers (imagery, reference) carry their own. Keep credits short; no trailing full stop.
+- `userdata.json` (schema `userdata.schema.json`, named by `app.json` `userDataFile`): My data limits, the 30 marker icons (24x24 SVG path data, optional `anchor`) and colours. `modules.userData` turns the panel off.

@@ -28,3 +28,7 @@
   From/To dates (default: the selected date, never after the latest). Drawing uses OL `Draw` (map-click tools yield to it) and survives the drawer closing
   (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). With no relay,
   Search opens the CGI in a new tab. `cwn_L2.cgi` ignores `offset` (verified live), so paging is client-side.
+- My data (`panels/cw-userdata-panel.ts`, `tools/cw-userdata-popup.ts`, `tools/cw-userdata-active.ts`, `map/userData.ts`, `services/userData*.ts`, options in `public/config/userdata.json`):
+  user layers live in `services/userDataStore.ts` (localStorage), deliberately **not** in AppState, so they never reach the URL codec. The map side is created once in `main.ts`
+  (`initUserData`); components get it with `userDataTools(ctx.map)` and extend `tools/userDataBase.ts` to re-render on its store. User vector layers carry `claimsClicks: true`, which makes
+  `pointQuery` skip the point-value popup for a click on one of their features. Drag-and-drop is a map-level target plus the panel; the file picker is the keyboard path.
