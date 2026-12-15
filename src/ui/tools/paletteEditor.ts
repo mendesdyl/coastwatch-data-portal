@@ -1,5 +1,5 @@
 // Entry point to the palette editor window (M13 WP2). Callers (layer cards) use only this module,
-// so the window's code can load on demand. Until WP2 lands, opening is a no-op.
+// so the window's code (cw-palette-window, cw-float-window, the handle maths) loads on first use.
 import type { LayerConfig, LayerInstance } from "../../core/types";
 import type { AppContext } from "../context";
 
@@ -8,12 +8,12 @@ export function hasPaletteEditor(cfg: LayerConfig): boolean {
   return Boolean(cfg.style);
 }
 
-/** Open (or bring to front) the palette editor for one layer instance; focus returns to `trigger` on close. */
+/** Open (or retarget) the palette editor for one layer instance; focus returns to `trigger` on close. */
 export function openPaletteEditor(
-  _ctx: AppContext,
-  _inst: LayerInstance,
-  _cfg: LayerConfig,
-  _trigger?: HTMLElement,
+  ctx: AppContext,
+  inst: LayerInstance,
+  cfg: LayerConfig,
+  trigger?: HTMLElement,
 ): void {
-  // WP2: lazy-import the window and open it for this instance.
+  void import("./cw-palette-window").then((m) => m.showPaletteWindow(ctx, inst, cfg, trigger));
 }

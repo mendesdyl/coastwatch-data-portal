@@ -7,7 +7,6 @@ import {
   kelvinRange,
   paletteChoices,
   positionToValue,
-  rangeFromThumbs,
   resetPatch,
   sliderBounds,
   valueToPosition,
@@ -41,12 +40,6 @@ describe("slider mapping", () => {
     const cfg = { style: { min: 1, max: 2, sliderMin: 0, sliderMax: 5 } } as LayerConfig;
     expect(sliderBounds(cfg, [1, 2])).toEqual({ min: 0, max: 5 });
     expect(sliderBounds(cfg, [-1, 9])).toEqual({ min: -1, max: 9 });
-  });
-  it("keeps thumbs from crossing", () => {
-    const r = rangeFromThumbs("min", 900, 500, b, "linear");
-    expect(r[0]).toBeLessThan(r[1]);
-    const q = rangeFromThumbs("max", 100, 500, b, "linear");
-    expect(q[1]).toBeGreaterThan(q[0]);
   });
 });
 
@@ -82,6 +75,11 @@ describe("palette choices and reset", () => {
     expect(paletteChoices(all, "z").map((p) => p.id)).toEqual(["z", "a", "b"]);
   });
   it("reset clears palette, range and scale", () => {
-    expect(resetPatch()).toEqual({ palette: undefined, range: undefined, scale: undefined });
+    expect(resetPatch()).toEqual({
+      palette: undefined,
+      range: undefined,
+      scale: undefined,
+      outside: undefined,
+    });
   });
 });

@@ -1,4 +1,4 @@
-// Pure logic behind the style editor (no Lit, no DOM): slider ⇄ value mapping for linear and log
+// Pure logic behind the palette window (no Lit, no DOM): slider ⇄ value mapping for linear and log
 // scales, validation of manually typed ranges, and Kelvin display values.
 import { kelvinTo } from "../../core/format";
 import type { LayerConfig, LayerInstance, ScaleType } from "../../core/types";
@@ -70,21 +70,6 @@ export function checkManualRange(minText: string, maxText: string, scale: ScaleT
   return { ok: true, range: [lo, hi] };
 }
 
-/** Range from two slider positions; keeps the thumbs from crossing. */
-export function rangeFromThumbs(
-  which: "min" | "max",
-  pos: number,
-  other: number,
-  b: Bounds,
-  scale: ScaleType,
-): [number, number] {
-  const a = tidy(
-    positionToValue(which === "min" ? Math.min(pos, other - 1) : Math.max(pos, other + 1), b, scale),
-  );
-  const o = tidy(positionToValue(other, b, scale));
-  return which === "min" ? [a, o] : [o, a];
-}
-
 export function isKelvin(units: string | undefined): boolean {
   return units === "Kelvin" || units === "K";
 }
@@ -112,5 +97,5 @@ export function paletteChoices<T extends { id: string; featured?: boolean }>(all
 
 /** Patch that returns an instance to the layer's configured style. */
 export function resetPatch(): Partial<LayerInstance> {
-  return { palette: undefined, range: undefined, scale: undefined };
+  return { palette: undefined, range: undefined, scale: undefined, outside: undefined };
 }

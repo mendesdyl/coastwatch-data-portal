@@ -30,6 +30,7 @@ test.describe("code splitting", () => {
       "vectorParse",
       "cw-toolkit-chart",
       "cw-float-window",
+      "cw-palette-window",
     ])
       expect(files, f).not.toContain(f);
   });
