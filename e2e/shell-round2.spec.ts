@@ -23,7 +23,8 @@ test.describe("floating icon groups and the pointer on the drawer", () => {
     const vp = page.viewportSize()!;
     const top = await box(page, "cw-app nav[aria-label='Tools']");
     const low = await box(page, "cw-app [aria-label='Help and map view']");
-    expect(top.height).toBeLessThan(vp.height / 3);
+    // Seven panels since M11 (layers, active, toolkit, basemaps, L1/L2, cart, my data): still well short of full height.
+    expect(top.height).toBeLessThan(vp.height * 0.45);
     expect(top.width).toBeLessThan(60);
     expect(low.height).toBeLessThan(110);
     expect(top.y).toBeLessThan(20);
