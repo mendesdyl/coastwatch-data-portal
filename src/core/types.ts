@@ -49,6 +49,8 @@ export interface AppConfig {
   /** Layer config files under config/, loaded in order and merged. */
   layerFiles: string[];
   modules: Record<string, boolean>;
+  /** Spacecraft/product options of the L1/L2 search (file under config/); absent = no options. */
+  l2searchFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -248,8 +250,35 @@ export interface PaletteConfig {
   swatch: string[];
 }
 
+/** One selectable product of a spacecraft; sensor/satellite/product go to cwn_L2.cgi as they are. */
+export interface L2Product {
+  id: string;
+  label: string;
+  sensor: string;
+  satellite: string;
+  product: string;
+  /** Extra `region=` parameter (Sentinel-2 uses MGRS). */
+  region?: string;
+}
+
+export interface L2Spacecraft {
+  id: string;
+  label: string;
+  group?: string;
+  products: L2Product[];
+}
+
+/** config/l2search.json */
+export interface L2SearchConfig {
+  cgi: { search: string; footprint: string };
+  pageSize: number;
+  spacecraft: L2Spacecraft[];
+}
+
 export interface Config {
   app: AppConfig;
+  /** L1/L2 search options; undefined when app.json names no `l2searchFile`. */
+  l2search?: L2SearchConfig;
   layers: Map<string, LayerConfig>;
   tree: LayerTreeNode[];
   palettes: PaletteConfig[];
