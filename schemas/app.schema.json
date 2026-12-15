@@ -311,8 +311,14 @@
                 "description": "Height of the bottom sheet on phones (<= 640px wide), e.g. \"60vh\"."
               },
               "anchor": {
-                "enum": ["left", "center", "right"],
-                "description": "Where the window first appears horizontally (default right)."
+                "enum": ["left", "center", "right", "drawer"],
+                "description": "Where the window first appears horizontally (default right). \"drawer\" docks it beside the open drawer with the drawer's size (on phones, over the drawer); with no drawer open it falls back to width, height and the right edge."
+              },
+              "gap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 64,
+                "description": "With anchor \"drawer\": space in px between the drawer and the window (default 10)."
               },
               "x": {
                 "type": "integer",

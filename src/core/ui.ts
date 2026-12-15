@@ -30,7 +30,10 @@ export interface WindowSpec {
   minWidth: number;
   minHeight: number;
   phoneHeight: string;
-  anchor: "left" | "center" | "right";
+  /** "drawer" docks the window beside the open drawer, matching its size (see floatMath.dockRect). */
+  anchor: "left" | "center" | "right" | "drawer";
+  /** Space in px between the drawer and a docked window. */
+  gap: number;
   /** Explicit first position, or null to use the anchor. */
   x: number | null;
   y: number | null;
@@ -43,6 +46,7 @@ export const DEFAULT_WINDOW: WindowSpec = {
   minHeight: 240,
   phoneHeight: "60vh",
   anchor: "right",
+  gap: 10,
   x: null,
   y: null,
 };
@@ -67,7 +71,12 @@ export function normaliseWindow(c: WindowConfig | undefined): WindowSpec {
       typeof phone === "string" && /^\d+(\.\d+)?(vh|dvh|svh|px|%)$/.test(phone.trim())
         ? phone.trim()
         : d.phoneHeight,
-    anchor: c?.anchor === "left" || c?.anchor === "center" || c?.anchor === "right" ? c.anchor : d.anchor,
+    anchor:
+      c?.anchor === "left" || c?.anchor === "center" || c?.anchor === "right" || c?.anchor === "drawer"
+        ? c.anchor
+        : d.anchor,
+    gap:
+      typeof c?.gap === "number" && Number.isFinite(c.gap) && c.gap >= 0 ? Math.round(c.gap) : d.gap,
     x: coord(c?.x),
     y: coord(c?.y),
   };
