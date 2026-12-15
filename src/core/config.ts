@@ -25,20 +25,38 @@ interface LayerFile {
   layers: LayerConfig[];
 }
 
-/** baseUrl is where config/ lives, e.g. import.meta.env.BASE_URL. */
-export async function loadConfig(baseUrl: string, get: Fetcher = fetchJson): Promise<Config> {
+/**
+ * baseUrl is where config/ lives, e.g. import.meta.env.BASE_URL.
+ * Every file is fetched concurrently: app.json, the tree and the palettes first, and the moment
+ * app.json arrives (it names the rest) all layer files and optional files at once. `onApp` is
+ * called with app.json as soon as it is in, so the caller can start other fetches that need it.
+ */
+export async function loadConfig(
+  baseUrl: string,
+  get: Fetcher = fetchJson,
+  onApp?: (app: AppConfig) => void,
+): Promise<Config> {
   const root = `${baseUrl.replace(/\/?$/, "/")}config/`;
-  const [app, tree, palettes] = (await Promise.all([
-    get(`${root}app.json`),
-    get(`${root}layertree.json`),
-    get(`${root}palettes.json`),
-  ])) as [AppConfig, { groups: LayerTreeNode[] }, { palettes: PaletteConfig[] }];
-  const files = (await Promise.all(app.layerFiles.map((f) => get(root + f)))) as LayerFile[];
-  const l2search = app.l2searchFile ? ((await get(root + app.l2searchFile)) as L2SearchConfig) : undefined;
-  const toolkit = app.toolkitFile ? ((await get(root + app.toolkitFile)) as ToolkitConfig) : undefined;
-  const userData = app.userDataFile ? ((await get(root + app.userDataFile)) as UserDataConfig) : undefined;
-  const tour = app.tourFile ? ((await get(root + app.tourFile)) as TourConfig) : undefined;
-  const notices = app.noticesFile ? ((await get(root + app.noticesFile)) as NoticesConfig) : undefined;
+  const opt = <T>(file: string | undefined): Promise<T | undefined> =>
+    file ? (get(root + file) as Promise<T>) : Promise.resolve(undefined);
+  const appP = get(`${root}app.json`) as Promise<AppConfig>;
+  const rest = appP.then((app) => {
+    onApp?.(app);
+    return Promise.all([
+      Promise.all(app.layerFiles.map((f) => get(root + f) as Promise<LayerFile>)),
+      opt<L2SearchConfig>(app.l2searchFile),
+      opt<ToolkitConfig>(app.toolkitFile),
+      opt<UserDataConfig>(app.userDataFile),
+      opt<TourConfig>(app.tourFile),
+      opt<NoticesConfig>(app.noticesFile),
+    ]);
+  });
+  const [app, tree, palettes, [files, l2search, toolkit, userData, tour, notices]] = await Promise.all([
+    appP,
+    get(`${root}layertree.json`) as Promise<{ groups: LayerTreeNode[] }>,
+    get(`${root}palettes.json`) as Promise<{ palettes: PaletteConfig[] }>,
+    rest,
+  ]);
   const config = buildConfig(
     app,
     files.flatMap((f) => f.layers),
