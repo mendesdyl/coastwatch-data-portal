@@ -95,7 +95,7 @@ export function findSpacecraft(cfg: L2SearchConfig, id: string): L2Spacecraft | 
 
 /** The product with this id on this spacecraft, else the spacecraft's first (the original auto-selects it). */
 export function pickProduct(sc: L2Spacecraft, productId?: string): L2Product {
-  return sc.products.find((p) => p.id === productId) ?? sc.products[0]!;
+  return sc.products.find((p) => p.id === productId) ?? (sc.products[0] as L2Product);
 }
 
 // ---------- dates ----------
@@ -213,7 +213,7 @@ export function parseResultsHtml(html: string): L2Parsed {
     results.push({
       dataId,
       when: w ? `${w[1]} (${w[2]}) ${w[3]}` : "",
-      date: w && isIsoDate(w[1]!) ? w[1]! : null,
+      date: w?.[1] && isIsoDate(w[1]) ? w[1] : null,
       time: w?.[3] ?? null,
       satellite,
       thumbnail,
@@ -252,7 +252,7 @@ export function parseFootprintKml(kml: string): [number, number][][] {
   const rings: [number, number][][] = [];
   for (const m of kml.matchAll(/<coordinates>([^<]*)<\/coordinates>/g)) {
     const ring: [number, number][] = [];
-    for (const tok of m[1]!.trim().split(/\s+/)) {
+    for (const tok of (m[1] ?? "").trim().split(/\s+/)) {
       const [x, y] = tok.split(",").map(Number);
       if (x !== undefined && y !== undefined && Number.isFinite(x) && Number.isFinite(y)) ring.push([x, y]);
     }
