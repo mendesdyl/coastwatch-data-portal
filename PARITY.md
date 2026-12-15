@@ -4,7 +4,7 @@ How this site compares with the NOAA CoastWatch Data Portal (https://coastwatch.
 
 **Status words:** **Same** · **Different** (works, but not as the original) · **Added** (not in the original) · **Broken upstream** (the service is down) · **Missing** (not built; milestone named if planned) · **Static limit** (can't be done on static hosting as the original does it) · **Unverified** (not checked against the original or live).
 
-**Short version.** Display, dates (including hour and minute), layer tools, study layers, info, downloads, the cart, point values, time series and the Level-1/2 search are built (M1–M10). Still missing: user data, the toolkit modules, the guided tour and notices (M11, M12). The site runs with no relay (`relay.url` is `null`), so point values open in ERDDAP, time series are ERDDAP PNG graphs and L2 search shows NOAA's results page in a movable window; the optional Worker in `relay/` (not deployed) turns on values, interactive charts and in-page L2 results.
+**Short version.** Display, dates (including hour and minute), layer tools, study layers, info, downloads, the cart, point values, time series, the Level-1/2 search, user data (My data) and the toolkit modules are built (M1–M11). Still missing: the guided tour and notices (M12). The site runs with no relay (`relay.url` is `null`), so point values open in ERDDAP, time series are ERDDAP PNG graphs and L2 search shows NOAA's results page in a movable window; the optional Worker in `relay/` (not deployed) turns on values, interactive charts and in-page L2 results.
 
 ## 1. Layers and catalog
 
