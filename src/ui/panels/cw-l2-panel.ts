@@ -27,7 +27,6 @@ import {
 } from "../../services/l2search";
 import { icon } from "../icons";
 import { openL2Results, type CwL2Results } from "./cw-l2-results";
-import { registerPanel } from "../panels";
 import { hideDrawerForDrawing } from "../tools/dataAccessState";
 
 type Status = "idle" | "loading" | "done" | "error";
@@ -597,12 +596,3 @@ export class CwL2Panel extends CwElement {
 }
 
 customElements.define("cw-l2-panel", CwL2Panel);
-registerPanel({
-  id: "l2search",
-  label: "Level-1/2 search",
-  icon: "footprint",
-  tag: "cw-l2-panel",
-  order: 35,
-  module: "l2search",
-  key: "s",
-});

@@ -24,6 +24,8 @@ import {
   initialToOpen,
   pillLabel,
   pillText,
+  compactQuery,
+  isCollapsed,
   readCollapsed,
   toHiddenWithValue,
   toToggleLabel,
@@ -52,14 +54,39 @@ export class CwDatebar extends CwElement {
   };
   /** Ephemeral UI state: is the To control shown? (starts open when the URL carried d2=) */
   declare toOpen: boolean;
-  /** UI preference (localStorage, not the URL): the bar is retracted to a pill. */
+  /** Is the bar shown as its pill right now: the saved preference, or the automatic short-viewport rule. */
   declare collapsed: boolean;
+  /** UI preference (localStorage, not the URL): the user retracted the bar. Never set by the automatic rule. */
+  private pref: boolean;
+  /** The viewport is shorter than app.json ui.dateBar.collapseBelowHeight. */
+  private compact = false;
+  /** The user opened the bar while the viewport was short; lasts until the viewport grows. */
+  private peek = false;
+  private compactMq: MediaQueryList | null = null;
   private toInit = false;
 
   constructor() {
     super();
     this.toOpen = false;
-    this.collapsed = readCollapsed(prefStore());
+    this.pref = readCollapsed(prefStore());
+    this.collapsed = this.pref;
+  }
+
+  private syncCollapsed(): void {
+    this.collapsed = isCollapsed(this.pref, this.compact, this.peek);
+  }
+
+  private onCompact = (e: { matches: boolean }) => {
+    this.compact = e.matches;
+    if (!e.matches) this.peek = false;
+    this.syncCollapsed();
+  };
+
+  private watchHeight(): void {
+    const q = compactQuery(resolveUi(this.ctx.config.app).dateBarCollapseHeight);
+    this.compactMq = q && window.matchMedia ? window.matchMedia(q) : null;
+    this.compactMq?.addEventListener("change", this.onCompact);
+    this.onCompact({ matches: this.compactMq?.matches ?? false });
   }
 
   protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
@@ -67,6 +94,7 @@ export class CwDatebar extends CwElement {
     if (!this.toInit && this.ctx) {
       this.toInit = true;
       this.toOpen = initialToOpen(this.state.dateEnd);
+      this.watchHeight();
     }
   }
 
@@ -75,8 +103,14 @@ export class CwDatebar extends CwElement {
   }
 
   private setCollapsed(on: boolean) {
-    this.collapsed = on;
-    writeCollapsed(prefStore(), on);
+    if (this.compact && !this.pref) {
+      // Short viewport: opening and closing is for this visit only; the saved preference stays.
+      this.peek = !on;
+    } else {
+      this.pref = on;
+      writeCollapsed(prefStore(), on);
+    }
+    this.syncCollapsed();
     this.focusSoon(on ? ".pill" : ".collapse");
   }
 
@@ -106,6 +140,9 @@ export class CwDatebar extends CwElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener("keydown", this.onKey);
+    this.compactMq?.removeEventListener("change", this.onCompact);
+    this.compactMq = null;
+    this.toInit = false;
   }
 
   private onKey = (e: KeyboardEvent) => {

@@ -4,6 +4,7 @@
 import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
 import { countIcon, icon } from "./icons";
+import { railCue, railNudge, railPage, type RailCue } from "./railScroll";
 import { listPanels, type PanelDef } from "./panels";
 import { resolveUi } from "../core/ui";
 import type { AppState } from "../core/types";
@@ -17,8 +18,15 @@ import "./tools/cw-userdata-popup";
 import "./cw-status";
 
 export class CwApp extends CwElement {
-  static override properties = { ...CwElement.properties, open: { state: true }, fullMap: { state: true } };
+  static override properties = {
+    ...CwElement.properties,
+    open: { state: true },
+    fullMap: { state: true },
+    cue: { state: true },
+  };
   declare open: string | null;
+  /** Phone rail: which ends have buttons scrolled out of view (shows the chevrons). */
+  declare cue: RailCue;
   declare fullMap: boolean;
   private panelEls = new Map<string, HTMLElement & { ctx?: unknown }>();
   private initialised = false;
@@ -29,6 +37,7 @@ export class CwApp extends CwElement {
     super();
     this.open = null;
     this.fullMap = false;
+    this.cue = { start: false, end: false };
   }
 
   /** Last rendered panel counts, so a state change only re-renders the shell when a count moved. */
@@ -43,6 +52,7 @@ export class CwApp extends CwElement {
   }
 
   private ro: ResizeObserver | null = null;
+  private railRo: ResizeObserver | null = null;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -55,6 +65,8 @@ export class CwApp extends CwElement {
     super.disconnectedCallback();
     this.ro?.disconnect();
     this.ro = null;
+    this.railRo?.disconnect();
+    this.railRo = null;
     this.offCounts.forEach((f) => f());
     this.offCounts = [];
     this.initialised = false;
@@ -107,15 +119,30 @@ export class CwApp extends CwElement {
   /** Open a panel by id (or close with null). Focus moves into the drawer. */
   async openPanel(id: string | null, toggle = true): Promise<void> {
     const prev = this.open;
+    // A lazy panel's module must be defined before its element is created and focused.
+    const def = id && !(toggle && prev === id) ? this.panelDef(id) : undefined;
+    if (def?.load) await def.load().catch(() => undefined);
     this.open = toggle && this.open === id ? null : id;
     await this.updateComplete;
     if (this.open) {
       const el = this.panelEls.get(this.open) as (HTMLElement & { focusFirst?: () => void }) | undefined;
-      if (el?.focusFirst) el.focusFirst();
-      else this.renderRoot.querySelector<HTMLElement>("#drawer-title")?.focus();
+      if (el?.focusFirst) {
+        await (el as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
+        el.focusFirst();
+      }
+      // A panel with nothing to focus yet (an empty cart) leaves focus on the rail: use the drawer title.
+      if (
+        !el?.focusFirst ||
+        (this.shadowRoot?.activeElement as HTMLElement | null)?.hasAttribute("data-panel")
+      )
+        this.renderRoot.querySelector<HTMLElement>("#drawer-title")?.focus();
     } else if (prev) {
       this.renderRoot.querySelector<HTMLElement>(`[data-panel="${prev}"]`)?.focus();
     }
+  }
+
+  private panelDef(id: string): PanelDef | undefined {
+    return listPanels(this.ctx.config.app.modules).find((p) => p.id === id);
   }
 
   /** Point the drawer's caret at the open panel's button (vertical centre of the button, in drawer space). */
@@ -130,7 +157,47 @@ export class CwApp extends CwElement {
     pos.style.setProperty("--caret-y", `${Math.round(y)}px`);
   };
 
+  private railEl(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>(".groups");
+  }
+
+  private measureRail = () => {
+    const el = this.railEl();
+    if (!el) return;
+    const cue = railCue(el.scrollLeft, el.clientWidth, el.scrollWidth);
+    if (cue.start !== this.cue.start || cue.end !== this.cue.end) this.cue = cue;
+  };
+
+  /** A focused rail button must not sit under a chevron: nudge the rail (Tab alone would leave it half covered). */
+  private onRailFocus = (e: FocusEvent) => {
+    const rail = this.railEl();
+    const t = e.target;
+    if (!rail || !(t instanceof HTMLElement)) return;
+    // The chevron is 28px wide; read it when it is showing, else use that.
+    const inset = Math.max(
+      28,
+      ...Array.from(this.renderRoot.querySelectorAll<HTMLElement>(".rail-more"), (m) => m.offsetWidth),
+    );
+    const dx = railNudge(t.getBoundingClientRect(), rail.getBoundingClientRect(), this.cue, inset);
+    if (dx) rail.scrollBy({ left: dx });
+  };
+
+  /** Scroll the phone rail by most of its width toward the end (`1`) or start (`-1`). */
+  private scrollRail(dir: 1 | -1): void {
+    const el = this.railEl();
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: dir * rtl * railPage(el.clientWidth), behavior: calm ? "auto" : "smooth" });
+  }
+
   protected override updated(): void {
+    const rail = this.railEl();
+    if (rail && !this.railRo) {
+      this.railRo = new ResizeObserver(this.measureRail);
+      this.railRo.observe(rail);
+    }
+    this.measureRail();
     const pos = this.renderRoot.querySelector<HTMLElement>(".drawer-pos");
     if (pos && !this.ro) {
       this.ro = new ResizeObserver(this.placeCaret);
@@ -168,6 +235,29 @@ export class CwApp extends CwElement {
     return el;
   }
 
+  /** Start fetching a lazy panel's code when its button is hovered or focused, so the click feels instant. */
+  private preload(p: PanelDef): void {
+    void p.load?.().catch(() => undefined);
+  }
+
+  /**
+   * Phones only (hidden by CSS elsewhere): a chevron at an end of the rail that has buttons scrolled out of
+   * view. It is a visible cue and a tap target. Keyboard and screen-reader users reach every rail button by
+   * Tab, which scrolls it into view, so the chevron stays out of the tab order and the accessibility tree.
+   */
+  private railMore(end: "start" | "end", on: boolean) {
+    return html`<button
+      class=${`rail-more ${end}`}
+      tabindex="-1"
+      aria-hidden="true"
+      data-rail-more=${end}
+      ?hidden=${!on || this.fullMap}
+      @click=${() => this.scrollRail(end === "end" ? 1 : -1)}
+    >
+      ${icon(end === "end" ? "chevronRight" : "chevronLeft")}
+    </button>`;
+  }
+
   private railButton(p: PanelDef) {
     const expanded = this.open === p.id;
     const c = p.count;
@@ -185,6 +275,8 @@ export class CwApp extends CwElement {
       aria-controls="drawer"
       title=${title}
       @click=${() => this.openPanel(p.id)}
+      @pointerenter=${() => this.preload(p)}
+      @focus=${() => this.preload(p)}
     >
       ${c?.mode === "icon" ? countIcon(n) : icon(p.icon)}
       ${c?.mode === "badge" && n > 0 ? html`<span class="rail-badge" aria-hidden="true">${n}</span>` : nothing}
@@ -195,22 +287,25 @@ export class CwApp extends CwElement {
     const panels = listPanels(this.ctx.config.app.modules);
     const current = panels.find((p) => p.id === this.open);
     return html`
-      <div class="groups">
-        <nav class="group top" aria-label="Tools" ?hidden=${this.fullMap}>
-          ${panels.filter((p) => p.placement !== "bottom").map((p) => this.railButton(p))}
-        </nav>
-        <nav class="group low" aria-label="Help and map view" ?hidden=${this.fullMap}>
-          ${panels.filter((p) => p.placement === "bottom").map((p) => this.railButton(p))}
-          <button
-            class="icon-btn"
-            aria-label="Full map"
-            title="Full map (hide panels)"
-            data-action="full-map"
-            @click=${() => this.setFull(true)}
-          >
-            ${icon("fullscreen")}
-          </button>
-        </nav>
+      <div class="rail">
+        <div class="groups" @scroll=${this.measureRail} @focusin=${this.onRailFocus}>
+          <nav class="group top" aria-label="Tools" ?hidden=${this.fullMap}>
+            ${panels.filter((p) => p.placement !== "bottom").map((p) => this.railButton(p))}
+          </nav>
+          <nav class="group low" aria-label="Help and map view" ?hidden=${this.fullMap}>
+            ${panels.filter((p) => p.placement === "bottom").map((p) => this.railButton(p))}
+            <button
+              class="icon-btn"
+              aria-label="Full map"
+              title="Full map (hide panels)"
+              data-action="full-map"
+              @click=${() => this.setFull(true)}
+            >
+              ${icon("fullscreen")}
+            </button>
+          </nav>
+        </div>
+        ${this.railMore("start", this.cue.start)}${this.railMore("end", this.cue.end)}
       </div>
       <div
         class=${`drawer-pos${current?.placement === "bottom" ? " from-bottom" : ""}`}
@@ -306,8 +401,12 @@ export class CwApp extends CwElement {
         --cw-status-start: calc(var(--cw-drawer-x) + var(--cw-drawer-w) + 8px);
       }
       /* Compact floating icon groups: panel buttons top-left, Help and Full map bottom-left. */
+      .rail,
       .groups {
         display: contents;
+      }
+      .rail-more {
+        display: none;
       }
       .group {
         position: absolute;
@@ -507,18 +606,50 @@ export class CwApp extends CwElement {
         background: var(--cw-surface);
       }
       @media (max-width: 640px) {
-        /* One scrollable row of icons at the top-left, clear of the zoom buttons; the readout sits under the row. */
-        .groups {
+        /* One row of icons at the top-left, clear of the zoom buttons; the readout sits under the row. When
+           the buttons do not all fit (320 to 390px wide) the row scrolls, and a chevron at the end that has
+           more buttons shows it and scrolls on tap. */
+        .rail {
+          display: block;
           position: absolute;
           inset-block-start: 8px;
           inset-inline-start: 8px;
+          max-inline-size: calc(100vw - 8px - 56px - 8px);
+          pointer-events: none;
+        }
+        .groups {
           display: flex;
           gap: 6px;
-          max-inline-size: calc(100vw - 8px - 56px - 8px);
           overflow-x: auto;
+          scrollbar-width: none;
+          scroll-padding-inline: 32px;
           padding: 2px;
           margin: -2px;
           pointer-events: auto;
+        }
+        .groups::-webkit-scrollbar {
+          display: none;
+        }
+        .rail-more {
+          position: absolute;
+          inset-block: 0;
+          display: grid;
+          place-items: center;
+          inline-size: 28px;
+          padding: 0;
+          color: var(--cw-fg);
+          background: var(--cw-surface);
+          border: 1px solid var(--cw-border);
+          border-radius: 12px;
+          box-shadow: var(--cw-shadow);
+          pointer-events: auto;
+          cursor: pointer;
+        }
+        .rail-more.start {
+          inset-inline-start: 0;
+        }
+        .rail-more.end {
+          inset-inline-end: 0;
         }
         .group {
           position: static;

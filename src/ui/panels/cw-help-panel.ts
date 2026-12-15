@@ -2,7 +2,6 @@
 import { html, css } from "lit";
 import { describeBuild, getBuildInfo, releaseUrl } from "../../core/buildInfo";
 import { CwElement } from "../base";
-import { registerPanel } from "../panels";
 import "./cw-help-extras";
 
 export class CwHelpPanel extends CwElement {
@@ -109,12 +108,3 @@ export class CwHelpPanel extends CwElement {
 }
 
 customElements.define("cw-help-panel", CwHelpPanel);
-registerPanel({
-  id: "help",
-  label: "Help",
-  icon: "help",
-  tag: "cw-help-panel",
-  order: 900,
-  placement: "bottom",
-  key: "?",
-});

@@ -14,13 +14,6 @@ import { icon } from "../icons";
 import "./cw-series-chart";
 import { toolkit, type ToolkitRecord } from "./toolkitState";
 
-/** The focused element, looking through shadow roots (the drawer panel lives in several). */
-function deepActive(): HTMLElement | null {
-  let el: Element | null = document.activeElement;
-  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
-  return el instanceof HTMLElement && el !== document.body ? el : null;
-}
-
 export class CwToolkitChart extends CwElement {
   static override properties = {
     ...CwElement.properties,
@@ -270,18 +263,15 @@ customElements.define("cw-toolkit-chart", CwToolkitChart);
 
 let host: CwToolkitChart | null = null;
 
-/** Open and close the graph window as the toolkit state changes. Call once at start-up. */
-export function bindToolkitChart(ctx: AppContext): void {
-  toolkit.subscribe(() => {
-    const want = toolkit.chartOpen() && toolkit.selection() !== null;
-    if (want && !host?.isConnected) {
-      host = document.createElement("cw-toolkit-chart") as CwToolkitChart;
-      host.ctx = ctx;
-      host.trigger = deepActive();
-      document.body.appendChild(host);
-    } else if (!want && host) {
-      host.remove();
-      host = null;
-    }
-  });
+/** Show the graph window (or keep it, if already open) or remove it. Driven by bindToolkitChart. */
+export function syncToolkitChart(ctx: AppContext, want: boolean, trigger: HTMLElement | null): void {
+  if (want && !host?.isConnected) {
+    host = document.createElement("cw-toolkit-chart") as CwToolkitChart;
+    host.ctx = ctx;
+    host.trigger = trigger;
+    document.body.appendChild(host);
+  } else if (!want && host) {
+    host.remove();
+    host = null;
+  }
 }

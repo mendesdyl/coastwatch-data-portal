@@ -7,7 +7,8 @@
 - All state changes go through `core/actions.ts` via `ctx.store.update(...)`. Components hold only
   ephemeral UI state (an open section, a search string).
 - Extension points, so features stay in their own files:
-  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button.
+  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button. **Panels other than Layers, Active layers and Basemaps are registered in `panels/index.ts` with `load: () => import("./cw-x-panel")`** (their module only defines the element, it does not call `registerPanel`): the shell awaits `load` in `openPanel` (click, shortcut, `cw-open-panel`) before it creates and focuses the element, and starts it on hover/focus of the rail button. Keep first-paint code out of them; `e2e/lazy-panels.spec.ts` fails if a lazy chunk is fetched at load.
+  - Other code that loads on demand: the time-series window (`timeseriesButton.ts` imports `cw-timeseries` in `run`), the toolkit graph window (`tools/bindToolkitChart.ts` imports `cw-toolkit-chart` on the first selection), the notices banner and the tour (`overlays.ts`: `cw-notices` only when a notice is active or the tour prompt is due, `cw-tour` on the first start request), and KML/KMZ/GeoJSON parsing with fflate (`map/sources/vectorParse.ts`, imported inside the loaders). `vite.config.ts` puts `ol` and `lit` in their own chunks.
   - `layerTools.ts` → `registerLayerButton()` / `registerLayerEditor()` add per-layer tools to the
     Active Layers panel (info, ERDDAP, download, style editor, …).
   - `services/legend.ts` → `registerLegendBuilder()` per source type.
@@ -45,9 +46,13 @@
 - Tour and notices (`cw-tour.ts`, `cw-tour-prompt.ts`, `cw-notices.ts`, `panels/cw-help-extras.ts`, pure logic in `core/tour.ts` and `core/notices.ts`, flags in `services/flags.ts`, `tourState.ts`, `noticeState.ts`):
   `cw-notices` (banner stack plus the first-visit prompt) and `cw-tour` are mounted in `main.ts` (`cw-notices` just before `cw-app`, so the banner is first in tab order like it is on screen; `cw-tour` after); the Help panel's "Take the tour" button and the prompt both just call `startTour()` (a window event). Steps are `public/config/tour.json`: a target is a shadow-DOM path of selectors (`resolveTarget`), no component carries tour attributes; missing or hidden targets are skipped, and `action` can open or close a drawer panel, or click something (e.g. a collapsed group) first. Seen/dismissed state is localStorage only (`cw.tour.v1`, `cw.notices.dismissed.v1`).
 
+## Phone rail
+
+- At 640px and narrower the rail is one row at the top left. When the buttons do not all fit (320 to 390px wide) it scrolls, and a chevron (`.rail-more`, aria-hidden, not in the tab order) shows at each end that has buttons out of view and scrolls on tap; Tab scrolls the focused button into view and `railNudge` keeps it from sitting under a chevron. Pure logic in `railScroll.ts`.
+
 ## Date bar
 
-- The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Pure logic: `core/dateBar.ts`.
+- The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Below `app.json ui.dateBar.collapseBelowHeight` px of viewport height (default 420; 400% zoom, a phone in landscape) the bar also shows as its pill without touching the saved preference; opening it there lasts until the window grows. Pure logic: `core/dateBar.ts`.
 
 ## Open questions
 

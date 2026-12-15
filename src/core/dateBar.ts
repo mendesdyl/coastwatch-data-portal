@@ -48,3 +48,17 @@ export function writeCollapsed(store: Store | null, collapsed: boolean): void {
     /* preference only; ignore */
   }
 }
+
+/**
+ * Is the bar shown as its pill? The saved preference wins; otherwise a short viewport (at or below
+ * `compact`, see app.json ui.dateBar.collapseBelowHeight) collapses it, unless the user opened it
+ * for this visit (`peek`). The preference itself is never changed by the automatic rule.
+ */
+export function isCollapsed(pref: boolean, compact: boolean, peek: boolean): boolean {
+  return pref || (compact && !peek);
+}
+
+/** CSS media query that matches while the viewport is shorter than `px` (null when the rule is off). */
+export function compactQuery(px: number): string | null {
+  return px > 0 ? `(max-height: ${Math.ceil(px) - 1}px)` : null;
+}

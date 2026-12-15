@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { applySymbol, kmlText, looksLikeHtml, parseGeoJson, parseKml, symbolStyle } from "./vectorShared";
+import { kmlText, parseGeoJson, parseKml } from "./vectorParse";
+import { applySymbol, looksLikeHtml, symbolStyle } from "./vectorShared";
 
 const KML = `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>
 <Placemark><name>a</name><Point><coordinates>-70,40,0</coordinates></Point></Placemark>

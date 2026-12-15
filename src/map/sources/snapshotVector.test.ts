@@ -4,6 +4,7 @@ import app from "../../../public/config/app.json";
 import reference from "../../../public/config/layers/reference.json";
 import type { AppConfig, AppState, LayerConfig, LayerInstance } from "../../core/types";
 import { checkAvailability } from "../../services/availability";
+import { createSnapshotClient } from "../../services/snapshots";
 import { getLayerFactory, type LayerContext } from "../registry";
 import "./index";
 import { MISSING } from "./snapshotVector";
@@ -66,18 +67,38 @@ describe("snapshot-vector factory", () => {
     expect(c.status).toHaveBeenCalledWith(expect.objectContaining({ level: "error" }));
   });
 
-  it("availability check gives the layer list a reason, or null when the file exists", async () => {
-    vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 404 })));
-    expect(await checkAvailability(ndbc, { app: appCfg, snapshots })).toBe(MISSING);
-    vi.stubGlobal("fetch", () =>
-      Promise.resolve(
-        new Response("", { headers: { "content-type": "application/vnd.google-earth.kml+xml" } }),
-      ),
-    );
-    expect(await checkAvailability(ndbc, { app: appCfg, snapshots })).toBeNull();
-    vi.stubGlobal("fetch", () =>
-      Promise.resolve(new Response("", { headers: { "content-type": "text/html" } })),
-    );
-    expect(await checkAvailability(ndbc, { app: appCfg, snapshots })).toBe(MISSING);
+  it("availability reads the snapshot index once and sends no HEAD request", async () => {
+    const fetchSpy = vi.fn(() => Promise.reject(new Error("no network expected")));
+    vi.stubGlobal("fetch", fetchSpy);
+    let reads = 0;
+    const withIndex = (files: Record<string, unknown> | null) =>
+      ({
+        url: (f: string) => `http://localhost/snapshots/${f}`,
+        index: () => {
+          reads++;
+          return Promise.resolve(files ? { generated: "x", files } : null);
+        },
+      }) as never;
+    const listed = { "ndbc-buoys.geojson": { generated: "x", ok: true } };
+    const snaps1 = withIndex(listed);
+    expect(await checkAvailability(ndbc, { app: appCfg, snapshots: snaps1 })).toBeNull();
+    expect(reads).toBe(1);
+    // A file the index does not list is missing.
+    expect(await checkAvailability(ndbc, { app: appCfg, snapshots: withIndex({}) })).toBe(MISSING);
+    // No readable index: assume available (the loader reports a missing file when switched on).
+    expect(await checkAvailability(ndbc, { app: appCfg, snapshots: withIndex(null) })).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("every snapshot layer shares the client's cached index read", async () => {
+    const urls: string[] = [];
+    const client = createSnapshotClient("/", "snapshots/", (u) => {
+      urls.push(u);
+      return Promise.resolve(Response.json({ files: { "ndbc-buoys.geojson": { ok: true } } }));
+    });
+    const env = { app: appCfg, snapshots: client };
+    const results = await Promise.all(snaps.map((l) => checkAvailability(l, env)));
+    expect(urls).toEqual(["/snapshots/index.json"]);
+    expect(results.filter((r) => r === null)).toHaveLength(1);
   });
 });

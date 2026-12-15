@@ -59,6 +59,8 @@ export interface AppConfig {
     defaultPanel?: string | null;
     theme?: ThemeMode;
     dateStrip?: { days?: number };
+    /** Date bar behaviour: `collapseBelowHeight` (CSS px, default 420, 0 = never) retracts it to its pill on short screens. */
+    dateBar?: { collapseBelowHeight?: number };
     /** Widest the drawer (and menus opening from it) may reach from the left edge, as a fraction of the viewport width. */
     maxPanelWidth?: number;
     /** Movable windows by id (see resolveWindow()). */

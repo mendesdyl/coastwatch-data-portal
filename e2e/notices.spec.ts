@@ -21,8 +21,8 @@ const banner = (page: Page) => page.locator("cw-notices");
 test.describe("notices", () => {
   test("none ship by default", async ({ page }) => {
     await openApp(page);
-    await expect(banner(page)).toBeAttached();
-    await expect(banner(page).getByRole("list", { name: "Notices" })).toHaveCount(0);
+    // With nothing to show the banner is not even loaded.
+    await expect(banner(page)).toHaveCount(0);
   });
 
   test("show only between their start and end dates", async ({ page }) => {
