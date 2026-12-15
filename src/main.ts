@@ -19,6 +19,8 @@ import { createSnapshotClient } from "./services/snapshots";
 import "./map/sources/index";
 import "./ui/cw-app";
 import "./ui/panels/index";
+import "./ui/cw-notices";
+import "./ui/cw-tour";
 import type { CwApp } from "./ui/cw-app";
 import type { AppContext } from "./ui/context";
 import { bindToolkit } from "./ui/tools/toolkitState";
@@ -52,6 +54,12 @@ async function start(): Promise<void> {
   bindToolkit(ctx);
   bindToolkitChart(ctx);
   if (app) app.ctx = ctx;
+  // Notices banner (with the first-visit tour prompt) and the guided tour live beside the shell.
+  for (const tag of ["cw-notices", "cw-tour"]) {
+    const el = document.createElement(tag) as HTMLElement & { ctx?: AppContext };
+    el.ctx = ctx;
+    document.body.append(el);
+  }
   // Test and debugging hook (read-only use, see e2e/).
   (window as unknown as { __cw: AppContext }).__cw = ctx;
 }

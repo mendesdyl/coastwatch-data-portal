@@ -2,6 +2,7 @@
 import { html, css } from "lit";
 import { CwElement } from "../base";
 import { registerPanel } from "../panels";
+import "./cw-help-extras";
 
 export class CwHelpPanel extends CwElement {
   protected override watches(): boolean {
@@ -11,6 +12,7 @@ export class CwHelpPanel extends CwElement {
   override render() {
     const app = this.ctx.config.app;
     return html`
+      <cw-help-extras .ctx=${this.ctx}></cw-help-extras>
       <section>
         <h3>Keyboard</h3>
         <dl>
