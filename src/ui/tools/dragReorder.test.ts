@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indexAfterDrop, slotAt } from "./dragReorder";
+import { edgeScroll, indexAfterDrop, slotAt } from "./dragReorder";
 
 describe("drag reorder maths", () => {
   const mids = [10, 30, 50];
@@ -15,5 +15,15 @@ describe("drag reorder maths", () => {
     expect(indexAfterDrop(0, 3)).toBe(2); // to the bottom
     expect(indexAfterDrop(2, 0)).toBe(0); // to the top
     expect(indexAfterDrop(1, 3)).toBe(2);
+  });
+});
+
+describe("edge scroll", () => {
+  it("scrolls toward the edge the pointer is near, faster the closer it is", () => {
+    expect(edgeScroll(100, 0, 200)).toBe(0);
+    expect(edgeScroll(5, 0, 200)).toBeLessThan(0);
+    expect(edgeScroll(195, 0, 200)).toBeGreaterThan(0);
+    expect(edgeScroll(-10, 0, 200)).toBeLessThan(edgeScroll(20, 0, 200));
+    expect(edgeScroll(400, 0, 200)).toBe(14);
   });
 });

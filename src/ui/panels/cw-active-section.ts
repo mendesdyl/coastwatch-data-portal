@@ -124,9 +124,14 @@ export class CwActiveSection extends UserDataElement {
     const list = this.renderRoot.querySelector<HTMLElement>("ol.cards");
     if (!list) return;
     const n = this.state.layers.length;
-    startDrag(e, list, displayIndex, (to) => {
-      this.ctx.store.update((s) => moveLayer(s, uid, drawIndexOf(n, to)));
-    });
+    const scroller = this.renderRoot.querySelector<HTMLElement>(".list") ?? undefined;
+    startDrag(
+      e,
+      list,
+      displayIndex,
+      (to) => this.ctx.store.update((s) => moveLayer(s, uid, drawIndexOf(n, to))),
+      scroller,
+    );
   }
 
   private card(inst: AppState["layers"][number], displayIndex: number) {
@@ -138,7 +143,7 @@ export class CwActiveSection extends UserDataElement {
     const lt = this.ctx.latest.latestFor(inst.id);
     const name = inst.date ? `${cfg.title} (${inst.date})` : cfg.title;
     const pct = Math.round(inst.opacity * 100);
-    return html`<li data-uid=${inst.uid} class=${sel ? "sel" : ""} aria-labelledby=${titleId}>
+    return html`<li data-uid=${inst.uid} class=${sel ? "sel" : ""}>
       <div class="head">
         <button
           type="button"
