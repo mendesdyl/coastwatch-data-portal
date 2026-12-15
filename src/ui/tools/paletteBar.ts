@@ -1,6 +1,6 @@
 // Pure maths for the layer-list colour bar (no Lit, no DOM): palette colour stops, a CSS gradient
 // (smooth or in discrete colour bands), nice tick positions for linear and log scales, and label text.
-import type { PaletteConfig, ScaleType } from "../../core/types";
+import type { PaletteConfig, ScaleType, UnitsConfig } from "../../core/types";
 
 /** From this many bands up the bar is drawn as a smooth gradient (the steps are invisible). */
 export const SMOOTH_BANDS = 64;
@@ -19,6 +19,8 @@ export interface PaletteBarModel {
   maxLabel: string;
   /** Display units ("K", "°C", "m s⁻¹"), or "". */
   units: string;
+  /** Full name of the units for the tooltip, or undefined when there is none worth showing. */
+  unitsName: string | undefined;
   ariaLabel: string;
 }
 
@@ -27,6 +29,8 @@ export interface PaletteBarInput {
   range: [number, number];
   scale: ScaleType;
   units?: string;
+  /** Units glossary (`config.units`), for the full name in the tooltip and the accessible name. */
+  glossary?: UnitsConfig;
   /** NUMCOLORBANDS of the layer, if it sets one. */
   bands?: number;
 }
@@ -190,6 +194,18 @@ export function formatUnits(units: string | undefined): string {
     .replace(/\bum\b/g, "µm");
 }
 
+/**
+ * Full name of a raw `style.units` string from the glossary ("Kelvin" → "kelvin"), or undefined when the
+ * glossary has no entry or the short text we show already says the same ("probability").
+ */
+export function unitFullName(glossary: UnitsConfig | undefined, raw: string | undefined): string | undefined {
+  const key = (raw ?? "").trim();
+  if (!key) return undefined;
+  const name = glossary?.units[key]?.name?.trim();
+  if (!name) return undefined;
+  return name.toLowerCase() === formatUnits(key).toLowerCase() ? undefined : name;
+}
+
 /** Interior ticks too near an end label would overlap it; keep them this far (fraction of the bar) away. */
 const END_MARGIN = 0.14;
 
@@ -209,6 +225,7 @@ export function buildPaletteBar(input: PaletteBarInput): PaletteBarModel | null 
     }))
     .filter((t) => t.pos > END_MARGIN && t.pos < 1 - END_MARGIN);
   const units = formatUnits(input.units);
+  const unitsName = unitFullName(input.glossary, input.units);
   const minLabel = formatValue(min);
   const maxLabel = formatValue(max);
   return {
@@ -217,6 +234,7 @@ export function buildPaletteBar(input: PaletteBarInput): PaletteBarModel | null 
     minLabel,
     maxLabel,
     units,
-    ariaLabel: `Palette: ${minLabel} to ${maxLabel}${units ? ` ${units}` : ""}${logOk ? ", logarithmic scale" : ""}`,
+    unitsName,
+    ariaLabel: `Palette: ${minLabel} to ${maxLabel}${units ? ` ${unitsName ?? units}` : ""}${logOk ? ", logarithmic scale" : ""}`,
   };
 }
