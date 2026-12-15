@@ -241,6 +241,25 @@
             }
           }
         },
+        "activeLayers": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The \"On the map\" section pinned to the bottom of the Layers panel (the active layers, in draw order).",
+          "properties": {
+            "startExpanded": {
+              "type": "boolean",
+              "default": false,
+              "description": "Load the section expanded. Once the user has opened or closed it, their choice is remembered in this browser and wins."
+            },
+            "maxHeight": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 1,
+              "default": 0.5,
+              "description": "Tallest the expanded list may be, as a fraction of the drawer's maximum height (ui.maxPanelHeight); it scrolls beyond that."
+            }
+          }
+        },
         "dateStrip": {
           "type": "object",
           "additionalProperties": false,

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openApp } from "./helpers";
+import { onTheMap, openApp, openOnTheMap } from "./helpers";
 
 const TITLE = "Blended 5km Night (2016-present)"; // palette Rainbow, 271 to 310 Kelvin, linear
 const URL_Q = "?v=-68,23,3&d=2026-12-10&l=ghrsst-blended-ospo";
@@ -13,8 +13,11 @@ const layerField = async (page: Page, key: string) =>
 
 async function openWindow(page: Page, query = URL_Q, title = TITLE) {
   await openApp(page, query);
-  await page.getByRole("button", { name: "Active layers" }).click();
-  const btn = page.locator("cw-active-panel").getByRole("button", { name: `Edit palette: ${title}` });
+  const section = await openOnTheMap(page);
+  // The card's tool row button (the colour bar above it opens the same window).
+  const btn = section
+    .locator('button[data-tool="palette"]')
+    .and(section.getByRole("button", { name: `Edit palette: ${title}` }));
   await btn.click();
   const win = page.locator("cw-palette-window");
   await expect(win).toBeVisible();
@@ -28,7 +31,7 @@ test.describe("palette window", () => {
     const { btn, win } = await openWindow(page);
     await expect(win.getByRole("dialog", { name: `Palette: ${TITLE}` })).toBeVisible();
     // the old inline controls are gone
-    await expect(page.locator("cw-active-panel").getByText("Data range")).toHaveCount(0);
+    await expect(onTheMap(page).getByText("Data range")).toHaveCount(0);
 
     const max = win.getByRole("slider", { name: "Maximum" });
     const min = win.getByRole("slider", { name: "Minimum" });

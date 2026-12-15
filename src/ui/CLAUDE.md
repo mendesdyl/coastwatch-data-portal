@@ -7,10 +7,12 @@
 - All state changes go through `core/actions.ts` via `ctx.store.update(...)`. Components hold only
   ephemeral UI state (an open section, a search string).
 - Extension points, so features stay in their own files:
-  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button. **Panels other than Layers, Active layers and Basemaps are registered in `panels/index.ts` with `load: () => import("./cw-x-panel")`** (their module only defines the element, it does not call `registerPanel`): the shell awaits `load` in `openPanel` (click, shortcut, `cw-open-panel`) before it creates and focuses the element, and starts it on hover/focus of the rail button. Keep first-paint code out of them; `e2e/lazy-panels.spec.ts` fails if a lazy chunk is fetched at load.
+  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button. **Panels other than Layers and Basemaps are registered in `panels/index.ts` with `load: () => import("./cw-x-panel")`** (their module only defines the element, it does not call `registerPanel`): the shell awaits `load` in `openPanel` (click, shortcut, `cw-open-panel`) before it creates and focuses the element, and starts it on hover/focus of the rail button. Keep first-paint code out of them; `e2e/lazy-panels.spec.ts` fails if a lazy chunk is fetched at load.
   - Other code that loads on demand: the time-series window (`timeseriesButton.ts` imports `cw-timeseries` in `run`), the toolkit graph window (`tools/bindToolkitChart.ts` imports `cw-toolkit-chart` on the first selection), the notices banner and the tour (`overlays.ts`: `cw-notices` only when a notice is active or the tour prompt is due, `cw-tour` on the first start request), and KML/KMZ/GeoJSON parsing with fflate (`map/sources/vectorParse.ts`, imported inside the loaders). `vite.config.ts` puts `ol` and `lit` in their own chunks.
-  - `layerTools.ts` → `registerLayerButton()` / `registerLayerEditor()` add per-layer tools to the
-    Active Layers panel (info, ERDDAP, download, style editor, …).
+  - `layerTools.ts` → `registerLayerButton()` adds a per-layer tool (info, ERDDAP, download, …) to the shared row
+    `layerCardTools.ts`, shown on an "on" tree row (minus Product info, which the row's (i) already opens) and on each
+    "On the map" card. Palette editing is not a tool row editor: the "Edit palette" button and a click on the colour bar
+    call `tools/paletteEditor.ts`, which lazy-loads the movable window `tools/cw-palette-window.ts` (id `palette`).
   - `services/legend.ts` → `registerLegendBuilder()` per source type.
 - Accessibility rules: every control has an accessible name (a visible label or `aria-label`); icon
   buttons get `aria-label` + `title`; toggles use `aria-pressed` or `aria-expanded`; accessible names
@@ -45,6 +47,11 @@
   `pointQuery` skip the point-value popup for a click on one of their features. Drag-and-drop is a map-level target plus the panel; the file picker is the keyboard path.
 - Tour and notices (`cw-tour.ts`, `cw-tour-prompt.ts`, `cw-notices.ts`, `panels/cw-help-extras.ts`, pure logic in `core/tour.ts` and `core/notices.ts`, flags in `services/flags.ts`, `tourState.ts`, `noticeState.ts`):
   `cw-notices` (banner stack plus the first-visit prompt) and `cw-tour` are mounted in `main.ts` (`cw-notices` just before `cw-app`, so the banner is first in tab order like it is on screen; `cw-tour` after); the Help panel's "Take the tour" button and the prompt both just call `startTour()` (a window event). Steps are `public/config/tour.json`: a target is a shadow-DOM path of selectors (`resolveTarget`), no component carries tour attributes; missing or hidden targets are skipped, and `action` can open or close a drawer panel, or click something (e.g. a collapsed group) first. Seen/dismissed state is localStorage only (`cw.tour.v1`, `cw.notices.dismissed.v1`).
+
+## On the map (active layers)
+
+- The Active layers panel is retired. `panels/cw-active-section.ts` is pinned (sticky) to the bottom of the Layers panel: header `On the map (n)` (collapsed by default, `app.json ui.activeLayers.startExpanded`; the user's choice is remembered in localStorage `cw.activeSection.open`, never the URL), and an expanded list (max height `ui.activeLayers.maxHeight` of the drawer cap) of cards in draw order, top of the map first: drag handle (pointer drag via `tools/dragReorder.ts`, which auto-scrolls the list; Alt+ArrowUp/Down on the handle or title), title (selects), hide/show (`h=1`), remove, palette bar (`cw-palette-bar` with `uid`, click opens the palette editor), tool row, opacity. Pure helpers in `panels/activeSectionLogic.ts`.
+- The rail's Active layers button (count in a circle, shortcut `a`) is a `PanelDef` with `opens: { panel: "layers", section: "active" }`: `cw-app.openPanel` opens the target panel, sets `via`, then dispatches the window event `cw-reveal` ({panel, section, handled}); a section that handles it sets `handled`, expands and takes focus, otherwise the panel's `focusFirst()` runs.
 
 ## Phone rail
 

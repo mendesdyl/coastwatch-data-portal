@@ -10,7 +10,7 @@ const TITLE = "Blended 5km Night (2016-present)";
 async function openActive(page: Page) {
   const rail = page.getByRole("button", { name: "Active layers" });
   if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
-  return page.locator("cw-active-panel");
+  return page.locator("cw-active-section");
 }
 
 /** Layer uids ordered by map z-index, top first. */

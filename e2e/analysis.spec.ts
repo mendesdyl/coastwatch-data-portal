@@ -69,7 +69,7 @@ async function openTool(page: Page) {
   const btn = page.getByRole("button", { name: "Active layers" });
   if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
   await page
-    .locator("cw-active-panel")
+    .locator("cw-active-section")
     .getByRole("button", { name: `Time series at a point: ${SST}` })
     .click();
   await expect(page.getByRole("dialog", { name: `Time series: ${SST}` })).toBeVisible();
@@ -223,7 +223,7 @@ test.describe("time series at a point", () => {
     await page.keyboard.press("Escape");
     await expect(tool).toHaveCount(0);
     await expect(
-      page.locator("cw-active-panel").getByRole("button", { name: `Time series at a point: ${SST}` }),
+      page.locator("cw-active-section").getByRole("button", { name: `Time series at a point: ${SST}` }),
     ).toBeFocused();
   });
 

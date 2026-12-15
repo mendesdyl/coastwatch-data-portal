@@ -162,7 +162,7 @@ test.describe("toolkit", () => {
     await expect(page).toHaveURL(/tk-usgs-gauges/);
     // It shows up in Active layers and in the Source line.
     await page.getByRole("button", { name: /^Active layers/ }).click();
-    await expect(page.locator("cw-active-panel")).toContainText("USGS Stream Gauges");
+    await expect(page.locator("cw-active-section")).toContainText("USGS Stream Gauges");
     await expect(page.locator("cw-attribution")).toContainText("USGS");
     // Add a FeatureServer layer too.
     await page.getByRole("button", { name: "Toolkit", exact: true }).click();

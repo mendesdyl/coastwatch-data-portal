@@ -16,6 +16,7 @@
     "maxPanelWidth": 0.6667,
     "maxPanelHeight": 0.6,
     "legend": { "startCollapsed": true },
+    "activeLayers": { "startExpanded": false, "maxHeight": 0.5 },
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
     "dateBar": { "collapseBelowHeight": 420 },

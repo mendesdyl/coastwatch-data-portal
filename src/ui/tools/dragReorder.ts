@@ -13,6 +13,13 @@ export function indexAfterDrop(from: number, slot: number): number {
   return slot > from ? slot - 1 : slot;
 }
 
+/** Pixels to scroll per frame when the pointer at `y` is within `zone` px of the scroller's top or bottom edge (0 elsewhere). */
+export function edgeScroll(y: number, top: number, bottom: number, zone = 28, max = 14): number {
+  if (y < top + zone) return -Math.ceil((max * Math.min(zone, top + zone - y)) / zone);
+  if (y > bottom - zone) return Math.ceil((max * Math.min(zone, y - (bottom - zone))) / zone);
+  return 0;
+}
+
 /**
  * Start dragging row `from` of `list` (its <li> children, top-first). Calls onDrop(finalDisplayIndex)
  * on release when the position changed. Marks the target row with data-drop="before|after".
@@ -22,6 +29,8 @@ export function startDrag(
   list: HTMLElement,
   from: number,
   onDrop: (displayIndex: number) => void,
+  /** The scrolling container holding the list, if the list can be taller than its view: it scrolls while the pointer is near its edge. */
+  scroller?: HTMLElement,
 ): void {
   if (e.button !== 0 && e.pointerType === "mouse") return;
   const handle = e.currentTarget as HTMLElement;
@@ -32,21 +41,39 @@ export function startDrag(
   handle.setPointerCapture(e.pointerId);
   dragged.dataset["dragging"] = "";
   let slot = from;
+  let lastY = e.clientY;
+  let raf = 0;
 
   const mark = () => {
     for (const r of rows) delete r.dataset["drop"];
     if (slot < rows.length) rows[slot]?.setAttribute("data-drop", "before");
     else rows[rows.length - 1]?.setAttribute("data-drop", "after");
   };
-  const move = (ev: PointerEvent) => {
+  const place = () => {
     const mids = rows.map((r) => {
       const b = r.getBoundingClientRect();
       return b.top + b.height / 2;
     });
-    slot = slotAt(mids, ev.clientY);
+    slot = slotAt(mids, lastY);
     mark();
   };
+  const tick = () => {
+    raf = 0;
+    if (!scroller) return;
+    const r = scroller.getBoundingClientRect();
+    const dy = edgeScroll(lastY, r.top, r.bottom);
+    if (!dy) return;
+    scroller.scrollTop += dy;
+    place();
+    raf = requestAnimationFrame(tick);
+  };
+  const move = (ev: PointerEvent) => {
+    lastY = ev.clientY;
+    place();
+    if (scroller && !raf) raf = requestAnimationFrame(tick);
+  };
   const end = (ev: PointerEvent) => {
+    if (raf) cancelAnimationFrame(raf);
     handle.removeEventListener("pointermove", move);
     handle.removeEventListener("pointerup", end);
     handle.removeEventListener("pointercancel", end);

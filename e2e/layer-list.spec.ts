@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { layerToggle, openApp, openTo, setLayer, state } from "./helpers";
+import { layerToggle, openApp, openOnTheMap, openTo, setLayer, state } from "./helpers";
 
 const NAME = "Blended 5km Night (2016-present)";
 
@@ -76,7 +76,7 @@ test.describe("layer list stays in step with the legend", () => {
     await clearLayers(page);
     await addFromList(page);
     await page.locator('cw-app [data-panel="active"]').click();
-    await expect(page.locator("cw-active-panel")).toContainText("Night");
+    await expect(page.locator("cw-active-section")).toContainText("Night");
     await page.locator('cw-app [data-panel="layers"]').click();
     await removeViaLegend(page);
     await expect(page.locator('cw-app [data-panel="active"]')).toHaveAttribute(
@@ -84,7 +84,7 @@ test.describe("layer list stays in step with the legend", () => {
       "Active layers (0)",
     );
     await page.locator('cw-app [data-panel="active"]').click();
-    await expect(page.locator("cw-active-panel")).not.toContainText("Night");
+    await expect(page.locator("cw-active-section")).not.toContainText("Night");
   });
 });
 
@@ -156,8 +156,8 @@ test.describe("shared To date", () => {
     const to = await openTo(page);
     await to.fill("2026-12-12");
     await to.dispatchEvent("change");
-    await page.getByRole("button", { name: "Active layers" }).click();
-    await page.getByRole("button", { name: `Download data: ${NAME}` }).click();
+    const section = await openOnTheMap(page);
+    await section.getByRole("button", { name: `Download data: ${NAME}` }).click();
     const menu = page.getByRole("dialog", { name: `Download ${NAME}` });
     await expect(menu.getByLabel("To (optional)")).toHaveCount(0);
     await expect(menu.getByLabel("Subset (ERDDAP) URL")).toContainText(
@@ -291,8 +291,8 @@ test.describe("drawer width cap", () => {
     test.skip(isMobile, "the menu is a bottom sheet on phones");
     await page.setViewportSize({ width: 900, height: 700 });
     await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
-    await page.getByRole("button", { name: "Active layers" }).click();
-    await page.getByRole("button", { name: `Download data: ${NAME}` }).click();
+    const section = await openOnTheMap(page);
+    await section.getByRole("button", { name: `Download data: ${NAME}` }).click();
     const menu = page.getByRole("dialog", { name: `Download ${NAME}` });
     await expect(menu).toBeVisible();
     const b = (await menu.boundingBox())!;

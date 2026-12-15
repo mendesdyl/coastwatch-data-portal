@@ -13,6 +13,10 @@ export interface UiSettings {
   maxPanelHeightFraction: number;
   /** The legend loads collapsed to its toggle bar (phones always do). */
   legendStartCollapsed: boolean;
+  /** The "On the map" section of the Layers panel loads expanded (the user's choice is remembered after that). */
+  activeLayersStartExpanded: boolean;
+  /** Fraction (0.2 to 1) of the drawer's maximum height the expanded "On the map" list may take. */
+  activeLayersMaxHeightFraction: number;
   /** Viewports shorter than this many px (CSS) retract the date bar to its pill; 0 turns the rule off. */
   dateBarCollapseHeight: number;
   /** Every window named in `ui.windows`, resolved; use resolveWindow() for any id. */
@@ -112,6 +116,20 @@ export function panelMaxHeightCss(fraction: number): string {
   return `${Math.round(fraction * 100000) / 1000}vh`;
 }
 
+export const DEFAULT_ACTIVE_HEIGHT_FRACTION = 0.5;
+
+/** A fraction in [0.2, 1]; absent or invalid gives 0.5. */
+export function normaliseActiveHeightFraction(n: unknown): number {
+  if (typeof n !== "number" || !Number.isFinite(n)) return DEFAULT_ACTIVE_HEIGHT_FRACTION;
+  return Math.min(1, Math.max(0.2, n));
+}
+
+/** `ui.activeLayers` (app.json): the "On the map" section of the Layers panel. */
+function activeLayersConfig(ui: object): { startExpanded?: unknown; maxHeight?: unknown } {
+  const a = (ui as { activeLayers?: unknown }).activeLayers;
+  return a && typeof a === "object" ? (a as { startExpanded?: unknown; maxHeight?: unknown }) : {};
+}
+
 export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
   const ui = app.ui ?? {};
   const theme = ui.theme === "dark" || ui.theme === "light" ? ui.theme : "system";
@@ -122,6 +140,8 @@ export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
     maxPanelFraction: normalisePanelFraction(ui.maxPanelWidth),
     maxPanelHeightFraction: normalisePanelHeightFraction(ui.maxPanelHeight),
     legendStartCollapsed: ui.legend?.startCollapsed !== false,
+    activeLayersStartExpanded: activeLayersConfig(ui).startExpanded === true,
+    activeLayersMaxHeightFraction: normaliseActiveHeightFraction(activeLayersConfig(ui).maxHeight),
     dateBarCollapseHeight: normaliseCollapseHeight(ui.dateBar?.collapseBelowHeight),
     windows: Object.fromEntries(Object.entries(ui.windows ?? {}).map(([id, c]) => [id, normaliseWindow(c)])),
   };

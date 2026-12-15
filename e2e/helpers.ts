@@ -141,3 +141,20 @@ export async function setLayer(scope: Locator | Page, title: string, on: boolean
   if ((await btn.getAttribute("aria-pressed")) !== String(on)) await btn.click();
   await expect(btn).toHaveAttribute("aria-pressed", String(on));
 }
+
+/** The "On the map" section at the bottom of the Layers panel. */
+export const onTheMap = (page: Page) => page.locator("cw-active-section");
+
+/**
+ * Make sure the "On the map" section is open (via the Active layers rail button when the drawer is
+ * not showing it, then its own toggle). Returns the section locator.
+ */
+export async function openOnTheMap(page: Page) {
+  const sec = onTheMap(page);
+  const toggle = sec.locator("button.toggle");
+  if (!(await toggle.isVisible())) await page.getByRole("button", { name: /^Active layers/ }).click();
+  await expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  return sec;
+}

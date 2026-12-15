@@ -35,7 +35,7 @@ test.describe("target sizes", () => {
     expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await row.click();
     await page.getByRole("button", { name: "Active layers" }).click();
-    const slider = page.locator("cw-active-panel input[type=range]").first();
+    const slider = page.locator("cw-active-section input[type=range]").first();
     await expect(slider).toBeVisible();
     expect((await slider.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: "Help", exact: true }).click();
@@ -51,7 +51,7 @@ test.describe("target sizes", () => {
     test.skip(isMobile, "desktop sizing");
     await openApp(page, "?v=-68,23,3&l=ghrsst-blended-ospo");
     await page.getByRole("button", { name: "Active layers" }).click();
-    const slider = page.locator("cw-active-panel input[type=range]").first();
+    const slider = page.locator("cw-active-section input[type=range]").first();
     await expect(slider).toBeVisible();
     expect((await slider.boundingBox())!.height).toBeGreaterThanOrEqual(24);
     await page.getByRole("button", { name: "Help", exact: true }).click();
