@@ -99,7 +99,6 @@ export const sharedStyles = css`
     background: var(--cw-warn-bg);
     color: var(--cw-warn);
   }
-  .badge.ended,
   .badge.unavailable {
     background: var(--cw-error-bg);
     color: var(--cw-error);

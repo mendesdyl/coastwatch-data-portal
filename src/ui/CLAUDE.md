@@ -42,5 +42,13 @@
   user layers live in `services/userDataStore.ts` (localStorage), deliberately **not** in AppState, so they never reach the URL codec. The map side is created once in `main.ts`
   (`initUserData`); components get it with `userDataTools(ctx.map)` and extend `tools/userDataBase.ts` to re-render on its store. User vector layers carry `claimsClicks: true`, which makes
   `pointQuery` skip the point-value popup for a click on one of their features. Drag-and-drop is a map-level target plus the panel; the file picker is the keyboard path.
+
+## Date bar
+
+- The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Pure logic: `core/dateBar.ts`.
+
+## Open questions
+
+- For layers that are not near-real-time, should the selected date be treated as the range end, with the user picking a From date to compare back, instead of the current From/To order (selected date = start)? Undecided, raised by the owner; no behaviour change yet.
 - Tour and notices (`cw-tour.ts`, `cw-tour-prompt.ts`, `cw-notices.ts`, `panels/cw-help-extras.ts`, pure logic in `core/tour.ts` and `core/notices.ts`, flags in `services/flags.ts`, `tourState.ts`, `noticeState.ts`):
   `cw-notices` (banner stack plus the first-visit prompt) and `cw-tour` are mounted beside `cw-app` in `main.ts`; the Help panel's "Take the tour" button and the prompt both just call `startTour()` (a window event). Steps are `public/config/tour.json`: a target is a shadow-DOM path of selectors (`resolveTarget`), no component carries tour attributes; missing or hidden targets are skipped, and `action` can open or close a drawer panel, or click something (e.g. a collapsed group) first. Seen/dismissed state is localStorage only (`cw.tour.v1`, `cw.notices.dismissed.v1`).

@@ -99,6 +99,59 @@ test.describe("My data", () => {
     });
   });
 
+  test("zoom-to-fit keeps both points clear of the drawer, date bar and legend", async ({
+    page,
+    isMobile,
+  }) => {
+    await openApp(page, QUERY);
+    const panel = await openPanel(page);
+    const csv = "Name,Latitude,Longitude\nWest,27.5,-82\nEast,45,-58\n";
+    await panel.locator("#ud-file").setInputFiles(files("far.csv", "text/csv", csv));
+    await expect.poll(() => total(page)).toBe(2);
+    await page.waitForFunction(
+      () =>
+        !(window as unknown as { __cw: { map: { map: import("ol/Map").default } } }).__cw.map.map
+          .getView()
+          .getAnimating(),
+    );
+    // On a phone the drawer is a full-screen sheet: look at the map once it is closed.
+    if (isMobile) await closePanel(page);
+    const res = await page.evaluate(() => {
+      const { map } = (window as unknown as { __cw: { map: { map: import("ol/Map").default } } }).__cw.map;
+      map.renderSync();
+      const mr = (map.getTargetElement() as HTMLElement).getBoundingClientRect();
+      const root = document.querySelector("cw-app")?.shadowRoot as ShadowRoot;
+      const covers = [".drawer-pos", "cw-datebar", "cw-legend", "cw-readout"]
+        .map((q) => root.querySelector(q) as HTMLElement | null)
+        .filter((e): e is HTMLElement => !!e && !e.hidden)
+        .map((e) => ({ name: e.className || e.tagName, r: e.getBoundingClientRect() }))
+        .filter((c) => c.r.width > 0 && c.r.height > 0);
+      const R = 20037508.342789244;
+      const px = (lo: number, la: number) => {
+        const x = (lo * R) / 180;
+        const y = (Math.log(Math.tan(((90 + la) * Math.PI) / 360)) * R) / Math.PI;
+        const p = map.getPixelFromCoordinate([x, y]) as number[];
+        return { x: mr.left + (p[0] ?? 0), y: mr.top + (p[1] ?? 0) };
+      };
+      return {
+        map: { l: mr.left, t: mr.top, r: mr.right, b: mr.bottom },
+        covers: covers.map((c) => ({ n: c.name, l: c.r.left, t: c.r.top, r: c.r.right, b: c.r.bottom })),
+        pts: [px(-82, 27.5), px(-58, 45)],
+      };
+    });
+    expect(res.covers.length).toBeGreaterThan(0);
+    for (const p of res.pts) {
+      expect(p.x, "inside the map").toBeGreaterThan(res.map.l);
+      expect(p.x).toBeLessThan(res.map.r);
+      expect(p.y).toBeGreaterThan(res.map.t);
+      expect(p.y).toBeLessThan(res.map.b);
+      for (const c of res.covers) {
+        const under = p.x >= c.l && p.x <= c.r && p.y >= c.t && p.y <= c.b;
+        expect(under, `point (${p.x}, ${p.y}) is under ${c.n}`).toBe(false);
+      }
+    }
+  });
+
   test("the panel says plainly that data stays in the browser", async ({ page }) => {
     await openApp(page, QUERY);
     const panel = await openPanel(page);

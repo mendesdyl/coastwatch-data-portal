@@ -1,8 +1,15 @@
 name: Deploy to GitHub Pages
 
+# The site root serves the latest GitHub release; /next/ serves a preview of main.
+# Nothing here pushes to the repository: snapshots are fetched during the build and only published.
 on:
+  release:
+    types: [published]
   push:
     branches: [main]
+  schedule:
+    # Refreshes the snapshot data (public/snapshots/) every 3 hours.
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,26 +23,66 @@ concurrency:
 
 jobs:
   build:
-    # Pages must be enabled first (Settings → Pages → Source: GitHub Actions). Until the repo variable
-    # PAGES_ENABLED is "true", only manual runs deploy, so pushes don't fail.
-    if: vars.PAGES_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: pnpm/action-setup@v6
+      # No dependency cache: this workflow publishes the site, so it does not restore caches.
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+
+      # Data the browser can't fetch (no CORS). One failing source keeps its committed file, so a bad
+      # run never blocks a deploy. Needs no secrets.
+      - name: Refresh snapshots
+        continue-on-error: true
+        run: pnpm snapshot --budget=1200
+
       - id: pages
-        uses: actions/configure-pages@v5
-      # Serve from /<repo>/ (or / for a custom domain, which configure-pages reports as an empty base path).
-      - run: pnpm build
+        uses: actions/configure-pages@v6
+
+      - name: Find the latest release
+        id: release
+        run: |
+          tag="$(gh release view --json tagName -q .tagName 2>/dev/null || true)"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Latest release: ${tag:-none (the root will serve main)}"
+
+      # base_path is empty on a custom domain, so the root base is "/" and the preview "/next/".
+      - name: Build the root (latest release, or main when there is no release yet)
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-      - uses: actions/upload-pages-artifact@v3
+          ROOT_BASE: ${{ steps.pages.outputs.base_path }}/
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TAG" ]; then
+            git worktree add "$RUNNER_TEMP/release" "refs/tags/$TAG"
+            # Snapshots are data, not code: use the freshest ones on the release too.
+            rm -rf "$RUNNER_TEMP/release/public/snapshots"
+            cp -R public/snapshots "$RUNNER_TEMP/release/public/snapshots"
+            cd "$RUNNER_TEMP/release"
+            pnpm install --frozen-lockfile
+          fi
+          pnpm validate:config
+          APP_CHANNEL=release BASE_PATH="$ROOT_BASE" pnpm exec vite build --outDir "$GITHUB_WORKSPACE/dist" --emptyOutDir
+
+      - name: Build the main preview at /next/
+        env:
+          NEXT_BASE: ${{ steps.pages.outputs.base_path }}/next/
+        run: |
+          set -euo pipefail
+          pnpm validate:config
+          APP_CHANNEL=next BASE_PATH="$NEXT_BASE" pnpm exec vite build --outDir "$GITHUB_WORKSPACE/dist/next" --emptyOutDir
+
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -47,4 +94,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

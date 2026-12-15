@@ -113,3 +113,10 @@ export async function state(page: Page) {
     view: { center: [number, number]; zoom: number };
   }>;
 }
+
+/** Show the date bar's To control (the calendar button) if it is hidden; returns the To input. */
+export async function openTo(page: Page) {
+  const toggle = page.locator("cw-datebar .to-toggle");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  return page.getByLabel("To", { exact: true });
+}
