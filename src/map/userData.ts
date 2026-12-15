@@ -35,6 +35,7 @@ import { iconDataUrl } from "../services/userDataIcon";
 import { relayFetch } from "../services/relay";
 import { createUserData, type UserData, type UserLayer } from "../services/userDataStore";
 import type { MapApi } from "./createMap";
+import { fitToVisible } from "./fitView";
 import { drawingActive } from "./pointQuery";
 import type { StatusMessage } from "./registry";
 import { kmlText, parseKml } from "./sources/vectorShared";
@@ -441,8 +442,7 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
       const b = built.get(id);
       const ext = b?.source?.getExtent();
       if (!ext || !ext.every(Number.isFinite)) return;
-      const view = map.getView();
-      view.fit(ext, { size: map.getSize(), padding: [60, 60, 60, 60], maxZoom: 10, duration: 300 });
+      fitToVisible(map, ext, { maxZoom: 10 });
     },
     exportable(): ExportLayer[] {
       return data.store
