@@ -176,6 +176,19 @@
         "theme": {
           "enum": ["system", "dark", "light"],
           "description": "system follows the OS (prefers-color-scheme); dark or light force a theme."
+        },
+        "dateStrip": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "days": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 15,
+              "default": 5,
+              "description": "Day buttons in the date bar's rolling strip. Odd numbers centre the selected day (an even number is rounded down to the odd one below)."
+            }
+          }
         }
       }
     },

@@ -65,7 +65,7 @@ test("picking the hour and minute sets the time and keeps it in the URL", async 
 test("an hourly product shows an hour control only and requests the hour's file", async ({ page }) => {
   const urls = await mockThredds(page);
   await openApp(page, "?l=acspog19-abil3-c&d=2026-12-10T12:00Z");
-  await expect(page.getByLabel("Hour (UTC)")).toBeVisible();
+  await expect(page.getByLabel("Hour (UTC)")).toBeEnabled();
   await expect(page.getByLabel("Minute (UTC)")).toHaveCount(0);
   await page.getByRole("button", { name: "Next date" }).click();
   expect((await st(page)).time).toBe("13:00");
@@ -111,14 +111,15 @@ test("a fresh load starts at the layer's latest slot, not 00:00", async ({ page 
   expect(await st(page)).toMatchObject({ date: "2026-12-14", time: "11:30" });
 });
 
-test("daily layers show no time controls; adding a sub-daily layer adds them; the finest step wins", async ({
+test("daily layers show disabled time controls; adding a sub-daily layer enables them; the finest step wins", async ({
   page,
 }) => {
   await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
-  await expect(page.getByLabel("Hour (UTC)")).toHaveCount(0);
+  await expect(page.getByLabel("Hour (UTC)")).toBeDisabled();
+  await expect(page.getByLabel("Minute (UTC)")).toBeDisabled();
   expect(search(page)).not.toContain("T");
   await openApp(page, "?l=ghrsst-blended-ospo&l=acspog19-abil3-c&d=2026-12-12T09:00Z");
-  await expect(page.getByLabel("Hour (UTC)")).toBeVisible();
+  await expect(page.getByLabel("Hour (UTC)")).toBeEnabled();
   await expect(page.getByLabel("Minute (UTC)")).toHaveCount(0);
   // Add the 10-minute layer: the minute control appears and Next moves by 10 minutes.
   await openApp(page, "?l=ghrsst-blended-ospo&l=acspog19-abil3-c&l=tc-goes19&d=2026-12-12T09:00Z");

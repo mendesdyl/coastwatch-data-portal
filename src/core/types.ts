@@ -38,7 +38,7 @@ export interface AppConfig {
   /** Start date = today − N days when the URL names none (data lag; the portal uses 2). */
   defaultDaysBack: number;
   /** Shell defaults. Optional; see resolveUi() for the fallbacks. */
-  ui?: { defaultPanel?: string | null; theme?: ThemeMode };
+  ui?: { defaultPanel?: string | null; theme?: ThemeMode; dateStrip?: { days?: number } };
   basemaps: BasemapConfig[];
   /** Layers shown when the URL names none. One is picked at random, as the original portal does. */
   featuredLayers: string[];

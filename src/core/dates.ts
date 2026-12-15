@@ -97,3 +97,16 @@ export function addMinutes(date: IsoDate, time: IsoTime, minutes: number): { dat
   d.setUTCMinutes(d.getUTCMinutes() + minutes);
   return { date: toIsoDate(d), time: d.toISOString().slice(11, 16) };
 }
+
+/**
+ * The rolling day strip: `days` consecutive dates with `selected` in the middle, except that the
+ * window never runs past `latest`; near today it ends at `latest` and the selection sits right of
+ * centre. `days` should be odd (an even count puts the extra day before the selection).
+ */
+export function stripWindow(selected: IsoDate, latest: IsoDate, days: number): IsoDate[] {
+  const n = Math.max(1, Math.floor(days));
+  const after = Math.floor((n - 1) / 2);
+  const centredEnd = addDays(selected, after);
+  const end = centredEnd < latest ? centredEnd : latest;
+  return Array.from({ length: n }, (_, i) => addDays(end, i - n + 1));
+}

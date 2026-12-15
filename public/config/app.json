@@ -12,7 +12,8 @@
   "defaultDaysBack": 2,
   "ui": {
     "defaultPanel": "layers",
-    "theme": "system"
+    "theme": "system",
+    "dateStrip": { "days": 5 }
   },
   "basemaps": [
     {
