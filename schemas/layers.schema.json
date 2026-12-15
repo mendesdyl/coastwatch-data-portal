@@ -122,7 +122,8 @@
             "arcgis-featureserver",
             "geojson",
             "csv-points",
-            "snapshot-vector"
+            "snapshot-vector",
+            "snapshot-points"
           ]
         }
       },
@@ -369,6 +370,75 @@
               },
               "symbol": {
                 "$ref": "#/$defs/symbol"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "snapshot-points"
+              }
+            }
+          },
+          "then": {
+            "additionalProperties": false,
+            "required": ["file", "records"],
+            "properties": {
+              "type": true,
+              "file": {
+                "type": "string",
+                "description": "JSON file under public/snapshots/ holding an array of point records."
+              },
+              "records": {
+                "type": "string",
+                "description": "Key of the array in that file (e.g. estuaries)."
+              },
+              "idField": { "type": "string" },
+              "lonField": { "type": "string" },
+              "latField": { "type": "string" },
+              "labelField": { "type": "string" },
+              "origin": {
+                "$ref": "#/$defs/url"
+              },
+              "symbol": {
+                "$ref": "#/$defs/symbol"
+              },
+              "classes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["field", "breaks"],
+                "properties": {
+                  "field": { "type": "string" },
+                  "title": { "type": "string" },
+                  "unit": { "type": "string" },
+                  "missing": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["label", "color"],
+                    "properties": {
+                      "label": { "type": "string" },
+                      "color": { "type": "string" }
+                    }
+                  },
+                  "breaks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["label", "color"],
+                      "properties": {
+                        "label": { "type": "string" },
+                        "color": { "type": "string" },
+                        "min": { "type": "number" },
+                        "max": { "type": "number" }
+                      }
+                    }
+                  }
+                }
               }
             },
             "type": "object"

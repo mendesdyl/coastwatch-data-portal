@@ -107,6 +107,10 @@ export function crossChecks(docs) {
     }
   }
   errors.push(...l2searchChecks(app, docs.get(app.l2searchFile ?? "")));
+  const layerSources = new Map();
+  for (const f of app.layerFiles ?? [])
+    for (const l of docs.get(f)?.layers ?? []) layerSources.set(l.id, l.source);
+  errors.push(...toolkitChecks(app, docs.get(app.toolkitFile ?? ""), layerSources));
   return errors;
 }
 
@@ -126,6 +130,43 @@ export function l2searchChecks(app, l2) {
     for (const p of s.products ?? []) {
       if (prods.has(p.id)) errors.push(`${app.l2searchFile}: duplicate product id "${p.id}"`);
       prods.add(p.id);
+    }
+  }
+  return errors;
+}
+
+/**
+ * Toolkit modules: the file app.json names exists, module ids are unique, every layer a module names exists,
+ * a points module's layer is a snapshot-points layer, and graph ids are unique within a module.
+ * @param {Map<string, { type: string }>} layerSources layer id -> source
+ */
+export function toolkitChecks(app, toolkit, layerSources) {
+  const errors = [];
+  const file = app.toolkitFile;
+  if (file && !toolkit) {
+    errors.push(`app.json toolkitFile: ${file} not found`);
+    return errors;
+  }
+  if (!toolkit) return errors;
+  const seen = new Set();
+  for (const m of toolkit.modules ?? []) {
+    const where = `${file} module "${m.id}"`;
+    if (seen.has(m.id)) errors.push(`${file}: duplicate module id "${m.id}"`);
+    seen.add(m.id);
+    const refs = [
+      ...(m.layers ?? []).map((r) => r.layer),
+      ...(m.satellite?.layers ?? []).map((r) => r.layer),
+      ...(m.layer ? [m.layer] : []),
+    ];
+    for (const id of refs) if (!layerSources.has(id)) errors.push(`${where}: unknown layer "${id}"`);
+    if (m.type === "points") {
+      if (m.layer && layerSources.get(m.layer) && layerSources.get(m.layer).type !== "snapshot-points")
+        errors.push(`${where}: layer "${m.layer}" is not a snapshot-points layer`);
+      const gids = new Set();
+      for (const g of m.series?.graphs ?? []) {
+        if (gids.has(g.id)) errors.push(`${where}: duplicate graph id "${g.id}"`);
+        gids.add(g.id);
+      }
     }
   }
   return errors;

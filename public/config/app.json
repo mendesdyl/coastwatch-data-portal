@@ -58,6 +58,9 @@
     "url": null
   },
   "hosts": {
+    "services8.arcgis.com": {
+      "cors": true
+    },
     "coastwatch.noaa.gov": {
       "cors": false
     },
@@ -110,9 +113,16 @@
       "cors": true
     }
   },
-  "layerFiles": ["layers/imagery.json", "layers/gridded.json", "layers/swaths.json", "layers/reference.json"],
-  "modules": { "l2search": true },
+  "layerFiles": [
+    "layers/imagery.json",
+    "layers/gridded.json",
+    "layers/swaths.json",
+    "layers/reference.json",
+    "layers/toolkit.json"
+  ],
+  "modules": { "l2search": true, "toolkit": true },
   "l2searchFile": "l2search.json",
+  "toolkitFile": "toolkit.json",
   "snapshotsPath": "snapshots/",
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [
