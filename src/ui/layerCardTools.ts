@@ -7,12 +7,18 @@ import { icon } from "./icons";
 import { layerButtons } from "./layerTools";
 import { hasPaletteEditor, openPaletteEditor } from "./tools/paletteEditor";
 
+export interface LayerToolsOptions {
+  /** Tool ids to leave out, e.g. "info" where the row already has its own (i) button. */
+  omit?: readonly string[];
+}
+
 export function renderLayerTools(
   ctx: AppContext,
   inst: LayerInstance,
   cfg: LayerConfig,
+  opts: LayerToolsOptions = {},
 ): TemplateResult | typeof nothing {
-  const buttons = layerButtons(cfg);
+  const buttons = layerButtons(cfg).filter((b) => !opts.omit?.includes(b.id));
   const edit = hasPaletteEditor(cfg);
   if (!buttons.length && !edit) return nothing;
   return html`<div class="layer-tools">

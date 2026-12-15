@@ -146,7 +146,10 @@ export class CwLayersPanel extends CwElement {
       }
       ${cfg.status === "ended" ? this.rangeTag(cfg, disabled ? undefined : toggle) : nothing}
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
-      ${inst ? renderLayerTools(this.ctx, inst, cfg) : nothing}
+      ${
+        // The row's own (i) button already opens the product info, so the tool row leaves it out.
+        inst ? renderLayerTools(this.ctx, inst, cfg, { omit: hasInfo(cfg) ? ["info"] : [] }) : nothing
+      }
     </li>`;
   }
 
