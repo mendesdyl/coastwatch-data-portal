@@ -80,7 +80,10 @@ test.describe("app shell", () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 200, box.y + box.height / 2, { steps: 5 });
     await page.mouse.up();
-    await expect.poll(async () => (await state(page)).view.center[0]).toBeLessThan(before[0]);
+    // Dragging right moves the centre west. Kinetic panning can carry it across the antimeridian,
+    // so compare the longitude change wrapped to [-180, 180) rather than the raw values.
+    const westward = (lon: number) => ((((lon - before[0]) % 360) + 540) % 360) - 180;
+    await expect.poll(async () => westward((await state(page)).view.center[0])).toBeLessThan(0);
   });
 
   test("has no serious accessibility violations", async ({ page }) => {

@@ -199,9 +199,11 @@ export class CwDataMenu extends CwElement {
       .menu {
         pointer-events: auto;
         position: fixed;
-        inset-inline-start: var(--x, 8px);
+        /* Opens under its button but never past the drawer cap (app.json ui.maxPanelWidth). */
+        --menu-w: min(380px, calc(100vw - 16px), calc(var(--cw-panel-max) - 8px));
+        inset-inline-start: min(var(--x, 8px), calc(var(--cw-panel-max) - var(--menu-w)));
         inset-block-start: var(--y, 8px);
-        inline-size: min(380px, calc(100vw - 16px));
+        inline-size: var(--menu-w);
         max-block-size: calc(100vh - 16px);
         overflow: auto;
         overscroll-behavior: contain;
