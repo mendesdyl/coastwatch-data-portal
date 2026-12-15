@@ -1,0 +1,50 @@
+// Pure helpers for the date bar's To control and collapsed pill (no DOM, no Lit).
+import type { IsoDate } from "./types";
+
+/** The To control starts open only when a range end is already set (e.g. `d2=` in the URL). */
+export function initialToOpen(dateEnd: IsoDate | null): boolean {
+  return dateEnd !== null;
+}
+
+/** Accessible name and tooltip of the calendar button that shows / hides the To control. */
+export function toToggleLabel(open: boolean, dateEnd: IsoDate | null): string {
+  if (open) return "Hide To date";
+  return dateEnd ? `Show To date (${dateEnd})` : "Show To date";
+}
+
+/** True when the To control is hidden but a range end is still in effect (the button shows a dot). */
+export function toHiddenWithValue(open: boolean, dateEnd: IsoDate | null): boolean {
+  return !open && dateEnd !== null;
+}
+
+/** Text of the collapsed pill: the date, plus the UTC time when a sub-daily layer is active. */
+export function pillText(date: IsoDate, time: string | null, subDaily: boolean): string {
+  return subDaily && time ? `${date} ${time}` : date;
+}
+
+/** Accessible name of the pill (starts with its visible text). */
+export function pillLabel(text: string, subDaily: boolean): string {
+  return `${text}${subDaily ? " UTC" : ""}, show date bar`;
+}
+
+export const COLLAPSED_KEY = "cw.datebar.collapsed";
+
+type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** Read the remembered collapsed preference; storage errors (private mode) mean "not collapsed". */
+export function readCollapsed(store: Store | null): boolean {
+  try {
+    return store?.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function writeCollapsed(store: Store | null, collapsed: boolean): void {
+  try {
+    if (collapsed) store?.setItem(COLLAPSED_KEY, "1");
+    else store?.removeItem(COLLAPSED_KEY);
+  } catch {
+    /* preference only; ignore */
+  }
+}
