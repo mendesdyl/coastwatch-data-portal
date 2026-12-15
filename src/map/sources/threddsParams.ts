@@ -3,6 +3,7 @@
 // STYLES=<syntax>/<palette>, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE; GetLegendGraphic accepts
 // PALETTE, STYLES, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE on top of the config's legend URL.
 import type {
+  AppConfig,
   AppState,
   IsoDate,
   IsoTime,
@@ -11,6 +12,7 @@ import type {
   ScaleType,
   ThreddsWmsSource,
 } from "../../core/types";
+import { effectiveOutside, SERVER_OUTSIDE, sameOutside } from "../../core/outsideRange";
 import { isSubDaily, parseStep, snapToStep } from "../../core/steps";
 import { buildDatedPart, type DatedPart } from "../../time/engine";
 
@@ -55,11 +57,26 @@ export function stylesParam(src: ThreddsWmsSource, palette: string): string {
 
 const fmt = (n: number): string => String(Number(n.toPrecision(8)));
 
-/** Everything TileWMS needs except the URL, in WMS 1.3.0. */
+/**
+ * True when the layer's WMS honours BELOWMINCOLOR / ABOVEMAXCOLOR: a thredds-wms layer on a host
+ * flagged `outsideRange` in app.json (verified live; see reports/palette-params-live.md). The UI hides
+ * its "outside the range" control when this is false.
+ */
+export function supportsOutsideRange(cfg: LayerConfig, app: Pick<AppConfig, "hosts">): boolean {
+  if (!isThredds(cfg)) return false;
+  try {
+    return app.hosts[new URL(cfg.source.base).host]?.outsideRange === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Everything TileWMS needs except the URL, in WMS 1.3.0. Pass `app` so host-gated params can be sent. */
 export function getMapParams(
   cfg: LayerConfig & { source: ThreddsWmsSource },
   inst: LayerInstance,
   dated: DatedPart | null,
+  app?: Pick<AppConfig, "hosts">,
 ): Record<string, string> {
   const src = cfg.source;
   const st = effectiveStyle(cfg, inst);
@@ -74,6 +91,15 @@ export function getMapParams(
   // Log scale comes from the instance/config scale, not from the passthrough params.
   delete params["LOGSCALE"];
   if (st.scale === "log") params["LOGSCALE"] = "true";
+  // Outside the range: only sent when it differs from the server default (opaque black) and the host
+  // honours it. The legend ignores both params (live probe), so legendUrlFor never sends them.
+  delete params["BELOWMINCOLOR"];
+  delete params["ABOVEMAXCOLOR"];
+  const outside = effectiveOutside(cfg, inst);
+  if (app && supportsOutsideRange(cfg, app) && !sameOutside(outside, SERVER_OUTSIDE)) {
+    if (outside.below !== "default") params["BELOWMINCOLOR"] = outside.below;
+    if (outside.above !== "default") params["ABOVEMAXCOLOR"] = outside.above;
+  }
   return params;
 }
 
