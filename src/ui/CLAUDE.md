@@ -52,7 +52,7 @@
 
 ## Date bar
 
-- The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Pure logic: `core/dateBar.ts`.
+- The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Below `app.json ui.dateBar.collapseBelowHeight` px of viewport height (default 420; 400% zoom, a phone in landscape) the bar also shows as its pill without touching the saved preference; opening it there lasts until the window grows. Pure logic: `core/dateBar.ts`.
 
 ## Open questions
 

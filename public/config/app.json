@@ -15,6 +15,7 @@
     "theme": "system",
     "maxPanelWidth": 0.6667,
     "dateStrip": { "days": 5 },
+    "dateBar": { "collapseBelowHeight": 420 },
     "windows": {
       "timeseries": {
         "width": 560,

@@ -229,6 +229,19 @@
             }
           }
         },
+        "dateBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "collapseBelowHeight": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 420,
+              "description": "On viewports shorter than this many CSS px (400% zoom, a phone in landscape) the date bar retracts to its pill so it cannot cover the map and the buttons. The user's saved preference is not changed. 0 turns the rule off."
+            }
+          }
+        },
         "windows": {
           "type": "object",
           "description": "Movable windows by id (\"timeseries\", \"l2results\", \"toolkitchart\"). Sizes are CSS px. A user's dragged position and size are remembered for the session.",

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   COLLAPSED_KEY,
+  compactQuery,
+  isCollapsed,
   initialToOpen,
   pillLabel,
   pillText,
@@ -64,5 +66,23 @@ describe("collapsed pill", () => {
     expect(readCollapsed(broken)).toBe(false);
     expect(() => writeCollapsed(broken, true)).not.toThrow();
     expect(readCollapsed(null)).toBe(false);
+  });
+});
+
+describe("automatic collapse on short viewports", () => {
+  it("collapses when the preference says so, whatever the height", () => {
+    expect(isCollapsed(true, false, false)).toBe(true);
+    expect(isCollapsed(true, true, true)).toBe(true);
+  });
+  it("collapses on a short viewport unless the user opened it for this visit", () => {
+    expect(isCollapsed(false, true, false)).toBe(true);
+    expect(isCollapsed(false, true, true)).toBe(false);
+  });
+  it("stays open on a tall viewport", () => {
+    expect(isCollapsed(false, false, false)).toBe(false);
+  });
+  it("builds a max-height query, or none when the threshold is 0", () => {
+    expect(compactQuery(420)).toBe("(max-height: 419px)");
+    expect(compactQuery(0)).toBeNull();
   });
 });
