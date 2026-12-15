@@ -71,6 +71,8 @@ test.describe("imagery layers", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("night-time radiance");
-    await expect(panel.getByLabel("S-NPP VIIRS Night-time Radiance (nightly)", { exact: true }).first()).toBeDisabled();
+    await expect(
+      panel.getByLabel("S-NPP VIIRS Night-time Radiance (nightly)", { exact: true }).first(),
+    ).toBeDisabled();
   });
 });

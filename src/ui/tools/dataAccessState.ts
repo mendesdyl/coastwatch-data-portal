@@ -37,7 +37,11 @@ export function bindExtentOverlay(ctx: AppContext): void {
 }
 
 /** What the date bar selects for this layer instance (a study layer pinned to a date is one date). */
-export function requestFor(ctx: AppContext, inst: LayerInstance, dateEnd: IsoDate | null = null): DataRequest {
+export function requestFor(
+  ctx: AppContext,
+  inst: LayerInstance,
+  dateEnd: IsoDate | null = null,
+): DataRequest {
   const s = ctx.store.get();
   return {
     date: inst.date ?? s.date,
