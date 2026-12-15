@@ -11,6 +11,7 @@ import {
   clampDate,
   clampDateTime,
   nowTimeUtc,
+  stripWindow,
 } from "./dates";
 
 describe("dates", () => {
@@ -78,5 +79,51 @@ describe("latestDate", () => {
     } finally {
       process.env.TZ = tz;
     }
+  });
+});
+
+describe("stripWindow", () => {
+  const T = "2026-12-14";
+  it("centres the selection", () => {
+    expect(stripWindow("2026-12-10", T, 5)).toEqual([
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+    ]);
+  });
+  it("ends at the latest date near today", () => {
+    const w = (d: string) => stripWindow(d, T, 5);
+    expect(w("2026-12-14")[0]).toBe("2026-12-10");
+    expect(w("2026-12-14")[4]).toBe(T);
+    expect(w("2026-12-13")).toEqual(w("2026-12-14"));
+    expect(w("2026-12-12")[4]).toBe(T); // exactly centred, ends today
+    expect(w("2026-12-11")[4]).toBe("2026-12-13");
+  });
+  it("never shows a day after latest, even for a future selection", () => {
+    expect(stripWindow("2027-01-01", T, 5).at(-1)).toBe(T);
+  });
+  it("crosses month and year boundaries and leap days", () => {
+    expect(stripWindow("2026-01-01", T, 5)).toEqual([
+      "2025-12-30",
+      "2025-12-31",
+      "2026-01-01",
+      "2026-01-02",
+      "2026-01-03",
+    ]);
+    expect(stripWindow("2024-03-01", "2026-12-14", 5)).toEqual([
+      "2024-02-28",
+      "2024-02-29",
+      "2024-03-01",
+      "2024-03-02",
+      "2024-03-03",
+    ]);
+    expect(stripWindow("2026-12-31", "2027-01-02", 5).at(-1)).toBe("2027-01-02");
+  });
+  it("supports other odd sizes", () => {
+    expect(stripWindow("2026-12-10", T, 3)).toEqual(["2026-12-09", "2026-12-10", "2026-12-11"]);
+    expect(stripWindow("2026-12-10", T, 7)).toHaveLength(7);
+    expect(stripWindow("2026-12-14", T, 7)[0]).toBe("2026-12-08");
   });
 });
