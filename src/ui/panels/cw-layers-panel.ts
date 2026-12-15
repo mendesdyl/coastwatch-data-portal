@@ -1,7 +1,7 @@
 // Layer catalogue: search box over a collapsible tree built from layertree.json.
 import { html, css, nothing, type TemplateResult } from "lit";
 import { CwElement } from "../base";
-import type { AppState, LayerConfig, LayerTreeNode } from "../../core/types";
+import type { AppState, LayerConfig, LayerInstance, LayerTreeNode } from "../../core/types";
 import { toggleLayer } from "../../core/actions";
 import { ancestorsOf } from "../../core/layerTree";
 import { groupTitles, searchLayers } from "../../core/search";
@@ -9,6 +9,7 @@ import { formatRange, layerRange, rangeLabel } from "../../core/layerRange";
 import type { LatestSnapshot } from "../../services/snapshots";
 import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
+import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
 import "../tools/cw-palette-bar";
@@ -66,14 +67,14 @@ export class CwLayersPanel extends CwElement {
     const tree = this.renderRoot.querySelector(".tree");
     if (!tree) return;
     const inList = new Set<string>();
-    for (const el of tree.querySelectorAll<HTMLInputElement>("input[type=checkbox]")) {
-      if (el.checked) inList.add(el.id.replace(/^chk-/, ""));
+    for (const el of tree.querySelectorAll<HTMLElement>("button.pick[aria-pressed=true]")) {
+      if (el.dataset.layer) inList.add(el.dataset.layer);
     }
     const pinnable = this.state.layers.filter((l) => !l.date && inList.has(l.id));
     const target = pinnable.find((l) => l.uid === this.state.selected) ?? pinnable.at(-1);
     if (!target) return;
-    const row = this.renderRoot
-      .querySelector<HTMLElement>(`#${CSS.escape(`chk-${target.id}`)}`)
+    const row = [...tree.querySelectorAll<HTMLElement>("button.pick[aria-pressed=true]")]
+      .find((el) => el.dataset.layer === target.id)
       ?.closest("li");
     if (!row) return;
     const bar = row.querySelector<HTMLElement & { updateComplete?: Promise<unknown> }>("cw-palette-bar");
@@ -93,29 +94,33 @@ export class CwLayersPanel extends CwElement {
     this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
   }
 
-  private active(): Set<string> {
-    return new Set(this.state.layers.filter((l) => !l.date).map((l) => l.id));
+  /** The date-less instance of each layer that is in the map, by layer id. */
+  private instances(): Map<string, LayerInstance> {
+    const m = new Map<string, LayerInstance>();
+    for (const l of this.state.layers) if (!l.date && !m.has(l.id)) m.set(l.id, l);
+    return m;
   }
 
-  private row(cfg: LayerConfig, on: boolean): TemplateResult {
-    const id = `chk-${cfg.id}`;
+  private row(cfg: LayerConfig, inst: LayerInstance | undefined): TemplateResult {
+    const on = inst !== undefined;
     const reason = this.unavailable.get(cfg.id);
     const disabled = cfg.status === "unavailable" || (reason !== undefined && !on);
-    return html`<li class="row">
-      <label class="pick" title=${reason ?? cfg.statusNote ?? cfg.title}>
-        <input
-          type="checkbox"
-          id=${id}
-          aria-labelledby=${`${id}-name`}
-          .checked=${on}
-          ?disabled=${disabled}
-          @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
-        />
-        <span class="main">
-          <span class="name" id=${`${id}-name`}>${cfg.title}</span>
-          ${cfg.status === "ended" ? this.rangeTag(cfg) : nothing}
-        </span>
-      </label>
+    const toggle = () =>
+      this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id));
+    return html`<li class=${on ? "row on" : "row"}>
+      <button
+        type="button"
+        class="pick"
+        data-layer=${cfg.id}
+        aria-pressed=${on ? "true" : "false"}
+        aria-label=${`Show ${cfg.title} on map`}
+        title=${reason ?? cfg.statusNote ?? cfg.title}
+        ?disabled=${disabled}
+        @click=${toggle}
+      >
+        ${on ? icon("visible") : icon("eyeOutline")}
+        <span class="name">${cfg.title}</span>
+      </button>
       ${
         reason
           ? html`<span class="badge unavailable" title=${reason}>unavailable</span>`
@@ -139,33 +144,35 @@ export class CwLayersPanel extends CwElement {
             </button>`
           : nothing
       }
+      ${cfg.status === "ended" ? this.rangeTag(cfg, disabled ? undefined : toggle) : nothing}
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
+      ${inst ? renderLayerTools(this.ctx, inst, cfg) : nothing}
     </li>`;
   }
 
   /** "2012-01-02 – 2026-11-20" under the name of an ended layer; the screen reader hears that it ended. */
-  private rangeTag(cfg: LayerConfig): TemplateResult {
+  private rangeTag(cfg: LayerConfig, toggle?: () => void): TemplateResult {
     const r = layerRange(cfg, this.latest?.[cfg.id]);
-    return html`<span class="range"
+    return html`<span class="range" @click=${toggle}
       ><span aria-hidden="true">${formatRange(r)}</span
       ><span class="visually-hidden">${rangeLabel(r)}</span></span
     >`;
   }
 
-  private node(n: LayerTreeNode, active: Set<string>, depth: number): TemplateResult {
-    const count = countActive(n, active);
+  private node(n: LayerTreeNode, insts: Map<string, LayerInstance>, depth: number): TemplateResult {
+    const count = countActive(n, insts);
     return html`<details ?open=${n.open || this.autoOpen?.has(n.id) || false} class=${`depth-${depth}`}>
       <summary>
         <span>${n.title}</span>
         ${count ? html`<span class="count" aria-label=${`${count} active`}>${count}</span>` : nothing}
       </summary>
-      ${n.children?.length ? n.children.map((c) => this.node(c, active, depth + 1)) : nothing}
+      ${n.children?.length ? n.children.map((c) => this.node(c, insts, depth + 1)) : nothing}
       ${
         n.layers?.length
           ? html`<ul>
               ${n.layers.map((lid) => {
                 const cfg = this.ctx.config.layers.get(lid);
-                return cfg ? this.row(cfg, active.has(lid)) : nothing;
+                return cfg ? this.row(cfg, insts.get(lid)) : nothing;
               })}
             </ul>`
           : nothing
@@ -175,7 +182,8 @@ export class CwLayersPanel extends CwElement {
 
   override render() {
     const { config } = this.ctx;
-    const active = this.active();
+    const insts = this.instances();
+    const active = new Set(insts.keys());
     this.autoOpen ??= ancestorsOf(config.tree, active);
     this.groups ??= groupTitles(config.tree);
     const results = this.query.trim() ? searchLayers(config.layers.values(), this.query, this.groups) : null;
@@ -197,10 +205,10 @@ export class CwLayersPanel extends CwElement {
                 ${results.length} result${results.length === 1 ? "" : "s"}
               </p>
               <ul class="results">
-                ${results.map((l) => this.row(l, active.has(l.id)))}
+                ${results.map((l) => this.row(l, insts.get(l.id)))}
               </ul>`
           : config.tree.length
-            ? html`<div class="tree">${config.tree.map((n) => this.node(n, active, 0))}</div>`
+            ? html`<div class="tree">${config.tree.map((n) => this.node(n, insts, 0))}</div>`
             : html`<p class="muted hint">No layers configured.</p>`
       }
       <cw-active-section .ctx=${this.ctx}></cw-active-section>
@@ -301,55 +309,57 @@ export class CwLayersPanel extends CwElement {
         scroll-margin-block-start: 56px;
         scroll-margin-block-end: 8px;
       }
-      .row .pick {
-        grid-column: 1;
-      }
-      .row .badge {
-        grid-column: 2;
-      }
-      /* The info button always takes the last column of the first line, badge or not. */
-      .row .info {
-        grid-column: 3;
-      }
-      /* The colour bar takes a full-width line of its own below; a hidden one leaves no gap. */
-      .row cw-palette-bar {
-        grid-column: 1 / -1;
-      }
       .row:hover {
         background: var(--cw-hover);
       }
-      .row input {
-        accent-color: var(--cw-accent);
-        inline-size: 16px;
-        block-size: 16px;
-        flex: none;
+      .row.on,
+      .row.on:hover {
+        background: var(--cw-accent-bg);
       }
-      .row .main {
-        flex: 1 1 auto;
-        min-inline-size: 0;
-        display: flex;
-        flex-direction: column;
-      }
-      /* The label wraps the checkbox and the name, so the whole of it (not just the text) is the
-         click target; the info button and the colour bar are separate controls beside it. */
+      /* The view toggle: eye plus name in one button, so the whole of it is the click target; the
+         (i) button and the colour bar are separate controls beside and below it. */
       .row .pick {
+        grid-column: 1;
+        grid-row: 1;
         min-inline-size: 0;
         display: flex;
         align-items: center;
         gap: 8px;
         align-self: stretch;
-        padding-block: 4px;
+        padding: 4px 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: start;
         cursor: pointer;
         line-height: 1.3;
         overflow-wrap: anywhere;
       }
-      .row .range {
-        font-size: 11px;
-        line-height: 1.3;
+      .row .pick svg.icon {
+        flex: none;
+        inline-size: 18px;
+        block-size: 18px;
         color: var(--cw-fg-muted);
-        font-variant-numeric: tabular-nums;
       }
+      .row.on .pick svg.icon {
+        color: var(--cw-accent);
+      }
+      .row.on .pick .name {
+        font-weight: 600;
+      }
+      .row .pick:disabled {
+        cursor: default;
+        color: var(--cw-fg-muted);
+      }
+      .row .badge {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      /* The info button always takes the last column of the first line, badge or not. */
       .row .info {
+        grid-column: 3;
+        grid-row: 1;
         inline-size: 24px;
         block-size: 24px;
         flex: none;
@@ -358,13 +368,36 @@ export class CwLayersPanel extends CwElement {
         inline-size: 16px;
         block-size: 16px;
       }
+      /* Under the name, lined up with it (eye 18px + 8px gap). */
+      .row .range {
+        grid-column: 1 / -1;
+        padding-inline-start: 26px;
+        margin-block-start: -4px;
+        padding-block-end: 4px;
+        font-size: 11px;
+        line-height: 1.3;
+        color: var(--cw-fg-muted);
+        font-variant-numeric: tabular-nums;
+      }
+      /* The colour bar and the tool row take full-width lines of their own below; a hidden bar
+         leaves no gap. */
+      .row cw-palette-bar,
+      .row .layer-tools {
+        grid-column: 1 / -1;
+      }
+      .row .layer-tools {
+        padding-block-end: 4px;
+      }
       @media (pointer: coarse), (max-width: 640px) {
-        .row {
+        .row .pick {
           min-block-size: 44px;
         }
-        .row input {
-          inline-size: 20px;
-          block-size: 20px;
+        .row .pick svg.icon {
+          inline-size: 22px;
+          block-size: 22px;
+        }
+        .row .range {
+          padding-inline-start: 30px;
         }
         .row .info {
           inline-size: 42px;
@@ -375,17 +408,12 @@ export class CwLayersPanel extends CwElement {
           block-size: 20px;
         }
       }
-      .row input:disabled ~ .main {
-        color: var(--cw-fg-muted);
-      }
-      .row .pick:has(input:disabled) {
-        cursor: default;
-      }
+      ${layerToolsStyles}
     `,
   ];
 }
 
-function countActive(n: LayerTreeNode, active: Set<string>): number {
+function countActive(n: LayerTreeNode, active: ReadonlyMap<string, unknown>): number {
   return (
     (n.layers ?? []).filter((id) => active.has(id)).length +
     (n.children ?? []).reduce((a, c) => a + countActive(c, active), 0)

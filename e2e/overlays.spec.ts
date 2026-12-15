@@ -100,7 +100,7 @@ test.describe("snapshot-backed layers", () => {
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("NDBC buoy");
-    const box = panel.getByRole("checkbox", { name: /NDBC buoy/ });
+    const box = panel.getByRole("button", { name: /^Show NDBC buoy.* on map$/ });
     await expect(box).toBeDisabled();
     await expect(panel.getByText("unavailable")).toBeVisible();
   });

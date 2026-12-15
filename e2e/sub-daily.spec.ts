@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mockImagery, mockThredds, openApp } from "./helpers";
+import { mockImagery, mockThredds, openApp, setLayer } from "./helpers";
 
 // Fixed clock: now is 2026-12-14 12:34 UTC (day of year 348).
 const NOW = "2026-12-14T12:34:00Z";
@@ -131,7 +131,7 @@ test("daily layers leave the time controls enabled; the chosen time survives add
   const layersBtn = page.getByRole("button", { name: "Layers", exact: true });
   if ((await layersBtn.getAttribute("aria-expanded")) !== "true") await layersBtn.click();
   await page.locator("cw-layers-panel").getByRole("searchbox").fill("GOES-19 ABI True Color (10 min)");
-  await page.getByLabel("GOES-19 ABI True Color (10 min)", { exact: true }).check();
+  await setLayer(page, "GOES-19 ABI True Color (10 min)", true);
   expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:20" });
   await expect(page.getByLabel("Hour (UTC)")).toBeEnabled();
   await expect(page.getByLabel("Minute (UTC)")).toBeEnabled();
