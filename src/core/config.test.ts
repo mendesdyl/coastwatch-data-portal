@@ -38,6 +38,20 @@ describe("config", () => {
     };
     expect((await loadConfig("/b", async (u) => files[u])).l2search).toEqual(l2);
   });
+  it("loads the tour and notices when app.json names files", async () => {
+    const tour = { prompt: { text: "t", button: "b", dismiss: "d" }, steps: [] };
+    const notices = { notices: [] };
+    const files: Record<string, unknown> = {
+      "/b/config/app.json": { ...app, tourFile: "tour.json", noticesFile: "notices.json", layerFiles: [] },
+      "/b/config/layertree.json": { groups: [] },
+      "/b/config/palettes.json": { palettes: [] },
+      "/b/config/tour.json": tour,
+      "/b/config/notices.json": notices,
+    };
+    const c = await loadConfig("/b", async (u) => files[u]);
+    expect(c.tour).toEqual(tour);
+    expect(c.notices).toEqual(notices);
+  });
   it("loads the My data options when app.json names a file", async () => {
     const ud = { limits: {}, marker: {}, colors: [], icons: [] };
     const files: Record<string, unknown> = {

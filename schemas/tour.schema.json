@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tour.schema.json",
+  "title": "Guided tour",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prompt", "steps"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "button", "dismiss"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "button": { "type": "string", "minLength": 1 },
+        "dismiss": { "type": "string", "minLength": 1 }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "text", "target"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "target": { "$ref": "#/$defs/path" },
+          "fallback": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+          "action": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "openPanel": { "type": "string", "minLength": 1 },
+              "closePanel": { "type": "boolean" },
+              "click": { "$ref": "#/$defs/path" }
+            }
+          },
+          "module": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "description": "CSS selectors, each resolved inside the shadow root of the previous match.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}

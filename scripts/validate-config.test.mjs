@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { crossChecks, l2searchChecks, toolkitChecks, userDataChecks } from "./validate-config.mjs";
+import {
+  crossChecks,
+  l2searchChecks,
+  toolkitChecks,
+  uniqueIdChecks,
+  userDataChecks,
+} from "./validate-config.mjs";
 
 const base = () =>
   new Map([
@@ -121,5 +127,18 @@ describe("userDataChecks", () => {
     d.marker.defaultSize = 99;
     expect(userDataChecks(app, d)).toHaveLength(3);
     expect(userDataChecks(app, undefined)[0]).toMatch(/not found/);
+  });
+});
+
+describe("uniqueIdChecks", () => {
+  it("accepts unique ids and no file", () => {
+    expect(uniqueIdChecks(undefined, undefined, "steps", "step")).toEqual([]);
+    expect(uniqueIdChecks("tour.json", { steps: [{ id: "a" }, { id: "b" }] }, "steps", "step")).toEqual([]);
+  });
+  it("catches duplicates and a missing file", () => {
+    expect(uniqueIdChecks("tour.json", { steps: [{ id: "a" }, { id: "a" }] }, "steps", "step")).toHaveLength(
+      1,
+    );
+    expect(uniqueIdChecks("notices.json", undefined, "notices", "notice")[0]).toMatch(/not found/);
   });
 });
