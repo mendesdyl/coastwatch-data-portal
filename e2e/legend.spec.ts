@@ -115,7 +115,7 @@ test.describe("legend", () => {
       await page.emulateMedia({ colorScheme: scheme });
       await twoLayers(page);
       await page.screenshot({
-        path: `/private/tmp/claude-501/s/894119743379/scratchpad/legend-${info.project.name}-${scheme}.png`,
+        path: info.outputPath(`legend-${info.project.name}-${scheme}.png`),
       });
     });
   }
