@@ -93,7 +93,13 @@ export interface HandleAria {
 }
 
 /** aria-value* for a handle: it spans from its bound to the other handle, since they cannot cross. */
-export function handleAria(which: Which, range: Range, b: Bounds, scale: ScaleType, units?: string): HandleAria {
+export function handleAria(
+  which: Which,
+  range: Range,
+  b: Bounds,
+  scale: ScaleType,
+  units?: string,
+): HandleAria {
   const lo = positionToValue(0, b, scale);
   const hi = positionToValue(SLIDER_STEPS, b, scale);
   const now = which === "min" ? range[0] : range[1];

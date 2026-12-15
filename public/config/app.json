@@ -43,6 +43,14 @@
         "minHeight": 300,
         "phoneHeight": "70vh",
         "anchor": "right"
+      },
+      "palette": {
+        "width": 480,
+        "height": 600,
+        "minWidth": 320,
+        "minHeight": 320,
+        "phoneHeight": "75vh",
+        "anchor": "right"
       }
     }
   },

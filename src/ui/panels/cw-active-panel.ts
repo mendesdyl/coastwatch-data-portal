@@ -7,8 +7,8 @@ import { clearLayers, moveLayer, removeLayers, selectLayer, updateLayer } from "
 import { formatLatest } from "../../services/latestDates";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
-import { layerButtons, layerEditors } from "../layerTools";
-import { styleEditorStyles } from "../tools/styleEditor";
+import { layerEditors } from "../layerTools";
+import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
 import { startDrag } from "../tools/dragReorder";
 import "../tools/studyLayer";
 import "../tools/infoDialog";
@@ -139,23 +139,7 @@ export class CwActivePanel extends CwElement {
               />
               <output for=${`op-${inst.uid}`}>${Math.round(inst.opacity * 100)}%</output>
             </div>
-            ${
-              layerButtons(cfg).length
-                ? html`<div class="tools">
-                    ${layerButtons(cfg).map(
-                      (b) =>
-                        html`<button
-                          class="icon-btn"
-                          aria-label=${`${b.label}: ${cfg.title}`}
-                          title=${b.label}
-                          @click=${(e: Event) => b.run(this.ctx, inst, cfg, e.currentTarget as HTMLElement)}
-                        >
-                          ${icon(b.icon)}
-                        </button>`,
-                    )}
-                  </div>`
-                : nothing
-            }
+            ${renderLayerTools(this.ctx, inst, cfg)}
             ${sel ? layerEditors(cfg).map((ed) => ed.render(this.ctx, inst, cfg)) : nothing}
           </li>`;
         })}
@@ -172,7 +156,7 @@ export class CwActivePanel extends CwElement {
 
   static override styles = [
     ...CwElement.styles,
-    styleEditorStyles,
+    layerToolsStyles,
     css`
       :host {
         display: block;
@@ -259,12 +243,6 @@ export class CwActivePanel extends CwElement {
         inline-size: 4ch;
         text-align: end;
         font-variant-numeric: tabular-nums;
-      }
-      .tools {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2px;
-        padding: 2px 4px 0;
       }
     `,
   ];
