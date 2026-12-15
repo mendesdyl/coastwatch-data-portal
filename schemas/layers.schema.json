@@ -547,6 +547,18 @@
             },
             "units": {
               "type": "string"
+            },
+            "outside": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "below": {
+                  "enum": ["default", "extend", "transparent"]
+                },
+                "above": {
+                  "enum": ["default", "extend", "transparent"]
+                }
+              }
             }
           }
         },

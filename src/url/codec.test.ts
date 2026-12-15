@@ -121,12 +121,45 @@ describe("state round trip", () => {
   it("supports new typed fields by registration alone", () => {
     const before = LAYER_FIELDS.length;
     registerLayerField({
-      key: "x",
-      encode: (i) => i.extra?.x,
-      decode: (v) => ({ extra: { x: v.toUpperCase() } }),
+      key: "q",
+      encode: (i) => i.extra?.q,
+      decode: (v) => ({ extra: { q: v.toUpperCase() } }),
     });
-    expect(decodeLayer("sla:x=abc", ctx)!.extra).toEqual({ x: "ABC" });
+    expect(decodeLayer("sla:q=abc", ctx)!.extra).toEqual({ q: "ABC" });
     LAYER_FIELDS.splice(before);
+  });
+
+  it("x= round-trips outside-the-range and is omitted at the config default", () => {
+    const inst = makeInstance("ghrsst-blended-ospo", { outside: { below: "transparent", above: "extend" } });
+    const enc = encodeLayer(inst, config);
+    expect(enc).toBe("ghrsst-blended-ospo:x=te");
+    expect(decodeLayer(enc, ctx)!.outside).toEqual({ below: "transparent", above: "extend" });
+    const dflt = makeInstance("ghrsst-blended-ospo", { outside: { below: "default", above: "default" } });
+    expect(encodeLayer(dflt, config)).toBe("ghrsst-blended-ospo");
+    expect(encodeLayer(makeInstance("ghrsst-blended-ospo"), config)).toBe("ghrsst-blended-ospo");
+  });
+
+  it("x= with a config default: other settings are written, the default is omitted", () => {
+    const layer = config.layers.get("ghrsst-blended-ospo")!;
+    const withDefault = { ...layer, style: { ...layer.style!, outside: { above: "extend" as const } } };
+    const cfg2 = buildConfig(
+      config.app,
+      [...config.layers.values()].map((l) => (l.id === layer.id ? withDefault : l)),
+      [],
+      [],
+    );
+    const same = makeInstance(layer.id, { outside: { below: "default", above: "extend" } });
+    expect(encodeLayer(same, cfg2)).toBe(layer.id);
+    const other = makeInstance(layer.id, { outside: { below: "default", above: "default" } });
+    expect(encodeLayer(other, cfg2)).toBe(`${layer.id}:x=dd`);
+  });
+
+  it("legacy permalinks and an invalid x= are unaffected", () => {
+    const inst = decodeLayer("sla:o=50:x=zz", ctx)!;
+    expect(inst.outside).toBeUndefined();
+    expect(inst.opacity).toBe(0.5);
+    const s = decodeState("?layer1=ghrsst-blended-ospo&lat=30&lon=-70&z=4", base, ctx);
+    expect(s.layers.every((l) => l.outside === undefined)).toBe(true);
   });
 
   it("escapes ':' and '&' inside values", () => {
