@@ -28,6 +28,16 @@ describe("config", () => {
     expect([...cfg.layers.keys()]).toEqual(["x"]);
     expect(legacyIndex(cfg).get("oldX")).toBe("x");
   });
+  it("loads the L1/L2 search options when app.json names a file", async () => {
+    const l2 = { cgi: { search: "https://x/s", footprint: "https://x/k" }, pageSize: 5, spacecraft: [] };
+    const files: Record<string, unknown> = {
+      "/b/config/app.json": { ...app, l2searchFile: "l2search.json", layerFiles: [] },
+      "/b/config/layertree.json": { groups: [] },
+      "/b/config/palettes.json": { palettes: [] },
+      "/b/config/l2search.json": l2,
+    };
+    expect((await loadConfig("/b", async (u) => files[u])).l2search).toEqual(l2);
+  });
   it("rejects duplicate ids", () => {
     expect(() => buildConfig(app, [layer("x"), layer("x")], [], [])).toThrow(/Duplicate/);
   });

@@ -24,3 +24,7 @@
   share `map/pointQuery.ts` (click, Enter on the map, one-shot pick; ignored while a Draw/DragBox tool is active). URLs come from
   `map/pointValue.ts` (GetFeatureInfo) and `services/timeseries.ts` (ERDDAP). Both need `relayFetch`; with `relay.url` null they
   show ERDDAP links and the ERDDAP PNG in an `<img>`. The chart is a hand-rolled SVG (no Plotly).
+- L1/L2 search (`panels/cw-l2-panel.ts`, `map/l2Tools.ts`, `services/l2search.ts`, options in `public/config/l2search.json`): the panel owns its
+  From/To dates (default: the selected date, never after the latest). Drawing uses OL `Draw` (map-click tools yield to it) and survives the drawer closing
+  (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). With no relay,
+  Search opens the CGI in a new tab. `cwn_L2.cgi` ignores `offset` (verified live), so paging is client-side.

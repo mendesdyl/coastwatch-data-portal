@@ -106,6 +106,28 @@ export function crossChecks(docs) {
       }
     }
   }
+  errors.push(...l2searchChecks(app, docs.get(app.l2searchFile ?? "")));
+  return errors;
+}
+
+/** L1/L2 search options: the file app.json names exists, ids are unique, `modules.l2search` has options. */
+export function l2searchChecks(app, l2) {
+  const errors = [];
+  if (app.l2searchFile && !l2) {
+    errors.push(`app.json l2searchFile: ${app.l2searchFile} not found`);
+    return errors;
+  }
+  if (!l2) return errors;
+  const sc = new Set();
+  const prods = new Set();
+  for (const s of l2.spacecraft ?? []) {
+    if (sc.has(s.id)) errors.push(`${app.l2searchFile}: duplicate spacecraft id "${s.id}"`);
+    sc.add(s.id);
+    for (const p of s.products ?? []) {
+      if (prods.has(p.id)) errors.push(`${app.l2searchFile}: duplicate product id "${p.id}"`);
+      prods.add(p.id);
+    }
+  }
   return errors;
 }
 

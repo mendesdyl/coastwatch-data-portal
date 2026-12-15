@@ -140,6 +140,10 @@
         "type": "boolean"
       }
     },
+    "l2searchFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
     "snapshotsPath": {
       "type": "string"
     },

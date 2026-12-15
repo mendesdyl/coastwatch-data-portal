@@ -18,5 +18,12 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "e2e", "relay/validate.d.ts", "relay/validate.test.ts", "vite.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "relay/validate.d.ts",
+    "relay/validate.test.ts",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ]
 }
