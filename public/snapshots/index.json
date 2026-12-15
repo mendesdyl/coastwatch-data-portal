@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T23:13:21.598Z",
+ "generated": "2026-12-14T23:57:35.300Z",
  "files": {
   "epa-estuaries.json": {
    "generated": "2026-12-14T23:02:15.433Z",
@@ -12,9 +12,9 @@
    "note": "1355 bytes; STALE: origin last modified Mon, 25 Jan 2021 20:02:09 GMT"
   },
   "latest.json": {
-   "generated": "2026-12-14T23:07:03.048Z",
+   "generated": "2026-12-14T23:57:35.300Z",
    "ok": true,
-   "note": "130/164 layers refreshed"
+   "note": "118/153 layers refreshed"
   },
   "ndbc-buoys.geojson": {
    "generated": "2026-12-14T23:13:21.598Z",

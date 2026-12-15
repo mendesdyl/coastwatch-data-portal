@@ -24,3 +24,7 @@ Everything the app shows is defined here; `src/` has no layer ids.
   tiles of `180/2^z` degrees and resolution `180/tileSize/2^z`. `time.code` is informational for these;
   `time.step` drives the date bar (`PT10M` shows the time input), `time.lagMinutes` sets the default slot.
 - `layers/reference.json` is **hand-written** (the catalog has no reference layers). `snapshot-vector` layers name a file under `public/snapshots/`; if it is missing the layer list disables the layer with a reason.
+- **Credits (`attribution`)**: shown in the map's "Source:" line, in draw order after the basemap's, de-duplicated. Gridded and swath
+  credits are derived by the generator (`CREDIT_RULES` and `SWATH_CREDIT_RULES` in `scripts/gen-config.mjs`: serving host first, then
+  product family from the portal id; fallback "NOAA CoastWatch"). Change a single layer through `config-overrides.json`
+  (`"attribution": "..."`). Hand-written layers (imagery, reference) carry their own. Keep credits short; no trailing full stop.

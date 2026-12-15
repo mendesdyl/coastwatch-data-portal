@@ -2,6 +2,8 @@
 import { findLatest, isAggregation, catalogUrl } from "../lib/latest.mjs";
 import {
   isoDay,
+  isoSlot,
+  parseSlotListing,
   parseCatalogXml,
   parseDateListing,
   parseSectorFiles,
@@ -11,6 +13,7 @@ import {
 } from "../lib/parsers.mjs";
 
 const POOL = 6;
+const isSubDailyStep = (step) => /^PT/.test(step);
 
 /** Runs `fn(item)` for every item with `n` workers; stops taking new items when `stop()` is true. */
 async function pool(items, n, fn, stop = () => false) {
@@ -59,8 +62,16 @@ export const latestSource = {
                 `${layer.source.base}${layer.source.time.fileBase ?? ""}?service=WMS&version=1.3.0&request=GetCapabilities`,
               );
               const dim = xml && parseWmsTimeDimension(xml);
-              const day = dim && isoDay(dim.last);
-              found = day ? { latest: day } : null;
+              const slot = dim && isoSlot(dim.last);
+              // Sub-daily aggregations also report the time of the newest step.
+              found = slot
+                ? {
+                    latest: slot.date,
+                    ...(isSubDailyStep(layer.source.time.step) ? { latestTime: slot.time } : {}),
+                  }
+                : dim && isoDay(dim.last)
+                  ? { latest: isoDay(dim.last) }
+                  : null;
             } else {
               found = await findLatest(layer, ctx.today, listDir);
             }
@@ -88,6 +99,22 @@ export const latestSource = {
         POOL,
         async (layer) => {
           try {
+            const fmt = layer.source.latest.format;
+            if (fmt) {
+              // Slot listing (GOES): the newest entry that is not in the future gives date and time.
+              const html = await ctx.http.text(layer.source.latest.listing);
+              const nowSlot = new Date().toISOString().slice(0, 16);
+              const slot = html
+                ? parseSlotListing(html, fmt)
+                    .filter((x) => `${x.date}T${x.time}` <= nowSlot)
+                    .at(-1)
+                : null;
+              if (slot) {
+                out[layer.id] = { latest: slot.date, latestTime: slot.time };
+                done++;
+              } else ctx.log(`  ${layer.id}: no slots in listing`);
+              return;
+            }
             for (const y of [year, year - 1]) {
               const html = await ctx.http.text(layer.source.latest.listing.replace("{YYYY}", String(y)));
               const days = html ? parseDateListing(html).filter((d) => d <= ctx.today) : [];

@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { formatSource, sourceCredits } from "./credits";
+import type { AppState, Config, LayerConfig, LayerInstance } from "./types";
+
+const layer = (id: string, attribution?: string) => ({ id, attribution }) as LayerConfig;
+const inst = (id: string, visible = true) => ({ uid: id, id, opacity: 1, visible }) as LayerInstance;
+const config = {
+  app: {
+    basemaps: [
+      { id: "a", attribution: "Imagery © Esri." },
+      { id: "b", attribution: "NASA GIBS" },
+    ],
+  },
+  layers: new Map(
+    [layer("x", "NOAA OSPO"), layer("y", "NOAA STAR"), layer("z"), layer("x2", "NOAA OSPO")].map((l) => [
+      l.id,
+      l,
+    ]),
+  ),
+} as unknown as Config;
+const state = (basemap: string, layers: LayerInstance[]) => ({ basemap, layers }) as AppState;
+
+describe("sourceCredits", () => {
+  it("lists the basemap, then layers bottom to top, once each", () => {
+    const s = state("b", [inst("x"), inst("y"), inst("x2")]);
+    expect(sourceCredits(config, s)).toEqual(["NASA GIBS", "NOAA OSPO", "NOAA STAR"]);
+  });
+  it("skips hidden layers, layers without a credit and unknown ids; trims trailing punctuation", () => {
+    const s = state("a", [inst("z"), inst("y", false), inst("nope"), inst("x")]);
+    expect(sourceCredits(config, s)).toEqual(["Imagery © Esri", "NOAA OSPO"]);
+  });
+  it("falls back to the first basemap", () => {
+    expect(sourceCredits(config, state("missing", []))).toEqual(["Imagery © Esri"]);
+  });
+});
+
+describe("formatSource", () => {
+  it("joins with semicolons", () => expect(formatSource(["a", "b"])).toBe("Source: a; b"));
+  it("is empty without credits", () => expect(formatSource([])).toBe(""));
+});

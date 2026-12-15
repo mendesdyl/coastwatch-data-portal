@@ -3,6 +3,7 @@
 // walk back from today until the product has data, then request each generated link and record
 // the HTTP status. Downloads are not read: the body is cancelled once the headers arrive.
 // Writes reports/data-access-live.md. Opt-in (needs network):  LIVE=1 node scripts/check-data-access-live.mjs
+/* global AbortController, clearTimeout */
 if (process.env.LIVE !== "1") {
   console.log(
     "Set LIVE=1 to run this check against coastwatch.noaa.gov (it makes a few hundred small requests).",

@@ -9,6 +9,9 @@ import { icon } from "../icons";
 import { registerPanel } from "../panels";
 import { layerButtons, layerEditors } from "../layerTools";
 import { styleEditorStyles } from "../tools/styleEditor";
+import { startDrag } from "../tools/dragReorder";
+import "../tools/studyLayer";
+import "../tools/infoDialog";
 
 export class CwActivePanel extends CwElement {
   protected override watches(n: AppState, p: AppState): boolean {
@@ -20,14 +23,29 @@ export class CwActivePanel extends CwElement {
   }
 
   /** Move within draw order; the list shows top-first, so "up" means a higher index. */
-  private move(uid: string, delta: number) {
+  private move(uid: string, delta: number, focus: string = `[data-move="${delta > 0 ? "up" : "down"}"]`) {
     const i = this.state.layers.findIndex((l) => l.uid === uid);
     this.ctx.store.update((s) => moveLayer(s, uid, i + delta));
     void this.updateComplete.then(() =>
-      this.renderRoot
-        .querySelector<HTMLElement>(`[data-uid="${uid}"] [data-move="${delta > 0 ? "up" : "down"}"]`)
-        ?.focus(),
+      this.renderRoot.querySelector<HTMLElement>(`[data-uid="${uid}"] ${focus}`)?.focus(),
     );
+  }
+
+  /** Alt+ArrowUp/Down moves the layer (the list is top-first, so Up = higher in draw order). */
+  private onReorderKey(e: KeyboardEvent, uid: string, focus: string) {
+    if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    this.move(uid, e.key === "ArrowUp" ? 1 : -1, focus);
+  }
+
+  private onDragStart(e: PointerEvent, uid: string, displayIndex: number) {
+    const list = this.renderRoot.querySelector<HTMLElement>("ol");
+    if (!list) return;
+    const n = this.state.layers.length;
+    startDrag(e, list, displayIndex, (to) => {
+      // `to` is a top-first display index; the state is bottom-first.
+      this.ctx.store.update((s) => moveLayer(s, uid, n - 1 - to));
+    });
   }
 
   override render() {
@@ -44,7 +62,7 @@ export class CwActivePanel extends CwElement {
         <button class="btn" @click=${() => this.ctx.store.update(clearLayers)}>Remove all</button>
       </div>
       <ol>
-        ${list.map(({ inst, index }) => {
+        ${list.map(({ inst, index }, displayIndex) => {
           const cfg = this.ctx.config.layers.get(inst.id);
           if (!cfg) return nothing;
           const sel = inst.uid === s.selected;
@@ -52,6 +70,17 @@ export class CwActivePanel extends CwElement {
           const lt = this.ctx.latest.latestFor(inst.id);
           return html`<li data-uid=${inst.uid} class=${sel ? "sel" : ""} aria-labelledby=${titleId}>
             <div class="head">
+              <button
+                class="icon-btn handle"
+                data-handle
+                aria-label=${`Reorder ${cfg.title}`}
+                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                title="Drag to reorder, or press Alt+Up / Alt+Down"
+                @pointerdown=${(e: PointerEvent) => this.onDragStart(e, inst.uid, displayIndex)}
+                @keydown=${(e: KeyboardEvent) => this.onReorderKey(e, inst.uid, "[data-handle]")}
+              >
+                ${icon("drag")}
+              </button>
               <button
                 class="icon-btn"
                 aria-label=${inst.visible ? `Hide ${cfg.title}` : `Show ${cfg.title}`}
@@ -65,6 +94,7 @@ export class CwActivePanel extends CwElement {
                 id=${titleId}
                 aria-pressed=${sel}
                 @click=${() => this.ctx.store.update((st) => selectLayer(st, inst.uid))}
+                @keydown=${(e: KeyboardEvent) => this.onReorderKey(e, inst.uid, ".title")}
               >
                 ${cfg.title} ${inst.date ? html`<span class="badge">${inst.date}</span>` : nothing}
               </button>
@@ -170,6 +200,25 @@ export class CwActivePanel extends CwElement {
         border-radius: 10px;
         padding: 4px;
         background: var(--cw-surface-2);
+      }
+      li[data-dragging] {
+        opacity: 0.5;
+      }
+      li[data-drop="before"] {
+        box-shadow: 0 -3px 0 var(--cw-accent);
+      }
+      li[data-drop="after"] {
+        box-shadow: 0 3px 0 var(--cw-accent);
+      }
+      .handle {
+        touch-action: none;
+        cursor: grab;
+      }
+      @media (max-width: 640px) {
+        .head .icon-btn {
+          inline-size: 36px;
+          block-size: 36px;
+        }
       }
       li.sel {
         border-color: var(--cw-accent);

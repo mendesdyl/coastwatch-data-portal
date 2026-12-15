@@ -15,3 +15,11 @@
   failure), keyed by `inst.uid`.
 - OL's `Map` defaults interactions to `onFocusOnly`; we pass `defaultInteractions({ onFocusOnly: false })`
   so the first drag works. Keep it that way.
+- **THREDDS legend text colour (verified live 2026-12-14).** ncWMS ignores `LEGEND_OPTIONS=fontColor:...`
+  (the original portal's parameter): the PNG is byte-identical with or without it. The text colour is
+  chosen by the server from the background: default (no `TRANSPARENT`) is an opaque black background
+  with white text; `TRANSPARENT=true` is a transparent background with white text (invisible on a light
+  surface); `BGCOLOR=0xFFFFFF` gives an opaque white background with black text (any light `BGCOLOR` flips
+  the text to black). `legendUrlFor` therefore sends `BGCOLOR=0xFFFFFF` and drops `TRANSPARENT` and
+  `LEGEND_OPTIONS`, and the image sits on `--cw-legend-img-bg` (white in both themes). Don't add
+  `TRANSPARENT=true` back to legend URLs.

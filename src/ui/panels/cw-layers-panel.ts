@@ -47,6 +47,9 @@ export class CwLayersPanel extends CwElement {
   }
 
   focusFirst(): void {
+    // On touch screens focusing the search box pops up the keyboard over the list: leave focus on
+    // the button that opened the panel there.
+    if (window.matchMedia?.("(pointer: coarse)").matches) return;
     this.renderRoot.querySelector<HTMLInputElement>("input[type=search]")?.focus();
   }
 

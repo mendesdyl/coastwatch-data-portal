@@ -9,6 +9,8 @@ import {
   kmlToFeatures,
   ndbcSummary,
   parseDateListing,
+  parseSlotListing,
+  isoSlot,
   parseNdbcKml,
   parseNhcStorms,
   parseSddPonds,
@@ -249,5 +251,30 @@ describe("ndbcSummary", () => {
   });
   it("is empty for an empty description", () => {
     expect(ndbcSummary("")).toEqual({ text: "", links: [] });
+  });
+});
+
+describe("parseSlotListing", () => {
+  const html = `<a href="?C=N">Name</a><a href="20263482250/">x</a><a href="20263482300/">x</a>
+    <a href="20263482300/">dup</a><a href="20269999900/">bad</a><a href="20270010000/">next year</a><a href="notes.txt">n</a>`;
+  it("reads YYYYDOYHHmm entries as UTC slots, oldest first", () => {
+    expect(parseSlotListing(html)).toEqual([
+      { date: "2026-12-14", time: "22:50" },
+      { date: "2026-12-14", time: "23:00" },
+      { date: "2027-01-01", time: "00:00" },
+    ]);
+  });
+  it("rejects impossible day-of-year, hour and minute values", () => {
+    expect(parseSlotListing('<a href="20263672300/">x</a><a href="20263482460/">y</a>')).toEqual([]);
+  });
+  it("rejects formats it does not know", () => {
+    expect(() => parseSlotListing("", "YYYYMMDD")).toThrow();
+  });
+});
+
+describe("isoSlot", () => {
+  it("splits an ISO timestamp", () => {
+    expect(isoSlot("2026-12-14T21:00:00.000Z")).toEqual({ date: "2026-12-14", time: "21:00" });
+    expect(isoSlot("2026-12-14")).toBeNull();
   });
 });

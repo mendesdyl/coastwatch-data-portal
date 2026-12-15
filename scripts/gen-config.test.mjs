@@ -1,7 +1,19 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyOverrides, generate, kebab, layerId, parseWms, serialize, statusOf } from "./gen-config.mjs";
+import {
+  applyOverrides,
+  creditFor,
+  generate,
+  swathCreditFor,
+  kebab,
+  sampleImage,
+  layerId,
+  parseWms,
+  serialize,
+  statusOf,
+  stepFor,
+} from "./gen-config.mjs";
 import { validate } from "./validate-config.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -17,6 +29,20 @@ describe("gen-config helpers", () => {
     expect(statusOf("ACSPO H-8 (v2.9, Ended 2022)")).toBe("ended");
     expect(statusOf("TEST S-NPP VIIRS Chlorophyll")).toBe("test");
     expect(statusOf("Chlorophyll (Experimental, daily)")).toBe("test");
+  });
+  it("derives credits by host and product family", () => {
+    const c = (dataset, threddsBase = "https://coastwatch.noaa.gov/thredds/wms/x/") =>
+      creditFor({ dataset, threddsBase });
+    expect(c("ghrsstBlendedOSPOd")).toBe("NOAA OSPO");
+    expect(c("CRWSSTd")).toBe("NOAA Coral Reef Watch");
+    expect(c("MURSSTeezd")).toBe("NASA JPL MUR");
+    expect(c("chlN20VIIRSp")).toMatch(/VIIRS/);
+    expect(c("chls3aOLCIp")).toMatch(/Sentinel-3/);
+    expect(c("OHCna14d")).toBe("NOAA AOML");
+    expect(c("gfstempd", "https://www.ncei.noaa.gov/thredds/wms/model-gfs-003-files/")).toMatch(/GFS/);
+    expect(c("somethingNew", "https://example.org/")).toBe("NOAA CoastWatch");
+    expect(swathCreditFor("L2s1anrcsx")).toMatch(/Sentinel-1/);
+    expect(swathCreditFor("sunmoon")).toBe("NOAA CoastWatch");
   });
   it("splits a WMS string and keeps STYLES apart", () => {
     const w = parseWms(
@@ -56,5 +82,27 @@ describe("generated config", () => {
   it("passes schema and cross-file validation", async () => {
     const { errors } = await validate();
     expect(errors).toEqual([]);
+  });
+});
+
+describe("sampleImage", () => {
+  it("reads src with or without spaces around =, absolute or relative", () => {
+    expect(sampleImage('<img alt="a" src="https://x.test/a.png"/>')).toBe("https://x.test/a.png");
+    expect(sampleImage('<img alt="a"   src = "/cw_html/b.png"/>')).toBe(
+      "https://coastwatch.noaa.gov/cw_html/b.png",
+    );
+    expect(sampleImage("<p>no image</p>")).toBeUndefined();
+  });
+});
+
+describe("stepFor", () => {
+  it("uses the code's native step when the file name carries the time", () => {
+    expect(stepFor("t", "YYYYMMDDHHmm")).toBe("PT10M");
+    expect(stepFor("h", "YYYYMMDDHH")).toBe("PT1H");
+    expect(stepFor("d", "YYYYMMDD")).toBe("P1D");
+  });
+  it("treats t/h products whose file has no hour as daily (LEO L3S composites at a fixed 12:00)", () => {
+    expect(stepFor("t", "YYYYMMDD")).toBe("P1D");
+    expect(stepFor("h", "")).toBe("P1D");
   });
 });

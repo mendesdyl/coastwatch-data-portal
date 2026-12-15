@@ -27,7 +27,8 @@
     "snapshot": "node scripts/snapshot/index.mjs",
     "check:overlays-live": "LIVE=1 node scripts/check-overlays-live.mjs",
     "smoke:gridded": "LIVE=1 node scripts/smoke-gridded.mjs",
-    "smoke:imagery": "LIVE=1 node scripts/smoke-imagery.mjs"
+    "smoke:imagery": "LIVE=1 node scripts/smoke-imagery.mjs",
+    "check:subdaily-live": "LIVE=1 node scripts/check-subdaily-live.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",

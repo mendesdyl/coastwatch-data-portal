@@ -9,12 +9,18 @@ import { addDays } from "../../../src/core/dates.ts";
  * or months, so the window is wide; `MAX_MISSING_DIRS` is what bounds the requests.
  */
 export function windowDays(step) {
-  if (step.startsWith("PT")) return 30;
+  if (step.startsWith("PT")) return 150;
   return { P1D: 1100, P7D: 1100, P8D: 1100, P1M: 1100, P1Y: 1500 }[step] ?? 1100;
 }
 
 /** Give up after this many consecutive catalog directories that don't exist (per-day directories of an idle product). */
 export const MAX_MISSING_DIRS = 30;
+
+/**
+ * Sub-daily products keep one directory per day and several are idle for months (ACSPO NPP VIIRS stopped
+ * 42 days ago), so they may skip more missing days than daily ones. Each day costs one request at most.
+ */
+export const maxMissingDirs = (step) => (step.startsWith("PT") ? 90 : MAX_MISSING_DIRS);
 
 /** Times of day to try, newest first: PT10M → 23:50 … 00:00; PT1H → 23:00 … 00:00; otherwise just `null`. */
 export function dayTimes(step) {
@@ -67,7 +73,7 @@ export async function findLatest(layer, today, listDir) {
       if (!url) return "unsupported";
       const names = await listDir(url);
       if (names) missing.clear();
-      else if (missing.add(url).size >= MAX_MISSING_DIRS) return null;
+      else if (missing.add(url).size >= maxMissingDirs(t.step)) return null;
       if (names?.has(path.slice(cut))) return { latest: date, ...(time ? { latestTime: time } : {}) };
     }
   }

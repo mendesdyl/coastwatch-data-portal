@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { catalogUrl, dayTimes, findLatest, isAggregation, MAX_MISSING_DIRS } from "./latest.mjs";
+import {
+  catalogUrl,
+  dayTimes,
+  findLatest,
+  isAggregation,
+  MAX_MISSING_DIRS,
+  maxMissingDirs,
+} from "./latest.mjs";
 
 const layer = (base, time) => ({ source: { base, time } });
 const daily = layer("https://h/thredds/wms/Prod/", {
@@ -77,6 +84,63 @@ describe("findLatest", () => {
     const s = server({});
     expect(await findLatest(perDay, "2026-12-14", s.listDir)).toBeNull();
     expect(s.calls).toHaveLength(MAX_MISSING_DIRS);
+  });
+  it("looks further back for sub-daily products, whose per-day directories vanish when idle", async () => {
+    const t = layer("https://h/thredds/wms/Viirs/", {
+      code: "t",
+      dir: "YYYY/JJJ/",
+      file: "YYYYMMDDHHmm",
+      fileBase: "<fbftag>00-x.nc",
+      step: "PT10M",
+    });
+    const s = server({});
+    expect(await findLatest(t, "2026-12-14", s.listDir)).toBeNull();
+    expect(new Set(s.calls).size).toBe(maxMissingDirs("PT10M")); // one directory per day
+    expect(maxMissingDirs("PT10M")).toBeGreaterThan(MAX_MISSING_DIRS);
+  });
+  it("finds a product that stopped 42 days ago and reports its last time of day", async () => {
+    const t = layer("https://h/thredds/wms/Viirs/", {
+      code: "t",
+      dir: "YYYY/JJJ/",
+      file: "YYYYMMDDHHmm",
+      fileBase: "<fbftag>00-x.nc",
+      step: "PT10M",
+    });
+    // 2026-11-02 is day 306.
+    const s = server({
+      "https://h/thredds/catalog/Viirs/2026/306/catalog.xml": ["20261102000000-x.nc", "20261102213000-x.nc"],
+    });
+    expect(await findLatest(t, "2026-12-14", s.listDir)).toEqual({
+      latest: "2026-11-02",
+      latestTime: "21:30",
+    });
+  });
+  it("reports the hour for hourly products, which carry no minutes in the file name", async () => {
+    const h = layer("https://h/thredds/wms/Ahi/", {
+      code: "h",
+      dir: "YYYY/JJJ/",
+      file: "YYYYMMDDHH",
+      fileBase: "<fbftag>0000-x.nc",
+      step: "PT1H",
+    });
+    const s = server({
+      "https://h/thredds/catalog/Ahi/2026/348/catalog.xml": ["20261214200000-x.nc", "20261214210000-x.nc"],
+    });
+    expect(await findLatest(h, "2026-12-14", s.listDir)).toEqual({
+      latest: "2026-12-14",
+      latestTime: "21:00",
+    });
+  });
+  it("treats the LEO daily composites (a fixed 12:00 file) as daily, with no time of day", async () => {
+    const leo = layer("https://h/thredds/wms/Leo/", {
+      code: "t",
+      dir: "YYYY/JJJ/",
+      file: "YYYYMMDD",
+      fileBase: "<fbftag>120000-x.nc",
+      step: "P1D",
+    });
+    const s = server({ "https://h/thredds/catalog/Leo/2026/347/catalog.xml": ["20261213120000-x.nc"] });
+    expect(await findLatest(leo, "2026-12-14", s.listDir)).toEqual({ latest: "2026-12-13" });
   });
   it("reports the time of day for 10-minute products", async () => {
     const t = layer("https://h/thredds/wms/Leo/", {

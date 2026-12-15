@@ -33,7 +33,10 @@ test.describe("app shell", () => {
     await expect(layers).toHaveAttribute("aria-expanded", "false");
     await layers.click();
     await expect(layers).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("searchbox", { name: "Search layers" })).toBeFocused();
+    // Touch screens keep focus on the button so the on-screen keyboard doesn't cover the list.
+    const search = page.getByRole("searchbox", { name: "Search layers" });
+    if (isMobile) await expect(search).not.toBeFocused();
+    else await expect(search).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(layers).toHaveAttribute("aria-expanded", "false");
     await expect(layers).toBeFocused();
@@ -114,11 +117,8 @@ test.describe("app shell", () => {
     await expect(drawer).toBeVisible();
   });
 
-  test("scale lines and readout sit bottom-left without overlapping other controls", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, "phones park the scale lines top-left");
+  test("scale lines sit bottom-left without overlapping other controls", async ({ page, isMobile }) => {
+    test.skip(isMobile, "phones park the scale line under the icon row");
     for (const size of [
       { width: 800, height: 600 },
       { width: 1440, height: 900 },
@@ -128,21 +128,23 @@ test.describe("app shell", () => {
       const rects = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
       const metric = await rects(".cw-scale-metric");
       const imperial = await rects(".cw-scale-imperial");
-      const readout = await rects("cw-readout");
       const drawer = await rects("cw-app #drawer");
-      for (const r of [metric, imperial, readout]) {
+      const low = await rects("cw-app [aria-label='Help and map view']");
+      const attr = await rects("cw-attribution");
+      for (const r of [metric, imperial]) {
         expect(r.x + r.width / 2).toBeLessThan(size.width / 2);
         expect(r.y).toBeGreaterThan(size.height / 2);
       }
       const bar = await rects("cw-datebar");
       const hit = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
         a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-      for (const a of [metric, imperial, readout]) {
+      for (const a of [metric, imperial]) {
         expect(hit(a, drawer), "drawer overlaps bottom-left stack").toBe(false);
         expect(hit(a, bar), "date bar overlaps bottom-left stack").toBe(false);
+        expect(hit(a, low), "icon group overlaps scale line").toBe(false);
+        expect(hit(a, attr), "source line overlaps scale line").toBe(false);
       }
       expect(hit(metric, imperial)).toBe(false);
-      expect(hit(imperial, readout)).toBe(false);
       const legend = page.locator("cw-legend");
       if (await legend.isVisible()) expect(hit(await rects("cw-legend"), bar)).toBe(false);
     }

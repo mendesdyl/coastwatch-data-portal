@@ -53,12 +53,15 @@ test.describe("imagery layers", () => {
     // 2026-12-10 is day 344.
     expect(goes().every((u) => u.includes("/20263441200/"))).toBe(true);
 
-    const time = page.getByLabel("Time (UTC)");
-    await expect(time).toBeVisible();
-    await expect(time).toHaveValue("12:00");
+    const hour = page.getByLabel("Hour (UTC)");
+    const minute = page.getByLabel("Minute (UTC)");
+    await expect(hour).toBeVisible();
+    await expect(hour).toHaveValue("12");
+    await expect(minute).toHaveValue("00");
     urls.length = 0;
     await page.getByRole("button", { name: "Previous date" }).click(); // one 10-minute step back
-    await expect(time).toHaveValue("11:50");
+    await expect(hour).toHaveValue("11");
+    await expect(minute).toHaveValue("50");
     await expect.poll(() => goes().length).toBeGreaterThan(0);
     expect(goes().every((u) => u.includes("/20263441150/"))).toBe(true);
   });
