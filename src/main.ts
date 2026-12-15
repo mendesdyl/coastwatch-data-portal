@@ -20,6 +20,7 @@ import "./ui/cw-app";
 import "./ui/panels/index";
 import type { CwApp } from "./ui/cw-app";
 import type { AppContext } from "./ui/context";
+import { bindToolkit } from "./ui/tools/toolkitState";
 
 async function start(): Promise<void> {
   const config = await loadConfig(import.meta.env.BASE_URL);
@@ -44,6 +45,7 @@ async function start(): Promise<void> {
   });
   const ctx: AppContext = { config, store, map, status, snapshots, latest };
   const app = document.querySelector<CwApp>("cw-app");
+  bindToolkit(ctx);
   if (app) app.ctx = ctx;
   // Test and debugging hook (read-only use, see e2e/).
   (window as unknown as { __cw: AppContext }).__cw = ctx;
