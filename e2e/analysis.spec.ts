@@ -94,7 +94,7 @@ test.describe("point value on click", () => {
     expect(href).toContain("/erddap/griddap/noaacwBLENDEDsstDaily.htmlTable?analysed_sst");
     expect(decodeURIComponent(href)).toContain("(2026-12-10T12:00:00Z)");
     expect(decodeURIComponent(href)).toMatch(/\[\(3[78](?:\.\d+)?\)\]\[\(-6[78](?:\.\d+)?\)\]/);
-    await expect(popup).toContainText("needs the relay");
+    await expect(popup).toContainText("open the value in ERDDAP");
     expect(await axe(page)).toEqual([]);
   });
 

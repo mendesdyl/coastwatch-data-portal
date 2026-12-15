@@ -406,7 +406,7 @@ export class CwTimeseries extends CwElement {
           : nothing
       }
       ${this.links(req)}
-      ${!this.relay ? html`<p class="muted small">The graph is drawn by ERDDAP. An interactive chart needs the optional relay.</p>` : nothing}
+      ${!this.relay ? html`<p class="muted small">The graph is drawn by NOAA's ERDDAP server. Use the CSV or JSON links for the values.</p>` : nothing}
     </div>`;
   }
 
