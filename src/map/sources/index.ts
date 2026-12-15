@@ -7,3 +7,4 @@ import "./arcgis";
 import "./snapshotVector";
 import "./xyzTime";
 import "./arcgisImage";
+import "./snapshotPoints";
