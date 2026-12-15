@@ -3,9 +3,10 @@
 // The map itself lives outside this element (#map), so OpenLayers' CSS works in the light DOM.
 import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
-import { icon } from "./icons";
+import { countIcon, icon } from "./icons";
 import { listPanels, type PanelDef } from "./panels";
 import { resolveUi } from "../core/ui";
+import type { AppState } from "../core/types";
 import "./cw-datebar";
 import "./cw-legend";
 import "./cw-readout";
@@ -27,9 +28,15 @@ export class CwApp extends CwElement {
     this.fullMap = false;
   }
 
-  // The shell only re-renders on its own state; children subscribe themselves.
-  protected override watches(): boolean {
-    return false;
+  /** Last rendered panel counts, so a state change only re-renders the shell when a count moved. */
+  private counts = new Map<string, number>();
+  private offCounts: (() => void)[] = [];
+
+  // The shell re-renders on its own state, and when a panel's count changes; children subscribe themselves.
+  protected override watches(next: AppState): boolean {
+    return listPanels(this.ctx.config.app.modules).some(
+      (p) => p.count && p.count.get(next) !== this.counts.get(p.id),
+    );
   }
 
   private ro: ResizeObserver | null = null;
@@ -45,6 +52,9 @@ export class CwApp extends CwElement {
     super.disconnectedCallback();
     this.ro?.disconnect();
     this.ro = null;
+    this.offCounts.forEach((f) => f());
+    this.offCounts = [];
+    this.initialised = false;
     window.removeEventListener("resize", this.placeCaret);
     window.removeEventListener("keydown", this.onKey);
     this.removeEventListener("cw-open-panel", this.onOpenPanel as EventListener);
@@ -55,6 +65,11 @@ export class CwApp extends CwElement {
     super.willUpdate(changed);
     if (this.initialised || !this.ctx) return;
     this.initialised = true;
+    // Counts that live outside AppState (e.g. the cart) tell the shell when to re-render.
+    for (const p of listPanels(this.ctx.config.app.modules)) {
+      const off = p.count?.subscribe?.(() => this.requestUpdate());
+      if (off) this.offCounts.push(off);
+    }
     const id = resolveUi(this.ctx.config.app).defaultPanel;
     // On phones the drawer covers the whole map, so it stays closed until asked for.
     const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
@@ -127,16 +142,24 @@ export class CwApp extends CwElement {
 
   private railButton(p: PanelDef) {
     const expanded = this.open === p.id;
+    const c = p.count;
+    const n = c ? c.get(this.state) : 0;
+    if (c) this.counts.set(p.id, n);
+    // Badge mode names the count only when there is one; icon mode always does.
+    const name =
+      c && (c.mode === "icon" || n > 0) ? (c.name ?? ((l, k) => `${l} (${k})`))(p.label, n) : p.label;
+    const title = p.key ? (c ? `${name}, shortcut ${p.key}` : `${p.label} (${p.key})`) : name;
     return html`<button
       class="icon-btn rail-btn"
       data-panel=${p.id}
-      aria-label=${p.label}
+      aria-label=${name}
       aria-expanded=${expanded}
       aria-controls="drawer"
-      title=${p.key ? `${p.label} (${p.key})` : p.label}
+      title=${title}
       @click=${() => this.openPanel(p.id)}
     >
-      ${icon(p.icon)}
+      ${c?.mode === "icon" ? countIcon(n) : icon(p.icon)}
+      ${c?.mode === "badge" && n > 0 ? html`<span class="rail-badge" aria-hidden="true">${n}</span>` : nothing}
     </button>`;
   }
 
@@ -264,6 +287,51 @@ export class CwApp extends CwElement {
         border-radius: 12px;
         box-shadow: var(--cw-shadow);
       }
+      .rail-btn {
+        position: relative;
+      }
+      .count-icon {
+        box-sizing: border-box;
+        display: grid;
+        place-items: center;
+        inline-size: 22px;
+        block-size: 22px;
+        border: 1.8px solid currentColor;
+        border-radius: 50%;
+        font:
+          700 12px/1 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .count-icon::after {
+        content: attr(data-n);
+      }
+      .count-icon[data-len="2"] {
+        font-size: 10.5px;
+        letter-spacing: -0.3px;
+      }
+      .count-icon[data-len="3"] {
+        font-size: 8px;
+        letter-spacing: -0.4px;
+      }
+      .rail-badge {
+        position: absolute;
+        inset-block-start: 2px;
+        inset-inline-end: 2px;
+        min-inline-size: 16px;
+        block-size: 16px;
+        padding: 0 4px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font:
+          700 10px/16px system-ui,
+          sans-serif;
+        background: var(--cw-accent);
+        color: var(--cw-on-accent);
+        pointer-events: none;
+      }
       .group.top {
         inset-block-start: 8px;
       }
@@ -364,7 +432,8 @@ export class CwApp extends CwElement {
       }
       cw-attribution {
         position: absolute;
-        inset-inline: 0;
+        inset-inline-end: 0;
+        max-inline-size: 100%;
         inset-block-end: 0;
         z-index: 1;
       }

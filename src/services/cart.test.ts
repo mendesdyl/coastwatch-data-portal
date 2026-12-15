@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { createCart, runSequential, uniqueNames, urlList, wgetScript, type CartItem } from "./cart";
+import {
+  createCart,
+  itemLabel,
+  runSequential,
+  uniqueNames,
+  urlList,
+  wgetScript,
+  type CartItem,
+} from "./cart";
 
 function fakeStorage() {
   const m = new Map<string, string>();
@@ -114,5 +122,22 @@ describe("runSequential", () => {
     );
     expect(n).toBe(1);
     expect(seen).toEqual(["Item 1"]);
+  });
+});
+
+describe("itemLabel", () => {
+  it("joins the stored title and detail, and falls back to the label for older items", () => {
+    expect(itemLabel({ ...item(1), title: "Sea Level Anomaly (NRT)", detail: "2026-12-12, full file" })).toBe(
+      "Sea Level Anomaly (NRT), 2026-12-12, full file",
+    );
+    expect(itemLabel({ ...item(1), label: "SLAc, 2026-12-12, full file" })).toBe(
+      "SLAc, 2026-12-12, full file",
+    );
+    expect(itemLabel({ ...item(1), title: "Only a title" })).toBe("Item 1");
+  });
+  it("keeps items without a title through the storage round trip", () => {
+    const st = fakeStorage();
+    st.setItem("k", JSON.stringify([item(1), { ...item(2), title: "T", detail: "d" }]));
+    expect(createCart(st, "k").list().map(itemLabel)).toEqual(["Item 1", "T, d"]);
   });
 });

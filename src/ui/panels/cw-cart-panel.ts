@@ -3,12 +3,18 @@
 import { html, css, nothing } from "lit";
 import { CwElement } from "../base";
 import type { AppState } from "../../core/types";
-import { DOWNLOAD_DELAY_MS, runSequential, urlList, wgetScript, type CartItem } from "../../services/cart";
+import {
+  DOWNLOAD_DELAY_MS,
+  itemLabel,
+  runSequential,
+  urlList,
+  wgetScript,
+  type CartItem,
+} from "../../services/cart";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
 import "../tools/cw-extent-setting";
 import { bindExtentOverlay, cart, triggerDownload } from "../tools/dataAccessState";
-import { watchRailBadge } from "../tools/railBadge";
 
 export class CwCartPanel extends CwElement {
   static override properties = {
@@ -112,10 +118,10 @@ export class CwCartPanel extends CwElement {
                 ${this.items.map(
                   (i) =>
                     html`<li>
-                      <span class="lbl" title=${i.url}>${i.label}</span>
+                      <span class="lbl" title=${i.url}>${itemLabel(i)}</span>
                       <button
                         class="icon-btn"
-                        aria-label=${`Remove ${i.label} from the cart`}
+                        aria-label=${`Remove ${itemLabel(i)} from the cart`}
                         @click=${() => {
                           cart.remove(i.url);
                           this.notice = "Removed from the cart.";
@@ -224,10 +230,10 @@ registerPanel({
   tag: "cw-cart-panel",
   order: 40,
   key: "c",
+  count: {
+    mode: "badge",
+    get: () => cart.list().length,
+    subscribe: (fn) => cart.subscribe(fn),
+    name: (label, n) => `${label}, ${n} item${n === 1 ? "" : "s"}`,
+  },
 });
-watchRailBadge(
-  "cart",
-  "Download cart",
-  () => cart.list().length,
-  (fn) => cart.subscribe(fn),
-);

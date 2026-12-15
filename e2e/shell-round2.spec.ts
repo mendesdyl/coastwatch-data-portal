@@ -41,7 +41,11 @@ test.describe("floating icon groups and the pointer on the drawer", () => {
     await openApp(page);
     const centre = (b: Box) => b.y + b.height / 2;
     for (const name of ["Basemaps", "Active layers", "Layers", "Help"]) {
-      const btn = page.getByRole("button", { name, exact: true });
+      // The Active layers button carries its count in its name.
+      const btn = page.getByRole("button", {
+        name: name === "Active layers" ? /^Active layers \(\d+\)$/ : name,
+        exact: true,
+      });
       if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
       await expect(btn).toHaveAttribute("aria-expanded", "true");
       await expect
@@ -156,7 +160,7 @@ test.describe("phones", () => {
     const r = await box(page, "cw-readout");
     const zoom = await box(page, ".ol-zoom");
     expect(hit(r, zoom)).toBe(false);
-    await expect(page.locator("cw-readout .zoom")).toBeHidden(); // lat/lon only
+    await expect(page.locator("cw-readout .zoom")).toBeVisible(); // lat/lon and zoom (round 3)
 
     await page.getByRole("button", { name: "Basemaps", exact: true }).click();
     const drawer = await box(page, "cw-app #drawer");

@@ -271,8 +271,9 @@ customElements.define("cw-active-panel", CwActivePanel);
 registerPanel({
   id: "active",
   label: "Active layers",
-  icon: "star",
+  icon: "layers",
   tag: "cw-active-panel",
   order: 20,
   key: "a",
+  count: { mode: "icon", get: (s) => s.layers.length },
 });
