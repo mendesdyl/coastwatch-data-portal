@@ -121,3 +121,10 @@ Agent split for this build: A = WP0 then WP1; B = WP2 (owns `ui/tools/paletteEdi
 | WP3 + Phase 2    | Done: eye toggle and tool row on tree rows; "On the map" section (`panels/cw-active-section.ts`) with drag / Alt+arrow reorder; Active panel retired, its rail button (`PanelDef.opens`) opens the section; config `ui.activeLayers`.                                                                                                      |
 | WP4 value marker | Not started; dormant anyway until NOAA sends CORS headers (WP0).                                                                                                                                                                                                                                                                           |
 | WP5 docs         | `src/ui/CLAUDE.md` and this file updated; `RESEARCH.md` and `PARITY.md` rows still to write once the owner has reviewed the UI.                                                                                                                                                                                                            |
+
+### Owner feedback round 1 on M13 (2026-12-15), built
+
+- The palette editor docks beside the layer list (same top, width and height, `ui.windows.palette` `anchor: "drawer"`, `gap: 10`), over the list on phones; hovering or moving a range handle shows its value.
+- Full unit names on hover everywhere a unit shows (palette bars in the tree and On the map cards, legend, editor), from `public/config/units.json` (validated: every layer unit needs an entry). Two names to confirm with the owner: `sigma`, `Integral of potl.temp`.
+- Date ranges and "Latest" dates are grey pills (`dateTag.ts`, `--cw-tag-bg/-fg`).
+- "No data for this date" is one notice per layer above the date bar, with a Dock-style bounce and "Jump to {last day}" (`cw-nodata-notice.ts`, `services/noData.ts`).
