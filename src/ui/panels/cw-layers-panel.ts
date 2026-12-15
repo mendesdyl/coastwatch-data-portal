@@ -266,8 +266,8 @@ export class CwLayersPanel extends CwElement {
       }
       @media (pointer: coarse), (max-width: 640px) {
         .row .info {
-          inline-size: 40px;
-          block-size: 40px;
+          inline-size: 42px;
+          block-size: 42px;
         }
         .row .info svg.icon {
           inline-size: 20px;

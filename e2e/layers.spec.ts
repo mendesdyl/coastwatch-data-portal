@@ -35,7 +35,7 @@ test.describe("layer catalogue", () => {
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
     await expect(panel.getByRole("status")).toHaveText("1 result");
-    await panel.getByLabel("Blended 5km Night (2016-present)").check();
+    await panel.getByLabel("Blended 5km Night (2016-present)", { exact: true }).check();
     expect((await state(page)).layers.map((l) => l.id)).toEqual(["ghrsst-blended-ospo"]);
     await page.keyboard.press("Escape"); // the drawer covers the legend on phones
     const legend = page.locator("cw-legend");
@@ -51,7 +51,7 @@ test.describe("layer catalogue", () => {
 
     // Focus is in the opacity slider, where single-key shortcuts are ignored; use the rail.
     await page.getByRole("button", { name: "Layers", exact: true }).click();
-    await panel.getByLabel("Blended 5km Night (2016-present)").uncheck();
+    await panel.getByLabel("Blended 5km Night (2016-present)", { exact: true }).uncheck();
     expect((await state(page)).layers).toEqual([]);
   });
 

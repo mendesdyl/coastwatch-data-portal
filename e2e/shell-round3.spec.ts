@@ -22,7 +22,7 @@ test.describe("active layers count on the rail", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    await panel.getByLabel("Blended 5km Night (2016-present)").check();
+    await panel.getByLabel("Blended 5km Night (2016-present)", { exact: true }).check();
     await page.keyboard.press("Escape"); // the drawer covers the rail on phones
     await expect(btn).toHaveAttribute("aria-label", "Active layers (1)");
     await expect(btn.locator(".count-icon")).toHaveAttribute("data-n", "1");
