@@ -206,8 +206,11 @@ test.describe("palette window handle tooltips", () => {
     await expect(tip).toHaveText("310 K");
     await expect(max).toHaveAttribute("aria-describedby", /./);
     await page.screenshot({ path: "test-results/palette-tooltip.png" });
-    // above the handle
-    expect((await box(tip)).y + (await box(tip)).height).toBeLessThanOrEqual(b.y + 1);
+    // beside the handle (above, or below when there is no room under the title bar), never over it or the title
+    const t = await box(tip);
+    expect(t.y + t.height <= b.y + 1 || t.y >= b.y + b.height - 1).toBe(true);
+    const title = await box(win.locator("cw-float-window .bar").first());
+    expect(t.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
     await page.mouse.move(b.x + 400, b.y + 300);
     await expect(tip).toBeHidden();
 
