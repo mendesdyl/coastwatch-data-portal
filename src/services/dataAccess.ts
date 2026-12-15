@@ -122,7 +122,7 @@ function fillErddap(template: string, start: IsoDate, end: IsoDate, extent: Exte
 }
 
 /** `.../griddap/<id>[.ext]?<query>` split into its pieces. */
-function splitErddap(url: string): { root: string; id: string; query: string } | null {
+export function splitErddap(url: string): { root: string; id: string; query: string } | null {
   const m = /^(.*\/griddap\/)([^/?.]+)(?:\.[a-z0-9]+)?(?:\?(.*))?$/i.exec(url);
   return m ? { root: m[1] ?? "", id: m[2] ?? "", query: m[3] ?? "" } : null;
 }
