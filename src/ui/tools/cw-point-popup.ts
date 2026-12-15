@@ -231,7 +231,7 @@ export class CwPointPopup extends CwElement {
       data-lon=${formatCoord(lon)}
     >
       <header>
-        <h3 id="pp-title">Values at <span class="coords">${label}</span></h3>
+        <h2 id="pp-title">Values at <span class="coords">${label}</span></h2>
         <button
           class="icon-btn"
           aria-label="Close point values"
@@ -277,7 +277,7 @@ export class CwPointPopup extends CwElement {
         justify-content: space-between;
         gap: 8px;
       }
-      h3 {
+      h2 {
         margin: 0;
         font-size: 14px;
       }
