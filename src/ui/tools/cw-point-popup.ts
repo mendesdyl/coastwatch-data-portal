@@ -193,7 +193,9 @@ export class CwPointPopup extends CwElement {
         body = html`<span class="err">Could not read the value (${r.text})</span>`;
         break;
       case "link":
-        body = html`<span class="muted">Value needs the relay.</span>`;
+        body = html`<span class="muted"
+          >NOAA's server can't share values with this site; open the value in ERDDAP.</span
+        >`;
         break;
       default:
         body = html`<span class="muted">No value available</span>`;
