@@ -35,6 +35,8 @@ const fmt = (n: number) => String(Number(n.toPrecision(6)));
 
 const TIP_DELAY_MS = 300;
 const TIP_ID = "handle-tip";
+/** Height the tooltip needs above a handle (text line, padding and the 4px offset). */
+const TIP_ROOM = 32;
 
 interface HandleTip {
   which: Which;
@@ -119,7 +121,10 @@ export class CwPaletteWindow extends CwElement {
     const h = this.renderRoot.querySelector<HTMLElement>(`[data-handle="${which}"]`);
     if (!h) return;
     const r = h.getBoundingClientRect();
-    const above = r.top > 48;
+    // Above the handle only when it clears the window's own content area (not just the viewport), so it
+    // never sits on the title bar; otherwise below.
+    const content = this.renderRoot.querySelector<HTMLElement>(".body")?.getBoundingClientRect().top ?? 0;
+    const above = r.top - TIP_ROOM >= Math.max(content, 0);
     const next: HandleTip = {
       which,
       x: Math.round(Math.min(Math.max(r.left + r.width / 2, 48), window.innerWidth - 48)),
