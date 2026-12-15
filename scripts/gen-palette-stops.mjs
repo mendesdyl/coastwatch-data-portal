@@ -2,7 +2,7 @@
 // COLORBARONLY=true) and writes them to public/config/palettes.json as `stops` (the UI draws the
 // layer-list colour bar from them; `swatch` stays the approximate picker preview).
 // Usage: LIVE=1 node scripts/gen-palette-stops.mjs   (needs network; the result is committed)
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 
 if (process.env.LIVE !== "1") {
@@ -14,6 +14,38 @@ const BASE =
   "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc" +
   "?REQUEST=GetLegendGraphic&LAYER=sst_analysis&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
 const STOPS = 16;
+const GENERIC_HOST = new URL(BASE).host;
+
+// A palette name can mean different colours on different ncWMS servers (AOML's `seascapes` is not
+// coastwatch's), so sample each palette from a layer that really uses it: one on the generic
+// server when there is one, otherwise the first layer that has a legend URL. Palettes no layer
+// uses keep the generic sample.
+const LAYERS_DIR = new URL("../public/config/layers/", import.meta.url);
+const sampleLayers = new Map();
+for (const f of readdirSync(LAYERS_DIR).filter((n) => n.endsWith(".json"))) {
+  for (const l of JSON.parse(readFileSync(new URL(f, LAYERS_DIR), "utf8")).layers ?? []) {
+    const id = l.style?.palette;
+    if (!id || !l.legend?.url) continue;
+    const prev = sampleLayers.get(id);
+    const onGeneric = new URL(l.legend.url).host === GENERIC_HOST;
+    if (!prev || (!prev.onGeneric && onGeneric)) sampleLayers.set(id, { layer: l, onGeneric });
+  }
+}
+
+function colourBarUrl(id) {
+  const found = sampleLayers.get(id);
+  if (!found) return `${BASE}&PALETTE=${encodeURIComponent(id)}&STYLES=boxfill/${encodeURIComponent(id)}`;
+  const u = new URL(found.layer.legend.url);
+  const { min, max } = found.layer.style;
+  u.searchParams.set("COLORBARONLY", "true");
+  u.searchParams.set("WIDTH", "16");
+  u.searchParams.set("HEIGHT", "256");
+  u.searchParams.set("NUMCOLORBANDS", "250");
+  u.searchParams.set("COLORSCALERANGE", `${min},${max}`);
+  u.searchParams.set("PALETTE", id);
+  u.searchParams.set("STYLES", `boxfill/${id}`);
+  return u.toString();
+}
 
 /** Minimal 8-bit RGBA/RGB PNG decoder (non-interlaced), enough for ncWMS colour bars. */
 function decodePng(buf) {
@@ -66,8 +98,7 @@ function decodePng(buf) {
 const hex = (n) => n.toString(16).padStart(2, "0");
 const doc = JSON.parse(readFileSync(FILE, "utf8"));
 for (const pal of doc.palettes) {
-  const url = `${BASE}&PALETTE=${encodeURIComponent(pal.id)}&STYLES=boxfill/${encodeURIComponent(pal.id)}`;
-  const res = await fetch(url);
+  const res = await fetch(colourBarUrl(pal.id));
   if (!res.ok || !(res.headers.get("content-type") ?? "").includes("png")) {
     console.warn(`${pal.id}: HTTP ${res.status}, left without stops`);
     continue;
