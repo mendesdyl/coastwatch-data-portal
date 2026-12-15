@@ -7,6 +7,7 @@ import { countIcon, icon } from "./icons";
 import { listPanels, type PanelDef } from "./panels";
 import { resolveUi } from "../core/ui";
 import type { AppState } from "../core/types";
+import { COVERS_KEY, type Rect } from "../map/insets";
 import "./cw-datebar";
 import "./cw-legend";
 import "./cw-readout";
@@ -67,6 +68,8 @@ export class CwApp extends CwElement {
     super.willUpdate(changed);
     if (this.initialised || !this.ctx) return;
     this.initialised = true;
+    // Tell the map layer what floats over it, so zoom-to-fit keeps targets in the clear area.
+    this.ctx.map.map.set(COVERS_KEY, this.coveredRects);
     // Counts that live outside AppState (e.g. the cart) tell the shell when to re-render.
     for (const p of listPanels(this.ctx.config.app.modules)) {
       const off = p.count?.subscribe?.(() => this.requestUpdate());
@@ -77,6 +80,29 @@ export class CwApp extends CwElement {
     const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
     if (id && !phone && listPanels(this.ctx.config.app.modules).some((p) => p.id === id)) this.open = id;
   }
+
+  /** Rects (viewport px) of the UI over the map right now; hidden or empty elements measure zero and drop out. */
+  private coveredRects = (): Rect[] => {
+    const root = this.renderRoot;
+    const els: (Element | null | undefined)[] = [
+      root.querySelector(".group.top"),
+      root.querySelector(".group.low"),
+      root.querySelector("cw-datebar"),
+      root.querySelector("cw-legend"),
+      root.querySelector("cw-readout"),
+      root.querySelector("cw-attribution"),
+      ...Array.from(document.querySelectorAll("cw-float-window"), (w) => w.shadowRoot?.querySelector(".win")),
+      ...Array.from(this.ctx.map.map.getTargetElement()?.querySelectorAll(".ol-control") ?? []),
+    ];
+    // On phones the drawer is full width and closes while drawing: fit to the visible map only.
+    const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
+    if (!phone) els.push(root.querySelector(".drawer-pos"));
+    return els.flatMap((e) => {
+      if (!e) return [];
+      const r = e.getBoundingClientRect();
+      return [{ left: r.left, top: r.top, right: r.right, bottom: r.bottom }];
+    });
+  };
 
   /** Open a panel by id (or close with null). Focus moves into the drawer. */
   async openPanel(id: string | null, toggle = true): Promise<void> {
