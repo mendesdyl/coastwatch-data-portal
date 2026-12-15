@@ -115,6 +115,10 @@ describe("date and view actions", () => {
       expect(setDate(base, "2026-12-13", "18:00", now)).toMatchObject({ date: "2026-12-13", time: "18:00" });
       expect(setDate(base, "2026-12-20", "18:00", now)).toMatchObject({ date: "2026-12-14", time: "09:30" });
     });
+    it("keeps the time of day when the date changes, whatever the layers", () => {
+      const t = setDate(base, "2026-12-10", "18:20", now);
+      expect(setDate(t, "2026-12-11", t.time, now)).toMatchObject({ date: "2026-12-11", time: "18:20" });
+    });
     it("caps the range end at today", () => {
       expect(setDateEnd(base, "2026-12-25", now).dateEnd).toBe("2026-12-14");
     });

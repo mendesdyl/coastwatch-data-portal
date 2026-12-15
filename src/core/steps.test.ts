@@ -136,6 +136,12 @@ describe("slot grid", () => {
     expect(snapDateTime("2026-12-20", "00:00", ten, now)).toEqual({ date: "2026-12-14", time: "00:00" });
     expect(snapDateTime("2026-12-10", "12:07", hour, now)).toEqual({ date: "2026-12-10", time: "12:00" });
   });
+  it("keeps a chosen time when only daily layers are active (it applies once a sub-daily layer is added)", () => {
+    const now = new Date("2026-12-14T09:35:00Z");
+    const day = parseStep("P1D")!;
+    expect(snapDateTime("2026-12-10", "18:20", day, now)).toEqual({ date: "2026-12-10", time: "18:20" });
+    expect(snapDateTime("2026-12-14", "18:20", day, now)).toEqual({ date: "2026-12-14", time: "09:35" });
+  });
   it("steps an off-grid time to the next slot", () => {
     const now = new Date("2026-12-14T23:00:00Z");
     expect(stepDate("2026-12-10", "12:07", ten, 1, now)).toEqual({ date: "2026-12-10", time: "12:10" });
