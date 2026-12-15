@@ -17,3 +17,6 @@
   `src/theme.css`, which are checked for AA contrast. Respect `prefers-reduced-motion`.
 - Panels can implement `focusFirst()` to take focus when opened. Esc closes the drawer and focus
   returns to the rail button.
+- Data access (`tools/dataButtons.ts`, `tools/cw-data-menu.ts`, `tools/cw-extent-setting.ts`, `panels/cw-cart-panel.ts`):
+  URLs come from `services/dataAccess.ts` (pure); the cart and extent setting live in `tools/dataAccessState.ts`.
+  `tools/railBadge.ts` puts the cart count on the rail button from outside, because the shell has no badge slot.

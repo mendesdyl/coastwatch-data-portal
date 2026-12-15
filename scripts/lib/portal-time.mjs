@@ -23,7 +23,7 @@ const FUNCS = [
 ];
 const VARS = ["weeks", "nasaweeks", "months", "monthdays", "tenminutes"];
 
-function extractFunction(src, name) {
+export function extractFunction(src, name) {
   const i = src.indexOf(`function ${name}(`);
   if (i < 0) throw new Error(`function ${name} not found in portal source`);
   let depth = 0;
