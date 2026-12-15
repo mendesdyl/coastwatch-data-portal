@@ -14,16 +14,16 @@ type SnapCfg = LayerConfig & { source: SnapshotVectorSource };
 
 export const MISSING = "The scheduled snapshot for this feed has not been generated yet.";
 
-/** Null when the snapshot file exists (HEAD, and not an HTML fallback page). */
+/**
+ * Null when the snapshot file is listed in snapshots/index.json (written by the scheduled Action), MISSING when
+ * the index is there and does not list it. One cached read of the index serves every snapshot layer, so there
+ * are no per-file HEAD requests. When the index itself cannot be read the answer is "assume available"; the
+ * layer's loader still reports a missing file when the layer is switched on.
+ */
 export async function snapshotMissing(snapshots: SnapshotClient, file: string): Promise<string | null> {
-  try {
-    const res = await fetch(snapshots.url(file), { method: "HEAD" });
-    if (!res.ok) return MISSING;
-    if ((res.headers.get("content-type") ?? "").includes("text/html")) return MISSING;
-    return null;
-  } catch {
-    return MISSING;
-  }
+  const index = await snapshots.index();
+  if (!index?.files) return null;
+  return Object.hasOwn(index.files, file) ? null : MISSING;
 }
 
 registerAvailability("snapshot-vector", (cfg, env) =>

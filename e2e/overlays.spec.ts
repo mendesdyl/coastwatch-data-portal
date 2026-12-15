@@ -90,7 +90,11 @@ test.describe("snapshot-backed layers", () => {
   });
 
   test("are disabled in the layer list, with the reason", async ({ page }) => {
+    // Availability comes from snapshots/index.json: an index that lists no snapshot file.
     await page.route("**/snapshots/**", (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route("**/snapshots/index.json", (route) =>
+      route.fulfill({ json: { generated: "2026-12-10T00:00:00Z", files: {} } }),
+    );
     await openApp(page, "?v=-68,32,4&d=2026-12-10&l=sla");
     const rail = page.getByRole("button", { name: "Layers", exact: true });
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
