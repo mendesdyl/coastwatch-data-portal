@@ -28,6 +28,11 @@ export interface BasemapConfig {
 export interface HostPolicy {
   /** True when the host sends Access-Control-Allow-Origin, so images can use crossOrigin="anonymous". */
   cors: boolean;
+  /**
+   * True when the host's WMS honours BELOWMINCOLOR / ABOVEMAXCOLOR (verified live, see
+   * reports/palette-params-live.md). Missing = not verified: the "outside the range" control is hidden.
+   */
+  outsideRange?: boolean;
 }
 
 export type ThemeMode = "system" | "dark" | "light";
@@ -105,6 +110,15 @@ export interface AppConfig {
 export type LayerStatus = "active" | "test" | "ended" | "unavailable";
 export type LayerKind = "data" | "imagery" | "overlay" | "reference";
 export type ScaleType = "linear" | "log";
+/**
+ * What a gridded layer draws for values outside the colour range: "default" is the server's own
+ * behaviour (opaque black), "extend" paints the palette's end colour, "transparent" draws nothing.
+ */
+export type OutsideMode = "default" | "extend" | "transparent";
+export interface OutsideRange {
+  below: OutsideMode;
+  above: OutsideMode;
+}
 
 export interface LayerStyle {
   palette: string;
@@ -114,6 +128,8 @@ export interface LayerStyle {
   sliderMin: number;
   sliderMax: number;
   units: string;
+  /** Default for values outside min..max; each side missing = "default" (server behaviour). */
+  outside?: Partial<OutsideRange>;
 }
 
 /** How a date becomes a file path or a request parameter. See src/time/CLAUDE.md. */
@@ -474,6 +490,8 @@ export interface LayerInstance {
   palette?: string;
   range?: [number, number];
   scale?: ScaleType;
+  /** Values below the range minimum / above the maximum; missing = the layer's config default. */
+  outside?: OutsideRange;
   /** Pins this instance to a date instead of following the app date (study layers). */
   date?: IsoDate;
   /** Parameters this version of the app doesn't model; kept so URLs round-trip. */

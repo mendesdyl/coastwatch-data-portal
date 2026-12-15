@@ -135,6 +135,9 @@
         "properties": {
           "cors": {
             "type": "boolean"
+          },
+          "outsideRange": {
+            "type": "boolean"
           }
         }
       }

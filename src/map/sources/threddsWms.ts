@@ -16,7 +16,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
   const src = c.source;
   const source = new TileWMS({
     url: getMapUrl(src, inst.date, state) ?? src.base,
-    params: getMapParams(c, inst, datedPart(src, inst.date, state)),
+    params: getMapParams(c, inst, datedPart(src, inst.date, state), ctx.app),
     projection: "EPSG:3857",
     serverType: undefined,
     transition: 0,
@@ -37,7 +37,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
       const dated = datedPart(src, next.date, st);
       const url = getMapUrl(src, next.date, st);
       currentDate = next.date ?? st.date;
-      const params = getMapParams(c, next, dated);
+      const params = getMapParams(c, next, dated, ctx.app);
       if (url && url !== source.getUrls()?.[0]) source.setUrl(url);
       source.updateParams(params);
       tracker.reset();

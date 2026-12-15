@@ -104,10 +104,12 @@
       "cors": true
     },
     "coastwatch.noaa.gov": {
-      "cors": false
+      "cors": false,
+      "outsideRange": true
     },
     "cwcgom.aoml.noaa.gov": {
-      "cors": false
+      "cors": false,
+      "outsideRange": true
     },
     "opendap.co-ops.nos.noaa.gov": {
       "cors": false

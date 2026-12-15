@@ -16,6 +16,7 @@ Everything the app shows is defined here; `src/` has no layer ids.
   cross-file rules (unique ids and legacyIds, tree ids exist, palettes exist, default basemap exists).
 - Adding a layer = adding JSON. If it needs a new `source.type`, that's a code change in
   `src/map/sources/`.
+- `hosts.<host>.outsideRange: true` means the host's WMS honours BELOWMINCOLOR/ABOVEMAXCOLOR (verified in `reports/palette-params-live.md`); the "outside the range" control is hidden for other hosts. A layer's `style.outside` (`below`/`above`: `default`|`extend`|`transparent`) sets its default.
 - Hosts: add any new host to `app.json` `hosts` with `cors: true` only after checking for an
   `Access-Control-Allow-Origin` response header.
 - `layers/imagery.json` is **hand-curated** (10 entries, not generated): the OCView and GOES true-colour

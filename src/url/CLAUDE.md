@@ -12,7 +12,7 @@ Format (query string, built by hand so `:` `,` `=` stay readable):
 
 - **Extensible by design.** Any layer id in config is valid in `l=`, so new layers need no code.
   Per-layer fields live in `layerFields.ts` (`o` opacity %, `h` hidden, `p` palette, `r` min,max,
-  `s` scale, `d` pinned date). Add a property by registering a field there, never by editing the
+  `s` scale, `x` outside the range, `d` pinned date). `x` is two letters, below the minimum then above the maximum: `d` server default (black), `e` extend, `t` transparent (`te` = transparent below, extend above). Add a property by registering a field there, never by editing the
   codec. Unknown fields are kept in `inst.extra` and written back unchanged.
 - Values equal to the layer's config defaults are omitted. Field values are percent-encoded except
   `,`; a raw `:` only ever separates fields.

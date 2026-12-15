@@ -3,6 +3,7 @@
 // doesn't know survive round trips through `inst.extra`.
 import type { LayerConfig, LayerInstance } from "../core/types";
 import { isIsoDate } from "../core/dates";
+import { configOutside, decodeOutside, encodeOutside, sameOutside } from "../core/outsideRange";
 
 export interface LayerField {
   key: string;
@@ -50,6 +51,18 @@ export const LAYER_FIELDS: LayerField[] = [
     key: "s",
     encode: (i, cfg) => (i.scale && i.scale !== (cfg?.style?.scale ?? "linear") ? i.scale : undefined),
     decode: (v) => (v === "log" || v === "linear" ? { scale: v } : null),
+  },
+  {
+    // x = outside the range: two letters, below the minimum then above the maximum. d = server default
+    // (black), e = extend (palette end colour), t = transparent. "te" = transparent below, extend above.
+    // Omitted when equal to the layer's config default (`style.outside`, else "dd").
+    key: "x",
+    encode: (i, cfg) =>
+      i.outside && !sameOutside(i.outside, configOutside(cfg)) ? encodeOutside(i.outside) : undefined,
+    decode: (v) => {
+      const o = decodeOutside(v);
+      return o ? { outside: o } : null;
+    },
   },
   {
     key: "d",
