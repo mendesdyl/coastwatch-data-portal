@@ -29,6 +29,10 @@
   --cw-warn: light-dark(#7a4d00, #ffcf66);
   --cw-warn-bg: rgb(255 207 102 / 0.14);
   --cw-error: light-dark(#b3261e, #ff8a80);
+  /* Grey date pill (layer date ranges, "Latest:" lines). Text on its own opaque fill: light #3b4856 on
+     #e3e8ee 7.6:1, dark #c3cfdb on #2a3745 7.7:1; being opaque it reads the same on an accent-tinted row. */
+  --cw-tag-bg: light-dark(#e3e8ee, #2a3745);
+  --cw-tag-fg: light-dark(#3b4856, #c3cfdb);
   --cw-error-bg: rgb(255 138 128 / 0.14);
   --cw-shadow: light-dark(0 4px 16px rgb(0 0 0 / 0.15), 0 4px 16px rgb(0 0 0 / 0.35));
   /* Legend images are drawn by ncWMS with black text on an opaque white background (BGCOLOR=0xFFFFFF),

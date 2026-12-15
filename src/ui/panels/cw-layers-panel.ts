@@ -12,6 +12,7 @@ import { icon } from "../icons";
 import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
+import { dateTagStyles } from "../dateTag";
 import "../tools/cw-palette-bar";
 import "./cw-active-section";
 
@@ -157,7 +158,7 @@ export class CwLayersPanel extends CwElement {
   private rangeTag(cfg: LayerConfig, toggle?: () => void): TemplateResult {
     const r = layerRange(cfg, this.latest?.[cfg.id]);
     return html`<span class="range" @click=${toggle}
-      ><span aria-hidden="true">${formatRange(r)}</span
+      ><span class="date-tag" aria-hidden="true">${formatRange(r)}</span
       ><span class="visually-hidden">${rangeLabel(r)}</span></span
     >`;
   }
@@ -377,10 +378,6 @@ export class CwLayersPanel extends CwElement {
         padding-inline-start: 26px;
         margin-block-start: -4px;
         padding-block-end: 4px;
-        font-size: 11px;
-        line-height: 1.3;
-        color: var(--cw-fg-muted);
-        font-variant-numeric: tabular-nums;
       }
       /* The colour bar and the tool row take full-width lines of their own below; a hidden bar
          leaves no gap. */
@@ -412,6 +409,7 @@ export class CwLayersPanel extends CwElement {
         }
       }
       ${layerToolsStyles}
+      ${dateTagStyles}
     `,
   ];
 }

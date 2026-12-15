@@ -48,7 +48,7 @@ test.describe("L1/L2 KML overlays", () => {
 
     await page.getByRole("button", { name: "Previous date" }).click();
     await expect.poll(() => features(page)).toBe(0);
-    await expect(page.getByRole("status")).toContainText("no file for 2026-12-08");
+    await expect(page.locator("cw-nodata-notice")).toContainText("has no data for 8 Dec 2026.");
   });
 });
 

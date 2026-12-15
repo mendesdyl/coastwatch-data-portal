@@ -21,6 +21,12 @@ export interface StatusMessage {
   uid?: string;
   /** Optional button. A message with an action stays until it is dismissed or the action is run. */
   action?: { label: string; run: () => void };
+  /**
+   * Set when the message means "this layer has no data for this date". These are not shown in the status
+   * bar at the top: the no-data notice above the date bar renders them (with a jump to the last day).
+   * `layerUid` names the layer instance when the message's own `uid` is a different key.
+   */
+  noData?: { layerId: string; date: string; time?: string | null; layerUid?: string };
 }
 
 export interface LayerHandle {
