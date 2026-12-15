@@ -11,3 +11,4 @@
   WCAG 2.1 AA violations).
 - These tests hit real tile servers (Esri, GIBS, NOAA). If a provider is down, a test can fail;
   check the trace before changing code.
+- `playwright.config.ts` seeds localStorage `cw.tour.v1` so the first-visit tour prompt never shows; a test that wants it uses `test.use({ storageState: { cookies: [], origins: [] } })`. Notices are tested by routing `**/config/notices.json` to a fixture with dates relative to today.
