@@ -127,6 +127,16 @@ User feedback on the deployed build, plus work queued for later. Each item names
 | R5  | Date strip: rolling window of `ui.dateStrip.days` (5) days centred on the selected date, never past the latest selectable day; shown on phones.                    |
 | R6  | Hour / Min / UTC selectors always visible like the original; disabled with a hint when no hourly or 10-minute layer is active.                                     |
 
+### UI feedback round 4 (merged)
+
+| #   | Item                                                                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| U1  | The To (range end) date is back in the date bar (`dateEnd`, URL `d2=`); the data menu, time series and L1/L2 search use it as their end date.                    |
+| U2  | Hour / Min are always enabled (supersedes R6's "disabled when no sub-daily layer"); the chosen time is kept and used once an hourly or 10-minute layer is added. |
+| U3  | Charts and results open in movable windows (`cw-float-window`): time series, L1/L2 results and Toolkit graphs. Sizes come from `app.json` `ui.windows`.          |
+| U4  | L1/L2 results without the relay: NOAA's results page embedded in a sandboxed iframe in that window (the CGI has no CORS but allows framing).                     |
+| U5  | Time-series sweep over all 70 layers (`reports/timeseries-live-all.md`); 3 retired ERDDAP datasets repaired or removed.                                          |
+
 ### Parity work
 
 | #   | Item                                                                                                                                                                                                                                                                                              | Branch           |
@@ -146,7 +156,7 @@ User feedback on the deployed build, plus work queued for later. Each item names
 ## Resuming (for the next session or agent)
 
 1. Everything above is merged into `main`; there are no open milestone branches or worktrees. `PARITY.md` lists what still differs from the original.
-2. Next: M11 (user data, toolkit modules), M12 (help tour, notices, a11y, docs).
+2. Next: M12 (help tour, notices, a11y, docs).
    One agent per milestone in its own worktree, with the same rules: no hard-coded layers, `isCorsHost` for `crossOrigin`,
    the time engine for dates, generic URL codec, opt-in live checks that write to `reports/`, never disable commit signing.
 3. Review each branch, run `pnpm check` and `pnpm test:e2e`, check it in the browser, then merge with `--no-ff`.
