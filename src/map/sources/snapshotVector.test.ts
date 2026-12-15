@@ -41,11 +41,12 @@ describe("snapshot-vector factory", () => {
     });
     const c = ctx();
     const h = getLayerFactory("snapshot-vector")!(ndbc, mk(ndbc.id), {} as AppState, c);
-    await new Promise((r) => setTimeout(r, 20));
+    await vi.waitFor(() =>
+      expect(
+        (h.layer as unknown as { getSource(): import("ol/source/Vector").default }).getSource().getFeatures(),
+      ).toHaveLength(1),
+    );
     expect(urls).toEqual(["http://localhost/snapshots/ndbc-buoys.geojson"]);
-    expect(
-      (h.layer as unknown as { getSource(): import("ol/source/Vector").default }).getSource().getFeatures(),
-    ).toHaveLength(1);
     expect(c.status).not.toHaveBeenCalledWith(expect.objectContaining({ level: "error" }));
   });
 
@@ -53,9 +54,10 @@ describe("snapshot-vector factory", () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("", { status: 404 })));
     const c = ctx();
     getLayerFactory("snapshot-vector")!(ndbc, mk(ndbc.id), {} as AppState, c);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(c.status).toHaveBeenCalledWith(
-      expect.objectContaining({ level: "error", text: expect.stringContaining("unavailable") }),
+    await vi.waitFor(() =>
+      expect(c.status).toHaveBeenCalledWith(
+        expect.objectContaining({ level: "error", text: expect.stringContaining("unavailable") }),
+      ),
     );
   });
 
@@ -63,8 +65,9 @@ describe("snapshot-vector factory", () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("<!doctype html><html></html>")));
     const c = ctx();
     getLayerFactory("snapshot-vector")!(ndbc, mk(ndbc.id), {} as AppState, c);
-    await new Promise((r) => setTimeout(r, 20));
-    expect(c.status).toHaveBeenCalledWith(expect.objectContaining({ level: "error" }));
+    await vi.waitFor(() =>
+      expect(c.status).toHaveBeenCalledWith(expect.objectContaining({ level: "error" })),
+    );
   });
 
   it("availability reads the snapshot index once and sends no HEAD request", async () => {
