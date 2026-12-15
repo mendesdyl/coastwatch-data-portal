@@ -43,7 +43,7 @@ test.describe("latest dates", () => {
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    await panel.getByLabel(LAG_TITLE).check();
+    await panel.getByLabel(LAG_TITLE, { exact: true }).check();
     const status = page.locator("cw-status");
     await expect(status.getByRole("status")).toContainText(`${LAG_TITLE}: newest data is 8 Dec 2026`);
     expect((await state(page)).date).toBe("2026-12-12"); // not moved automatically

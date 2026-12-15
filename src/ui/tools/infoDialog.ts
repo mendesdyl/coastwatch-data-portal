@@ -204,11 +204,16 @@ export function openInfo(ctx: AppContext, cfg: LayerConfig): void {
   void el.show();
 }
 
+/** Whether a layer has product info worth showing (shared by the Active Layers tool and the layer list). */
+export function hasInfo(cfg: LayerConfig): boolean {
+  return cfg.kind === "data" || cfg.kind === "imagery" || Boolean(cfg.info || cfg.description);
+}
+
 registerLayerButton({
   id: "info",
   label: "Product info",
   icon: "info",
   order: 20,
-  applies: (cfg) => cfg.kind === "data" || cfg.kind === "imagery" || Boolean(cfg.info || cfg.description),
+  applies: hasInfo,
   run: (ctx, _inst, cfg) => openInfo(ctx, cfg),
 });

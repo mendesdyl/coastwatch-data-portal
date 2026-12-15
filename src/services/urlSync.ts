@@ -58,7 +58,6 @@ export function startUrlSync(store: Store<AppState>, config: Config, opts: UrlSy
       next.layers !== prev.layers ||
       next.date !== prev.date ||
       next.time !== prev.time ||
-      next.dateEnd !== prev.dateEnd ||
       next.basemap !== prev.basemap;
     if (!significant && next.view === prev.view) return;
     pendingPush ||= significant;

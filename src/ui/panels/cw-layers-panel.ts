@@ -7,6 +7,7 @@ import { groupTitles, searchLayers } from "../../core/search";
 import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
+import { hasInfo, openInfo } from "../tools/infoDialog";
 
 export class CwLayersPanel extends CwElement {
   static override properties = {
@@ -70,6 +71,22 @@ export class CwLayersPanel extends CwElement {
         @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
       />
       <label for=${id} title=${reason ?? cfg.statusNote ?? cfg.title}>${cfg.title}</label>
+      ${
+        hasInfo(cfg)
+          ? html`<button
+              type="button"
+              class="icon-btn info"
+              aria-label=${`About ${cfg.title}`}
+              title=${`About ${cfg.title}`}
+              @click=${(e: Event) => {
+                e.stopPropagation();
+                openInfo(this.ctx, cfg);
+              }}
+            >
+              ${icon("info")}
+            </button>`
+          : nothing
+      }
       ${
         reason
           ? html`<span class="badge unavailable" title=${reason}>unavailable</span>`
@@ -233,9 +250,29 @@ export class CwLayersPanel extends CwElement {
         flex: none;
       }
       .row label {
-        flex: 1;
+        flex: 0 1 auto;
         cursor: pointer;
         line-height: 1.3;
+      }
+      .row .info {
+        inline-size: 24px;
+        block-size: 24px;
+        flex: none;
+        margin-inline-end: auto;
+      }
+      .row .info svg.icon {
+        inline-size: 16px;
+        block-size: 16px;
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        .row .info {
+          inline-size: 42px;
+          block-size: 42px;
+        }
+        .row .info svg.icon {
+          inline-size: 20px;
+          block-size: 20px;
+        }
       }
       .row input:disabled + label {
         color: var(--cw-fg-muted);
