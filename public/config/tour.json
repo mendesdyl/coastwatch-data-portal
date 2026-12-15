@@ -1,0 +1,140 @@
+{
+  "$schema": "../../schemas/tour.schema.json",
+  "$comment": "Guided tour. A step's target is a path of CSS selectors, each resolved in the shadow root of the previous match; a step whose target is missing or hidden (a phone, a module turned off) is skipped. action.openPanel opens a drawer panel by id first; action.closePanel closes the drawer.",
+  "prompt": {
+    "text": "New here? Take a quick tour",
+    "button": "Take the tour",
+    "dismiss": "Dismiss"
+  },
+  "steps": [
+    {
+      "id": "layers-button",
+      "title": "Layers",
+      "text": "Browse every data layer, grouped by family. Tick a layer to show it on the map. Shortcut: L.",
+      "target": ["cw-app", "button[data-panel='layers']"]
+    },
+    {
+      "id": "active-button",
+      "title": "Active layers",
+      "text": "Reorder, hide, fade or remove the layers on the map, and change their colours and ranges. Shortcut: A.",
+      "target": ["cw-app", "button[data-panel='active']"]
+    },
+    {
+      "id": "toolkit-button",
+      "title": "Toolkit",
+      "text": "Station and ecosystem data sets with graphs. Shortcut: T.",
+      "target": ["cw-app", "button[data-panel='toolkit']"],
+      "module": "toolkit"
+    },
+    {
+      "id": "userdata-button",
+      "title": "My data",
+      "text": "Drop a CSV, KML or GeoJSON file to see your own points on the map. They stay in your browser. Shortcut: M.",
+      "target": ["cw-app", "button[data-panel='userdata']"],
+      "module": "userData"
+    },
+    {
+      "id": "l2-button",
+      "title": "Level-1/2 search",
+      "text": "Search swath files by drawing an area on the map. Shortcut: S.",
+      "target": ["cw-app", "button[data-panel='l2search']"],
+      "module": "l2search"
+    },
+    {
+      "id": "cart-button",
+      "title": "Download cart",
+      "text": "Collect data downloads here and open them together. The number shows what is waiting. Shortcut: C.",
+      "target": ["cw-app", "button[data-panel='cart']"]
+    },
+    {
+      "id": "basemaps-button",
+      "title": "Basemaps",
+      "text": "Change the map underneath the data. Shortcut: B.",
+      "target": ["cw-app", "button[data-panel='basemaps']"]
+    },
+    {
+      "id": "layer-list",
+      "title": "The layer list",
+      "text": "Layers are grouped by family. Open a group to see its layers; a layer that is unavailable says why. Search finds a layer by name.",
+      "target": ["cw-app", "cw-layers-panel", "div.tree"],
+      "action": {
+        "openPanel": "layers"
+      }
+    },
+    {
+      "id": "layer-info",
+      "title": "About a layer",
+      "text": "The (i) button next to a layer opens its description, units, source and links.",
+      "target": ["cw-app", "cw-layers-panel", "button.info"],
+      "action": {
+        "openPanel": "layers",
+        "click": ["cw-app", "cw-layers-panel", "details:not([open]):has(> ul) > summary"]
+      }
+    },
+    {
+      "id": "date-from",
+      "title": "Date",
+      "text": "Pick the date to show, or use the arrows. The shortcuts [ and ] step by the layers' own interval. Dates are UTC and never in the future.",
+      "target": ["cw-app", "cw-datebar", "#date"],
+      "action": {
+        "closePanel": true
+      }
+    },
+    {
+      "id": "date-time",
+      "title": "Hour and minute",
+      "text": "Layers that update during the day (like GOES) show a time too. Choose the hour and minute in UTC.",
+      "target": ["cw-app", "cw-datebar", ".time"]
+    },
+    {
+      "id": "date-strip",
+      "title": "Days around the date",
+      "text": "Jump to a nearby day with one click.",
+      "target": ["cw-app", "cw-datebar", "ol.strip"]
+    },
+    {
+      "id": "date-today",
+      "title": "Today",
+      "text": "Go to the newest date (and time) that has data.",
+      "target": ["cw-app", "cw-datebar", "button.today"]
+    },
+    {
+      "id": "date-to",
+      "title": "To date",
+      "text": "The calendar button shows an optional To date, the end of a range that time series and downloads use. Click it again to hide it (the date is kept); the clear button removes it and you are back to a single date.",
+      "target": ["cw-app", "cw-datebar", "button[aria-label*='To date']"],
+      "fallback": [["cw-app", "cw-datebar", "#end"]]
+    },
+    {
+      "id": "legend",
+      "title": "Legend",
+      "text": "Shows the colour scale and units of the layers on the map. Open it again from here after closing.",
+      "target": ["cw-app", "cw-legend", "section.legend"],
+      "fallback": [["cw-app", "cw-legend", "button.toggle"]]
+    },
+    {
+      "id": "readout",
+      "title": "Cursor position and zoom",
+      "text": "Longitude and latitude under the pointer, and the map's zoom level (z).",
+      "target": ["cw-app", "cw-readout", ".readout"]
+    },
+    {
+      "id": "zoom",
+      "title": "Zoom buttons",
+      "text": "Zoom in and out. You can also scroll, pinch, or press + and - with the map focused.",
+      "target": [".ol-zoom"]
+    },
+    {
+      "id": "source",
+      "title": "Source line",
+      "text": "Credits for the basemap and every layer that is showing. Select it to read the whole line.",
+      "target": ["cw-app", "cw-attribution", "button.line"]
+    },
+    {
+      "id": "help-button",
+      "title": "Help",
+      "text": "Keyboard shortcuts, links, and this tour again, any time. Shortcut: ?",
+      "target": ["cw-app", "button[data-panel='help']"]
+    }
+  ]
+}

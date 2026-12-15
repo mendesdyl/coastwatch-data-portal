@@ -29,6 +29,22 @@ export function parseCatalogXml(xml) {
   return out;
 }
 
+/**
+ * THREDDS catalog.xml → the sub-folder names (`catalogRef` titles, e.g. "2026" or "348") of one directory,
+ * in document order. A directory that only holds files gives an empty list.
+ * @returns {string[]}
+ */
+export function parseCatalogFolders(xml) {
+  const out = [];
+  for (const m of xml.matchAll(/<catalogRef\b([^>]*)\/?>/g)) {
+    const title = /\bxlink:title="([^"]*)"/.exec(m[1])?.[1];
+    const href = /\bxlink:href="([^"]*?)\/?catalog\.xml"/.exec(m[1])?.[1];
+    const name = title ?? href?.replace(/\/$/, "");
+    if (name) out.push(decode(name));
+  }
+  return out;
+}
+
 /** "2026-12-14T21:00:00.000Z" → { date, time: "21:00" }, or null. */
 export function isoSlot(s) {
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(s.trim());
@@ -62,6 +78,16 @@ export function parseWmsTimeDimension(xml) {
   const first = bounds(items[0])[0];
   const last = bounds(items[items.length - 1])[1];
   return { first, last, ...(def ? { default: def } : {}), count: items.length };
+}
+
+/**
+ * Apache-style index of year folders (`2011/`, `2012/`, ...) → the years, oldest first.
+ * @returns {number[]}
+ */
+export function parseYearListing(html) {
+  const years = new Set();
+  for (const m of html.matchAll(/href="(\d{4})\/?"/g)) years.add(Number(m[1]));
+  return [...years].sort((a, b) => a - b);
 }
 
 /** Day of year → YYYY-MM-DD (UTC). */

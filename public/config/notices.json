@@ -1,0 +1,5 @@
+{
+  "$schema": "../../schemas/notices.schema.json",
+  "$comment": "Shutdown, maintenance and data-issue notices. Empty by default: nothing shows. Add {id, severity: info|warning|critical, title, text, links?: [{text, url}], start?, end? (ISO dates, whole UTC days), dismissible}. Critical notices are also listed in Help.",
+  "notices": []
+}

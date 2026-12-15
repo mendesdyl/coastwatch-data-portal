@@ -12,7 +12,6 @@ import {
   type CartItem,
 } from "../../services/cart";
 import { icon } from "../icons";
-import { registerPanel } from "../panels";
 import "../tools/cw-extent-setting";
 import { bindExtentOverlay, cart, triggerDownload } from "../tools/dataAccessState";
 
@@ -223,17 +222,3 @@ export class CwCartPanel extends CwElement {
 }
 
 customElements.define("cw-cart-panel", CwCartPanel);
-registerPanel({
-  id: "cart",
-  label: "Download cart",
-  icon: "cart",
-  tag: "cw-cart-panel",
-  order: 40,
-  key: "c",
-  count: {
-    mode: "badge",
-    get: () => cart.list().length,
-    subscribe: (fn) => cart.subscribe(fn),
-    name: (label, n) => `${label}, ${n} item${n === 1 ? "" : "s"}`,
-  },
-});

@@ -5,6 +5,7 @@ Everything the app shows is defined here; `src/` has no layer ids.
 - `app.json`: view, basemaps, featured layers, relay URL (`null` = off), host CORS table, layer
   files to load, modules on/off.
 - `app.json` `ui.windows.<id>`: size (`width`, `height`, `minWidth`, `minHeight`), `phoneHeight` and first `anchor`/`x`/`y` of the movable windows (`timeseries`, `l2results`).
+- `app.json` `ui.dateBar.collapseBelowHeight`: viewport height (CSS px, default 420, 0 = off) below which the date bar retracts to its pill.
 - `layertree.json`: drawer groups → ordered layer ids.
 - `palettes.json`: palette ids, labels and swatch colours.
 - `layers/*.json`: `{ "layers": [LayerConfig, ...] }`. Shapes are in `src/core/types.ts` and
@@ -35,3 +36,4 @@ Everything the app shows is defined here; `src/` has no layer ids.
   (hand-written, group `toolkit`, also listed in `layertree.json`). `snapshot-points` layers may carry `classes` (a class-break renderer whose labels
   also make the legend in the panel).
 - `userdata.json` (schema `userdata.schema.json`, named by `app.json` `userDataFile`): My data limits, the 30 marker icons (24x24 SVG path data, optional `anchor`) and colours. `modules.userData` turns the panel off.
+- `tour.json` (schema `tour.schema.json`, `app.json` `tourFile`) and `notices.json` (schema `notices.schema.json`, `noticesFile`): see `src/ui/CLAUDE.md`. A tour step's `target` is a path of CSS selectors, each inside the shadow root of the previous match (`fallback` lists other paths); a step whose target is missing or hidden is skipped. `notices.json` ships empty; `start`/`end` are ISO dates (whole UTC days, `end` inclusive), critical notices are also listed in Help.

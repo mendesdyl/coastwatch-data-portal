@@ -4,7 +4,7 @@ How this site compares with the NOAA CoastWatch Data Portal (https://coastwatch.
 
 **Status words:** **Same** · **Different** (works, but not as the original) · **Added** (not in the original) · **Broken upstream** (the service is down) · **Missing** (not built; milestone named if planned) · **Static limit** (can't be done on static hosting as the original does it) · **Unverified** (not checked against the original or live).
 
-**Short version.** Display, dates (including hour and minute), layer tools, study layers, info, downloads, the cart, point values, time series, the Level-1/2 search, user data (My data) and the toolkit modules are built (M1–M11). Still missing: the guided tour and notices (M12). The site runs with no relay (`relay.url` is `null`), so point values open in ERDDAP, time series are ERDDAP PNG graphs and L2 search shows NOAA's results page in a movable window; the optional Worker in `relay/` (not deployed) turns on values, interactive charts and in-page L2 results.
+**Short version.** Display, dates (including hour and minute), layer tools, study layers, info, downloads, the cart, point values, time series, the Level-1/2 search, user data (My data) and the toolkit modules are built (M1–M11). The guided tour and notices are built (M12, merging); Lighthouse and a full a11y pass are still to do. The site runs with no relay (`relay.url` is `null`), so point values open in ERDDAP, time series are ERDDAP PNG graphs and L2 search shows NOAA's results page in a movable window; the optional Worker in `relay/` (not deployed) turns on values, interactive charts and in-page L2 results.
 
 ## 1. Layers and catalog
 
@@ -146,13 +146,13 @@ Known live failures (`reports/data-access-live.md`):
 
 ## 11. Help, tutorials, notices
 
-| Feature                                                            | Status    | Notes                                                                             |
-| ------------------------------------------------------------------ | --------- | --------------------------------------------------------------------------------- |
-| Help panel                                                         | Different | Keyboard shortcuts, links, attribution. Original: icon legend and layout diagram. |
-| Tutorial videos (5) and guided tour                                | Missing   | Guided tour planned (L1, part of M12). Videos not reused.                         |
-| Notice modals (shutdown, maintenance, data issues), Overview modal | Missing   | M12 plans "notices JSON".                                                         |
-| Source information / attribution modal                             | Different | Always-visible "Source:" line and credits in config.                              |
-| Hover tooltips on icons                                            | Same      | `title` plus `aria-label` on icon buttons.                                        |
+| Feature                                                            | Status    | Notes                                                                                                        |
+| ------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------ |
+| Help panel                                                         | Different | Keyboard shortcuts, links, attribution. Original: icon legend and layout diagram.                            |
+| Tutorial videos (5) and guided tour                                | Different | Guided tour from `tour.json` (Help → Take the tour, and a first-visit prompt). Videos not reused.            |
+| Notice modals (shutdown, maintenance, data issues), Overview modal | Different | Dismissible banners from `notices.json` (dated, by severity; critical ones also in Help). No Overview modal. |
+| Source information / attribution modal                             | Different | Always-visible "Source:" line and credits in config.                                                         |
+| Hover tooltips on icons                                            | Same      | `title` plus `aria-label` on icon buttons.                                                                   |
 
 ## 12. Permalinks and sharing
 

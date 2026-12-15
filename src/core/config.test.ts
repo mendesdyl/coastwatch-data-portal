@@ -38,6 +38,20 @@ describe("config", () => {
     };
     expect((await loadConfig("/b", async (u) => files[u])).l2search).toEqual(l2);
   });
+  it("loads the tour and notices when app.json names files", async () => {
+    const tour = { prompt: { text: "t", button: "b", dismiss: "d" }, steps: [] };
+    const notices = { notices: [] };
+    const files: Record<string, unknown> = {
+      "/b/config/app.json": { ...app, tourFile: "tour.json", noticesFile: "notices.json", layerFiles: [] },
+      "/b/config/layertree.json": { groups: [] },
+      "/b/config/palettes.json": { palettes: [] },
+      "/b/config/tour.json": tour,
+      "/b/config/notices.json": notices,
+    };
+    const c = await loadConfig("/b", async (u) => files[u]);
+    expect(c.tour).toEqual(tour);
+    expect(c.notices).toEqual(notices);
+  });
   it("loads the My data options when app.json names a file", async () => {
     const ud = { limits: {}, marker: {}, colors: [], icons: [] };
     const files: Record<string, unknown> = {
@@ -47,6 +61,59 @@ describe("config", () => {
       "/b/config/userdata.json": ud,
     };
     expect((await loadConfig("/b", async (u) => files[u])).userData).toEqual(ud);
+  });
+  it("starts every fetch before any resolves (two waves: app/tree/palettes, then the rest)", async () => {
+    const full = {
+      ...app,
+      layerFiles: ["layers/a.json", "layers/b.json"],
+      l2searchFile: "l2.json",
+      toolkitFile: "tk.json",
+      userDataFile: "ud.json",
+      tourFile: "tour.json",
+      noticesFile: "n.json",
+    };
+    const data: Record<string, unknown> = {
+      "/b/config/app.json": full,
+      "/b/config/layertree.json": { groups: [] },
+      "/b/config/palettes.json": { palettes: [] },
+      "/b/config/layers/a.json": { layers: [layer("a")] },
+      "/b/config/layers/b.json": { layers: [layer("b")] },
+      "/b/config/l2.json": { l2: 1 },
+      "/b/config/tk.json": { tk: 1 },
+      "/b/config/ud.json": { ud: 1 },
+      "/b/config/tour.json": { tour: 1 },
+      "/b/config/n.json": { n: 1 },
+    };
+    const started: string[] = [];
+    const release: Record<string, () => void> = {};
+    const get = (u: string) =>
+      new Promise<unknown>((res) => {
+        started.push(u);
+        release[u] = () => res(data[u]);
+      });
+    const seen: unknown[] = [];
+    const p = loadConfig("/b", get, (a) => seen.push(a));
+    await Promise.resolve();
+    // First wave is all in flight with nothing resolved yet.
+    expect(started.sort()).toEqual(
+      ["/b/config/app.json", "/b/config/layertree.json", "/b/config/palettes.json"].sort(),
+    );
+    release["/b/config/app.json"]!();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(seen).toEqual([full]);
+    // Second wave: all seven remaining files requested while tree and palettes are still pending.
+    expect(started.length).toBe(10);
+    for (const u of Object.keys(release)) release[u]!();
+    const c = await p;
+    expect([...c.layers.keys()]).toEqual(["a", "b"]);
+    expect(c.notices).toEqual({ n: 1 });
+  });
+  it("rejects when any file fails", async () => {
+    const get = async (u: string) => {
+      if (u.endsWith("palettes.json")) throw new Error("boom");
+      return u.endsWith("app.json") ? { ...app, layerFiles: [] } : { groups: [] };
+    };
+    await expect(loadConfig("/b", get)).rejects.toThrow("boom");
   });
   it("rejects duplicate ids", () => {
     expect(() => buildConfig(app, [layer("x"), layer("x")], [], [])).toThrow(/Duplicate/);

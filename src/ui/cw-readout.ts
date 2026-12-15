@@ -40,7 +40,7 @@ export class CwReadout extends CwElement {
     const r = formatReadout(lon, lat, view.zoom);
     return html`<div
       class="readout"
-      role="group"
+      role="region"
       aria-label="Map position and zoom level"
       aria-live="off"
       title=${this.pos ? "Pointer position and zoom level" : "Map centre and zoom level"}

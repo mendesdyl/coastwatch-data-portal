@@ -13,6 +13,7 @@
     "basemaps",
     "featuredLayers",
     "relay",
+    "analytics",
     "hosts",
     "layerFiles",
     "modules",
@@ -114,6 +115,17 @@
         }
       }
     },
+    "analytics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gtmId"],
+      "properties": {
+        "gtmId": {
+          "type": ["string", "null"],
+          "pattern": "^GTM-[A-Z0-9]+$"
+        }
+      }
+    },
     "hosts": {
       "type": "object",
       "additionalProperties": {
@@ -149,6 +161,14 @@
       "pattern": "^[^/]+\\.json$"
     },
     "userDataFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
+    "tourFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
+    "noticesFile": {
       "type": "string",
       "pattern": "^[^/]+\\.json$"
     },
@@ -193,6 +213,13 @@
           "type": "boolean",
           "description": "Show each active layer's colour bar in the Layers panel (default true)."
         },
+        "maxPanelWidth": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1,
+          "default": 0.6667,
+          "description": "Widest the left drawer, and menus that open from it, may reach from the left edge of the window, as a fraction of its width (0.6667 = two thirds), so the map stays visible. Phones (640px and narrower) use the full-width sheet regardless."
+        },
         "dateStrip": {
           "type": "object",
           "additionalProperties": false,
@@ -203,6 +230,19 @@
               "maximum": 15,
               "default": 5,
               "description": "Day buttons in the date bar's rolling strip. Odd numbers centre the selected day (an even number is rounded down to the odd one below)."
+            }
+          }
+        },
+        "dateBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "collapseBelowHeight": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 420,
+              "description": "On viewports shorter than this many CSS px (400% zoom, a phone in landscape) the date bar retracts to its pill so it cannot cover the map and the buttons. The user's saved preference is not changed. 0 turns the rule off."
             }
           }
         },

@@ -6,7 +6,6 @@ import { css, html, nothing, svg } from "lit";
 import { CwElement } from "../base";
 import type { MarkerChoice } from "../../map/userData";
 import { icon } from "../icons";
-import { registerPanel } from "../panels";
 import { hideDrawerForDrawing } from "../tools/dataAccessState";
 import { UserDataElement } from "../tools/userDataBase";
 
@@ -659,12 +658,3 @@ export class CwUserDataPanel extends UserDataElement {
 }
 
 customElements.define("cw-userdata-panel", CwUserDataPanel);
-registerPanel({
-  id: "userdata",
-  label: "My data",
-  icon: "place",
-  tag: "cw-userdata-panel",
-  order: 45,
-  module: "userData",
-  key: "m",
-});

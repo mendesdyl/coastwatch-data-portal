@@ -13,8 +13,10 @@
   "ui": {
     "defaultPanel": "layers",
     "theme": "system",
+    "maxPanelWidth": 0.6667,
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
+    "dateBar": { "collapseBelowHeight": 420 },
     "windows": {
       "timeseries": {
         "width": 560,
@@ -84,6 +86,9 @@
   "relay": {
     "url": null
   },
+  "analytics": {
+    "gtmId": "GTM-N4Z7RQJV"
+  },
   "hosts": {
     "services8.arcgis.com": {
       "cors": true
@@ -151,6 +156,8 @@
   "l2searchFile": "l2search.json",
   "toolkitFile": "toolkit.json",
   "userDataFile": "userdata.json",
+  "tourFile": "tour.json",
+  "noticesFile": "notices.json",
   "snapshotsPath": "snapshots/",
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [

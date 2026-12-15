@@ -1,7 +1,8 @@
 // Help: keyboard shortcuts, links and data attribution. The guided tour is added in M12.
 import { html, css } from "lit";
+import { describeBuild, getBuildInfo, releaseUrl } from "../../core/buildInfo";
 import { CwElement } from "../base";
-import { registerPanel } from "../panels";
+import "./cw-help-extras";
 
 export class CwHelpPanel extends CwElement {
   protected override watches(): boolean {
@@ -10,7 +11,9 @@ export class CwHelpPanel extends CwElement {
 
   override render() {
     const app = this.ctx.config.app;
+    const build = getBuildInfo();
     return html`
+      <cw-help-extras .ctx=${this.ctx}></cw-help-extras>
       <section>
         <h3>Keyboard</h3>
         <dl>
@@ -39,6 +42,13 @@ export class CwHelpPanel extends CwElement {
         <ul>
           ${app.links.map((l) => html`<li><a href=${l.url} target="_blank" rel="noopener">${l.name}</a></li>`)}
         </ul>
+        <p class="build" data-testid="build-info">
+          ${describeBuild(build)}${
+            build.channel === "next"
+              ? html`. <a href=${releaseUrl(import.meta.env.BASE_URL)}>Open the released site</a>`
+              : ""
+          }
+        </p>
       </section>
     `;
   }
@@ -78,17 +88,23 @@ export class CwHelpPanel extends CwElement {
       a {
         color: var(--cw-accent);
       }
+      /* Links are at least 24 px tall (44 px on touch screens) so they are easy to hit. */
+      li a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 24px;
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        li a {
+          min-block-size: 44px;
+        }
+      }
+      .build {
+        color: var(--cw-fg-muted);
+        font-size: 13px;
+      }
     `,
   ];
 }
 
 customElements.define("cw-help-panel", CwHelpPanel);
-registerPanel({
-  id: "help",
-  label: "Help",
-  icon: "help",
-  tag: "cw-help-panel",
-  order: 900,
-  placement: "bottom",
-  key: "?",
-});

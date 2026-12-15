@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "notices.schema.json",
+  "title": "Notices (shutdowns, maintenance, data issues)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notices"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "title", "text", "dismissible"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "severity": { "enum": ["info", "warning", "critical"] },
+          "title": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "url"],
+              "properties": {
+                "text": { "type": "string", "minLength": 1 },
+                "url": { "type": "string", "pattern": "^https?://" }
+              }
+            }
+          },
+          "start": { "$ref": "#/$defs/when" },
+          "end": { "$ref": "#/$defs/when" },
+          "dismissible": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "when": {
+      "description": "ISO date (a whole UTC day) or date-time.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?(Z|[+-]\\d{2}:\\d{2}))?$"
+    }
+  }
+}

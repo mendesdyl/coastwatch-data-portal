@@ -3,6 +3,19 @@ import { expect, test } from "@playwright/test";
 import { openApp, paintedFraction, state, waitForRender } from "./helpers";
 
 test.describe("app shell", () => {
+  test("landmarks and heading order stay axe-clean (region, heading-order)", async ({ page }) => {
+    await openApp(page);
+    const scan = async () =>
+      (await new AxeBuilder({ page }).withRules(["region", "heading-order"]).analyze()).violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+      );
+    expect(await scan(), "first load").toEqual([]);
+    for (const name of [/^Active layers/, /^Help$/, /^Toolkit$/]) {
+      await page.getByRole("button", { name }).click();
+      expect(await scan(), String(name)).toEqual([]);
+    }
+  });
+
   test("renders basemap tiles onto the map canvas", async ({ page }) => {
     // A URL that names a view but no layers opens a bare map; the random featured layer is a non-CORS
     // THREDDS layer and would taint the canvas.
@@ -80,7 +93,10 @@ test.describe("app shell", () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 200, box.y + box.height / 2, { steps: 5 });
     await page.mouse.up();
-    await expect.poll(async () => (await state(page)).view.center[0]).toBeLessThan(before[0]);
+    // Dragging right moves the centre west. Kinetic panning can carry it across the antimeridian,
+    // so compare the longitude change wrapped to [-180, 180) rather than the raw values.
+    const westward = (lon: number) => ((((lon - before[0]) % 360) + 540) % 360) - 180;
+    await expect.poll(async () => westward((await state(page)).view.center[0])).toBeLessThan(0);
   });
 
   test("has no serious accessibility violations", async ({ page }) => {

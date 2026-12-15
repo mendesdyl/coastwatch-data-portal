@@ -81,6 +81,7 @@ export class CwAttribution extends CwElement {
         white-space: normal;
         line-height: 1.4;
         padding-block: 3px;
+        min-block-size: var(--cw-attr-h);
         max-inline-size: min(100%, 44em);
       }
       .line:focus-visible {

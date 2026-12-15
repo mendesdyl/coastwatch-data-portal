@@ -1,15 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_WINDOW, resolveUi, resolveWindow, themeAttribute } from "./ui";
+import {
+  DEFAULT_WINDOW,
+  normaliseCollapseHeight,
+  normalisePanelFraction,
+  panelMaxCss,
+  resolveUi,
+  resolveWindow,
+  themeAttribute,
+} from "./ui";
 
 describe("resolveUi", () => {
   it("defaults to no panel and the system theme", () => {
-    expect(resolveUi({})).toEqual({ defaultPanel: null, theme: "system", dateStripDays: 5, windows: {} });
+    expect(resolveUi({})).toEqual({
+      defaultPanel: null,
+      theme: "system",
+      dateStripDays: 5,
+      maxPanelFraction: 2 / 3,
+      dateBarCollapseHeight: 420,
+      windows: {},
+    });
   });
   it("reads the configured panel and theme", () => {
     expect(resolveUi({ ui: { defaultPanel: "layers", theme: "light" } })).toEqual({
       defaultPanel: "layers",
       theme: "light",
       dateStripDays: 5,
+      maxPanelFraction: 2 / 3,
+      dateBarCollapseHeight: 420,
       windows: {},
     });
   });
@@ -23,6 +40,14 @@ describe("resolveUi", () => {
     expect(days(99)).toBe(15);
     expect(days("x")).toBe(5);
     expect(days(Number.NaN)).toBe(5);
+  });
+  it("reads ui.maxPanelWidth as a fraction, 0.3 to 1, default 2/3", () => {
+    expect(resolveUi({ ui: { maxPanelWidth: 0.5 } }).maxPanelFraction).toBe(0.5);
+    expect(normalisePanelFraction(5)).toBe(1);
+    expect(normalisePanelFraction(0.01)).toBe(0.3);
+    expect(normalisePanelFraction("x")).toBe(2 / 3);
+    expect(panelMaxCss(2 / 3)).toBe("66.667vw");
+    expect(panelMaxCss(0.5)).toBe("50vw");
   });
   it("ignores an unknown theme", () => {
     expect(resolveUi({ ui: { theme: "sepia" as never } }).theme).toBe("system");
@@ -95,5 +120,19 @@ describe("resolveWindow", () => {
   it("resolveUi lists every configured window", () => {
     const ui = resolveUi({ ui: { windows: { l2results: { width: 700 } } } });
     expect(ui.windows.l2results?.width).toBe(700);
+  });
+});
+
+describe("date bar collapse height", () => {
+  it("defaults to 420, accepts 0 to turn it off, and clamps junk", () => {
+    expect(normaliseCollapseHeight(undefined)).toBe(420);
+    expect(normaliseCollapseHeight(0)).toBe(0);
+    expect(normaliseCollapseHeight(500.4)).toBe(500);
+    expect(normaliseCollapseHeight(-5)).toBe(0);
+    expect(normaliseCollapseHeight("x")).toBe(420);
+  });
+  it("is read from app.json ui.dateBar", () => {
+    expect(resolveUi({ ui: { dateBar: { collapseBelowHeight: 300 } } }).dateBarCollapseHeight).toBe(300);
+    expect(resolveUi({}).dateBarCollapseHeight).toBe(420);
   });
 });

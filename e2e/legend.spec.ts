@@ -85,6 +85,24 @@ test.describe("legend", () => {
     expect((await state(page)).layers).toHaveLength(2);
   });
 
+  test("the legend image settling in does not shift the layout (CLS ~ 0)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the legend starts collapsed on phones, so nothing settles in");
+    await page.addInitScript(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[])
+          if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await openApp(page, "?v=-68,23,3&l=ghrsst-blended-ospo");
+    const img = page.locator("cw-legend img").first();
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete)).toBe(true);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+    expect(await img.getAttribute("loading")).toBeNull();
+  });
+
   test("removing a layer works and the legend has no axe violations", async ({ page }) => {
     const legend = await twoLayers(page);
     const r = await new AxeBuilder({ page }).include([["cw-app", "cw-legend"]]).analyze();

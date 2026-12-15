@@ -10,15 +10,7 @@ import type { AppState, KmlSource, LayerConfig, LayerInstance } from "../../core
 import { registerAvailability } from "../../services/availability";
 import { isDated, overlayUrls } from "../../time/datedUrl";
 import { registerLayerFactory } from "../registry";
-import {
-  applySymbol,
-  fetchBytes,
-  HttpError,
-  kmlText,
-  layerLabel,
-  parseKml,
-  symbolStyle,
-} from "./vectorShared";
+import { applySymbol, fetchBytes, HttpError, layerLabel, symbolStyle } from "./vectorShared";
 
 type KmlCfg = LayerConfig & { source: KmlSource };
 
@@ -67,7 +59,9 @@ registerLayerFactory("kml", (cfg, inst, state, ctx) => {
       let lastError: unknown;
       for (const url of urls) {
         try {
-          const features = parseKml(kmlText(await fetchBytes(url, ctl.signal)));
+          const bytes = await fetchBytes(url, ctl.signal);
+          const { kmlText, parseKml } = await import("./vectorParse");
+          const features = parseKml(kmlText(bytes));
           if (ctl.signal.aborted) return;
           applySymbol(features, src.symbol);
           source.addFeatures(features);

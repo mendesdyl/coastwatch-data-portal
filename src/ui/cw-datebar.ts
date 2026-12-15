@@ -20,6 +20,17 @@ import {
   type Step,
 } from "../core/steps";
 import { latestSlotFor } from "../services/latestDates";
+import {
+  initialToOpen,
+  pillLabel,
+  pillText,
+  compactQuery,
+  isCollapsed,
+  readCollapsed,
+  toHiddenWithValue,
+  toToggleLabel,
+  writeCollapsed,
+} from "../core/dateBar";
 
 const TIME_HINT = "Time of day (UTC), used by hourly and 10-minute layers";
 const TEN_MIN: Step = { months: 0, days: 0, minutes: 10 };
@@ -27,19 +38,111 @@ const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" }
 const fmtWeekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 const fmtLong = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
 
+const prefStore = (): Storage | null => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+
 export class CwDatebar extends CwElement {
+  static override properties = {
+    ...CwElement.properties,
+    toOpen: { state: true },
+    collapsed: { reflect: true, type: Boolean },
+  };
+  /** Ephemeral UI state: is the To control shown? (starts open when the URL carried d2=) */
+  declare toOpen: boolean;
+  /** Is the bar shown as its pill right now: the saved preference, or the automatic short-viewport rule. */
+  declare collapsed: boolean;
+  /** UI preference (localStorage, not the URL): the user retracted the bar. Never set by the automatic rule. */
+  private pref: boolean;
+  /** The viewport is shorter than app.json ui.dateBar.collapseBelowHeight. */
+  private compact = false;
+  /** The user opened the bar while the viewport was short; lasts until the viewport grows. */
+  private peek = false;
+  private compactMq: MediaQueryList | null = null;
+  private toInit = false;
+
+  constructor() {
+    super();
+    this.toOpen = false;
+    this.pref = readCollapsed(prefStore());
+    this.collapsed = this.pref;
+  }
+
+  private syncCollapsed(): void {
+    this.collapsed = isCollapsed(this.pref, this.compact, this.peek);
+  }
+
+  private onCompact = (e: { matches: boolean }) => {
+    this.compact = e.matches;
+    if (!e.matches) this.peek = false;
+    this.syncCollapsed();
+  };
+
+  private watchHeight(): void {
+    const q = compactQuery(resolveUi(this.ctx.config.app).dateBarCollapseHeight);
+    this.compactMq = q && window.matchMedia ? window.matchMedia(q) : null;
+    this.compactMq?.addEventListener("change", this.onCompact);
+    this.onCompact({ matches: this.compactMq?.matches ?? false });
+  }
+
+  protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    super.willUpdate(changed);
+    if (!this.toInit && this.ctx) {
+      this.toInit = true;
+      this.toOpen = initialToOpen(this.state.dateEnd);
+      this.watchHeight();
+    }
+  }
+
+  private focusSoon(sel: string) {
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(sel)?.focus());
+  }
+
+  private setCollapsed(on: boolean) {
+    if (this.compact && !this.pref) {
+      // Short viewport: opening and closing is for this visit only; the saved preference stays.
+      this.peek = !on;
+    } else {
+      this.pref = on;
+      writeCollapsed(prefStore(), on);
+    }
+    this.syncCollapsed();
+    this.focusSoon(on ? ".pill" : ".collapse");
+  }
+
+  private toggleTo() {
+    this.toOpen = !this.toOpen;
+    if (this.toOpen) this.focusSoon("#end");
+  }
+
+  private clearTo() {
+    this.ctx.store.update((st) => setDateEnd(st, null));
+    this.toOpen = false;
+    this.focusSoon(".to-toggle");
+  }
+
   protected override watches(n: AppState, p: AppState): boolean {
     return n.date !== p.date || n.time !== p.time || n.dateEnd !== p.dateEnd || n.layers !== p.layers;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // A landmark for the bar and for its collapsed pill alike.
+    this.setAttribute("role", "region");
+    this.setAttribute("aria-label", "Date selection");
     window.addEventListener("keydown", this.onKey);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener("keydown", this.onKey);
+    this.compactMq?.removeEventListener("change", this.onCompact);
+    this.compactMq = null;
+    this.toInit = false;
   }
 
   private onKey = (e: KeyboardEvent) => {
@@ -158,6 +261,17 @@ export class CwDatebar extends CwElement {
     // Rolling window centred on the selection, never past the latest selectable date.
     const days = stripWindow(s.date, today, resolveUi(this.ctx.config.app).dateStripDays);
     const atMax = atLatest(s.date, s.time, step);
+    if (this.collapsed) {
+      const text = pillText(s.date, s.time, subDaily);
+      return html`<button
+        class="pill"
+        aria-label=${pillLabel(text, subDaily && !!s.time)}
+        title="Show the date bar"
+        @click=${() => this.setCollapsed(false)}
+      >
+        ${icon("calendar")}<span class="pill-text">${text}</span>${icon("expandLess")}
+      </button>`;
+    }
     return html`
       <div class="bar" role="group" aria-label="Date">
         <button
@@ -189,7 +303,17 @@ export class CwDatebar extends CwElement {
         >
           Today
         </button>
-        <span class="to">
+        <button
+          class=${`icon-btn to-toggle ${toHiddenWithValue(this.toOpen, s.dateEnd) ? "has-value" : ""}`}
+          aria-label=${toToggleLabel(this.toOpen, s.dateEnd)}
+          title=${toToggleLabel(this.toOpen, s.dateEnd)}
+          aria-expanded=${this.toOpen}
+          aria-controls="to-control"
+          @click=${this.toggleTo}
+        >
+          ${icon("calendar")}
+        </button>
+        <span class="to" id="to-control" ?hidden=${!this.toOpen}>
           <label for="end">To</label>
           <input
             id="end"
@@ -200,18 +324,14 @@ export class CwDatebar extends CwElement {
             max=${today}
             @change=${this.onEnd}
           />
-          ${
-            s.dateEnd
-              ? html`<button
-                  class="icon-btn to-clear"
-                  aria-label="Clear the To date"
-                  title="Clear the To date"
-                  @click=${() => this.ctx.store.update((st) => setDateEnd(st, null))}
-                >
-                  ${icon("close")}
-                </button>`
-              : nothing
-          }
+          <button
+            class="icon-btn to-clear"
+            aria-label="Clear the To date"
+            title="Clear the To date"
+            @click=${this.clearTo}
+          >
+            ${icon("close")}
+          </button>
         </span>
         <ol class="strip" aria-label="Days around the selected date">
           ${days.map((d) => {
@@ -233,6 +353,14 @@ export class CwDatebar extends CwElement {
             </li>`;
           })}
         </ol>
+        <button
+          class="icon-btn collapse"
+          aria-label="Hide date bar"
+          title="Hide date bar"
+          @click=${() => this.setCollapsed(true)}
+        >
+          ${icon("expandMore")}
+        </button>
       </div>
     `;
   }
@@ -276,6 +404,43 @@ export class CwDatebar extends CwElement {
         border-style: dashed;
         opacity: 1;
         cursor: not-allowed;
+      }
+      .to[hidden] {
+        display: none;
+      }
+      .to-toggle {
+        position: relative;
+      }
+      .to-toggle.has-value::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 4px;
+        inset-inline-end: 4px;
+        inline-size: 8px;
+        block-size: 8px;
+        border-radius: 50%;
+        background: var(--cw-accent);
+        border: 1px solid var(--cw-surface);
+      }
+      .to-toggle[aria-expanded="true"] {
+        background: var(--cw-accent-bg);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-block-size: 36px;
+        padding: 4px 12px;
+        background: var(--cw-surface);
+        color: var(--cw-fg);
+        border: 1px solid var(--cw-border);
+        border-radius: 999px;
+        box-shadow: var(--cw-shadow);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .pill:hover {
+        background: var(--cw-hover);
       }
       .to {
         display: inline-flex;
@@ -339,6 +504,9 @@ export class CwDatebar extends CwElement {
         color: var(--cw-on-accent);
       }
       @media (max-width: 640px) {
+        .pill {
+          min-block-size: 40px;
+        }
         .bar {
           gap: 2px 4px;
           padding: 4px 6px;
@@ -355,15 +523,18 @@ export class CwDatebar extends CwElement {
         input[type="date"] {
           min-block-size: 40px;
         }
-        /* Row 1: date and arrows; row 2: time; row 3: To (with its clear button); row 4: the days. */
+        /* Row 1: date, arrows, calendar; row 2: time and hide; row 3: To (with its clear button); row 4: the days. */
         .to {
           flex: 1 1 100%;
           justify-content: center;
-          order: 1;
+          order: 2;
         }
         .time {
-          flex: 1 1 100%;
+          flex: 1 1 auto;
           justify-content: center;
+          order: 1;
+        }
+        .collapse {
           order: 1;
         }
         .strip {

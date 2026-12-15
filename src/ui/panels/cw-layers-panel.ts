@@ -4,6 +4,8 @@ import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerTreeNode } from "../../core/types";
 import { toggleLayer } from "../../core/actions";
 import { groupTitles, searchLayers } from "../../core/search";
+import { formatRange, layerRange, rangeLabel } from "../../core/layerRange";
+import type { LatestSnapshot } from "../../services/snapshots";
 import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
@@ -15,10 +17,13 @@ export class CwLayersPanel extends CwElement {
     ...CwElement.properties,
     query: { state: true },
     unavailable: { state: true },
+    latest: { state: true },
   };
   declare query: string;
   /** layer id → reason, from runtime availability checks (e.g. a missing snapshot). */
   declare unavailable: Map<string, string>;
+  /** Snapshot of each layer's latest (and, when known, first) date; feeds the range tag of ended layers. */
+  declare latest: LatestSnapshot["layers"] | null;
   private groups: Map<string, string[]> | null = null;
   private checked = false;
 
@@ -26,6 +31,7 @@ export class CwLayersPanel extends CwElement {
     super();
     this.query = "";
     this.unavailable = new Map();
+    this.latest = null;
   }
 
   /** Ask each family that can know (snapshots) whether its layers can be shown right now. */
@@ -34,6 +40,9 @@ export class CwLayersPanel extends CwElement {
     this.checked = true;
     const { config, snapshots } = this.ctx;
     const env = { app: config.app, snapshots };
+    void this.ctx.snapshots.latest().then((l) => {
+      if (l?.layers) this.latest = l.layers;
+    });
     const todo = [...config.layers.values()].filter(
       (l) => l.status !== "unavailable" && hasAvailabilityCheck(l),
     );
@@ -64,14 +73,27 @@ export class CwLayersPanel extends CwElement {
     const reason = this.unavailable.get(cfg.id);
     const disabled = cfg.status === "unavailable" || (reason !== undefined && !on);
     return html`<li class="row">
-      <input
-        type="checkbox"
-        id=${id}
-        .checked=${on}
-        ?disabled=${disabled}
-        @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
-      />
-      <label for=${id} title=${reason ?? cfg.statusNote ?? cfg.title}>${cfg.title}</label>
+      <label class="pick" title=${reason ?? cfg.statusNote ?? cfg.title}>
+        <input
+          type="checkbox"
+          id=${id}
+          aria-labelledby=${`${id}-name`}
+          .checked=${on}
+          ?disabled=${disabled}
+          @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
+        />
+        <span class="main">
+          <span class="name" id=${`${id}-name`}>${cfg.title}</span>
+          ${cfg.status === "ended" ? this.rangeTag(cfg) : nothing}
+        </span>
+      </label>
+      ${
+        reason
+          ? html`<span class="badge unavailable" title=${reason}>unavailable</span>`
+          : cfg.status !== "active" && cfg.status !== "ended"
+            ? html`<span class=${`badge ${cfg.status}`} title=${cfg.statusNote ?? ""}>${cfg.status}</span>`
+            : nothing
+      }
       ${
         hasInfo(cfg)
           ? html`<button
@@ -88,15 +110,17 @@ export class CwLayersPanel extends CwElement {
             </button>`
           : nothing
       }
-      ${
-        reason
-          ? html`<span class="badge unavailable" title=${reason}>unavailable</span>`
-          : cfg.status !== "active"
-            ? html`<span class=${`badge ${cfg.status}`} title=${cfg.statusNote ?? ""}>${cfg.status}</span>`
-            : nothing
-      }
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
     </li>`;
+  }
+
+  /** "2012-01-02 – 2026-11-20" under the name of an ended layer; the screen reader hears that it ended. */
+  private rangeTag(cfg: LayerConfig): TemplateResult {
+    const r = layerRange(cfg, this.latest?.[cfg.id]);
+    return html`<span class="range"
+      ><span aria-hidden="true">${formatRange(r)}</span
+      ><span class="visually-hidden">${rangeLabel(r)}</span></span
+    >`;
   }
 
   private node(n: LayerTreeNode, active: Set<string>, depth: number): TemplateResult {
@@ -238,7 +262,7 @@ export class CwLayersPanel extends CwElement {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 4px;
+        padding: 0 4px;
         border-radius: 6px;
         font-size: 13px;
       }
@@ -263,22 +287,49 @@ export class CwLayersPanel extends CwElement {
         block-size: 16px;
         flex: none;
       }
-      .row label {
-        flex: 0 1 auto;
+      .row .main {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      /* The label wraps the checkbox and the name, so the whole of it (not just the text) is the
+         click target; the info button and the colour bar are separate controls beside it. */
+      .row .pick {
+        flex: 1 1 0;
+        min-inline-size: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        align-self: stretch;
+        padding-block: 4px;
         cursor: pointer;
         line-height: 1.3;
+        overflow-wrap: anywhere;
+      }
+      .row .range {
+        font-size: 11px;
+        line-height: 1.3;
+        color: var(--cw-fg-muted);
+        font-variant-numeric: tabular-nums;
       }
       .row .info {
         inline-size: 24px;
         block-size: 24px;
         flex: none;
-        margin-inline-end: auto;
       }
       .row .info svg.icon {
         inline-size: 16px;
         block-size: 16px;
       }
       @media (pointer: coarse), (max-width: 640px) {
+        .row {
+          min-block-size: 44px;
+        }
+        .row input {
+          inline-size: 20px;
+          block-size: 20px;
+        }
         .row .info {
           inline-size: 42px;
           block-size: 42px;
@@ -288,8 +339,10 @@ export class CwLayersPanel extends CwElement {
           block-size: 20px;
         }
       }
-      .row input:disabled + label {
+      .row input:disabled ~ .main {
         color: var(--cw-fg-muted);
+      }
+      .row .pick:has(input:disabled) {
         cursor: default;
       }
     `,

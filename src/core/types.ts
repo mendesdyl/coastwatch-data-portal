@@ -1,6 +1,8 @@
 // Shared types: the contract between config JSON, the store, the URL codec, the map and the UI.
 // The JSON Schemas in /schemas describe the same shapes; keep the two in step (scripts/validate-config.mjs
 // checks the JSON, `tsc` checks the code).
+import type { TourConfig } from "./tour";
+import type { NoticesConfig } from "./notices";
 
 /** ISO calendar date, UTC: "YYYY-MM-DD". */
 export type IsoDate = string;
@@ -59,6 +61,10 @@ export interface AppConfig {
     dateStrip?: { days?: number };
     /** Colour bar under each active layer in the Layers panel (default true). */
     layerListPalette?: boolean;
+    /** Date bar behaviour: `collapseBelowHeight` (CSS px, default 420, 0 = never) retracts it to its pill on short screens. */
+    dateBar?: { collapseBelowHeight?: number };
+    /** Widest the drawer (and menus opening from it) may reach from the left edge, as a fraction of the viewport width. */
+    maxPanelWidth?: number;
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };
@@ -67,6 +73,8 @@ export interface AppConfig {
   featuredLayers: string[];
   /** Optional CORS relay. When url is null every relay feature uses its fallback. */
   relay: { url: string | null };
+  /** Google Tag Manager container id (GTM-XXXX), injected at build time on the release site only. null disables. */
+  analytics: { gtmId: string | null };
   /** Keyed by host name. Hosts not listed are treated as not CORS-enabled. */
   hosts: Record<string, HostPolicy>;
   /** Layer config files under config/, loaded in order and merged. */
@@ -78,6 +86,10 @@ export interface AppConfig {
   toolkitFile?: string;
   /** Icons, colours and limits of the My data panel (file under config/). */
   userDataFile?: string;
+  /** Guided tour steps (file under config/); absent = no tour. */
+  tourFile?: string;
+  /** Notices (file under config/); absent = none. */
+  noticesFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -432,6 +444,10 @@ export interface Config {
   toolkit?: ToolkitConfig;
   /** My data options; undefined when app.json names no `userDataFile`. */
   userData?: UserDataConfig;
+  /** Guided tour; undefined when app.json names no `tourFile`. */
+  tour?: TourConfig;
+  /** Notices; undefined when app.json names no `noticesFile`. */
+  notices?: NoticesConfig;
   /** L1/L2 search options; undefined when app.json names no `l2searchFile`. */
   l2search?: L2SearchConfig;
   layers: Map<string, LayerConfig>;

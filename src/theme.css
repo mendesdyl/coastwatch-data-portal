@@ -35,11 +35,17 @@
      so they sit on white in both themes (black on white is 21:1). */
   --cw-legend-img-bg: #ffffff;
   /* Layout: the floating icon groups are 44px wide at 8px from the edge; nothing reserves a strip. */
+  --cw-panel-max: 66.667vw; /* widest right edge of drawer panels and their menus; app.json ui.maxPanelWidth overrides */
   --cw-drawer-x: 64px; /* left edge of the floating drawer, beside the icon groups */
   --cw-bl-x: 60px; /* left edge of the scale lines, beside the bottom icon group */
   --cw-bl-w: 150px; /* room for the scale lines before the date bar starts */
   --cw-bl-h: 90px; /* height of the two stacked scale lines, kept clear by the drawer */
-  --cw-attr-h: 22px; /* the "Source:" line along the bottom edge */
+  --cw-attr-h: 24px; /* the "Source:" line along the bottom edge */
+}
+@media (pointer: coarse) {
+  :root {
+    --cw-attr-h: 44px; /* a 44px touch target for the attribution button */
+  }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
