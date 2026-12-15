@@ -97,6 +97,9 @@ export class CwDatebar extends CwElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // A landmark for the bar and for its collapsed pill alike.
+    this.setAttribute("role", "region");
+    this.setAttribute("aria-label", "Date selection");
     window.addEventListener("keydown", this.onKey);
   }
 
