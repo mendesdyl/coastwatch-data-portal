@@ -9,6 +9,7 @@ import type { AppState } from "../../core/types";
 import { clearLayers, moveLayer, removeLayers, selectLayer, updateLayer } from "../../core/actions";
 import { resolveUi } from "../../core/ui";
 import { formatLatest } from "../../services/latestDates";
+import { dateTagStyles } from "../dateTag";
 import { icon } from "../icons";
 import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
 import { startDrag } from "../tools/dragReorder";
@@ -189,7 +190,7 @@ export class CwActiveSection extends UserDataElement {
           ${icon("removeCircle")}
         </button>
       </div>
-      ${lt ? html`<div class="latest muted">Latest: ${formatLatest(lt)}</div>` : nothing}
+      ${lt ? html`<div class="latest"><span class="date-tag">Latest: ${formatLatest(lt)}</span></div>` : nothing}
       <cw-palette-bar .ctx=${this.ctx} .layerId=${inst.id} .uid=${inst.uid}></cw-palette-bar>
       <div class="foot">
         ${renderLayerTools(this.ctx, inst, cfg)}
@@ -256,6 +257,7 @@ export class CwActiveSection extends UserDataElement {
   static override styles = [
     ...CwElement.styles,
     layerToolsStyles,
+    dateTagStyles,
     css`
       :host {
         display: block;
@@ -364,8 +366,7 @@ export class CwActiveSection extends UserDataElement {
         overflow-wrap: anywhere;
       }
       .latest {
-        padding: 0 8px 2px;
-        font-size: 12px;
+        padding: 0 8px 4px;
       }
       cw-palette-bar {
         --cw-palette-bar-inset: 8px;
