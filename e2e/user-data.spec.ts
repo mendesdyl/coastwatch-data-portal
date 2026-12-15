@@ -13,6 +13,14 @@ async function openPanel(page: Page) {
   if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
   return page.locator("cw-userdata-panel");
 }
+/** Phones close the drawer while drawing and reopen it afterwards: wait for that before touching it. */
+async function drawerBack(page: Page, isMobile: boolean) {
+  if (isMobile)
+    await expect(page.getByRole("button", { name: "My data", exact: true })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+}
 async function closePanel(page: Page) {
   const btn = page.getByRole("button", { name: "My data", exact: true });
   if ((await btn.getAttribute("aria-expanded")) === "true") await btn.click();
@@ -35,12 +43,22 @@ const total = async (page: Page) => Object.values(await userFeatures(page)).redu
 
 /** Click the map where lon/lat is. */
 async function clickMapAt(page: Page, lon: number, lat: number, opts: { dbl?: boolean } = {}) {
+  // Adding a layer zooms to it (animated): wait for the view to settle before aiming.
+  await page.waitForFunction(
+    () =>
+      !(window as unknown as { __cw: { map: { map: import("ol/Map").default } } }).__cw.map.map
+        .getView()
+        .getAnimating(),
+  );
   const pt = await page.evaluate(
     ([lo, la]) => {
       const { map } = (window as unknown as { __cw: { map: { map: import("ol/Map").default } } }).__cw.map;
       const R = 20037508.342789244;
       const x = ((lo as number) * R) / 180;
       const y = (Math.log(Math.tan(((90 + (la as number)) * Math.PI) / 360)) * R) / Math.PI;
+      // Bring the target to the middle of the map, clear of the date bar and the drawer.
+      map.getView().setCenter([x, y]);
+      map.renderSync();
       const px = map.getPixelFromCoordinate([x, y]) as number[];
       const r = (map.getTargetElement() as HTMLElement).getBoundingClientRect();
       return [r.left + (px[0] ?? 0), r.top + (px[1] ?? 0)] as [number, number];
@@ -214,7 +232,7 @@ test.describe("My data", () => {
     await expect(panel.getByRole("alert")).toContainText("http");
   });
 
-  test("draw a point and a line, remove one item, export, and clear", async ({ page }) => {
+  test("draw a point and a line, remove one item, export, and clear", async ({ page, isMobile }) => {
     await openApp(page, QUERY);
     let panel = await openPanel(page);
     await panel.getByRole("radio", { name: "Star" }).check({ force: true });
@@ -223,6 +241,7 @@ test.describe("My data", () => {
     await panel.getByRole("button", { name: "Place points" }).click();
     await clickMapAt(page, -68, 38);
     // Phones place one item and bring the drawer back; wide screens keep the tool on until stopped.
+    await drawerBack(page, isMobile);
     panel = await openPanel(page);
     if ((await panel.getByRole("button", { name: "Stop placing points" }).count()) > 0)
       await panel.getByRole("button", { name: "Stop placing points" }).click();
@@ -231,6 +250,7 @@ test.describe("My data", () => {
     await panel.getByRole("button", { name: "Draw a line" }).click();
     await clickMapAt(page, -70, 36);
     await clickMapAt(page, -66, 40, { dbl: true });
+    await drawerBack(page, isMobile);
     panel = await openPanel(page);
     await expect(panel.locator(".items")).toContainText("Line 1");
     await expect.poll(() => total(page)).toBe(2);
