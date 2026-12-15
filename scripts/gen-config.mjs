@@ -325,6 +325,23 @@ export function swaths(raw) {
   });
 }
 
+/** Collapse a doubled slash right after the host of every URL string, in place (`host.gov//erddap` -> `host.gov/erddap`). */
+export function normaliseUrls(node) {
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => {
+      if (typeof v === "string") node[i] = fixUrl(v);
+      else if (v && typeof v === "object") normaliseUrls(v);
+    });
+  } else if (node && typeof node === "object") {
+    for (const [k, v] of Object.entries(node)) {
+      if (typeof v === "string") node[k] = fixUrl(v);
+      else if (v && typeof v === "object") normaliseUrls(v);
+    }
+  }
+  return node;
+}
+const fixUrl = (u) => u.replace(/^(https?:\/\/[^/?#]+)\/{2,}/, "$1/");
+
 export function applyOverrides(layers, overrides) {
   const merge = (a, b) => {
     for (const [k, v] of Object.entries(b)) {
@@ -349,6 +366,8 @@ export async function generate() {
   ).layers;
   const g = gridded(await read("products.raw.json"));
   const s = swaths(await read("swaths.raw.json"));
+  normaliseUrls(g);
+  normaliseUrls(s);
   const unknown = [...applyOverrides(g, overrides), ...applyOverrides(s, overrides)].filter(
     (k) => !g.some((l) => l.legacyId === k) && !s.some((l) => l.legacyId === k),
   );

@@ -16,6 +16,10 @@ import {
 
 const layers = gridded.layers as unknown as (LayerConfig & { legacyId: string })[];
 const byLegacy = new Map(layers.map((l) => [l.legacyId, l]));
+/** Layers whose ERDDAP dataset was retired or renamed; scripts/config-overrides.json deliberately differs from the original. */
+const CURATED = new Set(["chln21VIIRSp", "geocurrentUc", "geocurrentVc"]);
+/** gen-config collapses `host//path` to `host/path`; the original's URLs keep the double slash. */
+const slash = (u: string) => u.replace(/^(https?:\/\/[^/?#]+)\/{2,}/, "$1/");
 const sst = layers.find((l) => l.id === "ghrsst-blended-ospo")!;
 
 describe("time-series URLs against the original's buildTimeSeriesURL()", () => {
@@ -23,6 +27,7 @@ describe("time-series URLs against the original's buildTimeSeriesURL()", () => {
     const withTemplate = layers.filter((l) => l.data?.timeseries);
     expect(withTemplate.length).toBeGreaterThan(50);
     for (const l of withTemplate) {
+      if (CURATED.has(l.legacyId)) continue;
       expect(
         fixtures.cases.some((c) => c.id === l.legacyId),
         l.id,
@@ -31,18 +36,27 @@ describe("time-series URLs against the original's buildTimeSeriesURL()", () => {
   });
   it("fillTimeseries matches the original for every product, point and window", () => {
     for (const c of fixtures.cases) {
+      if (CURATED.has(c.id)) continue;
       const cfg = byLegacy.get(c.id);
       expect(cfg, c.id).toBeDefined();
-      expect(cfg!.data?.timeseries, c.id).toBe(c.template);
-      expect(fillTimeseries(c.template, c, c.lat, c.lon), `${c.id} ${c.start} ${c.lon},${c.lat}`).toBe(c.url);
+      expect(cfg!.data?.timeseries, c.id).toBe(slash(c.template));
+      expect(fillTimeseries(slash(c.template), c, c.lat, c.lon), `${c.id} ${c.start} ${c.lon},${c.lat}`).toBe(
+        slash(c.url),
+      );
     }
+  });
+  it("curated layers use a live dataset or offer no chart", () => {
+    expect(byLegacy.get("chln21VIIRSp")!.data?.timeseries).toBeUndefined();
+    for (const id of ["geocurrentUc", "geocurrentVc"])
+      expect(byLegacy.get(id)!.data?.timeseries).toContain("noaacwBLENDEDNRTcurrentsDaily.json?");
   });
   it("timeseriesUrl(json) is the original's URL for the same inputs", () => {
     for (const c of fixtures.cases) {
+      if (CURATED.has(c.id)) continue;
       const cfg = byLegacy.get(c.id)!;
       const got = timeseriesUrl(cfg, c, "json");
       // The one `.nc` template is fetched as `.json` here (the original asked for `.nc` and could not parse it).
-      expect(got, c.id).toBe(c.url.replace(/\/([^/?.]+)\.nc\?/, "/$1.json?"));
+      expect(got, c.id).toBe(slash(c.url).replace(/\/([^/?.]+)\.nc\?/, "/$1.json?"));
     }
   });
 });

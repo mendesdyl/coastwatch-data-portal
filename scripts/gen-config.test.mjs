@@ -9,6 +9,7 @@ import {
   kebab,
   sampleImage,
   layerId,
+  normaliseUrls,
   parseWms,
   serialize,
   statusOf,
@@ -17,6 +18,17 @@ import {
 import { validate } from "./validate-config.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+
+describe("normaliseUrls", () => {
+  it("collapses a doubled slash after the host, only there", () => {
+    const o = { a: "https://coastwatch.noaa.gov//erddap/x//y", n: { b: ["http://h.gov///t"] }, c: 3 };
+    expect(normaliseUrls(o)).toEqual({
+      a: "https://coastwatch.noaa.gov/erddap/x//y",
+      n: { b: ["http://h.gov/t"] },
+      c: 3,
+    });
+  });
+});
 
 describe("gen-config helpers", () => {
   it("kebab-cases at lower→Upper boundaries only", () => {
