@@ -275,6 +275,12 @@ export class CwApp extends CwElement {
     ...CwElement.styles,
     css`
       :host {
+        /* The drawer's width, capped so its right edge stays within --cw-panel-max (app.json ui.maxPanelWidth). */
+        --cw-drawer-w: min(
+          320px,
+          calc(100vw - var(--cw-drawer-x) - 8px),
+          calc(var(--cw-panel-max) - var(--cw-drawer-x))
+        );
         position: fixed;
         inset: 0;
         pointer-events: none;
@@ -297,9 +303,7 @@ export class CwApp extends CwElement {
         --cw-status-start: calc(var(--cw-bl-x));
       }
       cw-status.beside-drawer {
-        --cw-status-start: calc(
-          var(--cw-drawer-x) + min(320px, calc(100vw - var(--cw-drawer-x) - 8px)) + 8px
-        );
+        --cw-status-start: calc(var(--cw-drawer-x) + var(--cw-drawer-w) + 8px);
       }
       /* Compact floating icon groups: panel buttons top-left, Help and Full map bottom-left. */
       .groups {
@@ -374,7 +378,7 @@ export class CwApp extends CwElement {
            bottom-left stack (scale lines) free. The body scrolls. */
         inset-block-start: 8px;
         inset-inline-start: var(--cw-drawer-x);
-        inline-size: min(320px, calc(100vw - var(--cw-drawer-x) - 8px));
+        inline-size: var(--cw-drawer-w);
         max-block-size: calc(100% - 16px - var(--cw-attr-h) - var(--cw-bl-h));
         display: flex;
         flex-direction: column;
@@ -443,6 +447,21 @@ export class CwApp extends CwElement {
         min-block-size: 0;
         overflow: auto;
         overscroll-behavior: contain;
+        /* Thin but visible scrollbar that keeps its own gutter, so it never overlaps a row's (i) button. */
+        scrollbar-width: thin;
+        scrollbar-color: var(--cw-fg-muted) transparent;
+        scrollbar-gutter: stable;
+      }
+      @supports not (scrollbar-width: thin) {
+        .drawer-body::-webkit-scrollbar {
+          inline-size: 8px;
+        }
+        .drawer-body::-webkit-scrollbar-thumb {
+          background: var(--cw-fg-muted);
+          border-radius: 4px;
+          border: 2px solid transparent;
+          background-clip: content-box;
+        }
       }
       .bottombar {
         position: absolute;

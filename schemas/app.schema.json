@@ -201,6 +201,13 @@
           "enum": ["system", "dark", "light"],
           "description": "system follows the OS (prefers-color-scheme); dark or light force a theme."
         },
+        "maxPanelWidth": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 1,
+          "default": 0.6667,
+          "description": "Widest the left drawer, and menus that open from it, may reach from the left edge of the window, as a fraction of its width (0.6667 = two thirds), so the map stays visible. Phones (640px and narrower) use the full-width sheet regardless."
+        },
         "dateStrip": {
           "type": "object",
           "additionalProperties": false,
