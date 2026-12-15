@@ -116,5 +116,11 @@ export const sharedStyles = css`
   }
   input[type="range"] {
     accent-color: var(--cw-accent);
+    min-block-size: 24px;
+  }
+  @media (pointer: coarse), (max-width: 640px) {
+    input[type="range"] {
+      min-block-size: 44px;
+    }
   }
 `;

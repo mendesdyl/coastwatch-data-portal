@@ -72,17 +72,20 @@ export class CwLayersPanel extends CwElement {
     const reason = this.unavailable.get(cfg.id);
     const disabled = cfg.status === "unavailable" || (reason !== undefined && !on);
     return html`<li class="row">
-      <input
-        type="checkbox"
-        id=${id}
-        .checked=${on}
-        ?disabled=${disabled}
-        @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
-      />
-      <div class="main">
-        <label for=${id} title=${reason ?? cfg.statusNote ?? cfg.title}>${cfg.title}</label>
-        ${cfg.status === "ended" ? this.rangeTag(cfg) : nothing}
-      </div>
+      <label class="pick" title=${reason ?? cfg.statusNote ?? cfg.title}>
+        <input
+          type="checkbox"
+          id=${id}
+          aria-labelledby=${`${id}-name`}
+          .checked=${on}
+          ?disabled=${disabled}
+          @change=${() => this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id))}
+        />
+        <span class="main">
+          <span class="name" id=${`${id}-name`}>${cfg.title}</span>
+          ${cfg.status === "ended" ? this.rangeTag(cfg) : nothing}
+        </span>
+      </label>
       ${
         reason
           ? html`<span class="badge unavailable" title=${reason}>unavailable</span>`
@@ -257,7 +260,7 @@ export class CwLayersPanel extends CwElement {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 4px;
+        padding: 0 4px;
         border-radius: 6px;
         font-size: 13px;
       }
@@ -271,14 +274,21 @@ export class CwLayersPanel extends CwElement {
         flex: none;
       }
       .row .main {
-        flex: 1 1 0;
+        flex: 1 1 auto;
         min-inline-size: 0;
         display: flex;
         flex-direction: column;
       }
-      .row label {
-        align-self: flex-start;
-        max-inline-size: 100%;
+      /* The label wraps the checkbox and the name, so the whole of it (not just the text) is the
+         click target; the info button and the colour bar are separate controls beside it. */
+      .row .pick {
+        flex: 1 1 0;
+        min-inline-size: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        align-self: stretch;
+        padding-block: 4px;
         cursor: pointer;
         line-height: 1.3;
         overflow-wrap: anywhere;
@@ -299,6 +309,13 @@ export class CwLayersPanel extends CwElement {
         block-size: 16px;
       }
       @media (pointer: coarse), (max-width: 640px) {
+        .row {
+          min-block-size: 44px;
+        }
+        .row input {
+          inline-size: 20px;
+          block-size: 20px;
+        }
         .row .info {
           inline-size: 42px;
           block-size: 42px;
@@ -308,8 +325,10 @@ export class CwLayersPanel extends CwElement {
           block-size: 20px;
         }
       }
-      .row input:disabled + label {
+      .row input:disabled ~ .main {
         color: var(--cw-fg-muted);
+      }
+      .row .pick:has(input:disabled) {
         cursor: default;
       }
     `,
