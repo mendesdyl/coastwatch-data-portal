@@ -30,6 +30,21 @@ export interface HostPolicy {
 
 export type ThemeMode = "system" | "dark" | "light";
 
+/** One movable window's size and first position, from app.json `ui.windows.<id>`. All fields optional. */
+export interface WindowConfig {
+  width?: number;
+  height?: number;
+  minWidth?: number;
+  minHeight?: number;
+  /** CSS height of the bottom sheet on phones (<= 640px), e.g. "60vh". */
+  phoneHeight?: string;
+  /** Where the window first appears; a remembered position wins. */
+  anchor?: "left" | "center" | "right";
+  /** Explicit first position in px from the top-left; overrides the anchor on that axis. */
+  x?: number;
+  y?: number;
+}
+
 export interface AppConfig {
   title: string;
   shortTitle: string;
@@ -38,7 +53,13 @@ export interface AppConfig {
   /** Start date = today − N days when the URL names none (data lag; the portal uses 2). */
   defaultDaysBack: number;
   /** Shell defaults. Optional; see resolveUi() for the fallbacks. */
-  ui?: { defaultPanel?: string | null; theme?: ThemeMode; dateStrip?: { days?: number } };
+  ui?: {
+    defaultPanel?: string | null;
+    theme?: ThemeMode;
+    dateStrip?: { days?: number };
+    /** Movable windows by id (see resolveWindow()). */
+    windows?: Record<string, WindowConfig>;
+  };
   basemaps: BasemapConfig[];
   /** Layers shown when the URL names none. One is picked at random, as the original portal does. */
   featuredLayers: string[];

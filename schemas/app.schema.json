@@ -193,6 +193,42 @@
               "description": "Day buttons in the date bar's rolling strip. Odd numbers centre the selected day (an even number is rounded down to the odd one below)."
             }
           }
+        },
+        "windows": {
+          "type": "object",
+          "description": "Movable windows by id (\"timeseries\", \"l2results\"). Sizes are CSS px. A user's dragged position and size are remembered for the session.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "width": { "type": "integer", "minimum": 200, "description": "Initial width." },
+              "height": { "type": "integer", "minimum": 120, "description": "Initial height." },
+              "minWidth": {
+                "type": "integer",
+                "minimum": 160,
+                "description": "Smallest width when the user resizes."
+              },
+              "minHeight": {
+                "type": "integer",
+                "minimum": 100,
+                "description": "Smallest height when the user resizes."
+              },
+              "phoneHeight": {
+                "type": "string",
+                "pattern": "^\\d+(\\.\\d+)?(vh|dvh|svh|px|%)$",
+                "description": "Height of the bottom sheet on phones (<= 640px wide), e.g. \"60vh\"."
+              },
+              "anchor": {
+                "enum": ["left", "center", "right"],
+                "description": "Where the window first appears horizontally (default right)."
+              },
+              "x": {
+                "type": "integer",
+                "description": "First position in px from the left; overrides anchor."
+              },
+              "y": { "type": "integer", "description": "First position in px from the top (default 56)." }
+            }
+          }
         }
       }
     },

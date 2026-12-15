@@ -13,7 +13,25 @@
   "ui": {
     "defaultPanel": "layers",
     "theme": "system",
-    "dateStrip": { "days": 5 }
+    "dateStrip": { "days": 5 },
+    "windows": {
+      "timeseries": {
+        "width": 560,
+        "height": 560,
+        "minWidth": 340,
+        "minHeight": 300,
+        "phoneHeight": "70vh",
+        "anchor": "right"
+      },
+      "l2results": {
+        "width": 720,
+        "height": 560,
+        "minWidth": 360,
+        "minHeight": 280,
+        "phoneHeight": "65vh",
+        "anchor": "center"
+      }
+    }
   },
   "basemaps": [
     {
