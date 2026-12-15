@@ -447,6 +447,11 @@ export class CwApp extends CwElement {
         justify-content: center;
         min-inline-size: 0;
       }
+      /* Retracted to its pill: shrink to the pill, centred, so the map stays clickable around it. */
+      cw-datebar[collapsed] {
+        flex: 0 0 auto;
+        margin-inline: auto;
+      }
       cw-legend {
         flex: 0 1 auto;
       }
