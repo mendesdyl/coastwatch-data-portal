@@ -124,12 +124,13 @@ export class CwUserDataPanel extends UserDataElement {
 
   private startDraw(kind: "point" | "line") {
     const t = this.tools;
-    if (!t || !this.marker) return;
+    const marker = this.resolved();
+    if (!t || !marker) return;
     if (t.isDrawing() === kind) return t.cancelDraw();
     // Phones: the drawer covers the map, so close it and draw one item, then bring it back.
     const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
     const restore = phone ? hideDrawerForDrawing() : () => {};
-    t.draw(kind, this.marker, { once: phone });
+    t.draw(kind, marker, { once: phone });
     if (phone) {
       const off = t.onDrawChange(() => {
         if (t.isDrawing()) return;
@@ -284,7 +285,7 @@ export class CwUserDataPanel extends UserDataElement {
             server must allow other sites to read it; if it does not, download the file and add it here.
           </p>
         </form>
-        <div class="msg-box" role="status" aria-live="polite">
+        <div class="msg-box" data-role="result" role="status" aria-live="polite">
           ${this.busy ? html`<p class="muted">Reading…</p>` : nothing}
           ${this.msg && this.msg.kind === "ok" ? html`<p class="ok">${this.msg.text}</p>` : nothing}
         </div>

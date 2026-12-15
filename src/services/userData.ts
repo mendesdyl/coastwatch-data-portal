@@ -32,7 +32,7 @@ const isUrl = (s: string) => /^https?:\/\//i.test(s.trim());
 export function classifyInput(name: string, head: Uint8Array | string = ""): InputKind {
   const clean = (name.split(/[?#]/, 1)[0] ?? "").toLowerCase();
   if (isUrl(name) && /\/(featureserver|mapserver|imageserver)(\/\d+)?\/?$/i.test(clean)) return "arcgis";
-  if (/\.(csv|tsv|txt)$/.test(clean)) return "csv";
+  if (/\.(csv|tsv)$/.test(clean)) return "csv";
   if (/\.(geojson|json)$/.test(clean)) return "geojson";
   if (/\.kmz$/.test(clean)) return "kmz";
   if (/\.kml$/.test(clean)) return "kml";
