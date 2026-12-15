@@ -24,6 +24,7 @@ import {
   type SeriesRequest,
 } from "../../services/timeseries";
 import { icon } from "../icons";
+import { hideDrawerForDrawing } from "./dataAccessState";
 import { buildChart, type ChartSeries } from "./lineChart";
 
 const BOX = { width: 640, height: 300, margin: { top: 12, right: 14, bottom: 34, left: 58 } };
@@ -157,6 +158,7 @@ export class CwTimeseries extends CwElement {
   private async pick(): Promise<void> {
     if (!this.q) return;
     this.picking = true;
+    const reopen = hideDrawerForDrawing(); // on phones the drawer covers the map
     const id = this.ctx.status.push({
       level: "info",
       text: "Click the map to choose the point. Esc cancels.",
@@ -166,6 +168,7 @@ export class CwTimeseries extends CwElement {
     const p = await this.q.pick();
     this.ctx.status.clearFor(PICK_STATUS);
     this.picking = false;
+    reopen();
     if (p) this.setPoint(p, true);
     await this.updateComplete;
     this.renderRoot.querySelector<HTMLElement>(p ? "#ts-show" : "#ts-pick")?.focus();
