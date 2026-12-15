@@ -199,7 +199,7 @@ export class CwApp extends CwElement {
         <nav class="group top" aria-label="Tools" ?hidden=${this.fullMap}>
           ${panels.filter((p) => p.placement !== "bottom").map((p) => this.railButton(p))}
         </nav>
-        <div class="group low" role="group" aria-label="Help and map view" ?hidden=${this.fullMap}>
+        <nav class="group low" aria-label="Help and map view" ?hidden=${this.fullMap}>
           ${panels.filter((p) => p.placement === "bottom").map((p) => this.railButton(p))}
           <button
             class="icon-btn"
@@ -210,7 +210,7 @@ export class CwApp extends CwElement {
           >
             ${icon("fullscreen")}
           </button>
-        </div>
+        </nav>
       </div>
       <div
         class=${`drawer-pos${current?.placement === "bottom" ? " from-bottom" : ""}`}

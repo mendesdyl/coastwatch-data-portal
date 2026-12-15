@@ -218,7 +218,7 @@ export class CwLegend extends CwElement {
                             <img
                               src=${url}
                               alt=${`Colour scale for ${cfg.title}${units ? ` in ${units}` : ""}`}
-                              loading="lazy"
+                              decoding="async"
                             />
                             ${units ? html`<figcaption class="muted">${units}</figcaption>` : nothing}
                             ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
@@ -336,7 +336,11 @@ export class CwLegend extends CwElement {
       img {
         display: block;
         max-inline-size: 100%;
-        max-block-size: min(260px, 28vh);
+        /* The box is reserved at its final height so the bar settling in moves nothing (CLS). */
+        block-size: min(260px, 28vh);
+        min-inline-size: 72px;
+        object-fit: contain;
+        object-position: left top;
         background: var(--cw-legend-img-bg);
         border-radius: 4px;
       }

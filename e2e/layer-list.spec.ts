@@ -199,7 +199,7 @@ test.describe("ended layers in the layer list", () => {
     await expect(range.locator(".visually-hidden")).toHaveText("Ended. Data from 2020-04-30 to 2024-01-18");
     await expect(panel.locator(".badge.ended")).toHaveCount(0);
     await expect(row.locator(".badge")).toHaveCount(0);
-    const name = (await row.locator("label").boundingBox())!;
+    const name = (await row.locator(".name").boundingBox())!;
     const tag = (await range.boundingBox())!;
     expect(tag.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
     // Muted text colour, not the error red.

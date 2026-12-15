@@ -89,6 +89,17 @@ export class CwHelpPanel extends CwElement {
       a {
         color: var(--cw-accent);
       }
+      /* Links are at least 24 px tall (44 px on touch screens) so they are easy to hit. */
+      li a {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: 24px;
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        li a {
+          min-block-size: 44px;
+        }
+      }
       .build {
         color: var(--cw-fg-muted);
         font-size: 13px;

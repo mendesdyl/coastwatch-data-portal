@@ -3,6 +3,19 @@ import { expect, test } from "@playwright/test";
 import { openApp, paintedFraction, state, waitForRender } from "./helpers";
 
 test.describe("app shell", () => {
+  test("landmarks and heading order stay axe-clean (region, heading-order)", async ({ page }) => {
+    await openApp(page);
+    const scan = async () =>
+      (await new AxeBuilder({ page }).withRules(["region", "heading-order"]).analyze()).violations.map(
+        (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+      );
+    expect(await scan(), "first load").toEqual([]);
+    for (const name of [/^Active layers/, /^Help$/, /^Toolkit$/]) {
+      await page.getByRole("button", { name }).click();
+      expect(await scan(), String(name)).toEqual([]);
+    }
+  });
+
   test("renders basemap tiles onto the map canvas", async ({ page }) => {
     // A URL that names a view but no layers opens a bare map; the random featured layer is a non-CORS
     // THREDDS layer and would taint the canvas.

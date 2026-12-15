@@ -27,14 +27,21 @@ import { bindToolkit } from "./ui/tools/toolkitState";
 import { bindToolkitChart } from "./ui/tools/cw-toolkit-chart";
 
 async function start(): Promise<void> {
-  const config = await loadConfig(import.meta.env.BASE_URL);
+  // Snapshots need only app.json (for their path), so latest.json is requested while the layer
+  // files and the other config are still loading.
+  let snapshots: ReturnType<typeof createSnapshotClient> | undefined;
+  let latestP: ReturnType<typeof loadLatestDates> | undefined;
+  const config = await loadConfig(import.meta.env.BASE_URL, undefined, (app) => {
+    snapshots = createSnapshotClient(import.meta.env.BASE_URL, app.snapshotsPath);
+    latestP = loadLatestDates(snapshots);
+  });
   // Theme: "system" leaves CSS to follow prefers-color-scheme (live); dark/light force one.
   const ui = resolveUi(config.app);
   const forced = themeAttribute(ui.theme);
   document.documentElement.style.setProperty("--cw-panel-max", panelMaxCss(ui.maxPanelFraction));
   if (forced) document.documentElement.dataset.theme = forced;
-  const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
-  const latest = await loadLatestDates(snapshots);
+  if (!snapshots || !latestP) throw new Error("config loaded without app.json");
+  const latest = await latestP;
   const initial = stateFromUrl(window.location.search, defaultState(config), config);
   const store = createStore(applyLatestDate(initial, latest, hasDate(window.location.search), config));
   startUrlSync(store, config);
@@ -56,11 +63,13 @@ async function start(): Promise<void> {
   bindToolkit(ctx);
   bindToolkitChart(ctx);
   if (app) app.ctx = ctx;
-  // Notices banner (with the first-visit tour prompt) and the guided tour live beside the shell.
+  // Notices banner (with the first-visit tour prompt) sits at the top of the screen, so it comes
+  // before the shell in the DOM and in tab order. The guided tour is a non-modal overlay after it.
   for (const tag of ["cw-notices", "cw-tour"]) {
     const el = document.createElement(tag) as HTMLElement & { ctx?: AppContext };
     el.ctx = ctx;
-    document.body.append(el);
+    if (tag === "cw-notices" && app) app.before(el);
+    else document.body.append(el);
   }
   // Test and debugging hook (read-only use, see e2e/).
   (window as unknown as { __cw: AppContext }).__cw = ctx;

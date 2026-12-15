@@ -123,7 +123,7 @@ export class CwToolkitPanel extends CwElement {
     if (cfg.source.type !== "snapshot-points" || !cfg.source.classes) return nothing;
     const c = cfg.source.classes;
     return html`<section aria-labelledby="tk-legend">
-      <h4 id="tk-legend">${c.title ?? "Legend"}</h4>
+      <h3 id="tk-legend">${c.title ?? "Legend"}</h3>
       <ul class="plain legend">
         ${c.breaks.map(
           (b) =>
@@ -160,7 +160,7 @@ export class CwToolkitPanel extends CwElement {
       </ul>
       ${this.legend(cfg)}
       <section aria-labelledby="tk-pick">
-        <h4 id="tk-pick">Graphs</h4>
+        <h3 id="tk-pick">Graphs</h3>
         <label class="field"
           >Pick ${m.noun ?? "a record"} from the list, or select one on the map. Its graphs open in a window.
           <select
@@ -192,7 +192,7 @@ export class CwToolkitPanel extends CwElement {
       ${
         m.satellite
           ? html`<section aria-labelledby="tk-sat">
-              <h4 id="tk-sat">Satellite data</h4>
+              <h3 id="tk-sat">Satellite data</h3>
               ${this.paragraphs(m.satellite.paragraphs)}${this.layerList(m.satellite.layers)}
             </section>`
           : nothing
@@ -200,7 +200,7 @@ export class CwToolkitPanel extends CwElement {
       ${
         m.links?.length
           ? html`<section aria-labelledby="tk-ext">
-              <h4 id="tk-ext">External data</h4>
+              <h3 id="tk-ext">External data</h3>
               ${this.linkList(m)}
             </section>`
           : nothing
@@ -211,7 +211,7 @@ export class CwToolkitPanel extends CwElement {
   private selectedView(m: ToolkitModule, rec: ToolkitRecord) {
     if (!m.series?.graphs[0]) return nothing;
     return html`<div class="selected" aria-live="polite">
-      <h5>${fillTemplate(m.labelTemplate ?? "{id}", rec)}</h5>
+      <h4>${fillTemplate(m.labelTemplate ?? "{id}", rec)}</h4>
       <p class="note">
         ${toolkit.chartOpen() ? "The graphs are in a movable window." : "The graph window is closed."}
       </p>
@@ -265,14 +265,14 @@ export class CwToolkitPanel extends CwElement {
         font-size: 14px;
         line-height: 1.45;
       }
-      h4 {
+      h3 {
         font-size: 13px;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: var(--cw-fg-muted);
         margin: 16px 0 6px;
       }
-      h5 {
+      h4 {
         font-size: 15px;
         margin: 8px 0;
       }
