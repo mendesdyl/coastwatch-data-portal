@@ -12,6 +12,7 @@ import { icon } from "../icons";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
 import "../tools/cw-palette-bar";
+import "./cw-active-section";
 
 export class CwLayersPanel extends CwElement {
   static override properties = {
@@ -202,6 +203,7 @@ export class CwLayersPanel extends CwElement {
             ? html`<div class="tree">${config.tree.map((n) => this.node(n, active, 0))}</div>`
             : html`<p class="muted hint">No layers configured.</p>`
       }
+      <cw-active-section .ctx=${this.ctx}></cw-active-section>
     `;
   }
 

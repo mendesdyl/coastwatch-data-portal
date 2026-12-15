@@ -1,6 +1,6 @@
 # M13 (draft): one layer card, palette editor window, value marker
 
-Status: **draft for review, 2026-12-15.** Nothing here is built. When approved, fold the milestone table into `PLAN.md` and the decisions into `RESEARCH.md`.
+Status: **in progress on `m13-layer-card` (integration branch, not merged to `main` until the owner has reviewed it locally).** When approved, fold the milestone table into `PLAN.md` and the decisions into `RESEARCH.md`.
 
 Builds on `feat/layer-palette` (merged: real palette stops in `palettes.json`, `cw-palette-bar`, pure bar maths in `paletteBar.ts`). Do not start before that work is settled in `main`.
 
@@ -100,3 +100,13 @@ If only some endpoints on a host allow CORS (tiles but not `GetFeatureInfo`, for
 ## 9. Starting the parallel conversation
 
 Open a fresh session on `main` (after the palette work merges) and give it this file plus: "Do WP0, then WP1, one branch each, following `CLAUDE.md`." WP3 can start in a second session at the same time, since it only touches the layer panels and the `openPaletteEditor` stub.
+
+## 10. Owner decisions (2026-12-15, start of build)
+
+- **D5 answered: active layers live at the bottom of the Layers panel.** An "On the map (n)" section stays pinned to the bottom of the layer list. Collapsed, it is one header line; expanded, it lists the active instances (study copies included) in draw order, top first, and you drag (or Alt+Up/Down) to reorder. Each card there shows the palette bar, an Edit palette button and the layer tools (study layer, info, ERDDAP, download, time series, cart), plus hide/show, opacity and remove.
+- **Phase 2 happens now:** the separate Active layers panel is retired. The rail button with the count in a circle stays and opens the Layers panel with the "On the map" section expanded (`a` shortcut too).
+- **The palette editing controls are hidden until asked for.** Nothing of the old inline style editor shows in a card: the Edit palette button (and a click on the palette bar) opens the movable palette window (WP2).
+- **Tree rows** get the eye toggle (D2/D3) and, when on, the same palette bar and tool row.
+- Work is merged into `m13-layer-card` for local review, not into `main`.
+
+Agent split for this build: A = WP0 then WP1; B = WP2 (owns `ui/tools/paletteEditor.ts`, the window, `styleEditor.ts`); C1 = tree rows (owns `cw-layers-panel.ts`); C2 = "On the map" section and retiring the Active panel (owns `panels/cw-active-section.ts`, `cw-active-panel.ts`, rail wiring). Shared row of tools: `ui/layerCardTools.ts`.
