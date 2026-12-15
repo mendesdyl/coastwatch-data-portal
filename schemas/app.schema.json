@@ -13,6 +13,7 @@
     "basemaps",
     "featuredLayers",
     "relay",
+    "analytics",
     "hosts",
     "layerFiles",
     "modules",
@@ -111,6 +112,17 @@
         "url": {
           "type": ["string", "null"],
           "pattern": "^https://"
+        }
+      }
+    },
+    "analytics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gtmId"],
+      "properties": {
+        "gtmId": {
+          "type": ["string", "null"],
+          "pattern": "^GTM-[A-Z0-9]+$"
         }
       }
     },

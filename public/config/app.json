@@ -83,6 +83,9 @@
   "relay": {
     "url": null
   },
+  "analytics": {
+    "gtmId": "GTM-N4Z7RQJV"
+  },
   "hosts": {
     "services8.arcgis.com": {
       "cors": true
