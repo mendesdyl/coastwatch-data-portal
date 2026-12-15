@@ -189,6 +189,10 @@
           "enum": ["system", "dark", "light"],
           "description": "system follows the OS (prefers-color-scheme); dark or light force a theme."
         },
+        "layerListPalette": {
+          "type": "boolean",
+          "description": "Show each active layer's colour bar in the Layers panel (default true)."
+        },
         "dateStrip": {
           "type": "object",
           "additionalProperties": false,
