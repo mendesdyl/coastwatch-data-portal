@@ -213,8 +213,9 @@ export class CwFloatWindow extends LitElement {
 
   /** The outermost host, so stacking order works across the windows' shadow roots. */
   private outer(): HTMLElement {
-    let el: HTMLElement = this;
-    for (let root = el.getRootNode(); root instanceof ShadowRoot; root = el.getRootNode())
+    let root = this.getRootNode();
+    let el: HTMLElement = root instanceof ShadowRoot ? (root.host as HTMLElement) : this;
+    for (root = el.getRootNode(); root instanceof ShadowRoot; root = el.getRootNode())
       el = root.host as HTMLElement;
     return el;
   }
