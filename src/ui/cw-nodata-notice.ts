@@ -84,6 +84,9 @@ export class CwNodataNotice extends CwElement {
   override render() {
     const list = this.notices();
     // Bounce on first appearance only: the element is kept by its layer uid across re-renders.
+    // The live region exists only while there is something to say (an always-present empty one would
+    // be a second `status` landmark beside cw-status).
+    if (!list.length) return nothing;
     return html`<div class="list" role="status" aria-live="polite">
       ${repeat(
         list,
