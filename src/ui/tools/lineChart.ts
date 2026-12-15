@@ -69,7 +69,10 @@ export function buildChart(series: ChartSeries[], box: ChartBox): Chart {
   let x1 = Math.max(...all.map((p) => p.ms));
   let y0 = Math.min(...all.map((p) => p.v));
   let y1 = Math.max(...all.map((p) => p.v));
-  if (x1 === x0) ((x0 -= 432e5), (x1 += 432e5));
+  if (x1 === x0) {
+    x0 -= 432e5;
+    x1 += 432e5;
+  }
   if (y1 === y0) {
     const pad = Math.abs(y0) * 0.05 || 1;
     y0 -= pad;
@@ -86,7 +89,7 @@ export function buildChart(series: ChartSeries[], box: ChartBox): Chart {
   const round = (n: number) => Math.round(n * 10) / 10;
 
   const lines = series.map((s, k) => {
-    const set = new Map(pts[k]!.map((p) => [p.t, p]));
+    const set = new Map((pts[k] ?? []).map((p) => [p.t, p]));
     let d = "";
     let pen = false;
     const points: ChartPoint[] = [];

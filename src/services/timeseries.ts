@@ -53,7 +53,7 @@ export function normalizePoint(lon: number, lat: number): LonLat {
   return [Number(formatCoord(wrapped)), Number(formatCoord(clampedLat))];
 }
 
-const PNG_STYLE = "&.draw=linesAndMarkers&.marker=5%7C5&.color=0x000000";
+const PNG_STYLE = "&.draw=linesAndMarkers&.marker=5%7C5&.color=0x000000&.size=720%7C420";
 
 /**
  * The ERDDAP request for the series in one file type. `png` is a ready-made graph (an `<img>` needs no

@@ -28,8 +28,12 @@ export interface PointQuery {
   pick(): Promise<LonLat | null>;
   cancelPick(): void;
   isPicking(): boolean;
+  /** The last point asked about with a click or Enter, or null. */
+  lastPoint(): LonLat | null;
   /** The map centre as a point (wrapped into ±180). */
   centre(): LonLat;
+  /** Window (client) coordinates of a lon/lat, or null when it is not on screen. */
+  screenPoint(lonLat: LonLat): [number, number] | null;
   /** Show a marker for `key` ("value", "series"), or remove it (null). */
   setMarker(key: string, lonLat: LonLat | null): void;
 }
@@ -70,6 +74,7 @@ export function pointQuery(api: MapApi): PointQuery {
     }),
   );
 
+  let last: LonLat | null = null;
   let picking: ((p: LonLat | null) => void) | null = null;
   const stopPicking = (result: LonLat | null) => {
     const done = picking;
@@ -94,6 +99,7 @@ export function pointQuery(api: MapApi): PointQuery {
     if (picking) return stopPicking(lonLatOf(e.coordinate));
     if (drawingActive(map)) return;
     const p: PointEvent = { lonLat: lonLatOf(e.coordinate), source: "click" };
+    last = p.lonLat;
     fns.forEach((fn) => fn(p));
   });
 
@@ -104,6 +110,7 @@ export function pointQuery(api: MapApi): PointQuery {
     if (drawingActive(map) || picking) return;
     e.preventDefault();
     const p: PointEvent = { lonLat: q.centre(), source: "keyboard" };
+    last = p.lonLat;
     fns.forEach((fn) => fn(p));
   });
 
@@ -120,10 +127,16 @@ export function pointQuery(api: MapApi): PointQuery {
         document.addEventListener("keydown", onPickKey, true);
       });
     },
+    lastPoint: () => last,
     cancelPick: () => stopPicking(null),
     isPicking: () => picking !== null,
     centre() {
       return lonLatOf(map.getView().getCenter() ?? [0, 0]);
+    },
+    screenPoint(lonLat) {
+      const px = map.getPixelFromCoordinate(fromLonLat(lonLat));
+      const rect = map.getTargetElement()?.getBoundingClientRect();
+      return px && rect ? [rect.left + (px[0] ?? 0), rect.top + (px[1] ?? 0)] : null;
     },
     setMarker(key, lonLat) {
       const old = markers.get(key);

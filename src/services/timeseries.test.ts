@@ -50,7 +50,7 @@ describe("URL forms", () => {
   const req = { start: "2026-11-25", end: "2026-12-10", lat: 36.5, lon: -70.1234 };
   it("builds the PNG graph, the data files and the ERDDAP page", () => {
     expect(timeseriesUrl(sst, req, "png")).toBe(
-      "https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDsstDaily.png?analysed_sst%5B(2026-11-25T12:00:00Z):(2026-12-10T12:00:00Z)%5D%5B(36.5)%5D%5B(-70.1234)%5D&.draw=linesAndMarkers&.marker=5%7C5&.color=0x000000",
+      "https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDsstDaily.png?analysed_sst%5B(2026-11-25T12:00:00Z):(2026-12-10T12:00:00Z)%5D%5B(36.5)%5D%5B(-70.1234)%5D&.draw=linesAndMarkers&.marker=5%7C5&.color=0x000000&.size=720%7C420",
     );
     expect(timeseriesUrl(sst, req, "csv")).toMatch(/noaacwBLENDEDsstDaily\.csv\?analysed_sst/);
     expect(timeseriesUrl(sst, req, "json")).not.toContain(".draw");

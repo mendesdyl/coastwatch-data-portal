@@ -11,6 +11,7 @@ import "./cw-datebar";
 import "./cw-legend";
 import "./cw-readout";
 import "./cw-attribution";
+import "./tools/cw-point-popup";
 import "./cw-status";
 
 export class CwApp extends CwElement {
@@ -228,6 +229,7 @@ export class CwApp extends CwElement {
         <cw-legend .ctx=${this.ctx}></cw-legend>
       </div>
       <cw-attribution .ctx=${this.ctx}></cw-attribution>
+      <cw-point-popup .ctx=${this.ctx}></cw-point-popup>
     `;
   }
 

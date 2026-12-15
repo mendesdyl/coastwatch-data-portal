@@ -5,3 +5,4 @@ import "./cw-basemap-panel";
 import "./cw-cart-panel";
 import "./cw-help-panel";
 import "../tools/dataButtons";
+import "../tools/timeseriesButton";
