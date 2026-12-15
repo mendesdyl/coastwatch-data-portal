@@ -1,7 +1,7 @@
 // Bootstrap: load config, build state, create the map, mount the shell.
 import "./theme.css";
 import { loadConfig } from "./core/config";
-import { resolveUi, themeAttribute } from "./core/ui";
+import { panelMaxCss, resolveUi, themeAttribute } from "./core/ui";
 import { createStore } from "./core/store";
 import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
@@ -27,7 +27,9 @@ import { bindToolkitChart } from "./ui/tools/cw-toolkit-chart";
 async function start(): Promise<void> {
   const config = await loadConfig(import.meta.env.BASE_URL);
   // Theme: "system" leaves CSS to follow prefers-color-scheme (live); dark/light force one.
-  const forced = themeAttribute(resolveUi(config.app).theme);
+  const ui = resolveUi(config.app);
+  const forced = themeAttribute(ui.theme);
+  document.documentElement.style.setProperty("--cw-panel-max", panelMaxCss(ui.maxPanelFraction));
   if (forced) document.documentElement.dataset.theme = forced;
   const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
   const latest = await loadLatestDates(snapshots);

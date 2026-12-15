@@ -13,6 +13,7 @@
   "ui": {
     "defaultPanel": "layers",
     "theme": "system",
+    "maxPanelWidth": 0.6667,
     "dateStrip": { "days": 5 },
     "windows": {
       "timeseries": {

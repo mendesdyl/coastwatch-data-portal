@@ -1,15 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_WINDOW, resolveUi, resolveWindow, themeAttribute } from "./ui";
+import {
+  DEFAULT_WINDOW,
+  normalisePanelFraction,
+  panelMaxCss,
+  resolveUi,
+  resolveWindow,
+  themeAttribute,
+} from "./ui";
 
 describe("resolveUi", () => {
   it("defaults to no panel and the system theme", () => {
-    expect(resolveUi({})).toEqual({ defaultPanel: null, theme: "system", dateStripDays: 5, windows: {} });
+    expect(resolveUi({})).toEqual({
+      defaultPanel: null,
+      theme: "system",
+      dateStripDays: 5,
+      maxPanelFraction: 2 / 3,
+      windows: {},
+    });
   });
   it("reads the configured panel and theme", () => {
     expect(resolveUi({ ui: { defaultPanel: "layers", theme: "light" } })).toEqual({
       defaultPanel: "layers",
       theme: "light",
       dateStripDays: 5,
+      maxPanelFraction: 2 / 3,
       windows: {},
     });
   });
@@ -23,6 +37,14 @@ describe("resolveUi", () => {
     expect(days(99)).toBe(15);
     expect(days("x")).toBe(5);
     expect(days(Number.NaN)).toBe(5);
+  });
+  it("reads ui.maxPanelWidth as a fraction, 0.3 to 1, default 2/3", () => {
+    expect(resolveUi({ ui: { maxPanelWidth: 0.5 } }).maxPanelFraction).toBe(0.5);
+    expect(normalisePanelFraction(5)).toBe(1);
+    expect(normalisePanelFraction(0.01)).toBe(0.3);
+    expect(normalisePanelFraction("x")).toBe(2 / 3);
+    expect(panelMaxCss(2 / 3)).toBe("66.667vw");
+    expect(panelMaxCss(0.5)).toBe("50vw");
   });
   it("ignores an unknown theme", () => {
     expect(resolveUi({ ui: { theme: "sepia" as never } }).theme).toBe("system");

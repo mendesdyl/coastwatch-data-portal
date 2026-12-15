@@ -57,6 +57,8 @@ export interface AppConfig {
     defaultPanel?: string | null;
     theme?: ThemeMode;
     dateStrip?: { days?: number };
+    /** Widest the drawer (and menus opening from it) may reach from the left edge, as a fraction of the viewport width. */
+    maxPanelWidth?: number;
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };
