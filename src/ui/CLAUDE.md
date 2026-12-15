@@ -61,6 +61,11 @@
 
 - The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Below `app.json ui.dateBar.collapseBelowHeight` px of viewport height (default 420; 400% zoom, a phone in landscape) the bar also shows as its pill without touching the saved preference; opening it there lasts until the window grows. Pure logic: `core/dateBar.ts`.
 
+## No-data notice
+
+- A `StatusMessage` with `noData: { layerId, date, time?, layerUid? }` ("this layer has no data for this date": THREDDS tiles all failed, a dated KML 404s, `watchLatestNotices` for a lagging layer) is not shown by `cw-status`. `cw-nodata-notice` (mounted in `cw-app`) renders one notice per layer instance just above the date bar (it measures `cw-datebar`'s top edge into `--cw-nd-anchor`, so it follows the open bar, the pill and phone wrapping), with a Dock-style bounce on appearance (fade only under reduced motion), a "Jump to {last day}" button and a dismiss. The model is pure: `services/noData.ts` (`noDataNotices`, `lastDayOf`: snapshot latest, else an ended layer's configured end, else no button). New "no data for this date" cases set `noData` instead of inventing text.
+- The grey date pill (`dateTag.ts`, tokens `--cw-tag-bg/-fg`) is shared by the layer list range tag and the "Latest:" line on "On the map" cards.
+
 ## Open questions
 
 - For layers that are not near-real-time, should the selected date be treated as the range end, with the user picking a From date to compare back, instead of the current From/To order (selected date = start)? Undecided, raised by the owner; no behaviour change yet.

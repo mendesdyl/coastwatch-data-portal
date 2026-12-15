@@ -213,8 +213,10 @@ export class CwNodataNotice extends CwElement {
         }
       }
       @media (max-width: 640px) {
+        /* The drawer covers the whole map on phones; the notice sits over it, above the date bar. */
         :host {
           inset-inline: 0;
+          z-index: 3;
         }
         .list {
           inline-size: 100%;

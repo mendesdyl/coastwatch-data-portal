@@ -35,7 +35,9 @@ test.describe("latest dates", () => {
     expect((await state(page)).date).toBe("2026-12-12");
   });
 
-  test("turning on a lagging layer offers to go to its latest date", async ({ page }) => {
+  test("turning on a lagging layer raises the no-data notice with a jump to its latest date", async ({
+    page,
+  }) => {
     await mockLatest(page);
     await openApp(page, "?d=2026-12-12&l=sla");
     expect((await state(page)).date).toBe("2026-12-12");
@@ -44,12 +46,13 @@ test.describe("latest dates", () => {
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
     await setLayer(panel, LAG_TITLE, true);
-    const status = page.locator("cw-status");
-    await expect(status.getByRole("status")).toContainText(`${LAG_TITLE}: newest data is 8 Dec 2026`);
+    const notice = page.locator("cw-nodata-notice");
+    await expect(notice.getByRole("status")).toContainText(`${LAG_TITLE} has no data for 12 Dec 2026.`);
+    await expect(page.locator("cw-status")).not.toContainText("newest data is");
     expect((await state(page)).date).toBe("2026-12-12"); // not moved automatically
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(axe.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
-    const go = status.getByRole("button", { name: "Go to that date" });
+    const go = notice.getByRole("button", { name: /^Jump to 8 Dec 2026/ });
     await go.focus();
     await page.keyboard.press("Enter");
     expect((await state(page)).date).toBe("2026-12-08");
@@ -63,6 +66,6 @@ test.describe("latest dates", () => {
     await page.getByRole("button", { name: "Active layers" }).click();
     await expect(page.locator("cw-active-section").getByText(/Latest:/)).toHaveCount(0);
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "Go to that date" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Jump to / })).toHaveCount(0);
   });
 });
