@@ -14,6 +14,7 @@
     "defaultPanel": "layers",
     "theme": "system",
     "maxPanelWidth": 0.6667,
+    "legend": { "startCollapsed": true },
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
     "dateBar": { "collapseBelowHeight": 420 },

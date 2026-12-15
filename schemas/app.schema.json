@@ -220,6 +220,17 @@
           "default": 0.6667,
           "description": "Widest the left drawer, and menus that open from it, may reach from the left edge of the window, as a fraction of its width (0.6667 = two thirds), so the map stays visible. Phones (640px and narrower) use the full-width sheet regardless."
         },
+        "legend": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "startCollapsed": {
+              "type": "boolean",
+              "default": true,
+              "description": "Load the legend open but collapsed, showing only its Legend (N) toggle and close button; the user expands it. Phones always start collapsed."
+            }
+          }
+        },
         "dateStrip": {
           "type": "object",
           "additionalProperties": false,

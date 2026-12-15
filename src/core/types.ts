@@ -65,6 +65,8 @@ export interface AppConfig {
     dateBar?: { collapseBelowHeight?: number };
     /** Widest the drawer (and menus opening from it) may reach from the left edge, as a fraction of the viewport width. */
     maxPanelWidth?: number;
+    /** Legend: `startCollapsed` (default true) loads it showing only its toggle and close buttons. */
+    legend?: { startCollapsed?: boolean };
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };

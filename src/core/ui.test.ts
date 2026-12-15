@@ -16,6 +16,7 @@ describe("resolveUi", () => {
       theme: "system",
       dateStripDays: 5,
       maxPanelFraction: 2 / 3,
+      legendStartCollapsed: true,
       dateBarCollapseHeight: 420,
       windows: {},
     });
@@ -26,6 +27,7 @@ describe("resolveUi", () => {
       theme: "light",
       dateStripDays: 5,
       maxPanelFraction: 2 / 3,
+      legendStartCollapsed: true,
       dateBarCollapseHeight: 420,
       windows: {},
     });
@@ -48,6 +50,11 @@ describe("resolveUi", () => {
     expect(normalisePanelFraction("x")).toBe(2 / 3);
     expect(panelMaxCss(2 / 3)).toBe("66.667vw");
     expect(panelMaxCss(0.5)).toBe("50vw");
+  });
+  it("reads ui.legend.startCollapsed, default true", () => {
+    expect(resolveUi({ ui: { legend: { startCollapsed: false } } }).legendStartCollapsed).toBe(false);
+    expect(resolveUi({ ui: { legend: {} } }).legendStartCollapsed).toBe(true);
+    expect(resolveUi({}).legendStartCollapsed).toBe(true);
   });
   it("ignores an unknown theme", () => {
     expect(resolveUi({ ui: { theme: "sepia" as never } }).theme).toBe("system");

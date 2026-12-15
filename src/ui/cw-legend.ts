@@ -7,6 +7,7 @@ import { removeLayers, selectLayer } from "../core/actions";
 import { legendCaption, legendUrl } from "../services/legend";
 import { userDataTools } from "../map/userData";
 import type { UserLayer } from "../services/userDataStore";
+import { resolveUi } from "../core/ui";
 import { icon } from "./icons";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
@@ -34,12 +35,13 @@ export class CwLegend extends CwElement {
   private tipTimer = 0;
   private tipByTouch = false;
   private suppressClick = false;
+  private initialised = false;
 
   constructor() {
     super();
     this.closed = false;
     this.tip = null;
-    this.collapsed = window.matchMedia?.("(max-width: 640px)").matches ?? false;
+    this.collapsed = true;
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
@@ -48,6 +50,12 @@ export class CwLegend extends CwElement {
 
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
+    if (!this.initialised && this.ctx) {
+      // Once, when config first arrives: later toggles by the user stick.
+      this.initialised = true;
+      const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
+      this.collapsed = phone || resolveUi(this.ctx.config.app).legendStartCollapsed;
+    }
     this.acc = syncAccordion(
       this.acc,
       this.state.layers.map((l) => l.uid),

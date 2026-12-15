@@ -9,6 +9,8 @@ export interface UiSettings {
   dateStripDays: number;
   /** Fraction (0.3 to 1) of the viewport width, from the left edge, that drawer panels and their menus may cover. */
   maxPanelFraction: number;
+  /** The legend loads collapsed to its toggle bar (phones always do). */
+  legendStartCollapsed: boolean;
   /** Viewports shorter than this many px (CSS) retract the date bar to its pill; 0 turns the rule off. */
   dateBarCollapseHeight: number;
   /** Every window named in `ui.windows`, resolved; use resolveWindow() for any id. */
@@ -103,6 +105,7 @@ export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
     theme,
     dateStripDays: normaliseStripDays(ui.dateStrip?.days),
     maxPanelFraction: normalisePanelFraction(ui.maxPanelWidth),
+    legendStartCollapsed: ui.legend?.startCollapsed !== false,
     dateBarCollapseHeight: normaliseCollapseHeight(ui.dateBar?.collapseBelowHeight),
     windows: Object.fromEntries(Object.entries(ui.windows ?? {}).map(([id, c]) => [id, normaliseWindow(c)])),
   };

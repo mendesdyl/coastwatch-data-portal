@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openApp, state } from "./helpers";
+import { expandLegend, openApp, state } from "./helpers";
 
 async function twoLayers(page: Page) {
   await openApp(page);
@@ -24,6 +24,30 @@ async function twoLayers(page: Page) {
 }
 
 test.describe("legend", () => {
+  test("loads open but collapsed on desktop: toggle and close only, no colour bar", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "phone", "phones are covered by the same collapsed default");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openApp(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __cw: { store: { update(f: (s: object) => object): void } } }
+      ).__cw.store.update((s) => ({
+        ...s,
+        layers: [{ uid: "u-a", id: "ghrsst-blended-ospo", opacity: 1, visible: true }],
+      })),
+    );
+    const legend = page.locator("cw-legend");
+    const toggle = legend.getByRole("button", { name: "Legend (1)" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(legend.getByRole("button", { name: "Close legend" })).toBeVisible();
+    await expect(legend.locator("img")).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(legend.locator(".name").first()).toBeVisible();
+  });
+
   test("remove control is a minus icon with a delayed tooltip", async ({ page, isMobile }) => {
     const legend = await twoLayers(page);
     const rm = legend.getByRole("button", { name: /^Remove Blended 5km Night/ });
@@ -96,6 +120,7 @@ test.describe("legend", () => {
     });
     await openApp(page, "?v=-68,23,3&l=ghrsst-blended-ospo");
     const img = page.locator("cw-legend img").first();
+    await expandLegend(page);
     await expect(img).toBeVisible();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete)).toBe(true);
     await page.waitForTimeout(500);
