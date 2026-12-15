@@ -75,8 +75,7 @@ export function normaliseWindow(c: WindowConfig | undefined): WindowSpec {
       c?.anchor === "left" || c?.anchor === "center" || c?.anchor === "right" || c?.anchor === "drawer"
         ? c.anchor
         : d.anchor,
-    gap:
-      typeof c?.gap === "number" && Number.isFinite(c.gap) && c.gap >= 0 ? Math.round(c.gap) : d.gap,
+    gap: typeof c?.gap === "number" && Number.isFinite(c.gap) && c.gap >= 0 ? Math.round(c.gap) : d.gap,
     x: coord(c?.x),
     y: coord(c?.y),
   };
