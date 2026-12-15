@@ -8,6 +8,7 @@ import { fromLonLat } from "ol/proj";
 import { Stroke, Style } from "ol/style";
 import type { LonLat } from "../core/types";
 import type { MapApi } from "./createMap";
+import { fitToVisible } from "./fitView";
 import { pointQuery } from "./pointQuery";
 
 export interface ToolkitOverlay {
@@ -40,9 +41,7 @@ export function toolkitOverlay(api: MapApi): ToolkitOverlay {
       );
       for (const p of paths) source.addFeature(new Feature(new LineString(p.map((c) => fromLonLat(c)))));
       const extent = source.getExtent();
-      const size = api.map.getSize();
-      if (size && extent)
-        api.map.getView().fit(extent, { size, padding: [60, 60, 60, 60], maxZoom: 13, duration: 300 });
+      fitToVisible(api.map, extent, { maxZoom: 13 });
     },
     flyTo(lonLat, zoom) {
       const view = api.map.getView();
