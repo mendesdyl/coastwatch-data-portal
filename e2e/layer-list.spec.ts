@@ -165,3 +165,137 @@ test.describe("shared To date", () => {
     );
   });
 });
+
+const ENDED = "Ocean Heat Content (Atlantic Daily stops 18-Jan-2024)";
+
+/** Serves the real latest.json with some layers' entries replaced (null removes one), so these tests don't depend on what the last snapshot run found. */
+async function patchLatest(page: Page, entries: Record<string, { start?: string; latest: string } | null>) {
+  await page.route("**/snapshots/latest.json", async (route) => {
+    const res = await route.fetch();
+    const body = (await res.json()) as { layers: Record<string, unknown> };
+    const layers = Object.fromEntries(
+      Object.entries({ ...body.layers, ...entries }).filter(([, entry]) => entry !== null),
+    );
+    await route.fulfill({ response: res, json: { ...body, layers } });
+  });
+}
+
+async function searchEnded(page: Page) {
+  await page.keyboard.press("l");
+  const panel = page.locator("cw-layers-panel");
+  await panel.getByRole("searchbox").fill("Ocean Heat Content Atlantic Daily");
+  const row = panel.locator("li.row").filter({ has: page.getByLabel(ENDED, { exact: true }) });
+  await expect(row).toHaveCount(1);
+  return { panel, row };
+}
+
+test.describe("ended layers in the layer list", () => {
+  test("show their date range under the name, muted, with no red badge", async ({ page }) => {
+    await patchLatest(page, { ohcna: { start: "2020-04-30", latest: "2024-01-18" } });
+    await openApp(page);
+    const { panel, row } = await searchEnded(page);
+    const range = row.locator(".range");
+    await expect(range.locator("[aria-hidden=true]")).toHaveText("2020-04-30 – 2024-01-18");
+    await expect(range.locator(".visually-hidden")).toHaveText("Ended. Data from 2020-04-30 to 2024-01-18");
+    await expect(panel.locator(".badge.ended")).toHaveCount(0);
+    await expect(row.locator(".badge")).toHaveCount(0);
+    const name = (await row.locator("label").boundingBox())!;
+    const tag = (await range.boundingBox())!;
+    expect(tag.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    // Muted text colour, not the error red.
+    const [rangeColour, errorColour] = await row.evaluate((el) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--cw-error)";
+      document.body.append(probe);
+      const err = getComputedStyle(probe).color;
+      probe.remove();
+      return [getComputedStyle(el.querySelector(".range")!).color, err];
+    });
+    expect(rangeColour).not.toBe(errorColour);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
+  });
+
+  test('without a first date it reads "until …"', async ({ page }) => {
+    await patchLatest(page, { ohcna: { latest: "2024-01-18" } });
+    await openApp(page);
+    const { row } = await searchEnded(page);
+    await expect(row.locator(".range [aria-hidden=true]")).toHaveText("until 2024-01-18");
+    await expect(row.locator(".range .visually-hidden")).toHaveText("Ended. Data until 2024-01-18");
+  });
+
+  test("the range comes from the status note or title when no snapshot knows the layer", async ({ page }) => {
+    await patchLatest(page, { gfsozone: null });
+    await openApp(page);
+    await page.keyboard.press("l");
+    const panel = page.locator("cw-layers-panel");
+    await panel.getByRole("searchbox").fill("GFS Forecast Total Ozone");
+    await expect(panel.locator(".range [aria-hidden=true]")).toHaveText("until 2023-11-29");
+  });
+});
+
+test.describe("layer list scroll area", () => {
+  test("the (i) button is pinned to the card's right edge and clear of the scrollbar", async ({ page }) => {
+    await openApp(page);
+    await page.keyboard.press("l");
+    const panel = page.locator("cw-layers-panel");
+    await panel.getByRole("searchbox").fill("sst");
+    const rows = panel.locator("li.row").filter({ has: page.locator(".info") });
+    await expect(rows.first()).toBeVisible();
+    const scroller = page.locator("cw-app .drawer-body");
+    const overflows = await scroller.evaluate((el) => el.scrollHeight > el.clientHeight);
+    expect(overflows).toBe(true); // the case where a scrollbar could cover the button
+    const clientRight = await scroller.evaluate((el) => el.getBoundingClientRect().left + el.clientWidth);
+    for (const i of [0, 1, 2]) {
+      const row = (await rows.nth(i).boundingBox())!;
+      const btn = (await rows.nth(i).locator(".info").boundingBox())!;
+      expect(row.x + row.width - (btn.x + btn.width)).toBeLessThanOrEqual(12);
+      expect(btn.x + btn.width).toBeLessThanOrEqual(clientRight);
+    }
+    const thin = await scroller.evaluate((el) => getComputedStyle(el).scrollbarWidth);
+    expect(thin).toBe("thin");
+  });
+});
+
+test.describe("drawer width cap", () => {
+  for (const vp of [
+    { width: 1280, height: 800 },
+    { width: 900, height: 700 },
+    { width: 680, height: 700 },
+  ]) {
+    test(`the drawer stays within two thirds of a ${vp.width}x${vp.height} window`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "phones use the full-width sheet");
+      await page.setViewportSize(vp);
+      await openApp(page);
+      await page.keyboard.press("l");
+      const box = (await page.locator("cw-app .drawer-pos").boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual((vp.width * 2) / 3 + 1);
+      for (const id of ["active", "toolkit", "userdata", "l2", "cart", "basemaps"]) {
+        const btn = page.locator(`cw-app [data-panel="${id}"]`);
+        if (!(await btn.count())) continue;
+        await btn.click();
+        const b = (await page.locator("cw-app .drawer-pos").boundingBox())!;
+        expect(b.x + b.width).toBeLessThanOrEqual((vp.width * 2) / 3 + 1);
+        const overflow = await page
+          .locator("cw-app .drawer-body")
+          .evaluate((el) => el.scrollWidth - el.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+      }
+    });
+  }
+
+  test("the download menu opened from a panel stays within two thirds too", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the menu is a bottom sheet on phones");
+    await page.setViewportSize({ width: 900, height: 700 });
+    await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
+    await page.getByRole("button", { name: "Active layers" }).click();
+    await page.getByRole("button", { name: `Download data: ${NAME}` }).click();
+    const menu = page.getByRole("dialog", { name: `Download ${NAME}` });
+    await expect(menu).toBeVisible();
+    const b = (await menu.boundingBox())!;
+    expect(b.x + b.width).toBeLessThanOrEqual((900 * 2) / 3 + 1);
+  });
+});
