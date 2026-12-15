@@ -46,7 +46,9 @@ export interface WindowConfig {
   /** CSS height of the bottom sheet on phones (<= 640px), e.g. "60vh". */
   phoneHeight?: string;
   /** Where the window first appears; a remembered position wins. */
-  anchor?: "left" | "center" | "right";
+  anchor?: "left" | "center" | "right" | "drawer";
+  /** For `anchor: "drawer"`: space in px between the open drawer and the window. */
+  gap?: number;
   /** Explicit first position in px from the top-left; overrides the anchor on that axis. */
   x?: number;
   y?: number;

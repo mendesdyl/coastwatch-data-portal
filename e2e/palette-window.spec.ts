@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { onTheMap, openApp, openOnTheMap } from "./helpers";
 
 const TITLE = "Blended 5km Night (2016-present)"; // palette Rainbow, 271 to 310 Kelvin, linear
@@ -117,5 +117,109 @@ test.describe("palette window", () => {
     );
     await expect(win.getByRole("slider", { name: "Maximum" })).toBeVisible();
     await expect(win.getByRole("group", { name: "Above maximum" })).toHaveCount(0);
+  });
+});
+
+const box = async (loc: Locator) => (await loc.boundingBox())!;
+
+test.describe("palette window docking", () => {
+  const GAP = 10; // app.json ui.windows.palette.gap
+  for (const [width, height] of [
+    [1280, 800],
+    [900, 700],
+  ] as const) {
+    test(`sits beside the layer list at ${width}x${height} and docks again after a drag`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "desktop layout");
+      await page.setViewportSize({ width, height });
+      const { win, btn } = await openWindow(page);
+      const dialog = win.locator('[data-window="palette"]');
+      const drawer = page.locator("#drawer");
+      const check = async () => {
+        const d = await box(drawer);
+        const w = await box(dialog);
+        expect(Math.abs(w.x - (d.x + d.width + GAP))).toBeLessThanOrEqual(1);
+        expect(Math.abs(w.y - d.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(w.height - d.height)).toBeLessThanOrEqual(1);
+        expect(Math.abs(w.width - d.width)).toBeLessThanOrEqual(1);
+      };
+      await check();
+      await page.screenshot({ path: `test-results/palette-dock-${width}.png` });
+
+      // drag it away by the title bar, close, reopen: docked again
+      const title = await box(win.getByRole("heading", { level: 3 }));
+      await page.mouse.move(title.x + 20, title.y + title.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(title.x + 120, title.y + 160, { steps: 5 });
+      await page.mouse.up();
+      expect(Math.abs((await box(dialog)).y - (await box(drawer)).y)).toBeGreaterThan(50);
+      await page.keyboard.press("Escape");
+      await expect(win).toHaveCount(0);
+      await btn.click();
+      await expect(win).toBeVisible();
+      await check();
+    });
+  }
+
+  for (const width of [320, 375]) {
+    test(`covers the layer list exactly at ${width}px wide and closing returns focus`, async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, "phone layout");
+      await page.setViewportSize({ width, height: 700 });
+      const { win, btn } = await openWindow(page);
+      const dialog = win.locator('[data-window="palette"]');
+      const d = await box(page.locator("#drawer"));
+      const w = await box(dialog);
+      for (const k of ["x", "y", "width", "height"] as const)
+        expect(Math.abs(w[k] - d[k]), k).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: `test-results/palette-dock-phone-${width}.png` });
+      // controls inside are touch sized and the close button is reachable
+      const close = await box(win.getByRole("button", { name: "Close palette editor" }));
+      expect(close.width).toBeGreaterThanOrEqual(44);
+      expect(close.height).toBeGreaterThanOrEqual(44);
+      const rail = await box(page.locator(".rail"));
+      expect(w.y).toBeGreaterThanOrEqual(rail.y + rail.height - 1);
+      await win.getByRole("button", { name: "Close palette editor" }).click();
+      await expect(win).toHaveCount(0);
+      await expect(btn).toBeFocused();
+    });
+  }
+});
+
+test.describe("palette window handle tooltips", () => {
+  test("hover shows the bound with its units and keys update it live; Esc hides it first", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "hover");
+    const { win } = await openWindow(page);
+    const max = win.getByRole("slider", { name: "Maximum" });
+    const tip = win.getByRole("tooltip");
+    await expect(tip).toBeHidden();
+    const b = await box(max);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveText("310 K");
+    await expect(max).toHaveAttribute("aria-describedby", /./);
+    await page.screenshot({ path: "test-results/palette-tooltip.png" });
+    // above the handle
+    expect((await box(tip)).y + (await box(tip)).height).toBeLessThanOrEqual(b.y + 1);
+    await page.mouse.move(b.x + 400, b.y + 300);
+    await expect(tip).toBeHidden();
+
+    await max.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tip).toBeVisible();
+    await expect(tip).not.toHaveText("310 K");
+    await expect(tip).toHaveText(/^\s*\d+(\.\d+)? K\s*$/);
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await expect(win).toBeVisible(); // the first Esc only hid the tooltip
+    await page.keyboard.press("Escape");
+    await expect(win).toHaveCount(0);
   });
 });

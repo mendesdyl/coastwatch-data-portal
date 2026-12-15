@@ -141,6 +141,14 @@ describe("resolveWindow", () => {
     expect(w.x).toBe(12);
     expect(w.y).toBeNull();
   });
+  it("reads the drawer anchor and its gap", () => {
+    const w = resolveWindow({ ui: { windows: { p: { anchor: "drawer", gap: 12.4 } } } }, "p");
+    expect(w.anchor).toBe("drawer");
+    expect(w.gap).toBe(12);
+    expect(resolveWindow({ ui: { windows: { p: { anchor: "drawer", gap: -3 } } } }, "p").gap).toBe(
+      DEFAULT_WINDOW.gap,
+    );
+  });
   it("resolveUi lists every configured window", () => {
     const ui = resolveUi({ ui: { windows: { l2results: { width: 700 } } } });
     expect(ui.windows.l2results?.width).toBe(700);

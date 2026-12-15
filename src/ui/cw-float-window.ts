@@ -6,6 +6,9 @@
 //   - Clicking anywhere in the window brings it to the front. Position and size are remembered per
 //     window id in sessionStorage.
 //   - On phones (<= 640px wide) it is a bottom sheet of `spec.phoneHeight`; no dragging.
+//   - `spec.anchor: "drawer"` docks it beside the open drawer (same top, width and height, `spec.gap` px to
+//     its right; over the drawer on phones). Every open and retarget (`redock()`) docks again, a stored
+//     position is never used, and while the user has not moved it it follows the drawer's size.
 // Content goes in the default slot. A `close` event (cancelable) fires when the user closes it; if nothing
 // calls preventDefault() the window removes itself and focus returns to `trigger`.
 import { LitElement, css, html } from "lit";
@@ -15,6 +18,7 @@ import { icon } from "./icons";
 import {
   arrowDelta,
   clampRect,
+  dockRect,
   initialRect,
   moveBy,
   parseStoredRect,
@@ -39,6 +43,7 @@ export class CwFloatWindow extends LitElement {
     rect: { state: true },
     phone: { state: true },
     dragging: { state: true },
+    docked: { state: true },
   };
   declare windowId: string;
   declare heading: string;
@@ -48,6 +53,12 @@ export class CwFloatWindow extends LitElement {
   declare rect: Rect | null;
   declare phone: boolean;
   declare dragging: boolean;
+  /** The rect came from docking beside the drawer (so on phones it is the drawer's own box). */
+  declare docked: boolean;
+  /** The user dragged, resized or key-moved it since it was docked: stop following the drawer. */
+  private moved = false;
+  private drawerObserver: ResizeObserver | null = null;
+  private observed: Element | null = null;
   private gesture: Gesture | null = null;
   private mq = window.matchMedia(PHONE_QUERY);
   private uid = Math.random().toString(36).slice(2, 8);
@@ -62,6 +73,7 @@ export class CwFloatWindow extends LitElement {
     this.rect = null;
     this.phone = this.mq.matches;
     this.dragging = false;
+    this.docked = false;
   }
 
   static override styles = [
@@ -109,7 +121,8 @@ export class CwFloatWindow extends LitElement {
         user-select: none;
         flex: none;
       }
-      .sheet .bar {
+      .sheet .bar,
+      .fixed .bar {
         cursor: default;
       }
       .dragging .bar {
@@ -155,8 +168,15 @@ export class CwFloatWindow extends LitElement {
           transparent 77%
         );
       }
-      .sheet .grip {
+      .sheet .grip,
+      .fixed .grip {
         display: none;
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        .bar .icon-btn {
+          min-inline-size: 44px;
+          min-block-size: 44px;
+        }
       }
       @media (prefers-reduced-motion: no-preference) {
         .win.sheet {
@@ -183,6 +203,9 @@ export class CwFloatWindow extends LitElement {
     super.disconnectedCallback();
     this.mq.removeEventListener("change", this.onMq);
     window.removeEventListener("resize", this.onResize);
+    this.drawerObserver?.disconnect();
+    this.drawerObserver = null;
+    this.observed = null;
     this.removeEventListener("pointerdown", this.raise, true);
   }
 
@@ -194,21 +217,81 @@ export class CwFloatWindow extends LitElement {
     return { width: window.innerWidth, height: window.innerHeight };
   }
 
+  private get docksToDrawer(): boolean {
+    return this.spec.anchor === "drawer";
+  }
+
+  /** The open drawer's box element, from the shell (`cw-app`), or null. */
+  private drawerEl(): HTMLElement | null {
+    const app = document.querySelector("cw-app") as
+      (HTMLElement & { drawerElement?: () => HTMLElement | null }) | null;
+    return app?.drawerElement?.() ?? null;
+  }
+
+  private dockedRect(): Rect | null {
+    const el = this.drawerEl();
+    if (!el) return null;
+    this.watchDrawer(el);
+    const b = el.getBoundingClientRect();
+    return dockRect(
+      { x: b.left, y: b.top, width: b.width, height: b.height },
+      this.spec.gap,
+      this.vp,
+      this.spec,
+      this.phone,
+    );
+  }
+
+  private watchDrawer(el: Element): void {
+    if (this.observed === el || typeof ResizeObserver === "undefined") return;
+    this.drawerObserver?.disconnect();
+    this.drawerObserver ??= new ResizeObserver(() => {
+      if (!this.moved) this.redock();
+    });
+    this.observed = el;
+    this.drawerObserver.observe(el);
+  }
+
+  /**
+   * Dock beside the drawer again (a no-op for windows that do not anchor to it, or when no drawer is open):
+   * called on every open and retarget, and it forgets that the user moved the window.
+   */
+  redock(): void {
+    if (!this.docksToDrawer) return;
+    const r = this.dockedRect();
+    if (!r) return;
+    this.moved = false;
+    this.docked = true;
+    this.rect = r;
+  }
+
   private place(): Rect {
+    if (this.docksToDrawer) {
+      const r = this.dockedRect();
+      if (r) {
+        this.docked = true;
+        return r;
+      }
+      return initialRect(this.spec, this.vp);
+    }
     const stored = parseStoredRect(sessionStorage.getItem(KEY(this.windowId)));
     return stored ? clampRect(stored, this.vp, this.spec) : initialRect(this.spec, this.vp);
   }
 
   private remember(): void {
-    if (this.rect) sessionStorage.setItem(KEY(this.windowId), JSON.stringify(this.rect));
+    if (this.rect && !this.docksToDrawer)
+      sessionStorage.setItem(KEY(this.windowId), JSON.stringify(this.rect));
   }
 
   private onMq = () => {
     this.phone = this.mq.matches;
+    if (this.docksToDrawer) requestAnimationFrame(() => this.redock());
   };
 
   private onResize = () => {
     if (this.rect) this.rect = clampRect(this.rect, this.vp, this.spec);
+    // The drawer re-lays out with the viewport: dock to where it ended up.
+    if (this.docksToDrawer && !this.moved) requestAnimationFrame(() => this.redock());
   };
 
   /** The outermost host, so stacking order works across the windows' shadow roots. */
@@ -252,6 +335,7 @@ export class CwFloatWindow extends LitElement {
     if (this.phone || e.button !== 0 || !this.rect) return;
     if (kind === "move" && (e.target as HTMLElement).closest("button")) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    this.moved = true;
     this.gesture = { kind, px: e.clientX, py: e.clientY, start: this.rect };
     this.dragging = true;
     e.preventDefault();
@@ -282,6 +366,7 @@ export class CwFloatWindow extends LitElement {
     const d = arrowDelta(e.key, e.shiftKey);
     if (!d) return;
     e.preventDefault();
+    this.moved = true;
     this.rect = e.altKey
       ? resizeBy(this.rect, d[0], d[1], this.vp, this.spec)
       : moveBy(this.rect, d[0], d[1], this.vp, this.spec);
@@ -298,14 +383,16 @@ export class CwFloatWindow extends LitElement {
   override render() {
     const r = this.rect;
     const titleId = `title-${this.uid}`;
-    const style = this.phone
-      ? `--sheet-h:${this.spec.phoneHeight}`
-      : r
-        ? `left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px`
-        : "";
+    const fixed = this.phone && this.docked && r !== null;
+    const style =
+      this.phone && !fixed
+        ? `--sheet-h:${this.spec.phoneHeight}`
+        : r
+          ? `left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px`
+          : "";
     return html`
       <div
-        class="win ${this.phone ? "sheet" : ""} ${this.dragging ? "dragging" : ""}"
+        class="win ${this.phone && !fixed ? "sheet" : ""} ${fixed ? "fixed" : ""} ${this.dragging ? "dragging" : ""}"
         role="dialog"
         aria-labelledby=${titleId}
         data-window=${this.windowId}

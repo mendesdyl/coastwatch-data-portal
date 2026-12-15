@@ -120,6 +120,12 @@ export class CwApp extends CwElement {
     });
   };
 
+  /** The open drawer's box element (what windows with `anchor: "drawer"` dock to), or null when no drawer shows. */
+  drawerElement(): HTMLElement | null {
+    const el = this.renderRoot.querySelector<HTMLElement>("#drawer");
+    return el && !el.hidden && el.getBoundingClientRect().width > 0 ? el : null;
+  }
+
   /** The rail button that stands for the open panel: the entry that opened it, else the panel's own. */
   private railKey(): string | null {
     return this.open ? (this.via ?? this.open) : null;
