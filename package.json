@@ -22,6 +22,8 @@
     "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test",
     "gen:time-fixtures": "node scripts/gen-time-fixtures.mjs",
     "gen:data-access-fixtures": "node scripts/gen-data-access-fixtures.mjs",
+    "gen:timeseries-fixtures": "node scripts/gen-timeseries-fixtures.mjs",
+    "check:timeseries-live": "LIVE=1 node scripts/check-timeseries-live.mjs",
     "check:data-access-live": "LIVE=1 node scripts/check-data-access-live.mjs",
     "check:time-live": "node scripts/check-time-live.mjs",
     "snapshot": "node scripts/snapshot/index.mjs",

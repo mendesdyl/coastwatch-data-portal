@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import fixtures from "./fixtures/timeseries-urls.json";
+import gridded from "../../public/config/layers/gridded.json";
+import type { LayerConfig } from "../core/types";
+import {
+  clampWindow,
+  defaultWindow,
+  fillTimeseries,
+  hasTimeseries,
+  normalizePoint,
+  parseErddapJson,
+  pointErddapUrl,
+  timeseriesUrl,
+} from "./timeseries";
+
+const layers = gridded.layers as unknown as (LayerConfig & { legacyId: string })[];
+const byLegacy = new Map(layers.map((l) => [l.legacyId, l]));
+const sst = layers.find((l) => l.id === "ghrsst-blended-ospo")!;
+
+describe("time-series URLs against the original's buildTimeSeriesURL()", () => {
+  it("has fixtures for every layer that carries a template", () => {
+    const withTemplate = layers.filter((l) => l.data?.timeseries);
+    expect(withTemplate.length).toBeGreaterThan(50);
+    for (const l of withTemplate) {
+      expect(
+        fixtures.cases.some((c) => c.id === l.legacyId),
+        l.id,
+      ).toBe(true);
+    }
+  });
+  it("fillTimeseries matches the original for every product, point and window", () => {
+    for (const c of fixtures.cases) {
+      const cfg = byLegacy.get(c.id);
+      expect(cfg, c.id).toBeDefined();
+      expect(cfg!.data?.timeseries, c.id).toBe(c.template);
+      expect(fillTimeseries(c.template, c, c.lat, c.lon), `${c.id} ${c.start} ${c.lon},${c.lat}`).toBe(c.url);
+    }
+  });
+  it("timeseriesUrl(json) is the original's URL for the same inputs", () => {
+    for (const c of fixtures.cases) {
+      const cfg = byLegacy.get(c.id)!;
+      const got = timeseriesUrl(cfg, c, "json");
+      // The one `.nc` template is fetched as `.json` here (the original asked for `.nc` and could not parse it).
+      expect(got, c.id).toBe(c.url.replace(/\/([^/?.]+)\.nc\?/, "/$1.json?"));
+    }
+  });
+});
+
+describe("URL forms", () => {
+  const req = { start: "2026-11-25", end: "2026-12-10", lat: 36.5, lon: -70.1234 };
+  it("builds the PNG graph, the data files and the ERDDAP page", () => {
+    expect(timeseriesUrl(sst, req, "png")).toBe(
+      "https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDsstDaily.png?analysed_sst%5B(2026-11-25T12:00:00Z):(2026-12-10T12:00:00Z)%5D%5B(36.5)%5D%5B(-70.1234)%5D&.draw=linesAndMarkers&.marker=5%7C5&.color=0x000000&.size=720%7C420",
+    );
+    expect(timeseriesUrl(sst, req, "csv")).toMatch(/noaacwBLENDEDsstDaily\.csv\?analysed_sst/);
+    expect(timeseriesUrl(sst, req, "json")).not.toContain(".draw");
+    expect(timeseriesUrl(sst, req, "graph")).toMatch(/\.graph\?analysed_sst/);
+  });
+  it("is null for a layer without a template", () => {
+    const none = { ...sst, data: { erddapId: "x" } } as LayerConfig;
+    expect(hasTimeseries(none)).toBe(false);
+    expect(timeseriesUrl(none, req, "png")).toBeNull();
+    expect(hasTimeseries(sst)).toBe(true);
+  });
+  it("point link for one date uses the series template, else the subset template", () => {
+    expect(pointErddapUrl(sst, "2026-12-10", -70.1234, 36.5)).toBe(
+      "https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDsstDaily.htmlTable?analysed_sst%5B(2026-12-10T12:00:00Z):(2026-12-10T12:00:00Z)%5D%5B(36.5)%5D%5B(-70.1234)%5D",
+    );
+    const subsetOnly = { ...sst, data: { ...sst.data, timeseries: undefined } } as LayerConfig;
+    const u = pointErddapUrl(subsetOnly, "2026-12-10", 10.5, -3)!;
+    expect(u).toContain(".htmlTable?analysed_sst");
+    expect(decodeURIComponent(u)).toContain("[(-3):1:(-3)][(10.5):1:(10.5)]");
+    expect(pointErddapUrl({ ...sst, data: { erddapId: "x" } } as LayerConfig, "2026-12-10", 0, 0)).toBeNull();
+  });
+  it("wraps longitude and clamps latitude", () => {
+    expect(normalizePoint(190, 10)).toEqual([-170, 10]);
+    expect(normalizePoint(-181.5, 95)).toEqual([178.5, 90]);
+    expect(normalizePoint(180, 0)).toEqual([-180, 0]);
+  });
+});
+
+describe("date window", () => {
+  it("defaults to the selected date minus 15 days up to the selected date", () => {
+    expect(defaultWindow("2026-12-10", "2026-12-14")).toEqual({ start: "2026-11-25", end: "2026-12-10" });
+    expect(defaultWindow("2024-03-05", "2026-12-14")).toEqual({ start: "2024-02-19", end: "2024-03-05" });
+  });
+  it("never ends after the latest selectable date", () => {
+    expect(defaultWindow("2026-12-20", "2026-12-14")).toEqual({ start: "2026-11-29", end: "2026-12-14" });
+  });
+  it("orders and clamps a typed window", () => {
+    expect(clampWindow({ start: "2026-12-10", end: "2026-12-01" }, "2026-12-14")).toEqual({
+      start: "2026-12-01",
+      end: "2026-12-10",
+      changed: true,
+    });
+    expect(clampWindow({ start: "2026-12-01", end: "2027-01-01" }, "2026-12-14")).toEqual({
+      start: "2026-12-01",
+      end: "2026-12-14",
+      changed: true,
+    });
+    expect(clampWindow({ start: "2027-01-01", end: "2027-02-01" }, "2026-12-14")).toMatchObject({
+      start: "2026-12-14",
+      end: "2026-12-14",
+    });
+    expect(clampWindow({ start: "2026-12-01", end: "2026-12-05" }, "2026-12-14").changed).toBe(false);
+  });
+});
+
+describe("ERDDAP JSON", () => {
+  const doc = JSON.stringify({
+    table: {
+      columnNames: ["time", "latitude", "longitude", "analysed_sst"],
+      columnUnits: ["UTC", "degrees_north", "degrees_east", "kelvin"],
+      rows: [
+        ["2026-12-09T12:00:00Z", 36.025, -69.975, 294.7],
+        ["2026-12-10T12:00:00Z", 36.025, -69.975, null],
+      ],
+    },
+  });
+  it("reads times, values, units and the answering grid cell", () => {
+    expect(parseErddapJson(doc)).toEqual({
+      times: ["2026-12-09T12:00:00Z", "2026-12-10T12:00:00Z"],
+      values: [294.7, null],
+      name: "analysed_sst",
+      units: "kelvin",
+      lat: 36.025,
+      lon: -69.975,
+    });
+  });
+  it("rejects other shapes", () => {
+    expect(() => parseErddapJson("<html>")).toThrow(/not JSON/);
+    expect(() => parseErddapJson("{}")).toThrow(/ERDDAP table/);
+  });
+});
