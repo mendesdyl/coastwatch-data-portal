@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crossChecks, l2searchChecks } from "./validate-config.mjs";
+import { crossChecks, l2searchChecks, userDataChecks } from "./validate-config.mjs";
 
 const base = () =>
   new Map([
@@ -63,5 +63,32 @@ describe("l2searchChecks", () => {
     expect(l2searchChecks({ l2searchFile: "l2search.json" }, undefined)).toEqual([
       "app.json l2searchFile: l2search.json not found",
     ]);
+  });
+});
+
+describe("userDataChecks", () => {
+  const ud = () => ({
+    marker: {
+      minSize: 10,
+      maxSize: 60,
+      defaultSize: 20,
+      defaultIcon: "a",
+      defaultColor: "c",
+      lineColor: "c",
+    },
+    icons: [{ id: "a" }, { id: "b" }],
+    colors: [{ id: "c" }],
+  });
+  const app = { userDataFile: "userdata.json" };
+  it("accepts a consistent file", () => {
+    expect(userDataChecks(app, ud())).toEqual([]);
+  });
+  it("catches duplicates, unknown defaults, bad sizes and a missing file", () => {
+    const d = ud();
+    d.icons.push({ id: "a" });
+    d.marker.defaultIcon = "zz";
+    d.marker.defaultSize = 99;
+    expect(userDataChecks(app, d)).toHaveLength(3);
+    expect(userDataChecks(app, undefined)[0]).toMatch(/not found/);
   });
 });

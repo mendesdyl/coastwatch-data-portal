@@ -51,6 +51,8 @@ export interface AppConfig {
   modules: Record<string, boolean>;
   /** Spacecraft/product options of the L1/L2 search (file under config/); absent = no options. */
   l2searchFile?: string;
+  /** Icons, colours and limits of the My data panel (file under config/). */
+  userDataFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -275,8 +277,26 @@ export interface L2SearchConfig {
   spacecraft: L2Spacecraft[];
 }
 
+/** config/userdata.json */
+export interface UserDataConfig {
+  limits: { maxFileBytes: number; maxFeatures: number; maxStoredBytes: number; maxCsvRows: number };
+  marker: {
+    minSize: number;
+    maxSize: number;
+    defaultSize: number;
+    defaultIcon: string;
+    defaultColor: string;
+    lineColor: string;
+    lineWidth: number;
+  };
+  colors: { id: string; label: string; value: string }[];
+  icons: { id: string; label: string; path: string }[];
+}
+
 export interface Config {
   app: AppConfig;
+  /** My data options; undefined when app.json names no `userDataFile`. */
+  userData?: UserDataConfig;
   /** L1/L2 search options; undefined when app.json names no `l2searchFile`. */
   l2search?: L2SearchConfig;
   layers: Map<string, LayerConfig>;

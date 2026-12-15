@@ -111,8 +111,9 @@
     }
   },
   "layerFiles": ["layers/imagery.json", "layers/gridded.json", "layers/swaths.json", "layers/reference.json"],
-  "modules": { "l2search": true },
+  "modules": { "l2search": true, "userData": true },
   "l2searchFile": "l2search.json",
+  "userDataFile": "userdata.json",
   "snapshotsPath": "snapshots/",
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [

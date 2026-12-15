@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "userdata.schema.json",
+  "title": "User data (My data) options",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["limits", "marker", "colors", "icons"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxFileBytes", "maxFeatures", "maxStoredBytes", "maxCsvRows"],
+      "properties": {
+        "maxFileBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxFeatures": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxStoredBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxCsvRows": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minSize",
+        "maxSize",
+        "defaultSize",
+        "defaultIcon",
+        "defaultColor",
+        "lineColor",
+        "lineWidth"
+      ],
+      "properties": {
+        "minSize": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "maxSize": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "defaultSize": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "defaultIcon": {
+          "type": "string"
+        },
+        "defaultColor": {
+          "type": "string"
+        },
+        "lineColor": {
+          "type": "string"
+        },
+        "lineWidth": {
+          "type": "number",
+          "minimum": 1
+        }
+      }
+    },
+    "colors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "value"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        }
+      }
+    },
+    "icons": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "path"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "$comment": "SVG path data in a 24 x 24 box, filled with fill-rule evenodd"
+          }
+        }
+      }
+    }
+  }
+}

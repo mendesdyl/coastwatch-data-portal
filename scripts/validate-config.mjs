@@ -107,6 +107,31 @@ export function crossChecks(docs) {
     }
   }
   errors.push(...l2searchChecks(app, docs.get(app.l2searchFile ?? "")));
+  errors.push(...userDataChecks(app, docs.get(app.userDataFile ?? "")));
+  return errors;
+}
+
+/** My data options: the file exists, ids are unique, the defaults resolve, the size range is sane. */
+export function userDataChecks(app, ud) {
+  const errors = [];
+  if (app.userDataFile && !ud) return [`app.json userDataFile: ${app.userDataFile} not found`];
+  if (!ud) return errors;
+  const f = app.userDataFile;
+  for (const key of ["icons", "colors"]) {
+    const seen = new Set();
+    for (const x of ud[key] ?? []) {
+      if (seen.has(x.id)) errors.push(`${f}: duplicate ${key} id "${x.id}"`);
+      seen.add(x.id);
+    }
+  }
+  const m = ud.marker ?? {};
+  if (!(ud.icons ?? []).some((i) => i.id === m.defaultIcon))
+    errors.push(`${f}: marker.defaultIcon "${m.defaultIcon}" not in icons`);
+  for (const k of ["defaultColor", "lineColor"])
+    if (!(ud.colors ?? []).some((c) => c.id === m[k]))
+      errors.push(`${f}: marker.${k} "${m[k]}" not in colors`);
+  if (!(m.minSize <= m.defaultSize && m.defaultSize <= m.maxSize))
+    errors.push(`${f}: marker sizes must satisfy minSize <= defaultSize <= maxSize`);
   return errors;
 }
 

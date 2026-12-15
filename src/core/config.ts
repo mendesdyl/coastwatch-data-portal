@@ -1,6 +1,14 @@
 // Loads and indexes the JSON config under public/config. Structural validation happens at build
 // time (scripts/validate-config.mjs); here we only check what the code relies on at runtime.
-import type { AppConfig, Config, L2SearchConfig, LayerConfig, LayerTreeNode, PaletteConfig } from "./types";
+import type {
+  AppConfig,
+  Config,
+  L2SearchConfig,
+  LayerConfig,
+  UserDataConfig,
+  LayerTreeNode,
+  PaletteConfig,
+} from "./types";
 
 export type Fetcher = (url: string) => Promise<unknown>;
 
@@ -24,13 +32,14 @@ export async function loadConfig(baseUrl: string, get: Fetcher = fetchJson): Pro
   ])) as [AppConfig, { groups: LayerTreeNode[] }, { palettes: PaletteConfig[] }];
   const files = (await Promise.all(app.layerFiles.map((f) => get(root + f)))) as LayerFile[];
   const l2search = app.l2searchFile ? ((await get(root + app.l2searchFile)) as L2SearchConfig) : undefined;
+  const userData = app.userDataFile ? ((await get(root + app.userDataFile)) as UserDataConfig) : undefined;
   const config = buildConfig(
     app,
     files.flatMap((f) => f.layers),
     tree.groups,
     palettes.palettes,
   );
-  return l2search ? { ...config, l2search } : config;
+  return { ...config, ...(l2search ? { l2search } : {}), ...(userData ? { userData } : {}) };
 }
 
 export function buildConfig(
