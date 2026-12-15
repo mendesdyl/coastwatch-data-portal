@@ -1,6 +1,7 @@
 // Level-1/2 spatial search: draw a point or polygon (or type one), pick a spacecraft and product and
-// a date range, then search NOAA's cwn_L2.cgi. With a relay the answer is parsed and listed here;
-// without one (the default) the CGI's own results page opens in a new tab.
+// a date range, then search NOAA's cwn_L2.cgi. The results open in a movable window (<cw-l2-results>):
+// with a relay the answer is parsed and listed there; without one (the default) the CGI's own results
+// page is shown in an <iframe> in that window (it cannot be read cross-origin, but it can be framed).
 import { html, css, nothing } from "lit";
 import { CwElement } from "../base";
 import type { AppState, IsoDate, L2Product, L2SearchConfig } from "../../core/types";
@@ -15,19 +16,17 @@ import {
   findSpacecraft,
   netcdfList,
   normalizeRange,
-  pageCount,
-  pageSlice,
   parseFootprintKml,
   parseResultsHtml,
   pickProduct,
   ringFromExtent,
   validLonLat,
-  wgetList,
   wrapLon,
   type L2Result,
   type L2Shape,
 } from "../../services/l2search";
 import { icon } from "../icons";
+import { openL2Results, type CwL2Results } from "./cw-l2-results";
 import { registerPanel } from "../panels";
 import { hideDrawerForDrawing } from "../tools/dataAccessState";
 
@@ -46,7 +45,6 @@ export class CwL2Panel extends CwElement {
     range: { state: true },
     status: { state: true },
     results: { state: true },
-    page: { state: true },
     footprintId: { state: true },
     notice: { state: true },
   };
@@ -61,7 +59,6 @@ export class CwL2Panel extends CwElement {
   declare range: { from: string; to: string };
   declare status: Status;
   declare results: L2Result[];
-  declare page: number;
   declare footprintId: string | null;
   declare notice: string;
   private uid = Math.random().toString(36).slice(2, 8);
@@ -79,7 +76,6 @@ export class CwL2Panel extends CwElement {
     this.range = { from: "", to: "" };
     this.status = "idle";
     this.results = [];
-    this.page = 0;
     this.footprintId = null;
     this.notice = "";
   }
@@ -191,7 +187,6 @@ export class CwL2Panel extends CwElement {
     this.setShape(null);
     this.touched = false;
     this.results = [];
-    this.page = 0;
     this.status = "idle";
     this.footprintId = null;
     this.notice = "Search area and results cleared.";
@@ -213,14 +208,45 @@ export class CwL2Panel extends CwElement {
     return "";
   }
 
+  /** Show the movable results window (reused by every search) and return it. */
+  private showWindow(): CwL2Results {
+    const trigger = this.renderRoot.querySelector<HTMLElement>("[data-act=search]");
+    const win = openL2Results(this.ctx, trigger);
+    this.win = win;
+    this.pushWindow();
+    win.focusWindow();
+    return win;
+  }
+
+  private win: CwL2Results | null = null;
+
+  /** Copy what the window shows from this panel's state. */
+  private pushWindow() {
+    const w = this.win;
+    if (!w?.isConnected) return;
+    w.mode = this.relayOn ? "list" : "frame";
+    w.url = this.searchUrl() ?? w.url;
+    w.message = this.notice;
+    w.results = this.results;
+    w.footprintId = this.footprintId;
+    w.pageSize = this.cfg?.pageSize ?? 12;
+    w.onFootprint = (r) => void this.toggleFootprint(r);
+    w.onCopy = () => void this.copyList();
+    w.onSave = (text, name, type) => this.save(text, name, type);
+  }
+
+  protected override updated(): void {
+    if (this.relayOn) this.pushWindow();
+  }
+
   private openResults() {
     const url = this.searchUrl();
     if (!url) {
       this.notice = this.problem();
       return;
     }
-    window.open(url, "_blank", "noopener");
-    this.notice = "Opened NOAA's results page in a new tab.";
+    this.showWindow();
+    this.notice = "Showing NOAA's results in a window.";
   }
 
   private async search() {
@@ -240,8 +266,8 @@ export class CwL2Panel extends CwElement {
     this.footprintId = null;
     this.status = "loading";
     this.results = [];
-    this.page = 0;
     this.notice = "Searching…";
+    this.showWindow();
     try {
       const res = await relayFetch(this.ctx.config.app, url);
       if (!res || !res.ok) throw new Error(res ? `HTTP ${res.status}` : "no relay");
@@ -255,7 +281,7 @@ export class CwL2Panel extends CwElement {
     } catch (e) {
       if (id !== this.run) return;
       this.status = "error";
-      this.notice = `The search failed (${e instanceof Error ? e.message : "error"}). Open the results in a new tab instead.`;
+      this.notice = `The search failed (${e instanceof Error ? e.message : "error"}).`;
     }
   }
 
@@ -315,78 +341,6 @@ export class CwL2Panel extends CwElement {
   }
 
   // ---------- render ----------
-
-  private renderResults() {
-    const size = this.cfg?.pageSize ?? 12;
-    const pages = pageCount(this.results.length, size);
-    const page = Math.min(this.page, pages - 1);
-    return html`
-      <div class="pager" role="group" aria-label="Result pages">
-        <button class="btn" ?disabled=${page === 0} @click=${() => (this.page = page - 1)}>Previous</button>
-        <span aria-live="polite">Page ${page + 1} of ${pages} (${this.results.length} granules)</span>
-        <button class="btn" ?disabled=${page >= pages - 1} @click=${() => (this.page = page + 1)}>
-          Next
-        </button>
-      </div>
-      <ul class="results" aria-label="Search results">
-        ${pageSlice(this.results, page, size).map((r) => this.renderResult(r))}
-      </ul>
-      <div class="actions" role="group" aria-label="File list">
-        <button class="btn" data-act="copy" @click=${() => this.copyList()}>
-          ${icon("copy")} Copy FTP list
-        </button>
-        <button
-          class="btn"
-          data-act="save"
-          @click=${() => this.save(netcdfList(this.results), "CoastWatch_files.txt", "text/plain")}
-        >
-          ${icon("download")} Save FTP list
-        </button>
-        <button
-          class="btn"
-          data-act="wget"
-          @click=${() => this.save(wgetList(this.results), "CoastWatch_wget_list.sh", "text/x-shellscript")}
-        >
-          Save wget script
-        </button>
-      </div>
-    `;
-  }
-
-  private renderResult(r: L2Result) {
-    const on = this.footprintId === r.dataId;
-    const label = `${r.satellite} ${r.when}`.trim();
-    return html`<li>
-      ${
-        r.thumbnail
-          ? html`<img
-              src=${r.thumbnail}
-              loading="lazy"
-              width="120"
-              alt=${`Preview of ${label}`}
-              referrerpolicy="no-referrer"
-            />`
-          : html`<div class="nothumb" aria-hidden="true"></div>`
-      }
-      <div class="info">
-        <strong>${r.satellite || "Granule"}</strong>
-        <span class="muted">${r.when} UTC</span>
-        <span class="links">
-          ${r.png ? html`<a href=${r.png} target="_blank" rel="noopener noreferrer" aria-label=${`PNG image, ${label}`}>PNG</a>` : nothing}
-          ${r.netcdf ? html`<a href=${r.netcdf} target="_blank" rel="noopener noreferrer" aria-label=${`NetCDF file, ${label}`}>NetCDF</a>` : nothing}
-          ${r.other.map((l) => html`<a href=${l.url} target="_blank" rel="noopener noreferrer" aria-label=${`${l.label}, ${label}`}>${l.label}</a>`)}
-        </span>
-        <button
-          class="btn fp"
-          aria-pressed=${on}
-          aria-label=${`Show footprint, ${label}`}
-          @click=${() => this.toggleFootprint(r)}
-        >
-          Show footprint
-        </button>
-      </div>
-    </li>`;
-  }
 
   override render() {
     const cfg = this.cfg;
@@ -535,23 +489,19 @@ export class CwL2Panel extends CwElement {
         </div>
         <p class="notice" role="status" data-role="notice">${this.notice || nothing}</p>
 
-        <section aria-label="Search results">
-          ${
-            this.relayOn
-              ? this.status === "done" && this.results.length
-                ? this.renderResults()
-                : nothing
-              : html`<div class="note" data-role="no-relay">
-                  <p>
-                    NOAA's search service cannot be read from this site, so results are not listed here.
-                    Search opens NOAA's own results page in a new tab.
-                  </p>
-                  <button class="btn" data-act="open" @click=${() => this.openResults()}>
-                    ${icon("external")} Open results
-                  </button>
-                </div>`
-          }
-        </section>
+        ${
+          this.relayOn
+            ? nothing
+            : html`<div class="note" data-role="no-relay">
+                <p>
+                  NOAA's search service cannot be read from this site, so results are not listed here. Search
+                  shows NOAA's own results page in a movable window.
+                </p>
+                <button class="btn" data-act="open" @click=${() => this.openResults()}>
+                  ${icon("external")} Show results
+                </button>
+              </div>`
+        }
       </div>
     `;
   }
@@ -641,62 +591,6 @@ export class CwL2Panel extends CwElement {
         border-radius: 8px;
         background: var(--cw-warn-bg);
         border: 1px solid var(--cw-border);
-      }
-      .pager {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        flex-wrap: wrap;
-        font-size: 12px;
-      }
-      .results {
-        list-style: none;
-        margin: 8px 0;
-        padding: 0;
-        display: grid;
-        gap: 8px;
-      }
-      .results li {
-        display: flex;
-        gap: 10px;
-        padding: 6px;
-        border: 1px solid var(--cw-border);
-        border-radius: 8px;
-        background: var(--cw-surface-2);
-      }
-      .results img,
-      .nothumb {
-        inline-size: 120px;
-        block-size: 90px;
-        object-fit: cover;
-        flex: none;
-        border-radius: 6px;
-        background: var(--cw-surface-3);
-      }
-      .info {
-        display: grid;
-        gap: 4px;
-        align-content: start;
-        min-inline-size: 0;
-      }
-      .links {
-        display: flex;
-        gap: 12px;
-      }
-      a {
-        color: var(--cw-accent);
-      }
-      @media (max-width: 640px) {
-        .results li {
-          flex-direction: column;
-        }
-        .results img,
-        .nothumb {
-          inline-size: 100%;
-          block-size: auto;
-          max-block-size: 220px;
-        }
       }
     `,
   ];

@@ -72,7 +72,9 @@ async function openTool(page: Page) {
     .locator("cw-active-panel")
     .getByRole("button", { name: `Time series at a point: ${SST}` })
     .click();
-  return page.getByRole("dialog", { name: `Time series: ${SST}` });
+  await expect(page.getByRole("dialog", { name: `Time series: ${SST}` })).toBeVisible();
+  // The window's content is slotted into <cw-float-window>, so scope queries to the tool element.
+  return page.locator("cw-timeseries");
 }
 
 async function axe(page: Page) {
@@ -230,9 +232,10 @@ test.describe("time series at a point", () => {
     await openApp(page, QUERY);
     const tool = await openTool(page);
     await tool.getByRole("button", { name: "Pick on map" }).click();
-    await expect(tool).toBeHidden();
+    const dialog = page.getByRole("dialog", { name: `Time series: ${SST}` });
+    await expect(dialog).toBeHidden();
     await clickMapCentre(page);
-    await expect(tool).toBeVisible();
+    await expect(dialog).toBeVisible();
     await expect(tool.getByLabel("Latitude", { exact: true })).toHaveValue(/^3[78]\.?\d*$/);
     await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0); // the click was a pick, not a query
   });

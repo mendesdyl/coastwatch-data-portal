@@ -4,6 +4,7 @@ Everything the app shows is defined here; `src/` has no layer ids.
 
 - `app.json`: view, basemaps, featured layers, relay URL (`null` = off), host CORS table, layer
   files to load, modules on/off.
+- `app.json` `ui.windows.<id>`: size (`width`, `height`, `minWidth`, `minHeight`), `phoneHeight` and first `anchor`/`x`/`y` of the movable windows (`timeseries`, `l2results`).
 - `layertree.json`: drawer groups → ordered layer ids.
 - `palettes.json`: palette ids, labels and swatch colours.
 - `layers/*.json`: `{ "layers": [LayerConfig, ...] }`. Shapes are in `src/core/types.ts` and

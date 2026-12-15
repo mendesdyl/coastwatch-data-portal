@@ -1,5 +1,5 @@
 // Shell defaults from app.json `ui`, with fallbacks for configs that omit it. No DOM here.
-import type { AppConfig, ThemeMode } from "./types";
+import type { AppConfig, ThemeMode, WindowConfig } from "./types";
 
 export interface UiSettings {
   /** Drawer panel id open on load, or null for none. */
@@ -7,6 +7,63 @@ export interface UiSettings {
   theme: ThemeMode;
   /** Number of day buttons in the date bar's rolling strip: odd, 3 to 15. */
   dateStripDays: number;
+  /** Every window named in `ui.windows`, resolved; use resolveWindow() for any id. */
+  windows: Record<string, WindowSpec>;
+}
+
+/** A movable window's resolved size and placement. Sizes are CSS px. */
+export interface WindowSpec {
+  width: number;
+  height: number;
+  minWidth: number;
+  minHeight: number;
+  phoneHeight: string;
+  anchor: "left" | "center" | "right";
+  /** Explicit first position, or null to use the anchor. */
+  x: number | null;
+  y: number | null;
+}
+
+export const DEFAULT_WINDOW: WindowSpec = {
+  width: 560,
+  height: 480,
+  minWidth: 320,
+  minHeight: 240,
+  phoneHeight: "60vh",
+  anchor: "right",
+  x: null,
+  y: null,
+};
+
+const posNum = (v: unknown, fallback: number): number =>
+  typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : fallback;
+const coord = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? Math.round(v) : null;
+
+/** A window's size and placement with defaults for anything missing or invalid. Min sizes never exceed the size. */
+export function normaliseWindow(c: WindowConfig | undefined): WindowSpec {
+  const d = DEFAULT_WINDOW;
+  const minWidth = posNum(c?.minWidth, d.minWidth);
+  const minHeight = posNum(c?.minHeight, d.minHeight);
+  const phone = c?.phoneHeight;
+  return {
+    width: Math.max(minWidth, posNum(c?.width, d.width)),
+    height: Math.max(minHeight, posNum(c?.height, d.height)),
+    minWidth,
+    minHeight,
+    phoneHeight:
+      typeof phone === "string" && /^\d+(\.\d+)?(vh|dvh|svh|px|%)$/.test(phone.trim())
+        ? phone.trim()
+        : d.phoneHeight,
+    anchor: c?.anchor === "left" || c?.anchor === "center" || c?.anchor === "right" ? c.anchor : d.anchor,
+    x: coord(c?.x),
+    y: coord(c?.y),
+  };
+}
+
+/** The spec for window `id` (defaults when app.json does not name it). */
+export function resolveWindow(app: Pick<AppConfig, "ui">, id: string): WindowSpec {
+  return normaliseWindow(app.ui?.windows?.[id]);
 }
 
 export const DEFAULT_STRIP_DAYS = 5;
@@ -28,6 +85,7 @@ export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
     defaultPanel: ui.defaultPanel ?? null,
     theme,
     dateStripDays: normaliseStripDays(ui.dateStrip?.days),
+    windows: Object.fromEntries(Object.entries(ui.windows ?? {}).map(([id, c]) => [id, normaliseWindow(c)])),
   };
 }
 

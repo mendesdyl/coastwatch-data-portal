@@ -4,7 +4,7 @@ How this site compares with the NOAA CoastWatch Data Portal (https://coastwatch.
 
 **Status words:** **Same** · **Different** (works, but not as the original) · **Added** (not in the original) · **Broken upstream** (the service is down) · **Missing** (not built; milestone named if planned) · **Static limit** (can't be done on static hosting as the original does it) · **Unverified** (not checked against the original or live).
 
-**Short version.** Display, dates (including hour and minute), layer tools, study layers, info, downloads, the cart, point values, time series and the Level-1/2 search are built (M1–M10). Still missing: user data, the toolkit modules, the guided tour and notices (M11, M12). The site runs with no relay (`relay.url` is `null`), so point values open in ERDDAP, time series are ERDDAP PNG graphs and L2 search opens NOAA's results page; the optional Worker in `relay/` (not deployed) turns on values, interactive charts and in-page L2 results.
+**Short version.** Display, dates (including hour and minute), layer tools, study layers, info, downloads, the cart, point values, time series and the Level-1/2 search are built (M1–M10). Still missing: user data, the toolkit modules, the guided tour and notices (M11, M12). The site runs with no relay (`relay.url` is `null`), so point values open in ERDDAP, time series are ERDDAP PNG graphs and L2 search shows NOAA's results page in a movable window; the optional Worker in `relay/` (not deployed) turns on values, interactive charts and in-page L2 results.
 
 ## 1. Layers and catalog
 
@@ -112,12 +112,12 @@ Known live failures (`reports/data-access-live.md`):
 
 ## 7. Level-1/2 spatial search
 
-| Feature                                                               | Status       | Notes                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Draw point or polygon, pick spacecraft and product, search            | Same         | Panel with point/polygon drawing, typed lon/lat, "map centre" and "map view" keyboard alternatives, 17 spacecraft and their products from `config/l2search.json`, From/To dates. URLs match the original's `cwsearch()` for every spacecraft and product. |
-| Results panel (thumbnails, PNG, NetCDF, footprint, wget list, paging) | Different    | Without the relay: Search opens NOAA's results page in a new tab. With the relay: parsed results (only text and https URLs kept), footprints on the map, FTP/wget lists, paging done in the page because the live CGI ignores `offset`.                   |
-| Why                                                                   | Static limit | `cwn_L2.cgi` returns an HTML fragment with no CORS, so in-page results need the relay.                                                                                                                                                                    |
-| Daily L1/L2 swath KML overlays                                        | Same         | These are separate and built (section 1).                                                                                                                                                                                                                 |
+| Feature                                                               | Status       | Notes                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Draw point or polygon, pick spacecraft and product, search            | Same         | Panel with point/polygon drawing, typed lon/lat, "map centre" and "map view" keyboard alternatives, 17 spacecraft and their products from `config/l2search.json`, From/To dates. URLs match the original's `cwsearch()` for every spacecraft and product.                                                                        |
+| Results panel (thumbnails, PNG, NetCDF, footprint, wget list, paging) | Different    | Without the relay: Search shows NOAA's own results page, as-is, in a movable window (sandboxed iframe, with an "Open in new tab" link). With the relay: parsed results in the same window (only text and https URLs kept), footprints on the map, FTP/wget lists, paging done in the page because the live CGI ignores `offset`. |
+| Why                                                                   | Static limit | `cwn_L2.cgi` returns an HTML fragment with no CORS, so in-page results need the relay.                                                                                                                                                                                                                                           |
+| Daily L1/L2 swath KML overlays                                        | Same         | These are separate and built (section 1).                                                                                                                                                                                                                                                                                        |
 
 ## 8. Time series and analysis
 
@@ -192,6 +192,7 @@ Snapshots for the EPA and SDD CSVs already exist (`epa-estuaries.json`, `sdd-pon
 - OS theme, five basemaps, a layer search box, and a closable accordion legend.
 - Executable wget script and URL-list copy in the cart.
 - Keyboard reordering of study layers, and mobile layouts.
+- Movable, resizable windows (time series, L1/L2 results): drag by the title bar or move with the arrow keys, sizes from `ui.windows` in app.json, position remembered per session, a bottom sheet on phones.
 - Open source, config-driven: a new layer is JSON, and the time engine is unit-tested against the original.
 - Fixes for seven bugs of the original's time templates, and the skipped-first-layer permalink bug.
 
