@@ -10,11 +10,17 @@ import type { LatestSnapshot, SnapshotClient } from "./snapshots";
 export interface LatestEntry {
   latest: IsoDate;
   latestTime?: IsoTime;
+  /** First date with data, when the snapshot has it (older snapshots don't). */
+  start?: IsoDate;
+  startTime?: IsoTime;
 }
 
 export interface LatestDates {
   latestFor(layerId: string): LatestEntry | undefined;
 }
+
+const isDay = (v: unknown): v is IsoDate => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isClock = (v: unknown): v is IsoTime => typeof v === "string" && /^\d{2}:\d{2}$/.test(v);
 
 export const noLatestDates: LatestDates = { latestFor: () => undefined };
 
@@ -23,7 +29,15 @@ export function createLatestDates(snapshot: LatestSnapshot | null): LatestDates 
   return {
     latestFor: (id) => {
       const e = Object.hasOwn(layers, id) ? layers[id] : undefined;
-      return e && /^\d{4}-\d{2}-\d{2}$/.test(e.latest) ? e : undefined;
+      if (!e || !isDay(e.latest)) return undefined;
+      // `start` is optional and checked on its own: a malformed one is dropped, never the whole entry.
+      const out: LatestEntry = { latest: e.latest };
+      if (isClock(e.latestTime)) out.latestTime = e.latestTime;
+      if (isDay(e.start)) {
+        out.start = e.start;
+        if (isClock(e.startTime)) out.startTime = e.startTime;
+      }
+      return out;
     },
   };
 }

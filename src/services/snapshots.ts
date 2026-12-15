@@ -15,6 +15,8 @@ export interface LatestSnapshot {
       latestTime?: IsoTime;
       /** First date with data, when known. */
       start?: IsoDate;
+      /** For sub-daily layers, the time of day of the first slot on `start`, when known. */
+      startTime?: IsoTime;
       /** Geographic coverage [w, s, e, n] from WCS/capabilities, when known. */
       extent?: [number, number, number, number];
     }
