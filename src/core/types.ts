@@ -57,6 +57,8 @@ export interface AppConfig {
     defaultPanel?: string | null;
     theme?: ThemeMode;
     dateStrip?: { days?: number };
+    /** Widest the drawer (and menus opening from it) may reach from the left edge, as a fraction of the viewport width. */
+    maxPanelWidth?: number;
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };
@@ -65,6 +67,8 @@ export interface AppConfig {
   featuredLayers: string[];
   /** Optional CORS relay. When url is null every relay feature uses its fallback. */
   relay: { url: string | null };
+  /** Google Tag Manager container id (GTM-XXXX), injected at build time on the release site only. null disables. */
+  analytics: { gtmId: string | null };
   /** Keyed by host name. Hosts not listed are treated as not CORS-enabled. */
   hosts: Record<string, HostPolicy>;
   /** Layer config files under config/, loaded in order and merged. */

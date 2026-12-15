@@ -7,6 +7,7 @@ import { countIcon, icon } from "./icons";
 import { listPanels, type PanelDef } from "./panels";
 import { resolveUi } from "../core/ui";
 import type { AppState } from "../core/types";
+import { COVERS_KEY, type Rect } from "../map/insets";
 import "./cw-datebar";
 import "./cw-legend";
 import "./cw-readout";
@@ -67,6 +68,8 @@ export class CwApp extends CwElement {
     super.willUpdate(changed);
     if (this.initialised || !this.ctx) return;
     this.initialised = true;
+    // Tell the map layer what floats over it, so zoom-to-fit keeps targets in the clear area.
+    this.ctx.map.map.set(COVERS_KEY, this.coveredRects);
     // Counts that live outside AppState (e.g. the cart) tell the shell when to re-render.
     for (const p of listPanels(this.ctx.config.app.modules)) {
       const off = p.count?.subscribe?.(() => this.requestUpdate());
@@ -77,6 +80,29 @@ export class CwApp extends CwElement {
     const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
     if (id && !phone && listPanels(this.ctx.config.app.modules).some((p) => p.id === id)) this.open = id;
   }
+
+  /** Rects (viewport px) of the UI over the map right now; hidden or empty elements measure zero and drop out. */
+  private coveredRects = (): Rect[] => {
+    const root = this.renderRoot;
+    const els: (Element | null | undefined)[] = [
+      root.querySelector(".group.top"),
+      root.querySelector(".group.low"),
+      root.querySelector("cw-datebar"),
+      root.querySelector("cw-legend"),
+      root.querySelector("cw-readout"),
+      root.querySelector("cw-attribution"),
+      ...Array.from(document.querySelectorAll("cw-float-window"), (w) => w.shadowRoot?.querySelector(".win")),
+      ...Array.from(this.ctx.map.map.getTargetElement()?.querySelectorAll(".ol-control") ?? []),
+    ];
+    // On phones the drawer is full width and closes while drawing: fit to the visible map only.
+    const phone = window.matchMedia?.("(max-width: 640px)").matches ?? false;
+    if (!phone) els.push(root.querySelector(".drawer-pos"));
+    return els.flatMap((e) => {
+      if (!e) return [];
+      const r = e.getBoundingClientRect();
+      return [{ left: r.left, top: r.top, right: r.right, bottom: r.bottom }];
+    });
+  };
 
   /** Open a panel by id (or close with null). Focus moves into the drawer. */
   async openPanel(id: string | null, toggle = true): Promise<void> {
@@ -249,6 +275,12 @@ export class CwApp extends CwElement {
     ...CwElement.styles,
     css`
       :host {
+        /* The drawer's width, capped so its right edge stays within --cw-panel-max (app.json ui.maxPanelWidth). */
+        --cw-drawer-w: min(
+          320px,
+          calc(100vw - var(--cw-drawer-x) - 8px),
+          calc(var(--cw-panel-max) - var(--cw-drawer-x))
+        );
         position: fixed;
         inset: 0;
         pointer-events: none;
@@ -271,9 +303,7 @@ export class CwApp extends CwElement {
         --cw-status-start: calc(var(--cw-bl-x));
       }
       cw-status.beside-drawer {
-        --cw-status-start: calc(
-          var(--cw-drawer-x) + min(320px, calc(100vw - var(--cw-drawer-x) - 8px)) + 8px
-        );
+        --cw-status-start: calc(var(--cw-drawer-x) + var(--cw-drawer-w) + 8px);
       }
       /* Compact floating icon groups: panel buttons top-left, Help and Full map bottom-left. */
       .groups {
@@ -348,7 +378,7 @@ export class CwApp extends CwElement {
            bottom-left stack (scale lines) free. The body scrolls. */
         inset-block-start: 8px;
         inset-inline-start: var(--cw-drawer-x);
-        inline-size: min(320px, calc(100vw - var(--cw-drawer-x) - 8px));
+        inline-size: var(--cw-drawer-w);
         max-block-size: calc(100% - 16px - var(--cw-attr-h) - var(--cw-bl-h));
         display: flex;
         flex-direction: column;
@@ -417,6 +447,21 @@ export class CwApp extends CwElement {
         min-block-size: 0;
         overflow: auto;
         overscroll-behavior: contain;
+        /* Thin but visible scrollbar that keeps its own gutter, so it never overlaps a row's (i) button. */
+        scrollbar-width: thin;
+        scrollbar-color: var(--cw-fg-muted) transparent;
+        scrollbar-gutter: stable;
+      }
+      @supports not (scrollbar-width: thin) {
+        .drawer-body::-webkit-scrollbar {
+          inline-size: 8px;
+        }
+        .drawer-body::-webkit-scrollbar-thumb {
+          background: var(--cw-fg-muted);
+          border-radius: 4px;
+          border: 2px solid transparent;
+          background-clip: content-box;
+        }
       }
       .bottombar {
         position: absolute;
@@ -446,6 +491,11 @@ export class CwApp extends CwElement {
         display: flex;
         justify-content: center;
         min-inline-size: 0;
+      }
+      /* Retracted to its pill: shrink to the pill, centred, so the map stays clickable around it. */
+      cw-datebar[collapsed] {
+        flex: 0 0 auto;
+        margin-inline: auto;
       }
       cw-legend {
         flex: 0 1 auto;

@@ -13,6 +13,7 @@
   "ui": {
     "defaultPanel": "layers",
     "theme": "system",
+    "maxPanelWidth": 0.6667,
     "dateStrip": { "days": 5 },
     "windows": {
       "timeseries": {
@@ -82,6 +83,9 @@
   "featuredLayers": ["sla", "ghrsst-blended-ospo", "nceiblendnrtwind"],
   "relay": {
     "url": null
+  },
+  "analytics": {
+    "gtmId": "GTM-N4Z7RQJV"
   },
   "hosts": {
     "services8.arcgis.com": {

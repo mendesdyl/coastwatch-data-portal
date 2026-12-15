@@ -51,7 +51,9 @@ pnpm gen:config     # regenerate public/config/layers/* from research/catalog/*
 
 ## Workflow
 
-- Never commit to `main` directly. Branch per milestone or feature (`m4-gridded`, `fix/legend-units`), merge into `main` with `--no-ff` only when `pnpm typecheck && pnpm lint && pnpm test` pass (and `pnpm test:e2e` for UI changes).
+- `main` is protected: no direct commits. Branch per change (`m4-gridded`, `fix/legend-units`), open a pull request into `main`, and merge after review once CI (job `check`: format, typecheck, lint, unit and e2e tests) passes.
 - Small commits, one logical change each, Conventional Commit style (`feat(time): …`, `test(url): …`, `chore: …`). History should read as the story of the project.
 - Unit tests live next to the code (`foo.ts` + `foo.test.ts`). Every feature gets a unit test and, if it is visible, an e2e assertion.
 - Tests that hit NOAA live are opt-in (`LIVE=1`) so CI stays deterministic; their results go to `reports/`.
+- Releases: bump `version` in `package.json` in a PR, merge it, then `gh release create vX.Y.Z --generate-notes`. Publishing a release deploys the site root. Merges to `main` only rebuild the preview at `/next/` (not indexed, labelled as a preview in Help). Versions: 0.0.x were the pre-release deploys, 0.1.0 is the first tagged release.
+- Deploys (`.github/workflows/deploy.yml`) also run `pnpm snapshot` every 3 h and before each build; nothing in CI pushes to `main`. Build metadata (`__APP_VERSION__`, `__APP_COMMIT__`, `__APP_CHANNEL__`) and the Google Tag Manager snippet (`app.json` → `analytics.gtmId`, release channel only) are injected by `vite.config.ts` via `build/`.

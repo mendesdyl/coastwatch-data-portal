@@ -11,6 +11,7 @@ import { Circle as CircleStyle, Fill, Stroke, Style } from "ol/style";
 import { fromLonLat, toLonLat } from "ol/proj";
 import { closeRing, validLonLat, wrapLon, type L2Shape } from "../services/l2search";
 import type { MapApi } from "./createMap";
+import { fitToVisible } from "./fitView";
 
 export interface L2Tools {
   /** Draw a point or polygon; `onDone` gets it in lon/lat. Esc cancels. Replaces a drawing in progress. */
@@ -109,8 +110,7 @@ export function l2Tools(api: MapApi): L2Tools {
       for (const r of rings)
         footprints.addFeature(new Feature(new Polygon([r.map((c) => fromLonLat(c, proj()))])));
       const ext = footprints.getExtent();
-      if (ext && ext.every(Number.isFinite))
-        map.getView().fit(ext, { size: map.getSize(), padding: [40, 40, 40, 40], maxZoom: 8, duration: 300 });
+      fitToVisible(map, ext, { maxZoom: 8 });
     },
   };
   cache.set(map, tools);
