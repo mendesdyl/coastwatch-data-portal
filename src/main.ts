@@ -5,6 +5,7 @@ import { resolveUi, themeAttribute } from "./core/ui";
 import { createStore } from "./core/store";
 import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
+import { initUserData } from "./map/userData";
 import { createStatusBus } from "./services/status";
 import { hasDate } from "./url/codec";
 import {
@@ -42,6 +43,8 @@ async function start(): Promise<void> {
     clearStatus: (uid) => status.clearFor(uid),
     snapshots,
   });
+  // My data: the user's own layers (restored from localStorage) and the drop target on the map.
+  initUserData(map, { config, status: (m) => status.push(m), clearStatus: (uid) => status.clearFor(uid) });
   const ctx: AppContext = { config, store, map, status, snapshots, latest };
   const app = document.querySelector<CwApp>("cw-app");
   if (app) app.ctx = ctx;

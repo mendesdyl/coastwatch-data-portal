@@ -61,6 +61,8 @@ export interface UserDataTools {
   data: UserData;
   cfg: UserDataConfig;
   addFile(file: File): Promise<Ingest>;
+  /** Add everything in a drop: files, or a dragged link. One result per item. */
+  addDropped(dt: DataTransfer): Promise<Ingest[]>;
   /** Add what the user pasted: a URL (file or ArcGIS service). */
   addUrl(text: string): Promise<Ingest>;
   draw(kind: "point" | "line", marker: MarkerChoice, opts: { once: boolean }): void;
@@ -460,6 +462,20 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
             mime: "application/vnd.google-earth.kml+xml",
           };
     },
+    async addDropped(dt) {
+      const files = [...dt.files];
+      if (files.length) return Promise.all(files.map((f) => tools.addFile(f)));
+      const text = (dt.getData("text/uri-list") || dt.getData("text/plain"))
+        .split(/\r?\n/)
+        .find((l) => l.trim() && !l.startsWith("#"));
+      if (text) return [await tools.addUrl(text)];
+      return [
+        {
+          ok: false,
+          error: "Nothing readable was dropped. Drop a CSV, KML, KMZ or GeoJSON file, or a link.",
+        },
+      ];
+    },
     // Drawing, clicks and the drawing-change signal are filled in below.
     draw() {},
     cancelDraw() {},
@@ -535,6 +551,31 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
     const c = map.getView().getCenter() ?? fromLonLat([0, 0]);
     addPoint(lonLat(c), m);
   };
+
+  // ---------- drop onto the map ----------
+  // The whole map is a drop target. Results go to the status line so they show with the drawer closed.
+  const mapEl = map.getTargetElement();
+  const hasPayload = (dt: DataTransfer | null) =>
+    Boolean(dt && (dt.files.length > 0 || [...dt.types].some((x) => x === "Files" || x === "text/uri-list")));
+  mapEl?.addEventListener("dragover", (e) => {
+    if (!hasPayload(e.dataTransfer)) return;
+    e.preventDefault();
+    mapEl.classList.add("cw-drop-over");
+  });
+  mapEl?.addEventListener("dragleave", () => mapEl.classList.remove("cw-drop-over"));
+  mapEl?.addEventListener("drop", (e) => {
+    mapEl.classList.remove("cw-drop-over");
+    if (!e.dataTransfer || !hasPayload(e.dataTransfer)) return;
+    e.preventDefault();
+    void tools.addDropped(e.dataTransfer).then((rs) => {
+      for (const r of rs)
+        deps.status(
+          r.ok
+            ? { level: "info", text: `Added ${r.title} to My data (${r.message}).`, uid: "user-drop" }
+            : { level: "error", text: r.error, uid: "user-drop" },
+        );
+    });
+  });
 
   // ---------- clicks ----------
   const clickListeners = new Set<(h: UserHit[]) => void>();

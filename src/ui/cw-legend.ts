@@ -5,6 +5,8 @@ import { CwElement } from "./base";
 import type { AppState } from "../core/types";
 import { removeLayers, selectLayer } from "../core/actions";
 import { legendCaption, legendUrl } from "../services/legend";
+import { userDataTools } from "../map/userData";
+import type { UserLayer } from "../services/userDataStore";
 import { icon } from "./icons";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
@@ -52,7 +54,27 @@ export class CwLegend extends CwElement {
     );
   }
 
+  private offUser: (() => void) | null = null;
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // The user's own layers (My data) live outside AppState; list them here too.
+    if (this.ctx && !this.offUser)
+      this.offUser = userDataTools(this.ctx.map)?.data.store.subscribe(() => this.requestUpdate()) ?? null;
+  }
+
+  protected override updated(): void {
+    if (this.ctx && !this.offUser && this.isConnected)
+      this.offUser = userDataTools(this.ctx.map)?.data.store.subscribe(() => this.requestUpdate()) ?? null;
+  }
+
+  private get userLayers(): UserLayer[] {
+    return this.ctx ? (userDataTools(this.ctx.map)?.data.store.get().layers ?? []) : [];
+  }
+
   override disconnectedCallback(): void {
+    this.offUser?.();
+    this.offUser = null;
     this.hideTip();
     super.disconnectedCallback();
   }
@@ -132,7 +154,8 @@ export class CwLegend extends CwElement {
   override render() {
     const s = this.state;
     const layers = [...s.layers].reverse();
-    if (!layers.length) return nothing;
+    const user = this.userLayers;
+    if (!layers.length && !user.length) return nothing;
     if (this.closed)
       return html`<button class="toggle btn" aria-expanded="false" @click=${() => (this.closed = false)}>
         Legend
@@ -144,7 +167,7 @@ export class CwLegend extends CwElement {
           aria-expanded=${!this.collapsed}
           @click=${() => (this.collapsed = !this.collapsed)}
         >
-          Legend (${layers.length})
+          Legend (${layers.length + user.length})
         </button>
         <button
           class="icon-btn small close"
@@ -205,6 +228,26 @@ export class CwLegend extends CwElement {
                   </div>
                 </li>`;
               })}
+              ${user.map(
+                (l) =>
+                  html`<li data-user-layer=${l.id}>
+                    <div class="chip">
+                      <span class="name static" title=${l.note ? `${l.title}: ${l.note}` : l.title}>
+                        <span class="dot" aria-hidden="true" ?data-hidden=${!l.visible}></span>
+                        <span class="label">${l.title}</span>
+                        <span class="badge">My data</span>
+                      </span>
+                      <button
+                        class="icon-btn small remove"
+                        aria-label=${`Remove ${l.title} from the viewer`}
+                        title="Remove this layer from the viewer"
+                        @click=${() => userDataTools(this.ctx.map)?.data.remove(l.id)}
+                      >
+                        ${icon("removeCircle")}
+                      </button>
+                    </div>
+                  </li>`,
+              )}
             </ul>`
       }
       <div
@@ -324,7 +367,10 @@ export class CwLegend extends CwElement {
         cursor: pointer;
         text-align: start;
       }
-      .name::after {
+      .name.static {
+        cursor: default;
+      }
+      .name:not(.static)::after {
         content: "";
         flex: none;
         inline-size: 6px;

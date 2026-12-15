@@ -12,6 +12,7 @@ import { styleEditorStyles } from "../tools/styleEditor";
 import { startDrag } from "../tools/dragReorder";
 import "../tools/studyLayer";
 import "../tools/infoDialog";
+import "../tools/cw-userdata-active";
 
 export class CwActivePanel extends CwElement {
   protected override watches(n: AppState, p: AppState): boolean {
@@ -53,8 +54,9 @@ export class CwActivePanel extends CwElement {
     const n = s.layers.length;
     if (!n)
       return html`<p class="empty muted">
-        No active layers. Open <button class="link" @click=${this.openLayers}>Layers</button> to add some.
-      </p>`;
+          No active layers. Open <button class="link" @click=${this.openLayers}>Layers</button> to add some.
+        </p>
+        <cw-userdata-active .ctx=${this.ctx}></cw-userdata-active>`;
     const list = s.layers.map((l, i) => ({ inst: l, index: i })).reverse();
     return html`
       <div class="toolbar">
@@ -158,6 +160,7 @@ export class CwActivePanel extends CwElement {
           </li>`;
         })}
       </ol>
+      <cw-userdata-active .ctx=${this.ctx}></cw-userdata-active>
     `;
   }
 
