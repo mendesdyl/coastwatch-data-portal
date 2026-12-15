@@ -28,3 +28,8 @@ Everything the app shows is defined here; `src/` has no layer ids.
   credits are derived by the generator (`CREDIT_RULES` and `SWATH_CREDIT_RULES` in `scripts/gen-config.mjs`: serving host first, then
   product family from the portal id; fallback "NOAA CoastWatch"). Change a single layer through `config-overrides.json`
   (`"attribution": "..."`). Hand-written layers (imagery, reference) carry their own. Keep credits short; no trailing full stop.
+- **Toolkit** (`toolkit.json`, schema `toolkit.schema.json`, named by `app.json` → `toolkitFile`; panel hidden when `modules.toolkit` is false): modules of type
+  `services` (layers to add), `links`, `info` and `points`. A `points` module names a `snapshot-points` layer and a series snapshot
+  (`epa-series.json`, `sdd-series.json`, written by `scripts/snapshot`) and defines its graphs. The layers it names live in `layers/toolkit.json`
+  (hand-written, group `toolkit`, also listed in `layertree.json`). `snapshot-points` layers may carry `classes` (a class-break renderer whose labels
+  also make the legend in the panel).
