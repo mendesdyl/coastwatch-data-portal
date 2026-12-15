@@ -1,7 +1,7 @@
 // Shared state and helpers for the data-access UI (ERDDAP link, download menu, cart, extent setting):
 // the cart (sessionStorage), the download-extent setting, and the glue to the map. One instance
 // per page, like the original's globals.
-import type { Extent4326, IsoDate, LayerConfig, LayerInstance } from "../../core/types";
+import type { Extent4326, LayerConfig, LayerInstance } from "../../core/types";
 import { CART_KEY, createCart, type CartItem, type CartStorage } from "../../services/cart";
 import {
   defaultLink,
@@ -37,16 +37,12 @@ export function bindExtentOverlay(ctx: AppContext): void {
 }
 
 /** What the date bar selects for this layer instance (a study layer pinned to a date is one date). */
-export function requestFor(
-  ctx: AppContext,
-  inst: LayerInstance,
-  dateEnd: IsoDate | null = null,
-): DataRequest {
+export function requestFor(ctx: AppContext, inst: LayerInstance): DataRequest {
   const s = ctx.store.get();
   return {
     date: inst.date ?? s.date,
     time: s.time,
-    dateEnd: inst.date ? null : dateEnd,
+    dateEnd: inst.date ? null : s.dateEnd,
   };
 }
 
@@ -106,13 +102,8 @@ export function triggerDownload(url: string, filename: string): void {
 }
 
 /** Links offered for a layer instance right now (for the menu). */
-export function linksFor(
-  ctx: AppContext,
-  inst: LayerInstance,
-  cfg: LayerConfig,
-  dateEnd: IsoDate | null = null,
-): DataLink[] {
-  return downloadLinks(cfg, requestFor(ctx, inst, dateEnd), currentExtent(ctx));
+export function linksFor(ctx: AppContext, inst: LayerInstance, cfg: LayerConfig): DataLink[] {
+  return downloadLinks(cfg, requestFor(ctx, inst), currentExtent(ctx));
 }
 
 /**

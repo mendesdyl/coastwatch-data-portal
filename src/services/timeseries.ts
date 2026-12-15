@@ -104,6 +104,18 @@ export function defaultWindow(
   return { start: addDays(end, -days), end };
 }
 
+/**
+ * The window a tool opens with. With a range end chosen in the date bar: selected date → that end
+ * (capped at `latest`). Otherwise the default trailing window.
+ */
+export function initialWindow(selected: IsoDate, dateEnd: IsoDate | null, latest: IsoDate): DateWindow {
+  if (dateEnd && dateEnd >= selected) {
+    const start = selected < latest ? selected : latest;
+    return { start, end: dateEnd < latest ? dateEnd : latest };
+  }
+  return defaultWindow(selected, latest);
+}
+
 /** Put a user-typed window in order and not past `latest`. `changed` says whether it was altered. */
 export function clampWindow(w: DateWindow, latest: IsoDate): DateWindow & { changed: boolean } {
   let { start, end } = w;

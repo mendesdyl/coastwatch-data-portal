@@ -3,8 +3,7 @@
 // dialog next to the button on wide screens, a bottom sheet on phones.
 import { html, css, nothing } from "lit";
 import { CwElement } from "../base";
-import type { IsoDate, LayerConfig, LayerInstance } from "../../core/types";
-import { isIsoDate, latestDate } from "../../core/dates";
+import type { LayerConfig, LayerInstance } from "../../core/types";
 import { METHOD_LABELS, type DataMethod } from "../../services/dataAccess";
 import { icon } from "../icons";
 import "./cw-extent-setting";
@@ -23,36 +22,17 @@ export class CwDataMenu extends CwElement {
     cfg: { attribute: false },
     trigger: { attribute: false },
     notice: { state: true },
-    to: { state: true },
     hiddenWhileDrawing: { state: true },
   };
   declare inst: LayerInstance;
   declare cfg: LayerConfig;
   declare trigger: HTMLElement;
   declare notice: string;
-  /** Optional ERDDAP range end typed in the menu ("" = a single date). Not part of the app state. */
-  declare to: string;
-
-  /** The range end to use: after the start date and never after the latest selectable date. */
-  private rangeEnd(start: IsoDate): IsoDate | null {
-    if (!isIsoDate(this.to)) return null;
-    const end = this.to > latestDate() ? latestDate() : this.to;
-    return end > start ? end : null;
-  }
-
-  private onTo = (e: Event) => {
-    const el = e.target as HTMLInputElement;
-    const start = requestFor(this.ctx, this.inst).date;
-    const end = isIsoDate(el.value) ? (el.value > latestDate() ? latestDate() : el.value) : "";
-    this.to = end && end > start ? end : "";
-    el.value = this.to;
-  };
   declare hiddenWhileDrawing: boolean;
 
   constructor() {
     super();
     this.notice = "";
-    this.to = "";
     this.hiddenWhileDrawing = false;
   }
 
@@ -133,10 +113,8 @@ export class CwDataMenu extends CwElement {
 
   override render() {
     const { cfg, inst } = this;
-    const start = requestFor(this.ctx, inst).date;
-    const end = inst.date ? null : this.rangeEnd(start);
-    const req = requestFor(this.ctx, inst, end);
-    const links = linksFor(this.ctx, inst, cfg, end);
+    const req = requestFor(this.ctx, inst);
+    const links = linksFor(this.ctx, inst, cfg);
     const range = req.dateEnd ? `${req.date} to ${req.dateEnd}` : req.date;
     return html`<div
       class="menu"
@@ -165,20 +143,6 @@ export class CwDataMenu extends CwElement {
                   html`<li>
                     <div class="m-title">${METHOD_LABELS[l.method]}</div>
                     <div class="muted m-help">${HELP[l.method]}</div>
-                    ${
-                      l.method === "erddap" && !inst.date
-                        ? html`<label class="to"
-                            >To (optional)
-                            <input
-                              type="date"
-                              data-field="to"
-                              .value=${this.to}
-                              min=${start}
-                              max=${latestDate()}
-                              @change=${this.onTo}
-                          /></label>`
-                        : nothing
-                    }
                     <code class="url" tabindex="0" aria-label=${`${METHOD_LABELS[l.method]} URL`}
                       >${l.url}</code
                     >
@@ -281,12 +245,6 @@ export class CwDataMenu extends CwElement {
         font-weight: 600;
       }
       .m-help {
-        font-size: 12px;
-      }
-      .to {
-        display: flex;
-        align-items: center;
-        gap: 6px;
         font-size: 12px;
       }
       .url {

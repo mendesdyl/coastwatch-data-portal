@@ -1,12 +1,12 @@
 // Bottom date control: step back/forward by the active layers' finest native step, pick a date,
-// time of day for sub-daily layers, and a scrubbable strip of recent days.
+// optional range end, time of day for sub-daily layers, and a scrubbable strip of recent days.
 // Keyboard: [ and ] step the date anywhere outside text inputs.
 import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
 import { icon } from "./icons";
 import type { AppState } from "../core/types";
-import { setDate } from "../core/actions";
-import { isIsoDate, parseIsoDate, latestDate, stripWindow } from "../core/dates";
+import { setDate, setDateEnd } from "../core/actions";
+import { addDays, isIsoDate, parseIsoDate, latestDate, stripWindow } from "../core/dates";
 import { resolveUi } from "../core/ui";
 import {
   atLatest,
@@ -27,8 +27,16 @@ const fmtWeekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: 
 const fmtLong = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
 
 export class CwDatebar extends CwElement {
+  static override properties = { ...CwElement.properties, rangeOn: { state: true } };
+  declare rangeOn: boolean;
+
+  constructor() {
+    super();
+    this.rangeOn = false;
+  }
+
   protected override watches(n: AppState, p: AppState): boolean {
-    return n.date !== p.date || n.time !== p.time || n.layers !== p.layers;
+    return n.date !== p.date || n.time !== p.time || n.dateEnd !== p.dateEnd || n.layers !== p.layers;
   }
 
   override connectedCallback(): void {
@@ -141,11 +149,24 @@ export class CwDatebar extends CwElement {
     </span>`;
   }
 
+  private onEnd(e: Event) {
+    const v = (e.target as HTMLInputElement).value;
+    if (isIsoDate(v)) this.ctx.store.update((s) => setDateEnd(s, v));
+    (e.target as HTMLInputElement).value = this.state.dateEnd ?? this.state.date;
+  }
+
+  private toggleRange() {
+    this.rangeOn = !(this.rangeOn || this.state.dateEnd !== null);
+    if (!this.rangeOn) this.ctx.store.update((s) => setDateEnd(s, null));
+    else this.ctx.store.update((s) => setDateEnd(s, addDays(s.date, 7))); // setDateEnd caps at today
+  }
+
   override render() {
     const s = this.state;
     const today = latestDate();
     const step = finestStep(s, this.ctx.config);
     const subDaily = isSubDaily(step);
+    const range = this.rangeOn || s.dateEnd !== null;
     // Rolling window centred on the selection, never past the latest selectable date.
     const days = stripWindow(s.date, today, resolveUi(this.ctx.config.app).dateStripDays);
     const atMax = atLatest(s.date, s.time, step);
@@ -173,6 +194,29 @@ export class CwDatebar extends CwElement {
           ${icon("chevronRight")}
         </button>
         <button
+          class="icon-btn"
+          aria-label="Date range"
+          title="Date range (for time series and searches)"
+          aria-pressed=${range}
+          @click=${this.toggleRange}
+        >
+          ${icon("calendar")}
+        </button>
+        ${
+          range
+            ? html`<label class="visually-hidden" for="end">Range end</label>
+                <span aria-hidden="true">→</span>
+                <input
+                  id="end"
+                  type="date"
+                  .value=${s.dateEnd ?? s.date}
+                  min=${s.date}
+                  max=${today}
+                  @change=${this.onEnd}
+                />`
+            : nothing
+        }
+        <button
           class="btn today"
           ?disabled=${!subDaily && s.date === today}
           title=${subDaily ? "Today, at the newest time" : "Today"}
@@ -183,10 +227,11 @@ export class CwDatebar extends CwElement {
         <ol class="strip" aria-label="Days around the selected date">
           ${days.map((d) => {
             const sel = d === s.date;
+            const inRange = s.dateEnd !== null && d > s.date && d <= s.dateEnd;
             const date = parseIsoDate(d);
             return html`<li>
               <button
-                class=${`day ${sel ? "sel" : ""}`}
+                class=${`day ${sel ? "sel" : ""} ${inRange ? "in-range" : ""}`}
                 aria-pressed=${sel}
                 aria-current=${sel ? "date" : nothing}
                 title=${fmtLong.format(date)}
@@ -282,6 +327,9 @@ export class CwDatebar extends CwElement {
       }
       .day .wd {
         font-size: 10px;
+      }
+      .day.in-range {
+        background: var(--cw-accent-bg);
       }
       .day.sel {
         background: var(--cw-accent);
