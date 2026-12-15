@@ -30,6 +30,14 @@
         "minHeight": 280,
         "phoneHeight": "65vh",
         "anchor": "center"
+      },
+      "toolkitchart": {
+        "width": 640,
+        "height": 480,
+        "minWidth": 340,
+        "minHeight": 300,
+        "phoneHeight": "70vh",
+        "anchor": "right"
       }
     }
   },

@@ -37,7 +37,7 @@
 - Toolkit (`panels/cw-toolkit-panel.ts`, `tools/toolkitState.ts`, `tools/cw-series-chart.ts`, `map/featurePick.ts`, `map/toolkitOverlay.ts`, `map/sources/snapshotPoints.ts`,
   `services/toolkit.ts`, config `public/config/toolkit.json`): the selected record and current module live in `toolkitState` (bound once in `main.ts`) so a map click
   opens the panel on the right module while it is closed. Graphs read `public/snapshots/*-series.json`; a missing snapshot shows a link to the source CSV. Chart: `buildChart`
-  plus extra series for the error bars, trend line and y bounds. A new points module is JSON only.
+  plus extra series for the error bars, trend line and y bounds. A new points module is JSON only. The graphs live in the movable window `tools/cw-toolkit-chart.ts` (id `toolkitchart`, opened by `toolkit.select()` via `bindToolkitChart`, reused per record, Esc closes it and the selection stays); the drawer panel keeps the module picker, record list and layers. `cw-series-chart` sizes its SVG to its own width (ResizeObserver).
 - My data (`panels/cw-userdata-panel.ts`, `tools/cw-userdata-popup.ts`, `tools/cw-userdata-active.ts`, `map/userData.ts`, `services/userData*.ts`, options in `public/config/userdata.json`):
   user layers live in `services/userDataStore.ts` (localStorage), deliberately **not** in AppState, so they never reach the URL codec. The map side is created once in `main.ts`
   (`initUserData`); components get it with `userDataTools(ctx.map)` and extend `tools/userDataBase.ts` to re-render on its store. User vector layers carry `claimsClicks: true`, which makes

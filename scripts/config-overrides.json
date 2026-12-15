@@ -1,6 +1,17 @@
 {
   "$comment": "Hand curation applied by scripts/gen-config.mjs on top of the extracted catalog. Keys are portal (legacy) ids; values are deep-merged into the generated layer. Use null to delete a field.",
   "layers": {
+    "chln21VIIRSp": { "data": { "erddapId": null, "erddapSubset": null, "timeseries": null } },
+    "geocurrentUc": {
+      "data": {
+        "timeseries": "https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDNRTcurrentsDaily.json?u_current%5B(SSSST12:00:00Z):(EEEET12:00:00Z)%5D%5B(PPPP)%5D%5B(GGGG)%5D"
+      }
+    },
+    "geocurrentVc": {
+      "data": {
+        "timeseries": "https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDNRTcurrentsDaily.json?v_current%5B(SSSST12:00:00Z):(EEEET12:00:00Z)%5D%5B(PPPP)%5D%5B(GGGG)%5D"
+      }
+    },
     "seascapes8N": { "latencyDays": 168 },
     "TCHPT": { "latencyDays": 96 },
     "ACSPOranDYL3SFrt": { "latencyDays": 75 },

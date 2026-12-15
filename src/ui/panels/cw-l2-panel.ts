@@ -81,7 +81,7 @@ export class CwL2Panel extends CwElement {
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
-    return n.date !== p.date;
+    return n.date !== p.date || n.dateEnd !== p.dateEnd;
   }
 
   // No disconnectedCallback cleanup on purpose: the drawer removes a closed panel from the DOM (phones
@@ -97,10 +97,10 @@ export class CwL2Panel extends CwElement {
 
   private get dates(): { from: IsoDate; to: IsoDate } {
     const latest = latestDate();
-    const d = this.ctx.store.get().date;
+    const { date: d, dateEnd } = this.ctx.store.get();
     return this.touched
       ? normalizeRange(this.range, latest, null, d)
-      : normalizeRange({ from: d, to: d }, latest);
+      : normalizeRange({ from: d, to: dateEnd ?? d }, latest);
   }
 
   private get product(): L2Product | null {

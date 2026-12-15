@@ -152,7 +152,9 @@ describe("matches what the original portal built", () => {
   // Codes whose file names the time engine corrects on purpose (src/time/CLAUDE.md).
   const FIXED_BY_ENGINE = new Set(["w", "x", "m", "o", "N", "S"]);
   /** The original ends file names with "?" (it was a WMS query); fileServer ignores it. */
-  const noQuery = (u: string) => u.replace(/\?$/, "");
+  const noQuery = (u: string) => u.replace(/\?$/, "").replace(/^(https?:\/\/[^/?#]+)\/{2,}/, "$1/");
+  /** gen-config collapses `host//path`; the original's URLs keep it. */
+  const slash = (u: string) => u.replace(/^(https?:\/\/[^/?#]+)\/{2,}/, "$1/");
 
   it("builds identical fileServer, NCSS and ERDDAP URLs for every recorded case", () => {
     const stats = { fileServer: 0, ncss: 0, erddap: 0, erddapRange: 0, engineFixes: 0 };
@@ -174,7 +176,7 @@ describe("matches what the original portal built", () => {
         else bad.push(`fileServer ${c.id} ${c.date}: ${ours.fileServer} vs ${theirsFile}`);
       }
       if (ours.ncss && typeof c.ncss === "string") {
-        if (ours.ncss === c.ncss) stats.ncss++;
+        if (ours.ncss === slash(c.ncss)) stats.ncss++;
         else if (FIXED_BY_ENGINE.has(code)) stats.engineFixes++;
         else bad.push(`ncss ${c.id} ${c.date}: ${ours.ncss} vs ${c.ncss}`);
       }
@@ -183,11 +185,11 @@ describe("matches what the original portal built", () => {
       // Templates without a file type: the original opens the ERDDAP form, we ask for .nc.
       const nc = (u: string) => u.replace(/\.nc\?/, "?");
       if (e1 && typeof c.erddap === "string") {
-        if (nc(e1) === nc(c.erddap)) stats.erddap++;
+        if (nc(e1) === nc(slash(c.erddap))) stats.erddap++;
         else bad.push(`erddap ${c.id} ${c.date}: ${e1} vs ${c.erddap}`);
       }
       if (e2 && typeof c.erddapRange === "string") {
-        if (nc(e2) === nc(c.erddapRange)) stats.erddapRange++;
+        if (nc(e2) === nc(slash(c.erddapRange))) stats.erddapRange++;
         else bad.push(`erddap range ${c.id} ${c.date}: ${e2} vs ${c.erddapRange}`);
       }
     }

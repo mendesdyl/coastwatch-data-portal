@@ -5,7 +5,15 @@ import { CwElement } from "../base";
 import { linearRegression, trendText, yearToIso, type GraphData } from "../../services/toolkit";
 import { buildChart, type ChartSeries } from "./lineChart";
 
-const BOX = { width: 560, height: 280, margin: { top: 12, right: 14, bottom: 34, left: 52 } };
+const MARGIN = { top: 12, right: 14, bottom: 34, left: 52 };
+const FALLBACK_WIDTH = 560;
+const MIN_WIDTH = 240;
+
+/** Chart box for a container `width` px wide: the SVG viewBox follows the width so text keeps its size. */
+export function chartBox(width: number) {
+  const w = Math.max(MIN_WIDTH, Math.round(width) || FALLBACK_WIDTH);
+  return { width: w, height: Math.min(420, Math.max(200, Math.round(w * 0.5))), margin: MARGIN };
+}
 
 export class CwSeriesChart extends CwElement {
   static override properties = {
@@ -20,6 +28,7 @@ export class CwSeriesChart extends CwElement {
     yMin: { type: Number },
     yMax: { type: Number },
     hover: { state: true },
+    boxWidth: { state: true },
   };
   declare heading: string;
   declare valueLabel: string;
@@ -31,6 +40,8 @@ export class CwSeriesChart extends CwElement {
   declare yMin: number | undefined;
   declare yMax: number | undefined;
   declare hover: { x: number; y: number; text: string } | null;
+  declare boxWidth: number;
+  private ro: ResizeObserver | null = null;
 
   constructor() {
     super();
@@ -42,6 +53,23 @@ export class CwSeriesChart extends CwElement {
     this.trend = false;
     this.lines = true;
     this.hover = null;
+    this.boxWidth = FALLBACK_WIDTH;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver === "undefined") return;
+    this.ro = new ResizeObserver(() => {
+      const w = Math.round(this.getBoundingClientRect().width);
+      if (w > 0 && w !== this.boxWidth) this.boxWidth = w;
+    });
+    this.ro.observe(this);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.ro?.disconnect();
+    this.ro = null;
   }
 
   protected override watches(): boolean {
@@ -82,8 +110,9 @@ export class CwSeriesChart extends CwElement {
     );
     const t0 = d.times[0];
     if (bounds.length && t0) series.push({ label: "bounds", times: bounds.map(() => t0), values: bounds });
-    const chart = buildChart(series, BOX);
-    const { width, height, margin } = BOX;
+    const box = chartBox(this.boxWidth);
+    const chart = buildChart(series, box);
+    const { width, height, margin } = box;
     const main = chart.lines[0];
     if (!main) return nothing;
     const lo = new Map((chart.lines[1]?.points ?? []).map((p) => [p.time, p.y]));
