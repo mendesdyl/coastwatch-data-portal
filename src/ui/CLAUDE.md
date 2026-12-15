@@ -46,6 +46,10 @@
 - Tour and notices (`cw-tour.ts`, `cw-tour-prompt.ts`, `cw-notices.ts`, `panels/cw-help-extras.ts`, pure logic in `core/tour.ts` and `core/notices.ts`, flags in `services/flags.ts`, `tourState.ts`, `noticeState.ts`):
   `cw-notices` (banner stack plus the first-visit prompt) and `cw-tour` are mounted in `main.ts` (`cw-notices` just before `cw-app`, so the banner is first in tab order like it is on screen; `cw-tour` after); the Help panel's "Take the tour" button and the prompt both just call `startTour()` (a window event). Steps are `public/config/tour.json`: a target is a shadow-DOM path of selectors (`resolveTarget`), no component carries tour attributes; missing or hidden targets are skipped, and `action` can open or close a drawer panel, or click something (e.g. a collapsed group) first. Seen/dismissed state is localStorage only (`cw.tour.v1`, `cw.notices.dismissed.v1`).
 
+## Phone rail
+
+- At 640px and narrower the rail is one row at the top left. When the buttons do not all fit (320 to 390px wide) it scrolls, and a chevron (`.rail-more`, aria-hidden, not in the tab order) shows at each end that has buttons out of view and scrolls on tap; Tab scrolls the focused button into view and `railNudge` keeps it from sitting under a chevron. Pure logic in `railScroll.ts`.
+
 ## Date bar
 
 - The To date (`dateEnd`, `d2=`) sits behind the calendar button (`aria-expanded`, controls `#to-control`); hiding keeps the value, which the data menu, time series and L1/L2 search still use as their end date, and the button then shows a dot and names the value. `d2=` on load opens it; its clear button drops `dateEnd` and hides it. The whole bar can retract to a pill showing the date (and UTC time for sub-daily layers); that preference is in localStorage (`cw.datebar.collapsed`), never the URL. Pure logic: `core/dateBar.ts`.
