@@ -148,6 +148,10 @@
       "type": "string",
       "pattern": "^[^/]+\\.json$"
     },
+    "userDataFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
     "snapshotsPath": {
       "type": "string"
     },

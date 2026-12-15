@@ -1,0 +1,4 @@
+Name,Latitude,Longitude,Depth,Link
+Buoy A,38.0,-68.0,100,https://example.org/buoy-a
+"Buoy, B",39.5,-66.5,250,not a link
+No coords,,,5,

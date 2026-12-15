@@ -34,3 +34,4 @@ Everything the app shows is defined here; `src/` has no layer ids.
   (`epa-series.json`, `sdd-series.json`, written by `scripts/snapshot`) and defines its graphs. The layers it names live in `layers/toolkit.json`
   (hand-written, group `toolkit`, also listed in `layertree.json`). `snapshot-points` layers may carry `classes` (a class-break renderer whose labels
   also make the legend in the panel).
+- `userdata.json` (schema `userdata.schema.json`, named by `app.json` `userDataFile`): My data limits, the 30 marker icons (24x24 SVG path data, optional `anchor`) and colours. `modules.userData` turns the panel off.

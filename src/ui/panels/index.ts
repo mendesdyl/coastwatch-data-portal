@@ -8,3 +8,4 @@ import "../tools/dataButtons";
 import "../tools/timeseriesButton";
 import "./cw-l2-panel";
 import "./cw-toolkit-panel";
+import "./cw-userdata-panel";

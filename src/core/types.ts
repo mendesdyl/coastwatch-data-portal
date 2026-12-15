@@ -74,6 +74,8 @@ export interface AppConfig {
   l2searchFile?: string;
   /** Toolkit modules (file under config/); absent = no toolkit. */
   toolkitFile?: string;
+  /** Icons, colours and limits of the My data panel (file under config/). */
+  userDataFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -404,10 +406,28 @@ export interface ToolkitConfig {
   modules: ToolkitModule[];
 }
 
+/** config/userdata.json */
+export interface UserDataConfig {
+  limits: { maxFileBytes: number; maxFeatures: number; maxStoredBytes: number; maxCsvRows: number };
+  marker: {
+    minSize: number;
+    maxSize: number;
+    defaultSize: number;
+    defaultIcon: string;
+    defaultColor: string;
+    lineColor: string;
+    lineWidth: number;
+  };
+  colors: { id: string; label: string; value: string }[];
+  icons: { id: string; label: string; path: string; anchor?: [number, number] }[];
+}
+
 export interface Config {
   app: AppConfig;
   /** Toolkit modules; undefined when app.json names no `toolkitFile`. */
   toolkit?: ToolkitConfig;
+  /** My data options; undefined when app.json names no `userDataFile`. */
+  userData?: UserDataConfig;
   /** L1/L2 search options; undefined when app.json names no `l2searchFile`. */
   l2search?: L2SearchConfig;
   layers: Map<string, LayerConfig>;

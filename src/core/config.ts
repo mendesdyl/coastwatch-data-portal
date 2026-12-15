@@ -6,6 +6,7 @@ import type {
   L2SearchConfig,
   ToolkitConfig,
   LayerConfig,
+  UserDataConfig,
   LayerTreeNode,
   PaletteConfig,
 } from "./types";
@@ -33,13 +34,19 @@ export async function loadConfig(baseUrl: string, get: Fetcher = fetchJson): Pro
   const files = (await Promise.all(app.layerFiles.map((f) => get(root + f)))) as LayerFile[];
   const l2search = app.l2searchFile ? ((await get(root + app.l2searchFile)) as L2SearchConfig) : undefined;
   const toolkit = app.toolkitFile ? ((await get(root + app.toolkitFile)) as ToolkitConfig) : undefined;
+  const userData = app.userDataFile ? ((await get(root + app.userDataFile)) as UserDataConfig) : undefined;
   const config = buildConfig(
     app,
     files.flatMap((f) => f.layers),
     tree.groups,
     palettes.palettes,
   );
-  return { ...config, ...(l2search ? { l2search } : {}), ...(toolkit ? { toolkit } : {}) };
+  return {
+    ...config,
+    ...(l2search ? { l2search } : {}),
+    ...(toolkit ? { toolkit } : {}),
+    ...(userData ? { userData } : {}),
+  };
 }
 
 export function buildConfig(

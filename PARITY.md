@@ -166,7 +166,24 @@ Known live failures (`reports/data-access-live.md`):
 
 ## 13. User data and toolkit
 
-User data (CSV/KML drop, drawing, export) is built on a separate branch (`m11-user-data`). The toolkit is built (`m11-toolkit`):
+User data (M11a):
+
+| Feature                                            | Status    | Notes                                                                                                                                                                                                                                             |
+| -------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drag and drop a CSV file                           | Same      | Drop on the map or the My data panel; a file picker is the keyboard path. Lat/lon columns found case-insensitively (lat, latitude, y / lon, long, lng, longitude, x). Points with a popup of every field; http(s) values are links.               |
+| Paste a CSV / KML / KMZ / GeoJSON link             | Added     | The original took a dropped URL for CSV only. Needs a server that allows cross-origin reads (or the optional relay); otherwise the panel says so and suggests downloading the file.                                                               |
+| KML, KMZ and GeoJSON files                         | Added     | Not in the original's drop target. KML styling is not kept (fields and geometry are).                                                                                                                                                             |
+| ArcGIS MapServer / FeatureServer / ImageServer URL | Same      | FeatureServer layer: queried as GeoJSON per view. MapServer: tiled export (sublayer via `show:N`). ImageServer: image export. `crossOrigin` only for CORS hosts in `app.json`.                                                                    |
+| Draw points with icons and size                    | Different | 30 icons (config `userdata.json`, SVG paths, not the original's PNG set), 8 colours, size 12-64 px. Wide screens keep the tool on until stopped; phones place one point and return to the drawer. "Add point at map centre" is the keyboard path. |
+| Draw polylines (track lines)                       | Same      | Colour from the colour choice. No keyboard path for drawing a line.                                                                                                                                                                               |
+| Clear and remove                                   | Same      | Remove a layer, remove one drawn item, or remove everything.                                                                                                                                                                                      |
+| Export                                             | Added     | GeoJSON and KML of files and drawings (the original has no export of user data). ArcGIS services are not exported.                                                                                                                                |
+| Data stays in the browser (stated in the UI)       | Same      | Stated at the top of the panel. Layers are saved in localStorage (reload keeps them); a layer too big for the storage budget works for the visit and is flagged "not saved". Not in the URL.                                                      |
+| Active layers, legend and credits                  | Added     | User layers are listed in Active layers (hide / remove), in the legend (name chip) and in the "Source:" line, titled by file name.                                                                                                                |
+
+Not done: the original's CSV date field / track animation, per-layer icon styling of imported CSV points, keyboard browsing of imported features (the popup opens from a click).
+
+Toolkit (M11b):
 
 | Feature                                                    | Status    | Notes                                                                                                                                                                                                                                                                                                              |
 | ---------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

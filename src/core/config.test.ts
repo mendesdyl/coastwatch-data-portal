@@ -38,6 +38,16 @@ describe("config", () => {
     };
     expect((await loadConfig("/b", async (u) => files[u])).l2search).toEqual(l2);
   });
+  it("loads the My data options when app.json names a file", async () => {
+    const ud = { limits: {}, marker: {}, colors: [], icons: [] };
+    const files: Record<string, unknown> = {
+      "/b/config/app.json": { ...app, userDataFile: "userdata.json", layerFiles: [] },
+      "/b/config/layertree.json": { groups: [] },
+      "/b/config/palettes.json": { palettes: [] },
+      "/b/config/userdata.json": ud,
+    };
+    expect((await loadConfig("/b", async (u) => files[u])).userData).toEqual(ud);
+  });
   it("rejects duplicate ids", () => {
     expect(() => buildConfig(app, [layer("x"), layer("x")], [], [])).toThrow(/Duplicate/);
   });

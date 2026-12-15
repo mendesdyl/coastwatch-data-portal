@@ -163,3 +163,9 @@ body.full-map .cw-scale-imperial {
     border: 1px solid ButtonText;
   }
 }
+
+/* A file or link is being dragged over the map (My data). */
+#map.cw-drop-over {
+  outline: 4px dashed var(--cw-accent);
+  outline-offset: -4px;
+}

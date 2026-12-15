@@ -4,6 +4,7 @@ import { html, css } from "lit";
 import { CwElement } from "./base";
 import { formatSource, sourceCredits } from "../core/credits";
 import type { AppState } from "../core/types";
+import { userDataTools } from "../map/userData";
 
 export class CwAttribution extends CwElement {
   static override properties = { ...CwElement.properties, expanded: { state: true } };
@@ -18,8 +19,23 @@ export class CwAttribution extends CwElement {
     return next.basemap !== prev.basemap || next.layers !== prev.layers;
   }
 
+  private offUser: (() => void) | null = null;
+  protected override updated(): void {
+    if (this.ctx && !this.offUser)
+      this.offUser = userDataTools(this.ctx.map)?.data.store.subscribe(() => this.requestUpdate()) ?? null;
+  }
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.offUser?.();
+    this.offUser = null;
+  }
+
   override render() {
-    const text = formatSource(sourceCredits(this.ctx.config, this.state));
+    const credits = sourceCredits(this.ctx.config, this.state);
+    // The user's own data is credited by its title (the file name) so a screenshot says where it came from.
+    const mine = (userDataTools(this.ctx.map)?.data.store.get().layers ?? []).filter((l) => l.visible);
+    if (mine.length) credits.push(`My data: ${mine.map((l) => l.title).join(", ")}`);
+    const text = formatSource(credits);
     if (!text) return html``;
     return html`<button
       class=${this.expanded ? "line open" : "line"}

@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Lake One", "site": "https://example.org/lake-one" },
+      "geometry": { "type": "Point", "coordinates": [-68, 38] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "Track" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-70, 36],
+          [-66, 40]
+        ]
+      }
+    }
+  ]
+}

@@ -38,3 +38,7 @@
   `services/toolkit.ts`, config `public/config/toolkit.json`): the selected record and current module live in `toolkitState` (bound once in `main.ts`) so a map click
   opens the panel on the right module while it is closed. Graphs read `public/snapshots/*-series.json`; a missing snapshot shows a link to the source CSV. Chart: `buildChart`
   plus extra series for the error bars, trend line and y bounds. A new points module is JSON only.
+- My data (`panels/cw-userdata-panel.ts`, `tools/cw-userdata-popup.ts`, `tools/cw-userdata-active.ts`, `map/userData.ts`, `services/userData*.ts`, options in `public/config/userdata.json`):
+  user layers live in `services/userDataStore.ts` (localStorage), deliberately **not** in AppState, so they never reach the URL codec. The map side is created once in `main.ts`
+  (`initUserData`); components get it with `userDataTools(ctx.map)` and extend `tools/userDataBase.ts` to re-render on its store. User vector layers carry `claimsClicks: true`, which makes
+  `pointQuery` skip the point-value popup for a click on one of their features. Drag-and-drop is a map-level target plus the panel; the file picker is the keyboard path.

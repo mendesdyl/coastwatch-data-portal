@@ -138,9 +138,10 @@
     "layers/reference.json",
     "layers/toolkit.json"
   ],
-  "modules": { "l2search": true, "toolkit": true },
+  "modules": { "l2search": true, "toolkit": true, "userData": true },
   "l2searchFile": "l2search.json",
   "toolkitFile": "toolkit.json",
+  "userDataFile": "userdata.json",
   "snapshotsPath": "snapshots/",
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [
