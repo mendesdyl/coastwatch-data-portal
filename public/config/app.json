@@ -171,6 +171,7 @@
   "userDataFile": "userdata.json",
   "tourFile": "tour.json",
   "noticesFile": "notices.json",
+  "unitsFile": "units.json",
   "snapshotsPath": "snapshots/",
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [

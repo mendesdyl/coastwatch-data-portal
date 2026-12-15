@@ -4,6 +4,7 @@ import {
   l2searchChecks,
   toolkitChecks,
   uniqueIdChecks,
+  unitsChecks,
   userDataChecks,
 } from "./validate-config.mjs";
 
@@ -140,5 +141,30 @@ describe("uniqueIdChecks", () => {
       1,
     );
     expect(uniqueIdChecks("notices.json", undefined, "notices", "notice")[0]).toMatch(/not found/);
+  });
+});
+
+describe("unitsChecks", () => {
+  const app = { unitsFile: "units.json" };
+  const used = new Map([
+    ["m", ["a", "b"]],
+    ["psu", ["c"]],
+  ]);
+  it("accepts a glossary that covers every unit used", () => {
+    const doc = { units: { m: { name: "meters" }, psu: { name: "practical salinity units" } } };
+    expect(unitsChecks(app, doc, used)).toEqual([]);
+  });
+  it("fails for a unit with no entry or an empty name", () => {
+    expect(unitsChecks(app, { units: { m: { name: "meters" } } }, used)).toEqual([
+      'units.json: no entry for unit "psu" (used by c)',
+    ]);
+    expect(unitsChecks(app, { units: { m: { name: "" }, psu: { name: "x" } } }, used)).toHaveLength(1);
+  });
+  it("fails when layers use units but no glossary is named, or the file is missing", () => {
+    expect(unitsChecks({}, undefined, used)[0]).toMatch(/no unitsFile/);
+    expect(unitsChecks(app, undefined, used)).toEqual(["app.json unitsFile: units.json not found"]);
+  });
+  it("needs nothing when no layer has units", () => {
+    expect(unitsChecks({}, undefined, new Map())).toEqual([]);
   });
 });
