@@ -41,6 +41,19 @@ export default tseslint.config(
     rules: { "@typescript-eslint/no-dynamic-delete": "off" },
   },
   {
+    // The relay runs in a Cloudflare Worker (Web APIs, no DOM).
+    files: ["relay/**/*.js"],
+    languageOptions: {
+      globals: {
+        Request: "readonly",
+        Response: "readonly",
+        Headers: "readonly",
+        TransformStream: "readonly",
+        AbortSignal: "readonly",
+      },
+    },
+  },
+  {
     // Tests may assert presence with `!`; a wrong assumption fails the test anyway.
     files: ["**/*.test.ts", "e2e/**"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },

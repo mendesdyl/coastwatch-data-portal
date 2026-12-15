@@ -5,7 +5,7 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
   build: { target: "es2022", sourcemap: true, chunkSizeWarningLimit: 900 },
   test: {
-    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
+    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs", "relay/**/*.test.ts"],
     environment: "node",
   },
 });
