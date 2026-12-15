@@ -1,10 +1,15 @@
 {
- "generated": "2026-12-14T23:57:35.300Z",
+ "generated": "2026-12-15T04:04:14.296Z",
  "files": {
   "epa-estuaries.json": {
    "generated": "2026-12-14T23:02:15.433Z",
    "ok": true,
    "note": "84 estuaries"
+  },
+  "epa-series.json": {
+   "generated": "2026-12-15T04:04:14.296Z",
+   "ok": true,
+   "note": "84 series"
   },
   "goes-fire.kmz": {
    "generated": "2026-12-14T23:07:00.258Z",
@@ -30,6 +35,11 @@
    "generated": "2026-12-14T23:02:15.433Z",
    "ok": true,
    "note": "193 ponds"
+  },
+  "sdd-series.json": {
+   "generated": "2026-12-15T04:04:14.296Z",
+   "ok": true,
+   "note": "193 series"
   },
   "sectors/chl300-olcio.json": {
    "generated": "2026-12-14T23:02:15.433Z",

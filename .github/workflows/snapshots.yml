@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Comma-separated sources to run (latest, sectors, ndbc, epa, sdd, nhc, fire); empty = all"
+        description: "Comma-separated sources to run (latest, sectors, ndbc, epa, sdd, series, nhc, fire); empty = all"
         required: false
         default: ""
 

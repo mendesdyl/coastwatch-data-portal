@@ -6,6 +6,8 @@ import {
   parseCatalogXml,
   parseCsv,
   parseEpaEstuaries,
+  parseEpaSeries,
+  parseSddSeries,
   kmlToFeatures,
   ndbcSummary,
   parseDateListing,
@@ -276,5 +278,43 @@ describe("isoSlot", () => {
   it("splits an ISO timestamp", () => {
     expect(isoSlot("2026-12-14T21:00:00.000Z")).toEqual({ date: "2026-12-14", time: "21:00" });
     expect(isoSlot("2026-12-14")).toBeNull();
+  });
+});
+
+describe("graph series CSVs", () => {
+  const epa = [
+    "EstuaryID,state,estuary,date,aggregation,year,date_fmt,month,time_epoch,sea_surface_temperature,standard_deviation",
+    "al-mob,AL,Mobile Bay,2008-07-01T12:00:00Z,Annual,2008,2008-07-01,Jul,1,22.412345,0.267",
+    "al-mob,AL,Mobile Bay,2007-07-01T12:00:00Z,Annual,2007,2007-07-01,Jul,1,22.716162,0.22113",
+    "al-mob,AL,Mobile Bay,2007-02-15T12:00:00Z,Monthly,2007,2007-02-15,Feb,1,14.376949,0.549529",
+    "al-mob,AL,Mobile Bay,2007-01-15T12:00:00Z,Monthly,2007,2007-01-15,Jan,1,15.267275,0.596282",
+    "ca-hum,CA,Humboldt Bay,2007-01-15T12:00:00Z,Daily,2007,2007-01-15,Jan,1,1,1",
+  ].join("\n");
+  it("groups EPA rows by estuary, rounds to 3 decimals and sorts oldest first", () => {
+    const s = parseEpaSeries(epa);
+    expect(s["al-mob"].annual).toEqual([
+      [2007, 22.716, 0.221],
+      [2008, 22.412, 0.267],
+    ]);
+    expect(s["al-mob"].monthly).toEqual([
+      [2007, 1, 15.267, 0.596],
+      [2007, 2, 14.377, 0.55],
+    ]);
+    expect(s["ca-hum"]).toEqual({ annual: [], monthly: [] }); // unknown aggregation is ignored
+  });
+  it("keeps a missing SDD value as null", () => {
+    const csv = [
+      "id,town,pond,dtg,aggregation,year,date_fmt,month,ssd",
+      "BA-391,Barnstable,Mill Pond,1984-04-15T12:00:00Z,Monthly,1984,4/15/1984,Apr,",
+      "BA-391,Barnstable,Mill Pond,1984-05-15T12:00:00Z,Monthly,1984,5/15/1984,May,1.08",
+      "BA-391,Barnstable,Mill Pond,1984-07-01T12:00:00Z,Annual,1984,7/1/1984,Jul,1.4",
+    ].join("\n");
+    expect(parseSddSeries(csv)["BA-391"]).toEqual({
+      annual: [[1984, 1.4]],
+      monthly: [
+        [1984, 4, null],
+        [1984, 5, 1.08],
+      ],
+    });
   });
 });

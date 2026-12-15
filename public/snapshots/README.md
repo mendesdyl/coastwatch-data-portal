@@ -14,3 +14,4 @@ file stays and `ok` is `false`.
 | `nhc-storms.geojson`      | NHC `CurrentStorms.json` + cone, track and best-track KMZ | GeoJSON FeatureCollection (`properties`: `storm`, `stormName`, `kind`, `name`); empty when no storm is active    |
 | `epa-estuaries.json`      | star `epa_locations.csv`                                  | `estuaries[] = { id, state, name, lon, lat }`                                                                   |
 | `sdd-ponds.json`          | star `sdd_locations.csv`                                  | `{ year, ponds[] = { id, town, name, lon, lat, sdd } }`                                                         |
+| `epa-series.json`, `sdd-series.json` | `coastwatch.noaa.gov/cw_html/EPA_estuary_SST_all.csv`, `.../ssd/NOAA_ponds3.csv` (no CORS) | `{ origin, unit, columns, series[id] = { annual: [year, value...][], monthly: [year, month, value...][] } }`; EPA values are `sst, sd`, SDD `sdd`; a missing month is `null` |

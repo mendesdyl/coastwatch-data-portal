@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Snapshot writer (pnpm snapshot): fetches what the browser can't (no CORS) and writes public/snapshots/.
 // Every source is independent: a failure is logged, recorded in index.json and the previous file is kept.
-//   --only=latest,sectors,ndbc,epa,sdd,nhc,fire   run some sources
+//   --only=latest,sectors,ndbc,epa,sdd,series,nhc,fire   run some sources
 //   --budget=<seconds>                             stop starting new requests after this long (default 1200)
 //   --layers=<n>                                   only the first n gridded layers (quick local runs)
 //   --sector-days=<n>                              dates kept per sector file (default 14)
@@ -10,7 +10,7 @@ import path from "node:path";
 import { createHttp } from "./lib/http.mjs";
 import { createStore } from "./lib/store.mjs";
 import { latestSource, sectorsSource } from "./sources/gridded.mjs";
-import { epaSource, sddSource } from "./sources/points.mjs";
+import { epaSource, sddSource, seriesSource } from "./sources/points.mjs";
 import { fireSource, ndbcSource, nhcSource } from "./sources/hazards.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
@@ -20,7 +20,16 @@ const args = Object.fromEntries(
     return [k, v];
   }),
 );
-const sources = [latestSource, sectorsSource, ndbcSource, epaSource, sddSource, nhcSource, fireSource];
+const sources = [
+  latestSource,
+  sectorsSource,
+  ndbcSource,
+  epaSource,
+  sddSource,
+  seriesSource,
+  nhcSource,
+  fireSource,
+];
 const only = args.only ? new Set(args.only.split(",")) : null;
 for (const name of only ?? []) {
   if (!sources.some((s) => s.name === name)) throw new Error(`unknown source "${name}"`);
