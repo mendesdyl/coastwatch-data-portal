@@ -29,7 +29,7 @@ test.describe("latest dates", () => {
     await openApp(page, `?l=${LAG}`);
     expect((await state(page)).date).toBe("2026-12-08");
     await page.getByRole("button", { name: "Active layers" }).click();
-    await expect(page.locator("cw-active-panel").getByText("Latest: 8 Dec 2026")).toBeVisible();
+    await expect(page.locator("cw-active-section").getByText("Latest: 8 Dec 2026")).toBeVisible();
     await page.goto(`/?d=2026-12-12&l=${LAG}`);
     await page.waitForFunction(() => Boolean((window as unknown as { __cw?: unknown }).__cw));
     expect((await state(page)).date).toBe("2026-12-12");
@@ -61,7 +61,7 @@ test.describe("latest dates", () => {
     await openApp(page, `?l=${LAG}`);
     expect((await state(page)).date).toBe("2026-12-12");
     await page.getByRole("button", { name: "Active layers" }).click();
-    await expect(page.locator("cw-active-panel").getByText(/Latest:/)).toHaveCount(0);
+    await expect(page.locator("cw-active-section").getByText(/Latest:/)).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Go to that date" })).toHaveCount(0);
   });

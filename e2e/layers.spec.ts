@@ -44,7 +44,7 @@ test.describe("layer catalogue", () => {
     await expect(legend).toContainText("GHRSST-Blended Night OSPO");
 
     await page.getByRole("button", { name: "Active layers" }).click();
-    const active = page.locator("cw-active-panel");
+    const active = page.locator("cw-active-section");
     await expect(active.getByRole("listitem")).toHaveCount(1);
     await active.getByLabel("Opacity").fill("40");
     await expect(active.locator("output")).toHaveText("40%");

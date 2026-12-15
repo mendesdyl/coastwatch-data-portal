@@ -35,7 +35,7 @@ test.describe("layer list colour bar", () => {
     await openApp(page);
     await clearLayers(page);
     const panel = await openList(page);
-    const bars = panel.locator("cw-palette-bar");
+    const bars = panel.locator("ul.results cw-palette-bar");
     await expect(bars).toHaveCount(0);
     await panel.getByLabel(NAME, { exact: true }).check();
     const img = bars.getByRole("img");
@@ -56,7 +56,7 @@ test.describe("layer list colour bar", () => {
     await clearLayers(page);
     const panel = await openList(page);
     await panel.getByLabel(NAME, { exact: true }).check();
-    const bars = panel.locator("cw-palette-bar");
+    const bars = panel.locator("ul.results cw-palette-bar");
     await setStyle(page, { range: [0, 32] });
     await expect(bars.locator(".min")).toHaveText("0");
     await expect(bars.locator(".max")).toHaveText("32");
@@ -73,7 +73,7 @@ test.describe("layer list colour bar", () => {
     await clearLayers(page);
     const panel = await openList(page);
     await panel.getByLabel(NAME, { exact: true }).check();
-    const img = panel.locator("cw-palette-bar").getByRole("img");
+    const img = panel.locator("ul.results cw-palette-bar").getByRole("img");
     const [b, p] = await Promise.all([img.boundingBox(), panel.boundingBox()]);
     expect(b && p && b.x + b.width <= p.x + p.width + 1).toBe(true);
     expect(b?.width ?? 0).toBeGreaterThan(150);

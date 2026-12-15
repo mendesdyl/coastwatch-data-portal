@@ -75,6 +75,7 @@ test.describe("guided tour", () => {
       expect.arrayContaining([
         "Layers",
         "Active layers",
+        "On the map",
         "The layer list",
         "Date",
         "Today",
@@ -85,6 +86,21 @@ test.describe("guided tour", () => {
     );
     // Back where it started: the Take the tour button in the restored Help panel.
     await expect(page.getByRole("button", { name: "Take the tour" })).toBeFocused();
+  });
+
+  test("the On the map step opens the Layers panel with the section expanded and highlights it", async ({
+    page,
+  }) => {
+    await openApp(page, "?l=ghrsst-blended-ospo");
+    await startFromHelp(page);
+    const heading = dialog(page).getByRole("heading");
+    for (let i = 0; i < 4 && (await heading.innerText()) !== "On the map"; i++) {
+      await dialog(page).locator("button.next").click();
+      await page.waitForTimeout(100);
+    }
+    await expect(heading).toHaveText("On the map");
+    await expect(page.locator("cw-active-section button.toggle")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("cw-active-section")).toBeVisible();
   });
 
   test("Back goes to the previous step, and Esc ends the tour without closing anything else", async ({

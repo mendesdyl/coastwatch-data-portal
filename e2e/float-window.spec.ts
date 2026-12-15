@@ -189,7 +189,7 @@ test.describe("L1/L2 results window", () => {
     await search(page);
     await page.getByRole("button", { name: "Active layers" }).click();
     await page
-      .locator("cw-active-panel")
+      .locator("cw-active-section")
       .getByRole("button", { name: `Time series at a point: ${SST}` })
       .click();
     const ts = page.getByRole("dialog", { name: `Time series: ${SST}` });
@@ -244,7 +244,7 @@ test.describe("time-series window", () => {
     const btn = page.getByRole("button", { name: "Active layers" });
     if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
     await page
-      .locator("cw-active-panel")
+      .locator("cw-active-section")
       .getByRole("button", { name: `Time series at a point: ${SST}` })
       .click();
     const win = page.getByRole("dialog", { name: `Time series: ${SST}` });

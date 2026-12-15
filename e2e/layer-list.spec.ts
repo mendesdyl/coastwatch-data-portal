@@ -76,7 +76,7 @@ test.describe("layer list stays in step with the legend", () => {
     await clearLayers(page);
     await addFromList(page);
     await page.locator('cw-app [data-panel="active"]').click();
-    await expect(page.locator("cw-active-panel")).toContainText("Night");
+    await expect(page.locator("cw-active-section")).toContainText("Night");
     await page.locator('cw-app [data-panel="layers"]').click();
     await removeViaLegend(page);
     await expect(page.locator('cw-app [data-panel="active"]')).toHaveAttribute(
@@ -84,7 +84,7 @@ test.describe("layer list stays in step with the legend", () => {
       "Active layers (0)",
     );
     await page.locator('cw-app [data-panel="active"]').click();
-    await expect(page.locator("cw-active-panel")).not.toContainText("Night");
+    await expect(page.locator("cw-active-section")).not.toContainText("Night");
   });
 });
 
