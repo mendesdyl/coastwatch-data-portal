@@ -6,8 +6,19 @@ import { CwElement } from "./base";
 import { icon } from "./icons";
 import type { AppState } from "../core/types";
 import { setDate, setDateEnd } from "../core/actions";
-import { addDays, isIsoDate, isIsoTime, parseIsoDate, latestDate } from "../core/dates";
-import { atLatest, finestStep, isSubDaily, stepDate } from "../core/steps";
+import { addDays, isIsoDate, parseIsoDate, latestDate } from "../core/dates";
+import {
+  atLatest,
+  finestStep,
+  isSubDaily,
+  slotsOfDay,
+  snapDateTime,
+  snapToStep,
+  stepDate,
+  subDailyLayers,
+  type Step,
+} from "../core/steps";
+import { latestSlotFor } from "../services/latestDates";
 
 const STRIP_DAYS = 14;
 const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
@@ -61,9 +72,61 @@ export class CwDatebar extends CwElement {
     (e.target as HTMLInputElement).value = this.state.date;
   }
 
-  private onTime(e: Event) {
-    const v = (e.target as HTMLInputElement).value.slice(0, 5);
-    if (isIsoTime(v)) this.ctx.store.update((s) => setDate(s, s.date, v));
+  /** Hour or minute picked: combine with the other part, snap to the slot grid and never pass now. */
+  private onTimePart(part: "hour" | "minute", e: Event) {
+    const v = (e.target as HTMLSelectElement).value;
+    const step = finestStep(this.state, this.ctx.config);
+    this.ctx.store.update((s) => {
+      const [hh = "00", mm = "00"] = snapToStep(s.time ?? "00:00", step).split(":");
+      const next = part === "hour" ? `${v}:${mm}` : `${hh}:${v}`;
+      const r = snapDateTime(s.date, next, step);
+      return setDate(s, r.date, r.time);
+    });
+    // Re-sync when the choice was clamped to now and the state did not change.
+    this.requestUpdate();
+  }
+
+  /** The newest slot to jump to: the first sub-daily layer's latest, else today (daily). */
+  private goLatest() {
+    const s = this.state;
+    const first = subDailyLayers(s, this.ctx.config)[0];
+    const slot = first ? latestSlotFor(this.ctx.config, this.ctx.latest, first.inst.id) : null;
+    this.ctx.store.update((st) =>
+      slot ? setDate(st, slot.date, slot.time) : setDate(st, latestDate(), st.time),
+    );
+  }
+
+  private timeControls(step: Step, date: string, time: string | null) {
+    const slots = slotsOfDay(step);
+    const [hh = "00", mm = "00"] = snapToStep(time ?? "00:00", step).split(":");
+    const now = snapDateTime(latestDate(), new Date().toISOString().slice(11, 16), step);
+    const limit = date === now.date ? (now.time ?? "23:59") : "99:99";
+    const hours = [...new Set(slots.map((t) => t.slice(0, 2)))];
+    const minutes = [...new Set(slots.map((t) => t.slice(3)))];
+    return html`<label class="visually-hidden" for="hour">Hour (UTC)</label>
+      <select id="hour" class="time-part" .value=${hh} @change=${(e: Event) => this.onTimePart("hour", e)}>
+        ${hours.map((h) => html`<option value=${h} ?selected=${h === hh} ?disabled=${`${h}:00` > limit}>${h}</option>`)}
+      </select>
+      ${
+        minutes.length > 1
+          ? html`<span aria-hidden="true">:</span>
+              <label class="visually-hidden" for="minute">Minute (UTC)</label>
+              <select
+                id="minute"
+                class="time-part"
+                .value=${mm}
+                @change=${(e: Event) => this.onTimePart("minute", e)}
+              >
+                ${minutes.map(
+                  (m) =>
+                    html`<option value=${m} ?selected=${m === mm} ?disabled=${`${hh}:${m}` > limit}>
+                      ${m}
+                    </option>`,
+                )}
+              </select>`
+          : html`<span aria-hidden="true">:${mm}</span>`
+      }
+      <span class="muted utc">UTC</span>`;
   }
 
   private onEnd(e: Event) {
@@ -100,18 +163,7 @@ export class CwDatebar extends CwElement {
         </button>
         <label class="visually-hidden" for="date">Date (UTC)</label>
         <input id="date" type="date" .value=${s.date} max=${today} @change=${this.onDate} />
-        ${
-          subDaily
-            ? html`<label class="visually-hidden" for="time">Time (UTC)</label>
-                <input
-                  id="time"
-                  type="time"
-                  step=${step.minutes * 60}
-                  .value=${s.time ?? "00:00"}
-                  @change=${this.onTime}
-                /><span class="muted utc">UTC</span>`
-            : nothing
-        }
+        ${subDaily ? this.timeControls(step, s.date, s.time) : nothing}
         <button
           class="icon-btn"
           aria-label="Next date"
@@ -147,8 +199,9 @@ export class CwDatebar extends CwElement {
         }
         <button
           class="btn today"
-          ?disabled=${s.date === today}
-          @click=${() => this.ctx.store.update((st) => setDate(st, today))}
+          ?disabled=${!subDaily && s.date === today}
+          title=${subDaily ? "Today, at the newest time" : "Today"}
+          @click=${() => (subDaily ? this.goLatest() : this.ctx.store.update((st) => setDate(st, today)))}
         >
           Today
         </button>
@@ -193,6 +246,11 @@ export class CwDatebar extends CwElement {
       }
       .utc {
         font-size: 12px;
+      }
+      .time-part {
+        inline-size: auto;
+        min-block-size: 32px;
+        padding: 2px 4px;
       }
       .today {
         padding-block: 4px;

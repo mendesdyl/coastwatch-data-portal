@@ -11,6 +11,7 @@ import type {
   ScaleType,
   ThreddsWmsSource,
 } from "../../core/types";
+import { isSubDaily, parseStep, snapToStep } from "../../core/steps";
 import { buildDatedPart, type DatedPart } from "../../time/engine";
 
 export interface ThreddsStyle {
@@ -39,7 +40,12 @@ export function datedPart(
   instDate: IsoDate | undefined,
   state: Pick<AppState, "date" | "time">,
 ): DatedPart | null {
-  return buildDatedPart(src.time, instDate ?? state.date, state.time as IsoTime | null);
+  // Sub-daily files exist only on the product's own slots: 12:07 asks for the 12:00 file (10-minute
+  // product) or the 12:00 hour (hourly product). Daily products ignore the time of day.
+  const step = parseStep(src.time.step);
+  const time: IsoTime | null =
+    step && isSubDaily(step) ? snapToStep(state.time ?? "00:00", step) : state.time;
+  return buildDatedPart(src.time, instDate ?? state.date, time);
 }
 
 /** `STYLES` value: boxfill/raster/barb/vector + palette. */

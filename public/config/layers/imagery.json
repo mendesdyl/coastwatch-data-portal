@@ -358,7 +358,7 @@
       "kind": "imagery",
       "status": "active",
       "exclusiveGroup": "imagery",
-      "description": "GOES-19 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 20 to 50 minutes after the nominal time.",
+      "description": "GOES-19 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 25 to 50 minutes after the nominal time (checked 2026-12-14).",
       "attribution": "NOAA AOML OceanWatch, GOES-R ABI",
       "source": {
         "type": "xyz-time",
@@ -384,7 +384,11 @@
         "time": {
           "code": "t",
           "step": "PT10M",
-          "lagMinutes": 40
+          "lagMinutes": 60
+        },
+        "latest": {
+          "listing": "https://oceanwatch.aoml.noaa.gov/GOES19_TRUECOLOR/",
+          "format": "YYYYDOYHHmm"
         }
       }
     },
@@ -397,7 +401,7 @@
       "kind": "imagery",
       "status": "active",
       "exclusiveGroup": "imagery",
-      "description": "GOES-18 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 20 to 50 minutes after the nominal time.",
+      "description": "GOES-18 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 25 to 50 minutes after the nominal time (checked 2026-12-14).",
       "attribution": "NOAA AOML OceanWatch, GOES-R ABI",
       "source": {
         "type": "xyz-time",
@@ -423,7 +427,11 @@
         "time": {
           "code": "t",
           "step": "PT10M",
-          "lagMinutes": 40
+          "lagMinutes": 60
+        },
+        "latest": {
+          "listing": "https://oceanwatch.aoml.noaa.gov/GOES18_TRUECOLOR/",
+          "format": "YYYYDOYHHmm"
         }
       }
     }

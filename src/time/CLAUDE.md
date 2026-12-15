@@ -37,3 +37,32 @@ the source base, plus request params (aggregations use `TIME=`). It ports the or
 - `node scripts/check-time-live.mjs` walks back from today per code until a file loads, compares
   with the original, and writes `reports/time-live.md`. Re-run it after changing the engine.
 - All maths is UTC calendar arithmetic; never use local-time `Date` getters here.
+
+## Sub-daily products (inventory, checked live 2026-12-14; `pnpm check:subdaily-live` → `reports/subdaily-live.md`)
+
+Sub-daily time is a core feature. `src/map/sources/subDaily.test.ts` fails if this list and config drift apart.
+Lag = observed age of the newest slot (config `time.lagMinutes` is a safe default that is at least that).
+
+| Layer id (type)                           | Code | Step  | lagMinutes | URL pattern (dated part / tile)                                                | Renders today                                         |
+| ----------------------------------------- | ---- | ----- | ---------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `acspon20-viirsl3-u` (thredds-wms)        | t    | PT10M | 90         | `YYYY/JJJ/YYYYMMDDHHmm00-STAR-L3U_…VIIRS_N20…nc` (10-min granules)             | yes, newest slot ~60 min old                          |
+| `acspomb/mc-avhrrl3-u` (thredds-wms)      | t    | PT10M | 660        | `YYYY/JJJ/YYYYMMDDHHmm00-STAR-L3U_…AVHRRF_MB/MC…nc`                            | yes, but slots arrive in batches (~10 h old)          |
+| `acsponppviirsl3-u` (thredds-wms)         | t    | PT10M | 90         | same, `VIIRS_NPP`                                                              | files stop 2026-11-02 (42 days idle; still in config) |
+| `acspomaavhrrl3-u` (thredds-wms)          | t    | PT10M | 660        | same, `AVHRRF_MA`                                                              | no: product ended (empty catalog)                     |
+| `acspoh09-ahil3-c`, `acspog18/19-abil3-c` | h    | PT1H  | 180        | `YYYY/JJJ/YYYYMMDDHH0000-…L3C_…AHI_H09/ABI_G18/G19…nc` (minutes are always 00) | yes, newest slot ~170 min old                         |
+| `acspoh08-ahil3-c`, `acspog17-abil3-c`    | h    | PT1H  | 180        | same                                                                           | no: products ended (empty catalogs)                   |
+| `tc-goes18`, `tc-goes19` (xyz-time)       | t    | PT10M | 60         | `…/GOES1x_TRUECOLOR/{YYYY}{DOY}{HH}{mm}/{z}/{x}/{-y}.png`                      | yes, newest slot 25 to 50 min old                     |
+
+Findings and fixes from the audit (2026-12-14):
+
+- AHI/ABI hourly files do exist and the template builds them (`h`: `YYYYMMDDHH` + `0000-…`, verified by listing and GetMap).
+  The "no file" results came from asking for slots newer than the ~3 h publication lag, and from the products that ended
+  (H08, G17). The date bar now defaults to now minus `lagMinutes`, never to a time with no file.
+- The 14 `acspo{nrt,ran}-*l3-s` LEO composites carry code `t` but are one file per day at a fixed 12:00
+  (`fileBase` `<fbftag>120000-…`, file format `YYYYMMDD`). They were offered a 10-minute control that changed nothing and a bogus
+  `latestTime` of 23:50. `gen-config.mjs` `stepFor()` now makes a `t`/`h` product daily when its file format has no `HH`.
+- The engine matches the original for `t` and `h` (differential test, 18:30 on 16 dates). The original sends the raw minute;
+  the app snaps the time to each product's slots (`snapToStep`) before calling the engine, so 12:07 asks for 12:00.
+- Time rules in the app: all UTC; a time is never later than now; the date bar steps at the finest step of the active layers
+  (`finestStep`), snapped to that grid; `d=YYYY-MM-DDTHH:mmZ` in the URL; a fresh load starts at the first layer's `latestTime`
+  from `latest.json` (snapshot: THREDDS listings, GOES slot listings, GetCapabilities) or now minus `lagMinutes`.

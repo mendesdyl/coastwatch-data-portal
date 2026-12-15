@@ -1,6 +1,7 @@
 // Latest available date per layer, from public/snapshots/latest.json (no DOM). Everything here
 // degrades to "no information" when the snapshot is missing or a layer has no entry.
 import { setDate } from "../core/actions";
+import { isSubDaily, latestSlot, parseStep, snapDateTime, snapToStep, subDailyLayers } from "../core/steps";
 import type { Store } from "../core/store";
 import type { AppState, Config, IsoDate, IsoTime } from "../core/types";
 import type { StatusBus } from "./status";
@@ -50,15 +51,81 @@ export function formatLatest(e: LatestEntry): string {
 }
 
 /**
- * First load with no date in the URL: if the first active layer's newest data is older than the
- * default date, start there (with its latest time for sub-daily layers). A date in the URL wins.
+ * The newest slot of a sub-daily layer: the snapshot's `latest` + `latestTime` when it has one, else
+ * now minus the layer's lag (config `time.lagMinutes`), snapped down to the layer's step. Never later
+ * than `now`.
  */
-export function applyLatestDate(state: AppState, latest: LatestDates, urlHasDate: boolean): AppState {
-  if (urlHasDate) return state;
-  const first = state.layers[0];
-  const e = first && !first.date ? latest.latestFor(first.id) : undefined;
-  if (!e || e.latest >= state.date) return state;
-  return setDate(state, e.latest, e.latestTime ?? null);
+export function latestSlotFor(
+  config: Config,
+  latest: LatestDates,
+  id: string,
+  now: Date = new Date(),
+): { date: IsoDate; time: IsoTime } | null {
+  const src = config.layers.get(id)?.source;
+  const t = src && "time" in src ? src.time : undefined;
+  const step = t ? parseStep(t.step) : null;
+  if (!t || !step || !isSubDaily(step)) return null;
+  const e = latest.latestFor(id);
+  const fallback = latestSlot(step, t.lagMinutes ?? 0, now);
+  if (!e?.latestTime) return fallback;
+  const c = snapDateTime(e.latest, snapToStep(e.latestTime, step), step, now);
+  return { date: c.date, time: c.time ?? "00:00" };
+}
+
+/** The time of day to show on `date` for the sub-daily layers in `state`: newest slot on today, else null. */
+export function defaultTimeOn(
+  state: AppState,
+  config: Config,
+  latest: LatestDates,
+  date: IsoDate,
+  now: Date = new Date(),
+): IsoTime | null {
+  const first = subDailyLayers(state, config)[0];
+  if (!first) return null;
+  const slot = latestSlotFor(config, latest, first.inst.id, now);
+  if (!slot || slot.date !== date) return null;
+  // The state's grid may be finer than the layer's own (a 10-minute GOES beside an hourly product).
+  return slot.time;
+}
+
+/**
+ * First load: with no date in the URL, start at the first active layer's newest data. For a sub-daily
+ * layer that is its latest slot (date and time, from the snapshot or now minus lag); for a daily one,
+ * its latest date when older than the default date. A date in the URL wins, but a URL date of today
+ * without a time still starts at the newest slot when a sub-daily layer is active.
+ */
+export function applyLatestDate(
+  state: AppState,
+  latest: LatestDates,
+  urlHasDate: boolean,
+  config?: Config,
+  now: Date = new Date(),
+): AppState {
+  let s = state;
+  const first = s.layers[0];
+  if (!urlHasDate && first && !first.date) {
+    const slot = config ? latestSlotFor(config, latest, first.id, now) : null;
+    const e = latest.latestFor(first.id);
+    if (slot) s = setDate(s, slot.date, slot.time, now);
+    else if (e && e.latest < s.date) s = setDate(s, e.latest, e.latestTime ?? null, now);
+  }
+  if (config && s.time === null) {
+    const time = defaultTimeOn(s, config, latest, s.date, now);
+    if (time) s = setDate(s, s.date, time, now);
+  }
+  return s;
+}
+
+/**
+ * When a sub-daily layer is turned on and no time is set yet, start at its newest slot if the selected
+ * date has one (today), so GOES opens on current imagery instead of 00:00. Never overrides a time.
+ */
+export function watchSubDailyTime(store: Store<AppState>, config: Config, latest: LatestDates): () => void {
+  return store.subscribe((next, prev) => {
+    if (next.time !== null || next.layers === prev.layers) return;
+    const time = defaultTimeOn(next, config, latest, next.date);
+    if (time) store.update((s) => (s.time === null ? setDate(s, s.date, time) : s));
+  });
 }
 
 const noticeKey = (uid: string) => `latest:${uid}`;

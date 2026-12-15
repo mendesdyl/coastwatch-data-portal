@@ -12,6 +12,7 @@ import {
   parseWms,
   serialize,
   statusOf,
+  stepFor,
 } from "./gen-config.mjs";
 import { validate } from "./validate-config.mjs";
 
@@ -91,5 +92,17 @@ describe("sampleImage", () => {
       "https://coastwatch.noaa.gov/cw_html/b.png",
     );
     expect(sampleImage("<p>no image</p>")).toBeUndefined();
+  });
+});
+
+describe("stepFor", () => {
+  it("uses the code's native step when the file name carries the time", () => {
+    expect(stepFor("t", "YYYYMMDDHHmm")).toBe("PT10M");
+    expect(stepFor("h", "YYYYMMDDHH")).toBe("PT1H");
+    expect(stepFor("d", "YYYYMMDD")).toBe("P1D");
+  });
+  it("treats t/h products whose file has no hour as daily (LEO L3S composites at a fixed 12:00)", () => {
+    expect(stepFor("t", "YYYYMMDD")).toBe("P1D");
+    expect(stepFor("h", "")).toBe("P1D");
   });
 });

@@ -10,6 +10,7 @@ import {
   loadLatestDates,
   noLatestDates,
   watchLatestNotices,
+  watchSubDailyTime,
 } from "./latestDates";
 
 const latest = createLatestDates({
@@ -103,5 +104,85 @@ describe("watchLatestNotices", () => {
     store.update((s) => withLayer("lag", s));
     store.update((s) => ({ ...s, date: "2026-12-09" }));
     expect(clearFor).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("sub-daily defaults", () => {
+  const now = new Date("2026-12-14T23:48:00Z");
+  const sub = (step: string, lagMinutes: number) => ({
+    id: "x",
+    title: "x",
+    source: { type: "xyz-time", time: { code: "t", step, lagMinutes } },
+  });
+  const cfg = {
+    layers: new Map<string, unknown>([
+      ["goes", { ...sub("PT10M", 60), id: "goes" }],
+      ["ahi", { ...sub("PT1H", 180), id: "ahi" }],
+      ["sst", { id: "sst", title: "sst", source: { type: "thredds-wms", time: { code: "d", step: "P1D" } } }],
+    ]),
+  } as unknown as Config;
+  const snap = createLatestDates({
+    generated: "x",
+    layers: {
+      ahi: { latest: "2026-12-14", latestTime: "21:00" },
+      goes: { latest: "2026-12-14", latestTime: "23:20" },
+      stale: { latest: "2026-12-13", latestTime: "23:50" },
+    },
+  });
+  const state = (...ids: string[]) =>
+    ids.reduce((s, id) => withLayer(id, s), { ...base, date: "2026-12-13" });
+
+  it("a fresh load starts at the layer's latest slot from latest.json, even when the default date is older", () => {
+    const s = applyLatestDate(state("goes"), snap, false, cfg, now);
+    expect([s.date, s.time]).toEqual(["2026-12-14", "23:20"]);
+  });
+  it("snaps the snapshot's time to the layer's slots", () => {
+    const odd = createLatestDates({
+      generated: "x",
+      layers: { ahi: { latest: "2026-12-14", latestTime: "21:40" } },
+    });
+    const s = applyLatestDate(state("ahi"), odd, false, cfg, now);
+    expect([s.date, s.time]).toEqual(["2026-12-14", "21:00"]);
+  });
+  it("falls back to now minus the lag when there is no snapshot entry (GOES does not default to 00:00)", () => {
+    const s = applyLatestDate(state("goes"), noLatestDates, false, cfg, now);
+    expect([s.date, s.time]).toEqual(["2026-12-14", "22:40"]);
+    const h = applyLatestDate(state("ahi"), noLatestDates, false, cfg, now);
+    expect([h.date, h.time]).toEqual(["2026-12-14", "20:00"]);
+  });
+  it("never starts in the future, even when the snapshot is ahead of the clock", () => {
+    const ahead = createLatestDates({
+      generated: "x",
+      layers: { goes: { latest: "2026-12-14", latestTime: "23:59" } },
+    });
+    const s = applyLatestDate(state("goes"), ahead, false, cfg, new Date("2026-12-14T12:00:00Z"));
+    expect([s.date, s.time]).toEqual(["2026-12-14", "12:00"]);
+  });
+  it("a daily first layer keeps the default date; a sub-daily second layer gets a time only on today", () => {
+    expect(applyLatestDate(state("sst", "goes"), snap, false, cfg, now).time).toBeNull();
+    const today = { ...state("sst", "goes"), date: "2026-12-14" };
+    expect(applyLatestDate(today, snap, false, cfg, now).time).toBe("23:20");
+  });
+  it("a URL date of today without a time still starts at the newest slot; an older URL date keeps 00:00", () => {
+    const today = { ...state("goes"), date: "2026-12-14" };
+    expect(applyLatestDate(today, snap, true, cfg, now).time).toBe("23:20");
+    expect(applyLatestDate(state("goes"), snap, true, cfg, now).time).toBeNull();
+  });
+  it("never overrides a time from the URL", () => {
+    const s = { ...state("goes"), date: "2026-12-14", time: "10:00" };
+    expect(applyLatestDate(s, snap, true, cfg, now).time).toBe("10:00");
+  });
+  it("turning on a sub-daily layer on today sets its newest time; a set time is kept", () => {
+    vi.useFakeTimers({ now });
+    const store = createStore({ ...base, date: "2026-12-14" });
+    watchSubDailyTime(store, cfg, noLatestDates);
+    store.update((s) => withLayer("sst", s));
+    expect(store.get().time).toBeNull();
+    store.update((s) => withLayer("goes", s));
+    expect(store.get().time).toBe("22:40");
+    store.update((s) => ({ ...s, time: "03:00" }));
+    store.update((s) => withLayer("ahi", s));
+    expect(store.get().time).toBe("03:00");
+    vi.useRealTimers();
   });
 });

@@ -7,7 +7,12 @@ import { defaultState } from "./core/initialState";
 import { createMap } from "./map/createMap";
 import { createStatusBus } from "./services/status";
 import { hasDate } from "./url/codec";
-import { applyLatestDate, loadLatestDates, watchLatestNotices } from "./services/latestDates";
+import {
+  applyLatestDate,
+  loadLatestDates,
+  watchLatestNotices,
+  watchSubDailyTime,
+} from "./services/latestDates";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
 import { createSnapshotClient } from "./services/snapshots";
 import "./map/sources/index";
@@ -24,10 +29,11 @@ async function start(): Promise<void> {
   const snapshots = createSnapshotClient(import.meta.env.BASE_URL, config.app.snapshotsPath);
   const latest = await loadLatestDates(snapshots);
   const initial = stateFromUrl(window.location.search, defaultState(config), config);
-  const store = createStore(applyLatestDate(initial, latest, hasDate(window.location.search)));
+  const store = createStore(applyLatestDate(initial, latest, hasDate(window.location.search), config));
   startUrlSync(store, config);
   const status = createStatusBus();
   watchLatestNotices(store, config, latest, status);
+  watchSubDailyTime(store, config, latest);
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");
   const map = createMap(mapEl, config, store, {
