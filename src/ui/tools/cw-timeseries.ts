@@ -16,7 +16,7 @@ import { formatCoord } from "../../services/dataAccess";
 import { relayBase, relayFetch } from "../../services/relay";
 import {
   clampWindow,
-  defaultWindow,
+  initialWindow,
   normalizePoint,
   parseErddapJson,
   timeseriesUrl,
@@ -112,7 +112,8 @@ export class CwTimeseries extends CwElement {
     const [lon, lat] = normalizePoint(...(this.q.lastPoint() ?? this.q.centre()));
     this.lon = formatCoord(lon);
     this.lat = formatCoord(lat);
-    const w = defaultWindow(this.inst.date ?? this.ctx.store.get().date, this.latestAllowed());
+    const st = this.ctx.store.get();
+    const w = initialWindow(this.inst.date ?? st.date, this.inst.date ? null : st.dateEnd, this.latestAllowed());
     this.start = w.start;
     this.end = w.end;
     this.apply();
