@@ -18,6 +18,8 @@ import {
   parseSddPonds,
   parseSectorFiles,
   parseWmsTimeDimension,
+  parseCatalogFolders,
+  parseYearListing,
   sectorGrid,
   sectorGridFor,
 } from "./lib/parsers.mjs";
@@ -71,6 +73,46 @@ describe("sector grids", () => {
   it("picks OLCI only for ids ending in Of", () => {
     expect(sectorGridFor({ legacyId: "chl300OLCIOf" })).toBe("olci");
     expect(sectorGridFor({ legacyId: "chl750OLCIVf" })).toBe("viirs");
+  });
+});
+
+describe("parseCatalogFolders", () => {
+  it("lists the catalogRef folders and not the files", () => {
+    expect(parseCatalogFolders(fixture("catalog-folders.sample.xml"))).toEqual(["2025", "2026", "old&new"]);
+    expect(parseCatalogFolders(fixture("catalog.sample.xml"))).toEqual([]);
+  });
+  it("is empty for an HTML error page", () => {
+    expect(parseCatalogFolders("<html>404</html>")).toEqual([]);
+  });
+});
+
+describe("parseYearListing", () => {
+  it("reads year folders oldest first and ignores everything else", () => {
+    expect(parseYearListing(fixture("ocview-years.sample.html"))).toEqual([2012, 2013, 2014]);
+    expect(parseYearListing("<html/>")).toEqual([]);
+  });
+});
+
+describe("parseWmsTimeDimension first value", () => {
+  it("takes the first entry of a multi-line comma list", () => {
+    const d = parseWmsTimeDimension(fixture("wms-time-list.sample.xml"));
+    expect(d?.first).toBe("2012-01-02T12:00:00.000Z");
+    expect(d?.last).toBe("2026-12-13T12:00:00.000Z");
+    expect(isoDay(d.first)).toBe("2012-01-02");
+    expect(isoSlot(d.first)).toEqual({ date: "2012-01-02", time: "12:00" });
+  });
+  it("takes the start of the first start/end/period range", () => {
+    const d = parseWmsTimeDimension(fixture("wms-time-range.sample.xml"));
+    expect(d?.first).toBe("2018-05-01T00:10:00.000Z");
+    expect(d?.last).toBe("2026-12-13T00:10:00.000Z");
+    expect(isoSlot(d.first)).toEqual({ date: "2018-05-01", time: "00:10" });
+  });
+  it("is the same value as last for a single instant", () => {
+    const xml = `<Dimension name="time">2026-01-01T00:00:00Z</Dimension>`;
+    expect(parseWmsTimeDimension(xml)).toMatchObject({
+      first: "2026-01-01T00:00:00Z",
+      last: "2026-01-01T00:00:00Z",
+    });
   });
 });
 
