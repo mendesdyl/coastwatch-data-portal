@@ -16,6 +16,7 @@ import "./cw-attribution";
 import "./tools/cw-point-popup";
 import "./tools/cw-userdata-popup";
 import "./cw-status";
+import "./cw-nodata-notice";
 
 export class CwApp extends CwElement {
   static override properties = {
@@ -373,6 +374,7 @@ export class CwApp extends CwElement {
           : nothing
       }
       <cw-status class=${current && !this.fullMap ? "beside-drawer" : ""} .ctx=${this.ctx}></cw-status>
+      <cw-nodata-notice .ctx=${this.ctx}></cw-nodata-notice>
       <cw-readout .ctx=${this.ctx} ?hidden=${this.fullMap}></cw-readout>
       <div class="bottombar" ?hidden=${this.fullMap}>
         <cw-datebar .ctx=${this.ctx}></cw-datebar>

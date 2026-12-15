@@ -67,7 +67,13 @@ function trackLoading(
   const settle = () => {
     if (disposed || pending > 0) return;
     if (failed > 0 && loaded === 0) {
-      ctx.status({ level: "error", text: `${title}: No data for ${date()}`, uid });
+      const d = date();
+      ctx.status({
+        level: "error",
+        text: `${title}: No data for ${d}`,
+        uid,
+        noData: { layerId: cfg.id, date: d },
+      });
     } else {
       ctx.clearStatus?.(uid);
     }

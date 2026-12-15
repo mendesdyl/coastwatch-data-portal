@@ -22,7 +22,8 @@ export class CwStatus extends CwElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.off = this.ctx.status.subscribe((l) => {
-      this.entries = l;
+      // "No data for this date" messages are shown by cw-nodata-notice, above the date bar.
+      this.entries = l.filter((e) => !e.noData);
       // Info messages fade on their own; errors stay until dismissed.
       for (const e of l) {
         if (e.level === "info" && !e.action && !this.timers.has(e.id)) {

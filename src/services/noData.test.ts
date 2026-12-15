@@ -1,0 +1,140 @@
+import { describe, expect, it } from "vitest";
+import { addLayer } from "../core/actions";
+import type { AppState, Config, LayerConfig } from "../core/types";
+import { createLatestDates } from "./latestDates";
+import { anchorOffset, jumpName, lastDayOf, noDataNotices } from "./noData";
+import type { StatusEntry } from "./status";
+
+const latest = createLatestDates({
+  generated: "x",
+  layers: { lag: { latest: "2026-12-10" }, hourly: { latest: "2026-12-11", latestTime: "23:50" } },
+});
+const layers = new Map<string, Partial<LayerConfig>>([
+  ["lag", { id: "lag", title: "Lagging layer" }],
+  ["hourly", { id: "hourly", title: "Hourly layer" }],
+  ["old", { id: "old", title: "Old layer (2002-2016)", status: "ended" }],
+  ["live", { id: "live", title: "Live layer" }],
+]);
+const config = { layers } as unknown as Config;
+const base: AppState = {
+  view: { center: [0, 0], zoom: 2 },
+  date: "2026-12-12",
+  time: null,
+  dateEnd: null,
+  basemap: "b",
+  layers: [],
+  selected: null,
+};
+const withLayers = (...ids: string[]) =>
+  ids.reduce((s, id) => addLayer(s, () => ({ id }) as LayerConfig, id), base);
+let n = 0;
+const entry = (over: Partial<StatusEntry>): StatusEntry => ({
+  id: ++n,
+  at: 0,
+  level: "error",
+  text: "x",
+  ...over,
+});
+
+describe("lastDayOf", () => {
+  it("prefers the snapshot's latest, with its time", () => {
+    expect(lastDayOf(config, latest, "hourly")).toEqual({
+      date: "2026-12-11",
+      time: "23:50",
+      label: "11 Dec 2026 23:50 UTC",
+    });
+  });
+  it("falls back to the configured end of an ended layer", () => {
+    expect(lastDayOf(config, latest, "old")).toBeNull(); // a year alone is not a day
+    const c = {
+      layers: new Map([
+        ["old", { id: "old", title: "Old", status: "ended", statusNote: "last file 2016-12-31" }],
+      ]),
+    } as unknown as Config;
+    expect(lastDayOf(c, latest, "old")).toEqual({ date: "2016-12-31", time: null, label: "31 Dec 2016" });
+  });
+  it("is null for a live layer with no snapshot entry", () => {
+    expect(lastDayOf(config, latest, "live")).toBeNull();
+  });
+});
+
+describe("noDataNotices", () => {
+  it("makes one notice per layer instance with a jump to the last day", () => {
+    const s = withLayers("lag");
+    const uid = s.layers[0]!.uid;
+    const out = noDataNotices(
+      [entry({ uid, noData: { layerId: "lag", date: "2026-12-12" } }), entry({ uid, level: "busy" })],
+      s,
+      config,
+      latest,
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]!.text).toBe("Lagging layer has no data for 12 Dec 2026.");
+    expect(out[0]!.jump).toMatchObject({ date: "2026-12-10", label: "10 Dec 2026" });
+    expect(jumpName(out[0]!)).toBe("Jump to 10 Dec 2026, the last day with data for Lagging layer");
+  });
+  it("de-duplicates a tile-failure message and a latest-date message for the same layer", () => {
+    const s = withLayers("lag");
+    const uid = s.layers[0]!.uid;
+    const out = noDataNotices(
+      [
+        entry({ uid, noData: { layerId: "lag", date: "2026-12-12" } }),
+        entry({ uid: `latest:${uid}`, noData: { layerId: "lag", layerUid: uid, date: "2026-12-12" } }),
+      ],
+      s,
+      config,
+      latest,
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]!.key).toBe(uid);
+  });
+  it("shows no button without a known last day, on the last day itself, or for a date-pinned layer", () => {
+    const s = withLayers("live", "lag");
+    const [live, lag] = s.layers;
+    const pinned: AppState = { ...s, layers: [live!, { ...lag!, date: "2026-12-01" }] };
+    const out = noDataNotices(
+      [
+        entry({ uid: live!.uid, noData: { layerId: "live", date: "2026-12-12" } }),
+        entry({ uid: lag!.uid, noData: { layerId: "lag", date: "2026-12-10" } }),
+      ],
+      pinned,
+      config,
+      latest,
+    );
+    expect(out.map((o) => o.jump)).toEqual([null, null]);
+  });
+  it("drops messages for removed layers and ignores messages without noData", () => {
+    const s = withLayers("lag");
+    const out = noDataNotices(
+      [
+        entry({ uid: "gone", noData: { layerId: "lag", date: "2026-12-12" } }),
+        entry({ uid: s.layers[0]!.uid }),
+      ],
+      s,
+      config,
+      latest,
+    );
+    expect(out).toEqual([]);
+  });
+  it("names the time for a sub-daily layer", () => {
+    const s = withLayers("hourly");
+    const out = noDataNotices(
+      [entry({ uid: s.layers[0]!.uid, noData: { layerId: "hourly", date: "2026-12-12", time: "10:00" } })],
+      s,
+      config,
+      latest,
+    );
+    expect(out[0]!.text).toBe("Hourly layer has no data for 12 Dec 2026 10:00 UTC.");
+    expect(out[0]!.jump?.time).toBe("23:50");
+  });
+});
+
+describe("anchorOffset", () => {
+  it("is the distance from the viewport bottom to the bar's top", () => {
+    expect(anchorOffset(800, { top: 730.4, height: 52 })).toBe(70);
+  });
+  it("is null when the bar is not on screen", () => {
+    expect(anchorOffset(800, null)).toBeNull();
+    expect(anchorOffset(800, { top: 0, height: 0 })).toBeNull();
+  });
+});
