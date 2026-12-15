@@ -170,45 +170,47 @@ Helper functions to port with the rule: `createDate`, `DOY`, `dayNo`, `dateFromJ
 
 ## 4. Complete feature inventory (parity checklist)
 
+Status of every item against the live portal: see [`PARITY.md`](PARITY.md). Partly done items below stay unticked.
+
 **Map and navigation**
-- [ ] Pan and zoom, wrap-around at 180°, dual-unit scalebar, cursor lat/lon readout, cursor "reference date" readout
-- [ ] Status bar messages ("Processing layer", "Building layer", "Layer Displayed", errors)
-- [ ] Full Map mode (hides the title bar) and a collapsible side-panel menu
-- [ ] Remove all layers
+- [ ] Pan and zoom, wrap-around at 180°, dual-unit scalebar, cursor lat/lon readout, cursor "reference date" readout (all built except the reference-date readout, unverified)
+- [x] Status bar messages ("Processing layer", "Building layer", "Layer Displayed", errors)
+- [x] Full Map mode (hides the title bar) and a collapsible side-panel menu
+- [x] Remove all layers
 
 **Date and time**
-- [ ] Date picker, single date or range (the range drives L2 search and time series)
-- [ ] Hour and 10-minute selectors (GOES imagery)
-- [ ] Changing the date re-requests every active layer for the new date (`changeDate` / `wmsUpdate`)
-- [ ] `daysback` option (date = today − N)
+- [x] Date picker, single date or range (the range drives L2 search and time series)
+- [x] Hour and 10-minute selectors (GOES imagery)
+- [x] Changing the date re-requests every active layer for the new date (`changeDate` / `wmsUpdate`)
+- [x] `daysback` option (date = today − N)
 
 **Layers**
-- [ ] Global Data (L3/L4): 9 collapsible categories, 161 checkbox products (each with its own tool row once on)
+- [x] Global Data (L3/L4): 9 collapsible categories, 161 checkbox products (each with its own tool row once on)
 - [ ] Imagery: 10-option true/false color radio + on/off toggle; special imagery radio (DNB, NNVL) + toggle
-- [ ] Overlays & Data (L1/L2): 27 daily KML checkboxes
+- [x] Overlays & Data (L1/L2): 27 daily KML checkboxes
 - [ ] Reference layers: 14 checkboxes (table in 2.6), plus GOES fire and Storm Watcher (seasonal)
 - [ ] Per-product tool row: ★ add to Study Layers · ⚙ Layer Tools · ⓘ Info · ERDDAP link · ⌖ time series at a point · ⬇ download/subset · 🛒 add to cart. Disabled in code: OceanWatch monitor chart, contour toggle.
 
 **Study Layers (Active Layers)**
-- [ ] ★ clones a product layer at the current date (so two dates can be compared)
-- [ ] Drag to reorder (jQuery sortable) → map draw order
+- [x] ★ clones a product layer at the current date (so two dates can be compared)
+- [x] Drag to reorder (jQuery sortable) → map draw order
 
 **Layer Tools**
-- [ ] Palette buttons: alg, Rainbow, alg2, greyscale, ferret, ncview, sst_36, occam, occam_pastel-30, redblue
-- [ ] Data-range slider (linear or log per product) plus manual min/max "Set"
-- [ ] Opacity
-- [ ] Kelvin products show the range in °C and °F
+- [x] Palette buttons: alg, Rainbow, alg2, greyscale, ferret, ncview, sst_36, occam, occam_pastel-30, redblue
+- [x] Data-range slider (linear or log per product) plus manual min/max "Set"
+- [x] Opacity
+- [x] Kelvin products show the range in °C and °F
 
 **Legend**
-- [ ] Colour bar (GetLegendGraphic) and the file name of the most recently selected product
+- [x] Colour bar (GetLegendGraphic) and the file name of the most recently selected product
 
 **Info modal**
 - [ ] Sample image, temporal and geographic coverage (from WCS GetCapabilities `lonLatEnvelope`), product page link, DOI, ERDDAP link, ISO metadata link
 
 **Data access**
-- [ ] ERDDAP query link (graph page and subset URL with the current extent and dates)
-- [ ] Download: full file (THREDDS `fileServer`), NCSS subset, or ERDDAP subset. Extent comes from User Settings: global, current view, or drawn rectangle.
-- [ ] Shopping cart: add URLs, list (sessionStorage), "Download Now" (sequential, 300 ms apart), save wget/URL list as text, clear
+- [x] ERDDAP query link (graph page and subset URL with the current extent and dates)
+- [x] Download: full file (THREDDS `fileServer`), NCSS subset, or ERDDAP subset. Extent comes from User Settings: global, current view, or drawn rectangle.
+- [x] Shopping cart: add URLs, list (sessionStorage), "Download Now" (sequential, 300 ms apart), save wget/URL list as text, clear
 
 **Analysis**
 - [ ] Time series at a user-placed point via ERDDAP (`ncPlotVar` template; default window is the date range, or the start date minus 15 days), Plotly chart, autorange, overwrite/append

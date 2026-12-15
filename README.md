@@ -23,7 +23,7 @@ pnpm build   # validate config, type-check, build to dist/
 pnpm test    # unit tests
 ```
 
-See `CLAUDE.md`, `PLAN.md` and `RESEARCH.md` for architecture, status and how the portal works.
+See `CLAUDE.md`, `PLAN.md` and `RESEARCH.md` for architecture, status and how the portal works, and `PARITY.md` for how this site differs from the original.
 
 ## Licence
 
