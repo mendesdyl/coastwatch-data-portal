@@ -4,10 +4,10 @@
 import type { Extent4326, LayerConfig, LayerInstance } from "../../core/types";
 import { CART_KEY, createCart, type CartItem, type CartStorage } from "../../services/cart";
 import {
-  METHOD_LABELS,
   defaultLink,
   downloadLinks,
   type DataLink,
+  type DataMethod,
   type DataRequest,
 } from "../../services/dataAccess";
 import { createDownloadSettings, resolveExtent } from "../../services/downloadSettings";
@@ -51,12 +51,18 @@ export function currentExtent(ctx: AppContext): Extent4326 {
   return resolveExtent(downloadSettings.get(), extentTools(ctx.map).viewExtent());
 }
 
+const SHORT: Record<DataMethod, string> = {
+  fileserver: "full file",
+  ncss: "NCSS subset",
+  erddap: "ERDDAP subset",
+};
+
 export function itemFor(cfg: LayerConfig, req: DataRequest, link: DataLink): CartItem {
   const when = req.dateEnd && link.method === "erddap" ? `${req.date} to ${req.dateEnd}` : req.date;
   return {
     url: link.url,
     filename: link.filename,
-    label: `${cfg.shortTitle ?? cfg.title}, ${when}, ${METHOD_LABELS[link.method].toLowerCase()}`,
+    label: `${cfg.shortTitle ?? cfg.title}, ${when}, ${SHORT[link.method]}`,
     method: link.method,
   };
 }

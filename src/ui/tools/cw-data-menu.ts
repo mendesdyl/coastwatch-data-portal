@@ -205,7 +205,7 @@ export class CwDataMenu extends CwElement {
         max-block-size: calc(100vh - 16px);
         overflow: auto;
         overscroll-behavior: contain;
-        background: var(--cw-surface);
+        background: light-dark(#ffffff, #111820);
         border: 1px solid var(--cw-border);
         border-radius: 12px;
         box-shadow: var(--cw-shadow);
