@@ -3,6 +3,7 @@ import { html, css } from "lit";
 import { describeBuild, getBuildInfo, releaseUrl } from "../../core/buildInfo";
 import { CwElement } from "../base";
 import { registerPanel } from "../panels";
+import "./cw-help-extras";
 
 export class CwHelpPanel extends CwElement {
   protected override watches(): boolean {
@@ -13,6 +14,7 @@ export class CwHelpPanel extends CwElement {
     const app = this.ctx.config.app;
     const build = getBuildInfo();
     return html`
+      <cw-help-extras .ctx=${this.ctx}></cw-help-extras>
       <section>
         <h3>Keyboard</h3>
         <dl>

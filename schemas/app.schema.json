@@ -164,6 +164,14 @@
       "type": "string",
       "pattern": "^[^/]+\\.json$"
     },
+    "tourFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
+    "noticesFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
     "snapshotsPath": {
       "type": "string"
     },

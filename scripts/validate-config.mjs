@@ -112,6 +112,21 @@ export function crossChecks(docs) {
     for (const l of docs.get(f)?.layers ?? []) layerSources.set(l.id, l.source);
   errors.push(...toolkitChecks(app, docs.get(app.toolkitFile ?? ""), layerSources));
   errors.push(...userDataChecks(app, docs.get(app.userDataFile ?? "")));
+  errors.push(...uniqueIdChecks(app.tourFile, docs.get(app.tourFile ?? ""), "steps", "step"));
+  errors.push(...uniqueIdChecks(app.noticesFile, docs.get(app.noticesFile ?? ""), "notices", "notice"));
+  return errors;
+}
+
+/** A config file named by app.json exists and its list has unique ids (tour steps, notices). */
+export function uniqueIdChecks(file, doc, key, noun) {
+  if (!file) return [];
+  if (!doc) return [`app.json: ${file} not found`];
+  const seen = new Set();
+  const errors = [];
+  for (const x of doc[key] ?? []) {
+    if (seen.has(x.id)) errors.push(`${file}: duplicate ${noun} id "${x.id}"`);
+    seen.add(x.id);
+  }
   return errors;
 }
 

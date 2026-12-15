@@ -154,6 +154,8 @@
   "l2searchFile": "l2search.json",
   "toolkitFile": "toolkit.json",
   "userDataFile": "userdata.json",
+  "tourFile": "tour.json",
+  "noticesFile": "notices.json",
   "snapshotsPath": "snapshots/",
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [

@@ -42,6 +42,8 @@
   user layers live in `services/userDataStore.ts` (localStorage), deliberately **not** in AppState, so they never reach the URL codec. The map side is created once in `main.ts`
   (`initUserData`); components get it with `userDataTools(ctx.map)` and extend `tools/userDataBase.ts` to re-render on its store. User vector layers carry `claimsClicks: true`, which makes
   `pointQuery` skip the point-value popup for a click on one of their features. Drag-and-drop is a map-level target plus the panel; the file picker is the keyboard path.
+- Tour and notices (`cw-tour.ts`, `cw-tour-prompt.ts`, `cw-notices.ts`, `panels/cw-help-extras.ts`, pure logic in `core/tour.ts` and `core/notices.ts`, flags in `services/flags.ts`, `tourState.ts`, `noticeState.ts`):
+  `cw-notices` (banner stack plus the first-visit prompt) and `cw-tour` are mounted beside `cw-app` in `main.ts`; the Help panel's "Take the tour" button and the prompt both just call `startTour()` (a window event). Steps are `public/config/tour.json`: a target is a shadow-DOM path of selectors (`resolveTarget`), no component carries tour attributes; missing or hidden targets are skipped, and `action` can open or close a drawer panel, or click something (e.g. a collapsed group) first. Seen/dismissed state is localStorage only (`cw.tour.v1`, `cw.notices.dismissed.v1`).
 
 ## Date bar
 

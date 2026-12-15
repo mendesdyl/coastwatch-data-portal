@@ -10,6 +10,8 @@ import type {
   LayerTreeNode,
   PaletteConfig,
 } from "./types";
+import type { TourConfig } from "./tour";
+import type { NoticesConfig } from "./notices";
 
 export type Fetcher = (url: string) => Promise<unknown>;
 
@@ -35,6 +37,8 @@ export async function loadConfig(baseUrl: string, get: Fetcher = fetchJson): Pro
   const l2search = app.l2searchFile ? ((await get(root + app.l2searchFile)) as L2SearchConfig) : undefined;
   const toolkit = app.toolkitFile ? ((await get(root + app.toolkitFile)) as ToolkitConfig) : undefined;
   const userData = app.userDataFile ? ((await get(root + app.userDataFile)) as UserDataConfig) : undefined;
+  const tour = app.tourFile ? ((await get(root + app.tourFile)) as TourConfig) : undefined;
+  const notices = app.noticesFile ? ((await get(root + app.noticesFile)) as NoticesConfig) : undefined;
   const config = buildConfig(
     app,
     files.flatMap((f) => f.layers),
@@ -46,6 +50,8 @@ export async function loadConfig(baseUrl: string, get: Fetcher = fetchJson): Pro
     ...(l2search ? { l2search } : {}),
     ...(toolkit ? { toolkit } : {}),
     ...(userData ? { userData } : {}),
+    ...(tour ? { tour } : {}),
+    ...(notices ? { notices } : {}),
   };
 }
 
