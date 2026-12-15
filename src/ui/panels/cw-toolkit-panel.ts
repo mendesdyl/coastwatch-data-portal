@@ -10,7 +10,6 @@ import { CwElement } from "../base";
 import type { AppState, LayerConfig, ToolkitLayerRef, ToolkitModule } from "../../core/types";
 import { classRange, fillTemplate } from "../../services/toolkit";
 import { icon } from "../icons";
-import { registerPanel } from "../panels";
 import { toolkit, type ToolkitRecord } from "../tools/toolkitState";
 
 const ext = (href: string, text: string) =>
@@ -367,12 +366,3 @@ export class CwToolkitPanel extends CwElement {
 }
 
 customElements.define("cw-toolkit-panel", CwToolkitPanel);
-registerPanel({
-  id: "toolkit",
-  label: "Toolkit",
-  icon: "toolkit",
-  tag: "cw-toolkit-panel",
-  order: 25,
-  module: "toolkit",
-  key: "t",
-});

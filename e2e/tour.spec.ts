@@ -226,7 +226,8 @@ test.describe("first-visit prompt", () => {
     await expect(prompt.getByText("New here? Take a quick tour")).toHaveCount(0);
     await page.reload();
     await page.waitForFunction(() => Boolean((window as unknown as { __cw?: unknown }).__cw));
-    await expect(page.locator("cw-notices")).toBeAttached();
+    // Tour seen and no notice: the banner module is not loaded at all.
+    await expect(page.locator("cw-notices")).toHaveCount(0);
     await expect(prompt.getByText("New here? Take a quick tour")).toHaveCount(0);
   });
 
@@ -238,7 +239,7 @@ test.describe("first-visit prompt", () => {
     await page.keyboard.press("Escape");
     await page.reload();
     await page.waitForFunction(() => Boolean((window as unknown as { __cw?: unknown }).__cw));
-    await expect(page.locator("cw-notices")).toBeAttached();
+    await expect(page.locator("cw-notices")).toHaveCount(0);
     await expect(page.locator("cw-tour-prompt").getByText("New here?")).toHaveCount(0);
   });
 

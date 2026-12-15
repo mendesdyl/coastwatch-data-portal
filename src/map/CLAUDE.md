@@ -23,3 +23,4 @@
   the text to black). `legendUrlFor` therefore sends `BGCOLOR=0xFFFFFF` and drops `TRANSPARENT` and
   `LEGEND_OPTIONS`, and the image sits on `--cw-legend-img-bg` (white in both themes). Don't add
   `TRANSPARENT=true` back to legend URLs.
+- Heavy parsers stay out of the entry bundle: `sources/vectorParse.ts` (KML/KMZ via fflate, GeoJSON) is loaded with `await import()` inside the loaders.

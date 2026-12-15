@@ -19,12 +19,11 @@ import { createSnapshotClient } from "./services/snapshots";
 import "./map/sources/index";
 import "./ui/cw-app";
 import "./ui/panels/index";
-import "./ui/cw-notices";
-import "./ui/cw-tour";
 import type { CwApp } from "./ui/cw-app";
 import type { AppContext } from "./ui/context";
 import { bindToolkit } from "./ui/tools/toolkitState";
-import { bindToolkitChart } from "./ui/tools/cw-toolkit-chart";
+import { bindToolkitChart } from "./ui/tools/bindToolkitChart";
+import { mountOverlays } from "./ui/overlays";
 
 async function start(): Promise<void> {
   // Snapshots need only app.json (for their path), so latest.json is requested while the layer
@@ -63,14 +62,8 @@ async function start(): Promise<void> {
   bindToolkit(ctx);
   bindToolkitChart(ctx);
   if (app) app.ctx = ctx;
-  // Notices banner (with the first-visit tour prompt) sits at the top of the screen, so it comes
-  // before the shell in the DOM and in tab order. The guided tour is a non-modal overlay after it.
-  for (const tag of ["cw-notices", "cw-tour"]) {
-    const el = document.createElement(tag) as HTMLElement & { ctx?: AppContext };
-    el.ctx = ctx;
-    if (tag === "cw-notices" && app) app.before(el);
-    else document.body.append(el);
-  }
+  // Notices banner (with the first-visit tour prompt) and the guided tour load only when needed.
+  mountOverlays(ctx, app);
   // Test and debugging hook (read-only use, see e2e/).
   (window as unknown as { __cw: AppContext }).__cw = ctx;
 }

@@ -27,7 +27,25 @@ export default defineConfig({
     gtmPlugin({ gtmId: app.analytics?.gtmId ?? null, enabled: analyticsEnabled(channel, process.env) }),
     noindexPlugin(channel === "next"),
   ],
-  build: { target: "es2022", sourcemap: true, chunkSizeWarningLimit: 900 },
+  build: {
+    target: "es2022",
+    sourcemap: true,
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        // OpenLayers and Lit change far less often than the app, so each gets its own file and
+        // stays in the browser cache across releases.
+        manualChunks(id: string) {
+          // KML reading is only needed once a KML layer or file is read: leave it to the chunk of
+          // the dynamic import (map/sources/vectorParse.ts) instead of the shared OpenLayers file.
+          if (/\/node_modules\/ol\/(format\/(KML|XMLFeature)|xml)\.js$/.test(id)) return undefined;
+          if (/\/node_modules\/(ol|rbush|quickselect|pbf)\//.test(id)) return "ol";
+          if (/\/node_modules\/(lit|lit-html|lit-element|@lit)\//.test(id)) return "lit";
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs", "relay/**/*.test.ts", "build/**/*.test.ts"],
     environment: "node",

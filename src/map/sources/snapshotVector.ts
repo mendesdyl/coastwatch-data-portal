@@ -8,15 +8,7 @@ import type { LayerConfig, SnapshotVectorSource } from "../../core/types";
 import { registerAvailability } from "../../services/availability";
 import type { SnapshotClient } from "../../services/snapshots";
 import { registerLayerFactory } from "../registry";
-import {
-  applySymbol,
-  fetchBytes,
-  kmlText,
-  layerLabel,
-  parseGeoJson,
-  parseKml,
-  symbolStyle,
-} from "./vectorShared";
+import { applySymbol, fetchBytes, layerLabel, symbolStyle } from "./vectorShared";
 
 type SnapCfg = LayerConfig & { source: SnapshotVectorSource };
 
@@ -54,6 +46,7 @@ registerLayerFactory("snapshot-vector", (cfg, inst, _state, ctx) => {
   void (async () => {
     try {
       const bytes = await fetchBytes(ctx.snapshots.url(src.file), ctl.signal);
+      const { kmlText, parseGeoJson, parseKml } = await import("./vectorParse");
       const features =
         src.format === "geojson" ? parseGeoJson(new TextDecoder().decode(bytes)) : parseKml(kmlText(bytes));
       if (ctl.signal.aborted) return;

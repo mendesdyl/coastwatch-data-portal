@@ -31,6 +31,11 @@ export interface PanelDef {
   key?: string;
   /** A count shown on the rail button (see PanelCount). */
   count?: PanelCount;
+  /**
+   * Loads the module that defines `tag` (a dynamic `import()`), so a panel that is not needed for
+   * first paint stays out of the entry bundle. The shell awaits it before opening the panel.
+   */
+  load?: () => Promise<unknown>;
 }
 
 const panels = new Map<string, PanelDef>();

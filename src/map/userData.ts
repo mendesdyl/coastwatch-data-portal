@@ -38,7 +38,6 @@ import type { MapApi } from "./createMap";
 import { fitToVisible } from "./fitView";
 import { drawingActive } from "./pointQuery";
 import type { StatusMessage } from "./registry";
-import { kmlText, parseKml } from "./sources/vectorShared";
 
 export interface MarkerChoice {
   icon: string;
@@ -311,7 +310,8 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
   const maxBytes = cfg.limits.maxFileBytes;
   const mb = (n: number) => `${Math.round(n / 1048576)} MB`;
 
-  function fromKml(bytes: Uint8Array): UserFeatureCollection {
+  async function fromKml(bytes: Uint8Array): Promise<UserFeatureCollection> {
+    const { kmlText, parseKml } = await import("./sources/vectorParse");
     const feats = parseKml(kmlText(bytes));
     const flat: Feature[] = [];
     for (const f of feats) {
@@ -338,7 +338,10 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
     );
   }
 
-  function ingestBytes(name: string, bytes: Uint8Array): { data: UserFeatureCollection; message: string } {
+  async function ingestBytes(
+    name: string,
+    bytes: Uint8Array,
+  ): Promise<{ data: UserFeatureCollection; message: string }> {
     if (bytes.length > maxBytes)
       throw new UserDataError(`${name} is ${mb(bytes.length)}; the limit is ${mb(maxBytes)}.`);
     const kind = classifyInput(name, bytes);
@@ -358,7 +361,7 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
       case "kml":
       case "kmz":
         try {
-          fc = fromKml(bytes);
+          fc = await fromKml(bytes);
         } catch (e) {
           throw e instanceof UserDataError
             ? e
@@ -390,7 +393,7 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
         if (file.size > maxBytes)
           throw new UserDataError(`${file.name} is ${mb(file.size)}; the limit is ${mb(maxBytes)}.`);
         const bytes = new Uint8Array(await file.arrayBuffer());
-        const r = ingestBytes(file.name, bytes);
+        const r = await ingestBytes(file.name, bytes);
         const title = titleFromName(file.name);
         const layer = data.add({ title, kind: "geojson", data: r.data, note: r.message });
         tools.zoomTo(layer.id);
@@ -429,7 +432,7 @@ export function initUserData(api: MapApi, deps: UserDataDeps): UserDataTools | u
         }
         const res = new Uint8Array(await (await fetchResponse(url)).arrayBuffer());
         const name = new URL(url).pathname.split("/").pop() || url;
-        const r = ingestBytes(name, res);
+        const r = await ingestBytes(name, res);
         const title = titleFromName(url);
         const layer = data.add({ title, kind: "geojson", data: r.data, note: r.message });
         tools.zoomTo(layer.id);

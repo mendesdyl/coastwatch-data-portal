@@ -7,7 +7,8 @@
 - All state changes go through `core/actions.ts` via `ctx.store.update(...)`. Components hold only
   ephemeral UI state (an open section, a search string).
 - Extension points, so features stay in their own files:
-  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button.
+  - `panels.ts` → `registerPanel()` adds a rail button and drawer panel (import it in `panels/index.ts`); `count` puts a number on the rail button. **Panels other than Layers, Active layers and Basemaps are registered in `panels/index.ts` with `load: () => import("./cw-x-panel")`** (their module only defines the element, it does not call `registerPanel`): the shell awaits `load` in `openPanel` (click, shortcut, `cw-open-panel`) before it creates and focuses the element, and starts it on hover/focus of the rail button. Keep first-paint code out of them; `e2e/lazy-panels.spec.ts` fails if a lazy chunk is fetched at load.
+  - Other code that loads on demand: the time-series window (`timeseriesButton.ts` imports `cw-timeseries` in `run`), the toolkit graph window (`tools/bindToolkitChart.ts` imports `cw-toolkit-chart` on the first selection), the notices banner and the tour (`overlays.ts`: `cw-notices` only when a notice is active or the tour prompt is due, `cw-tour` on the first start request), and KML/KMZ/GeoJSON parsing with fflate (`map/sources/vectorParse.ts`, imported inside the loaders). `vite.config.ts` puts `ol` and `lit` in their own chunks.
   - `layerTools.ts` → `registerLayerButton()` / `registerLayerEditor()` add per-layer tools to the
     Active Layers panel (info, ERDDAP, download, style editor, …).
   - `services/legend.ts` → `registerLegendBuilder()` per source type.

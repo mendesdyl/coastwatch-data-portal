@@ -107,15 +107,30 @@ export class CwApp extends CwElement {
   /** Open a panel by id (or close with null). Focus moves into the drawer. */
   async openPanel(id: string | null, toggle = true): Promise<void> {
     const prev = this.open;
+    // A lazy panel's module must be defined before its element is created and focused.
+    const def = id && !(toggle && prev === id) ? this.panelDef(id) : undefined;
+    if (def?.load) await def.load().catch(() => undefined);
     this.open = toggle && this.open === id ? null : id;
     await this.updateComplete;
     if (this.open) {
       const el = this.panelEls.get(this.open) as (HTMLElement & { focusFirst?: () => void }) | undefined;
-      if (el?.focusFirst) el.focusFirst();
-      else this.renderRoot.querySelector<HTMLElement>("#drawer-title")?.focus();
+      if (el?.focusFirst) {
+        await (el as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
+        el.focusFirst();
+      }
+      // A panel with nothing to focus yet (an empty cart) leaves focus on the rail: use the drawer title.
+      if (
+        !el?.focusFirst ||
+        (this.shadowRoot?.activeElement as HTMLElement | null)?.hasAttribute("data-panel")
+      )
+        this.renderRoot.querySelector<HTMLElement>("#drawer-title")?.focus();
     } else if (prev) {
       this.renderRoot.querySelector<HTMLElement>(`[data-panel="${prev}"]`)?.focus();
     }
+  }
+
+  private panelDef(id: string): PanelDef | undefined {
+    return listPanels(this.ctx.config.app.modules).find((p) => p.id === id);
   }
 
   /** Point the drawer's caret at the open panel's button (vertical centre of the button, in drawer space). */
@@ -168,6 +183,11 @@ export class CwApp extends CwElement {
     return el;
   }
 
+  /** Start fetching a lazy panel's code when its button is hovered or focused, so the click feels instant. */
+  private preload(p: PanelDef): void {
+    void p.load?.().catch(() => undefined);
+  }
+
   private railButton(p: PanelDef) {
     const expanded = this.open === p.id;
     const c = p.count;
@@ -185,6 +205,8 @@ export class CwApp extends CwElement {
       aria-controls="drawer"
       title=${title}
       @click=${() => this.openPanel(p.id)}
+      @pointerenter=${() => this.preload(p)}
+      @focus=${() => this.preload(p)}
     >
       ${c?.mode === "icon" ? countIcon(n) : icon(p.icon)}
       ${c?.mode === "badge" && n > 0 ? html`<span class="rail-badge" aria-hidden="true">${n}</span>` : nothing}

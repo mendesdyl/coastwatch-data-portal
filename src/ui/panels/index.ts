@@ -1,11 +1,66 @@
-// Registers every drawer panel. Import new panels here.
+// Registers every drawer panel. Layers, Active layers and Basemaps register themselves (they are
+// needed for first paint). The rest are registered here with a `load` that imports their module on
+// first use, so their code (and the tools only they use) is not in the entry bundle.
+import { registerPanel } from "../panels";
+import { cart } from "../tools/dataAccessState";
 import "./cw-layers-panel";
 import "./cw-active-panel";
 import "./cw-basemap-panel";
-import "./cw-cart-panel";
-import "./cw-help-panel";
 import "../tools/dataButtons";
 import "../tools/timeseriesButton";
-import "./cw-l2-panel";
-import "./cw-toolkit-panel";
-import "./cw-userdata-panel";
+
+registerPanel({
+  id: "toolkit",
+  label: "Toolkit",
+  icon: "toolkit",
+  tag: "cw-toolkit-panel",
+  order: 25,
+  module: "toolkit",
+  key: "t",
+  load: () => import("./cw-toolkit-panel"),
+});
+registerPanel({
+  id: "l2search",
+  label: "Level-1/2 search",
+  icon: "footprint",
+  tag: "cw-l2-panel",
+  order: 35,
+  module: "l2search",
+  key: "s",
+  load: () => import("./cw-l2-panel"),
+});
+registerPanel({
+  id: "cart",
+  label: "Download cart",
+  icon: "cart",
+  tag: "cw-cart-panel",
+  order: 40,
+  key: "c",
+  count: {
+    mode: "badge",
+    get: () => cart.list().length,
+    subscribe: (fn) => cart.subscribe(fn),
+    name: (label, n) => `${label}, ${n} item${n === 1 ? "" : "s"}`,
+  },
+  load: () => import("./cw-cart-panel"),
+});
+registerPanel({
+  id: "userdata",
+  label: "My data",
+  icon: "place",
+  tag: "cw-userdata-panel",
+  order: 45,
+  module: "userData",
+  key: "m",
+  load: () => import("./cw-userdata-panel"),
+});
+registerPanel({
+  id: "help",
+  label: "Help",
+  icon: "help",
+  tag: "cw-help-panel",
+  order: 900,
+  placement: "bottom",
+  key: "?",
+  load: () => import("./cw-help-panel"),
+});
