@@ -7,17 +7,10 @@
 // can open this panel on the right module even when it is closed.
 import { css, html, nothing, type TemplateResult } from "lit";
 import { CwElement } from "../base";
-import type { AppState, LayerConfig, ToolkitGraph, ToolkitLayerRef, ToolkitModule } from "../../core/types";
-import {
-  classRange,
-  fillTemplate,
-  graphData,
-  MONTH_NAMES,
-  type SeriesSnapshot,
-} from "../../services/toolkit";
+import type { AppState, LayerConfig, ToolkitLayerRef, ToolkitModule } from "../../core/types";
+import { classRange, fillTemplate } from "../../services/toolkit";
 import { icon } from "../icons";
 import { registerPanel } from "../panels";
-import "../tools/cw-series-chart";
 import { toolkit, type ToolkitRecord } from "../tools/toolkitState";
 
 const ext = (href: string, text: string) =>
@@ -30,29 +23,16 @@ export class CwToolkitPanel extends CwElement {
     ...CwElement.properties,
     tick: { state: true },
     records: { state: true },
-    seriesSnap: { state: true },
-    graph: { state: true },
-    month: { state: true },
-    trend: { state: true },
   };
   declare tick: number;
   declare records: ToolkitRecord[];
-  declare seriesSnap: SeriesSnapshot | null | undefined;
-  declare graph: string;
-  declare month: number;
-  declare trend: boolean;
   private loadedFor = "";
-  private selKey = "";
   private off: (() => void) | null = null;
 
   constructor() {
     super();
     this.tick = 0;
     this.records = [];
-    this.seriesSnap = undefined;
-    this.graph = "";
-    this.month = 1;
-    this.trend = false;
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
@@ -61,19 +41,13 @@ export class CwToolkitPanel extends CwElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    toolkit.setPanelVisible(true);
     this.off = toolkit.subscribe(() => {
       this.tick++;
-      const sel = toolkit.selection();
-      const key = sel ? `${sel.moduleId}/${sel.id}` : "";
-      if (key !== this.selKey) this.graph = "";
-      this.selKey = key;
     });
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    toolkit.setPanelVisible(false);
     this.off?.();
   }
 
@@ -96,9 +70,7 @@ export class CwToolkitPanel extends CwElement {
     if (!m || m.type !== "points" || this.loadedFor === m.id) return;
     this.loadedFor = m.id;
     this.records = [];
-    this.seriesSnap = undefined;
     void toolkit.records(m).then((r) => (this.records = r));
-    void toolkit.series(m).then((s) => (this.seriesSnap = s));
   }
 
   private layerActive(id: string): boolean {
@@ -190,7 +162,7 @@ export class CwToolkitPanel extends CwElement {
       <section aria-labelledby="tk-pick">
         <h4 id="tk-pick">Graphs</h4>
         <label class="field"
-          >Pick ${m.noun ?? "a record"} from the list, or select one on the map
+          >Pick ${m.noun ?? "a record"} from the list, or select one on the map. Its graphs open in a window.
           <select
             id="tk-record"
             @change=${(e: Event) => {
@@ -237,98 +209,20 @@ export class CwToolkitPanel extends CwElement {
   }
 
   private selectedView(m: ToolkitModule, rec: ToolkitRecord) {
-    const s = m.series;
-    const g0 = s?.graphs[0];
-    if (!s || !g0) return nothing;
-    const graphs = s.graphs;
-    const g: ToolkitGraph = graphs.find((x) => x.id === this.graph) ?? g0;
-    const outline = toolkit.outline();
-    const outlineOn =
-      outline.key === `${m.id}/${rec.id}` && (outline.state === "on" || outline.state === "loading");
-    const title = fillTemplate(g.title.replace("{month}", MONTH_NAMES[this.month - 1] ?? ""), rec);
-    let body: TemplateResult;
-    if (this.seriesSnap === undefined) body = html`<p class="note" role="status">Loading the graph data…</p>`;
-    else if (this.seriesSnap === null || !this.seriesSnap.series[rec.id])
-      body = html`<p class="note" role="status">
-        The graph data for this ${m.noun ?? "record"} is not available yet (the scheduled snapshot has not
-        run). ${s.origin ? html`The values are in ${ext(s.origin, "the source CSV file")}.` : nothing}
-      </p>`;
-    else {
-      const data = graphData(this.seriesSnap, rec.id, g, s, this.month);
-      body = html`<cw-series-chart
-        .ctx=${this.ctx}
-        .heading=${title}
-        .valueLabel=${s.valueLabel}
-        .axisLabel=${s.axisLabel}
-        .unit=${s.unit ?? ""}
-        .data=${data}
-        .trend=${Boolean(g.trend && this.trend)}
-        .lines=${g.lines !== false}
-        .yMin=${s.yMin}
-        .yMax=${s.yMax}
-      ></cw-series-chart>`;
-    }
+    if (!m.series?.graphs[0]) return nothing;
     return html`<div class="selected" aria-live="polite">
       <h5>${fillTemplate(m.labelTemplate ?? "{id}", rec)}</h5>
-      <div class="row" role="group" aria-label="Graph type">
-        ${graphs.map(
-          (x) =>
-            html`<button
-              type="button"
-              class="btn"
-              aria-pressed=${x.id === g.id}
-              @click=${() => (this.graph = x.id)}
-            >
-              ${x.label}
-            </button>`,
-        )}
-      </div>
+      <p class="note">
+        ${toolkit.chartOpen() ? "The graphs are in a movable window." : "The graph window is closed."}
+      </p>
       <div class="row">
         ${
-          g.pickMonth
-            ? html`<label class="inline"
-                >Month
-                <select
-                  id="tk-month"
-                  @change=${(e: Event) => (this.month = Number((e.target as HTMLSelectElement).value))}
-                >
-                  ${MONTH_NAMES.map((n, i) => html`<option value=${i + 1} ?selected=${this.month === i + 1}>${n}</option>`)}
-                </select>
-              </label>`
-            : nothing
-        }
-        ${
-          g.trend
-            ? html`<button
-                type="button"
-                class="btn"
-                aria-pressed=${this.trend}
-                @click=${() => (this.trend = !this.trend)}
-              >
-                Trend line
-              </button>`
-            : nothing
-        }
-        ${
-          m.extent
-            ? html`<button
-                type="button"
-                class="btn"
-                aria-pressed=${outlineOn}
-                @click=${() => void toolkit.toggleOutline(m)}
-              >
-                Outline on map
-              </button>`
-            : nothing
+          toolkit.chartOpen()
+            ? nothing
+            : html`<button type="button" class="btn" @click=${() => toolkit.openChart()}>Show graphs</button>`
         }
         <button type="button" class="btn" @click=${() => toolkit.clear()}>Clear selection</button>
       </div>
-      ${
-        outline.state === "error" && outline.key === `${m.id}/${rec.id}`
-          ? html`<p class="note" role="status">The outline could not be loaded.</p>`
-          : nothing
-      }
-      ${body}
     </div>`;
   }
 

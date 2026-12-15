@@ -26,7 +26,7 @@ let ctx: AppContext | null = null;
 let selection: Selection | null = null;
 let module: string | null = null;
 let outline: { key: string; state: "off" | "loading" | "on" | "error" } = { key: "", state: "off" };
-let panelVisible = false;
+let chartOpen = false;
 const listeners = new Set<Listener>();
 const emit = () => listeners.forEach((f) => f());
 
@@ -42,10 +42,21 @@ export const toolkit = {
     module = id;
     emit();
   },
-  setPanelVisible(v: boolean): void {
-    panelVisible = v;
-  },
   outline: () => outline,
+  /** True while the graph window should be showing the selected record. */
+  chartOpen: (): boolean => chartOpen,
+  openChart(): void {
+    if (selection && !chartOpen) {
+      chartOpen = true;
+      emit();
+    }
+  },
+  closeChart(): void {
+    if (chartOpen) {
+      chartOpen = false;
+      emit();
+    }
+  },
 
   /** Records of a points module (from its layer's snapshot file); [] when the snapshot is missing. */
   async records(m: ToolkitModule): Promise<ToolkitRecord[]> {
@@ -83,6 +94,7 @@ export const toolkit = {
       c.store.update((s) => addLayer(s, (i) => c.config.layers.get(i), layerId));
     }
     selection = { moduleId: m.id, id };
+    chartOpen = Boolean(m.series);
     module = m.id;
     outline = { key: "", state: "off" };
     const o = toolkitOverlay(c.map);
@@ -94,6 +106,7 @@ export const toolkit = {
 
   clear(): void {
     selection = null;
+    chartOpen = false;
     outline = { key: "", state: "off" };
     if (ctx) {
       const o = toolkitOverlay(ctx.map);
@@ -146,11 +159,6 @@ export function bindToolkit(c: AppContext): void {
   onRecordPick(c.map, (r) => {
     const m = c.config.toolkit?.modules.find((x) => x.type === "points" && x.layer === r.layerId);
     if (!m) return;
-    void toolkit.select(m, r.id).then(() => {
-      if (panelVisible) return;
-      document
-        .querySelector("cw-app")
-        ?.dispatchEvent(new CustomEvent("cw-open-panel", { detail: { id: "toolkit" } }));
-    });
+    void toolkit.select(m, r.id);
   });
 }
