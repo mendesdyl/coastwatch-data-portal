@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openApp, state } from "./helpers";
+import { openApp, setLayer, state } from "./helpers";
 
 test.describe("layer catalogue", () => {
   test("lists config groups and every layer", async ({ page }) => {
@@ -19,7 +19,7 @@ test.describe("layer catalogue", () => {
     ]) {
       await expect(panel.getByText(group, { exact: true })).toBeVisible();
     }
-    await expect(panel.locator("input[type=checkbox]")).toHaveCount(total);
+    await expect(panel.locator("button.pick")).toHaveCount(total);
   });
 
   test("searches, toggles a layer on and off, and shows it in Active layers and the legend", async ({
@@ -35,7 +35,7 @@ test.describe("layer catalogue", () => {
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
     await expect(panel.getByRole("status")).toHaveText("1 result");
-    await panel.getByLabel("Blended 5km Night (2016-present)", { exact: true }).check();
+    await setLayer(panel, "Blended 5km Night (2016-present)", true);
     expect((await state(page)).layers.map((l) => l.id)).toEqual(["ghrsst-blended-ospo"]);
     await page.keyboard.press("Escape"); // the drawer covers the legend on phones
     const legend = page.locator("cw-legend");
@@ -51,7 +51,7 @@ test.describe("layer catalogue", () => {
 
     // Focus is in the opacity slider, where single-key shortcuts are ignored; use the rail.
     await page.getByRole("button", { name: "Layers", exact: true }).click();
-    await panel.getByLabel("Blended 5km Night (2016-present)", { exact: true }).uncheck();
+    await setLayer(panel, "Blended 5km Night (2016-present)", false);
     expect((await state(page)).layers).toEqual([]);
   });
 
@@ -61,7 +61,7 @@ test.describe("layer catalogue", () => {
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("night-time radiance");
     await expect(panel.getByText("unavailable").first()).toBeVisible();
-    await expect(panel.locator("input[type=checkbox]").first()).toBeDisabled();
+    await expect(panel.locator("button.pick").first()).toBeDisabled();
   });
 
   test("layer drawer has no serious accessibility violations with the full tree open", async ({ page }) => {

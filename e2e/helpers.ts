@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const tile = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
@@ -128,4 +128,16 @@ export async function expandLegend(page: Page) {
   if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   return legend;
+}
+
+/** The view toggle of a layer row in the Layers panel (an `aria-pressed` button, "Show {title} on map"). */
+export function layerToggle(scope: Locator | Page, title: string, includeHidden = false): Locator {
+  return scope.getByRole("button", { name: `Show ${title} on map`, exact: true, includeHidden });
+}
+
+/** Turn a layer on or off through its toggle, and wait for aria-pressed to follow. */
+export async function setLayer(scope: Locator | Page, title: string, on: boolean): Promise<void> {
+  const btn = layerToggle(scope, title);
+  if ((await btn.getAttribute("aria-pressed")) !== String(on)) await btn.click();
+  await expect(btn).toHaveAttribute("aria-pressed", String(on));
 }

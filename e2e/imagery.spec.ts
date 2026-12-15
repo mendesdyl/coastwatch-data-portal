@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockImagery, openApp, state, waitForRender } from "./helpers";
+import { layerToggle, mockImagery, openApp, setLayer, state, waitForRender } from "./helpers";
 
 const OCVIEW = "/ocview/VIIRSJ1/truecolor/";
 
@@ -37,12 +37,12 @@ test.describe("imagery layers", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("true color");
-    await panel.getByLabel("NOAA-21 VIIRS True Color", { exact: true }).check();
+    await setLayer(panel, "NOAA-21 VIIRS True Color", true);
     expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-n21"]);
-    await expect(panel.getByLabel("NOAA-20 VIIRS True Color", { exact: true })).not.toBeChecked();
-    await panel.getByLabel("GOES-18 ABI True Color (10 min)", { exact: true }).check();
+    await expect(layerToggle(panel, "NOAA-20 VIIRS True Color")).toHaveAttribute("aria-pressed", "false");
+    await setLayer(panel, "GOES-18 ABI True Color (10 min)", true);
     expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-goes18"]);
-    await expect(panel.getByLabel("NOAA-21 VIIRS True Color", { exact: true })).not.toBeChecked();
+    await expect(layerToggle(panel, "NOAA-21 VIIRS True Color")).toHaveAttribute("aria-pressed", "false");
   });
 
   test("GOES shows the time stepper and requests the 10-minute slot", async ({ page }) => {
@@ -71,8 +71,6 @@ test.describe("imagery layers", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("night-time radiance");
-    await expect(
-      panel.getByLabel("S-NPP VIIRS Night-time Radiance (nightly)", { exact: true }).first(),
-    ).toBeDisabled();
+    await expect(layerToggle(panel, "S-NPP VIIRS Night-time Radiance (nightly)").first()).toBeDisabled();
   });
 });

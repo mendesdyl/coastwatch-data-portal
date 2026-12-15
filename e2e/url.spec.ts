@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openApp, state } from "./helpers";
+import { openApp, setLayer, state } from "./helpers";
 
 const search = (page: import("@playwright/test").Page) => new URL(page.url()).search;
 
@@ -23,7 +23,7 @@ test.describe("URL state", () => {
     await expect.poll(() => search(page)).toContain("d=2026-12-09");
     await page.keyboard.press("l");
     await page.locator("cw-layers-panel").getByRole("searchbox").fill("sea level anomaly");
-    await page.locator("cw-layers-panel input[type=checkbox]").first().check();
+    await page.locator("cw-layers-panel button.pick").first().click();
     await expect.poll(() => search(page)).toMatch(/&l=[a-z0-9-]+$/);
     const before = search(page);
     await page.reload();
@@ -36,10 +36,7 @@ test.describe("URL state", () => {
     await openApp(page, "?v=-68,23,3&d=2026-12-10&l=sla");
     await page.keyboard.press("l");
     await page.locator("cw-layers-panel").getByRole("searchbox").fill("blended night 2016-present");
-    await page
-      .locator("cw-layers-panel")
-      .getByLabel("Blended 5km Night (2016-present)", { exact: true })
-      .check();
+    await setLayer(page.locator("cw-layers-panel"), "Blended 5km Night (2016-present)", true);
     await expect.poll(() => search(page)).toContain("l=ghrsst-blended-ospo");
     await page.goBack();
     await expect.poll(async () => (await state(page)).layers.map((l) => l.id)).toEqual(["sla"]);
