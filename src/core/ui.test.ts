@@ -191,7 +191,7 @@ describe("ui.activeLayers", () => {
 
 describe("resolvePointFrame", () => {
   it("defaults when ui.pointFrame is missing or invalid", () => {
-    const d = { maxFrames: 3, height: 96, popupWidth: 420, slowAfterMs: 8000 };
+    const d = { maxFrames: 3, height: 80, popupWidth: 460, slowAfterMs: 8000 };
     expect(resolvePointFrame({})).toEqual(d);
     expect(resolvePointFrame({ ui: { pointFrame: { maxFrames: -1, height: 0, popupWidth: NaN } } })).toEqual(
       d,

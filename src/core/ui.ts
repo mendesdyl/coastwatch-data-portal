@@ -151,8 +151,8 @@ export interface PointFrameSpec {
 
 export const DEFAULT_POINT_FRAME: PointFrameSpec = {
   maxFrames: 3,
-  height: 96,
-  popupWidth: 420,
+  height: 80,
+  popupWidth: 460,
   slowAfterMs: 8000,
 };
 

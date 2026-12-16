@@ -9,6 +9,8 @@
 import { css, html, nothing } from "lit";
 import { CwElement } from "../base";
 import { shortDateLabel } from "../../core/dates";
+import { isFrameHost } from "../../core/config";
+import { resolvePointFrame } from "../../core/ui";
 import type { AppState, IsoDate, LayerConfig, LonLat } from "../../core/types";
 import { pointQuery, type PointQuery } from "../../map/pointQuery";
 import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } from "../../map/pointValue";
@@ -16,6 +18,7 @@ import { relayBase, relayFetch } from "../../services/relay";
 import { formatCoord } from "../../services/dataAccess";
 import { within } from "../../services/snapshots";
 import { pointErddapLag, pointErddapUrl } from "../../services/timeseries";
+import "./cw-erddap-frame";
 import { icon } from "../icons";
 import { renderUnits, unitStyles } from "../tooltip";
 
@@ -25,6 +28,8 @@ type Row = {
   date: string;
   units: string;
   link: string | null;
+  /** ERDDAP's `.xhtml` table for the frame under the row; set only when the row shows one. */
+  frameSrc?: string;
   /** ERDDAP's newest date when it has no data for `date` yet; `link` is then for this date. */
   newest?: IsoDate;
   state: "loading" | "value" | "nodata" | "error" | "link" | "none";
@@ -120,15 +125,25 @@ export class CwPointPopup extends CwElement {
     // Fetched once, on the first click; without it (missing, slow) the links stay as they are.
     const erddap = (await within(this.ctx.snapshots.erddap(), ERDDAP_WAIT_MS, null))?.datasets;
     if (abort.signal.aborted) return;
+    const maxFrames = resolvePointFrame(config.app).maxFrames;
+    let frames = 0;
     this.rows = layers.map(({ inst, cfg }) => {
       const date = valueDate(inst, state);
       const newest = pointErddapLag(cfg, date, erddap) ?? undefined;
+      const link = pointErddapUrl(cfg, newest ?? date, lon, lat);
+      // No relay: show ERDDAP's table itself when the host may be framed and ERDDAP has the date.
+      const frameSrc =
+        !relay && !newest && link && frames < maxFrames && isFrameHost(config.app, link)
+          ? pointErddapUrl(cfg, date, lon, lat, "xhtml")
+          : null;
+      if (frameSrc) frames++;
       return {
         uid: inst.uid,
         title: cfg.shortTitle ?? cfg.title,
         date,
         units: cfg.style?.units ?? "",
-        link: pointErddapUrl(cfg, newest ?? date, lon, lat),
+        link,
+        ...(frameSrc ? { frameSrc } : {}),
         ...(newest ? { newest } : {}),
         state: relay ? "loading" : "link",
       } satisfies Row;
@@ -209,13 +224,15 @@ export class CwPointPopup extends CwElement {
         body = html`<span class="err">Could not read the value (${r.text})</span>`;
         break;
       case "link":
-        body = html`<span class="muted"
-          >${
-            r.newest
-              ? "NOAA's server can't share values with this site."
-              : "NOAA's server can't share values with this site; open the value in ERDDAP."
-          }</span
-        >`;
+        body = r.frameSrc
+          ? nothing
+          : html`<span class="muted"
+              >${
+                r.newest
+                  ? "NOAA's server can't share values with this site."
+                  : "NOAA's server can't share values with this site; open the value in ERDDAP."
+              }</span
+            >`;
         break;
       default:
         body = html`<span class="muted">No value available</span>`;
@@ -224,7 +241,17 @@ export class CwPointPopup extends CwElement {
     const linkText = newest ? `Open ${newest} value in ERDDAP` : "Open value in ERDDAP";
     return html`<li data-uid=${r.uid}>
       <div class="name">${r.title} ${when}</div>
-      <div class="val">${body}</div>
+      ${r.frameSrc ? nothing : html`<div class="val">${body}</div>`}
+      ${
+        r.frameSrc && r.link
+          ? html`<cw-erddap-frame
+              .ctx=${this.ctx}
+              .src=${r.frameSrc}
+              .href=${r.link}
+              .label=${`${r.title}, ${r.date}`}
+            ></cw-erddap-frame>`
+          : nothing
+      }
       ${newest ? html`<div class="lag muted">ERDDAP has this product up to ${newest}.</div>` : nothing}
       ${
         r.link
@@ -245,8 +272,11 @@ export class CwPointPopup extends CwElement {
     if (!this.point) return nothing;
     const [lon, lat] = this.point;
     const label = coordLabel(lon, lat);
+    const pf = resolvePointFrame(this.ctx.config.app);
+    const wide = this.rows.some((r) => r.frameSrc);
     return html`<div
       class="popup"
+      style=${wide ? `--popup-w:${pf.popupWidth}px` : nothing}
       role="dialog"
       aria-labelledby="pp-title"
       tabindex="-1"
@@ -285,7 +315,7 @@ export class CwPointPopup extends CwElement {
         position: fixed;
         inset-inline-start: var(--x, 8px);
         inset-block-start: var(--y, 8px);
-        inline-size: min(320px, calc(100vw - 16px));
+        inline-size: min(var(--popup-w, 320px), calc(100vw - 16px));
         max-block-size: calc(100vh - 16px);
         overflow: auto;
         background: light-dark(#ffffff, #111820);
