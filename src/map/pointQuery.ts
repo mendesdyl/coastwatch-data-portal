@@ -19,6 +19,10 @@ export type PointSource = "click" | "keyboard";
 export interface PointEvent {
   lonLat: LonLat;
   source: PointSource;
+  /** Map pixel of the point (the map centre for a keyboard request), for feature hit-testing. */
+  pixel: [number, number];
+  /** View resolution in EPSG:3857 metres per pixel, to turn a pixel tolerance into ground distance. */
+  resolution: number;
 }
 
 export interface PointQuery {
@@ -110,7 +114,12 @@ export function pointQuery(api: MapApi): PointQuery {
     )
       return;
     if (drawingAtClick || drawingActive(map)) return;
-    const p: PointEvent = { lonLat: lonLatOf(e.coordinate), source: "click" };
+    const p: PointEvent = {
+      lonLat: lonLatOf(e.coordinate),
+      source: "click",
+      pixel: [e.pixel[0] ?? 0, e.pixel[1] ?? 0],
+      resolution: map.getView().getResolution() ?? 1,
+    };
     last = p.lonLat;
     fns.forEach((fn) => fn(p));
   });
@@ -121,7 +130,13 @@ export function pointQuery(api: MapApi): PointQuery {
     if (e.key !== "Enter" || e.target !== target || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (drawingActive(map) || picking) return;
     e.preventDefault();
-    const p: PointEvent = { lonLat: q.centre(), source: "keyboard" };
+    const px = map.getPixelFromCoordinate(map.getView().getCenter() ?? [0, 0]);
+    const p: PointEvent = {
+      lonLat: q.centre(),
+      source: "keyboard",
+      pixel: [px?.[0] ?? 0, px?.[1] ?? 0],
+      resolution: map.getView().getResolution() ?? 1,
+    };
     last = p.lonLat;
     fns.forEach((fn) => fn(p));
   });
