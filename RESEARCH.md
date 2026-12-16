@@ -89,7 +89,7 @@ Data hosts: coastwatch.noaa.gov (146 products), cwcgom.aoml.noaa.gov (5: SeaScap
 
 | Id | Service | Status |
 |---|---|---|
-| SPviirsDNB | `gis.ngdc.noaa.gov/.../NPP_VIIRS_DNB/Nightly_Radiance/ImageServer/exportImage?f=image&time={ms}` | **Broken: service returns 404 "Service not found"** |
+| SPviirsDNB | `gis.ngdc.noaa.gov/.../NPP_VIIRS_DNB/Nightly_Radiance/ImageServer/exportImage?f=image&time={ms}` | **Broken: service returns 404 "Service not found"** (re-checked 2026-12-15; no equivalent anywhere in NGDC's current folder list). **Replaced in this app** by NASA GIBS (below) |
 | SPviirsRGB | `gis.nnvl.noaa.gov/.../TRUE/TRUE_daily/ImageServer/exportImage?f=image&time={ms}` | Works, CORS-enabled. **The service moved**: the portal's `TRUE_daily_750m` path now returns 404 (verified 2026-12-14); `TRUE_daily` works |
 
 ### 2.4 L1/L2 overlays: 27 daily KML/KMZ files (checkboxes)
@@ -126,8 +126,8 @@ ArcGIS 3's `KMLLayer` converts KML **through Esri's hosted KML utility service**
 | US EEZ / Maritime Boundaries | star KMZ `L2demo/USMaritimeLimitsAndBoundariesKML.kmz` (also `maritimeboundaries.noaa.gov/.../US_Maritime_Limits_Boundaries/MapServer`) | yes / not tested |
 | US Marine Protected Areas / Sanctuaries | Esri FeatureServer `services2.arcgis.com/C8EMgrsFcRFL6LrL/.../MPAI_{year}_WMS/FeatureServer/0` (exact year from source) | ArcGIS Online, CORS yes |
 | Large Marine Ecosystems | star KMZ `L2demo/LME_overlay.kmz` (2.2 MB) | yes |
-| World Coastline (dark) | NGDC `reference/coastlines/MapServer` | yes |
-| World Countries (light) | NGDC `reference/world_countries_overlay/MapServer` | yes |
+| World Coastline (dark) | NGDC `reference/coastlines/MapServer`: **gone (404)**. This app uses NASA GIBS `Coastlines` | GIBS yes |
+| World Countries (light) | NGDC `reference/world_countries_overlay/MapServer`: **gone (404)**. This app uses NASA GIBS `Reference_Features` (borders plus coast) | GIBS yes |
 | Global Common Currents | `services1.arcgis.com/VAI453sU9tG9rSmh/.../WorldGeo_Physical_Climate_features/FeatureServer/11` | yes |
 | MGRS grid for S-2 | star KMZ `L2demo/S2/kml/S2_MGRS.kmz` | yes |
 | CoastWatch Regions / VIIRS sectors | star KML `viirs/KML/VIIRS_regions2.kml` | yes |
@@ -260,6 +260,7 @@ Status of every item against the live portal: see [`PARITY.md`](PARITY.md). Part
 | NNVL ImageServer (JSON + exportImage) | ✅ | ✅ |
 | Esri ArcGIS Online FeatureServers | ✅ | ✅ |
 | NGDC VIIRS DNB ImageServer | ❌ service 404 | ❌ |
+| NASA GIBS WMTS tiles (`gibs.earthdata.nasa.gov/wmts/epsg3857/best/...`) | ✅ | ✅ `Access-Control-Allow-Origin: *` |
 | cwcgom.aoml THREDDS, co-ops THREDDS (capabilities) | not tested as images | ❌ |
 | NDBC KML, NHC KMZ, OSPO fire KMZ | n/a | ❌ |
 | star EPA locations CSV | n/a | ✅ |
@@ -267,10 +268,21 @@ Status of every item against the live portal: see [`PARITY.md`](PARITY.md). Part
 Verified live 2026-12-14 for M7 (`pnpm check:overlays-live`, `reports/overlays-live.md`):
 
 - `maritimeboundaries.noaa.gov` MapServer **is CORS-enabled** (echoes the request Origin, including a github.io origin). The portal's own star KMZ is used for the EEZ layer anyway.
-- `gis.ngdc.noaa.gov` MapServer JSON and `export` images: CORS yes. `reference/coastlines` and `reference/world_countries_overlay` now return **404 Service not found**; those two layers are marked unavailable. `wgs84/gebco_2019_contours` is no longer a tile cache (`singleFusedMapCache: false`; `/tile/..` 404), so it is drawn as dynamic export images.
+- `gis.ngdc.noaa.gov` MapServer JSON and `export` images: CORS yes. `reference/coastlines` and `reference/world_countries_overlay` now return **404 Service not found**; those two layers were marked unavailable, then (2026-12-15) repointed to NASA GIBS, see below. `wgs84/gebco_2019_contours` is no longer a tile cache (`singleFusedMapCache: false`; `/tile/..` 404), so it is drawn as dynamic export images.
 - MPA FeatureServer: `MPAI_2020_WMS` is the only year that resolves (2021-2026 URLs: "Invalid URL"); `NOAA_MPA_Inventory_2023` and `NOAA_MPA_2023_GL` also exist. CORS yes (services2.arcgis.com).
 - NDBC: `marineobs_by_owner.kml` is a NetworkLink wrapper pointing at `marineobs_as_kml.php?sort=owner`; no CORS. NHC: no CORS. OSPO GOES fire KMZ: `Access-Control-Allow-Origin: earth.google.com` only, and the file was last modified 2021-01-25.
 - Sun/Moon daily KML: files exist through 2024-12-31 and none since 2025-01-01. Sentinel-1A/1B daily KML: none found recently (1A last seen between 2026-03 and 2026-09).
+
+Replacements found 2026-12-15 (curl, with `Origin: https://example.github.io`; the NGDC folder list has `basemaps`, `IHO`, `web_mercator`, `wgs84`, `nccos`, ... but no `reference` folder and no `NPP_VIIRS_DNB`; all three old URLs answer HTTP 200 with the JSON body `{"error":{"code":404,"message":"Service not found"}}`, so `check-overlays-live` reports them "OK" unless the body is read):
+
+| Old layer | New source (NASA GIBS, the data behind Worldview) | Notes |
+|---|---|---|
+| `ref-coastline` | `.../epsg3857/best/Coastlines/default/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png` | OpenStreetMap coastlines, grey line, static (no date), zoom 0-9 |
+| `ref-countries` | `.../epsg3857/best/Reference_Features/default/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png` | Country borders plus coastlines (Worldview "Borders and Roads"), static |
+| `x-viirsdnb` | `.../epsg3857/best/VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance/default/{YYYY-MM-DD}/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png` | **NOAA-20**, not S-NPP: daily, newest date is today. Pre-rendered grey stretch (the NGDC square-root stretch rendering rule is gone with the service) |
+| `x-xviirsdnb` | same pattern with `VIIRS_SNPP_DayNightBand_At_Sensor_Radiance` | S-NPP, last date **2026-11-02** (2026-11-03 onward 404), so marked `ended` |
+
+GIBS tiles answer HTTP 400 for a wrong matrix set (`Coastlines`/`Reference_Features` use `GoogleMapsCompatible_Level9`, DNB uses `Level8`) and 404 for a date with no data; both are silent blanks in the `xyz-time` source. GIBS also offers `VIIRS_SNPP_DayNightBand_ENCC` (ends 2023-07-07, not usable), `Reference_Labels` (place labels) and `DoS_International_Boundaries`, not added yet. Source: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities`.
 
 Consequences for OpenLayers:
 - Use **EPSG:3857** for the view. Request THREDDS WMS in 3857 directly. Reproject the 4326-gridded OCView tiles in the browser (OpenLayers does raster reprojection; it needs `crossOrigin: 'anonymous'`, which star allows). Any 4326-only source on a non-CORS host can't be reprojected on canvas, so request it as a 3857 WMS image or keep a 4326 view option.
@@ -365,7 +377,7 @@ Keep accepting the legacy keys (`layer*`, `lat`, `lon`, `z`, `date`, `daysback`,
 
 ## 9. Things that are broken or odd on the live site today
 
-- VIIRS Day-Night Band ImageServer (NGDC) returns 404, which affects `SPviirsDNB` and two SpecialImagery products.
+- VIIRS Day-Night Band ImageServer (NGDC) returns 404, which affects `SPviirsDNB` and two SpecialImagery products. (This app serves them from NASA GIBS instead, see §4.)
 - S-NPP true color and S-NPP false color stop at 2026-11-20.
 - The permalink skips the first layer, and the URL bar never updates.
 - Imagery radio ids don't match their labels (`TCg16abi` → GOES-19, `TCg17abi` → GOES-18).
