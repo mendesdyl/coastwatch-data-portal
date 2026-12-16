@@ -210,13 +210,17 @@ test.describe("collapsible date bar", () => {
 });
 
 test.describe("hour and minute selects", () => {
-  test("are shown enabled, with a UTC suffix and a tooltip, for a daily layer", async ({ page }) => {
+  test("are absent for a daily layer", async ({ page }) => {
     await openApp(page, "?l=sla&d=2026-12-10");
+    await expect(page.getByLabel("Hour (UTC)")).toHaveCount(0);
+    await expect(page.getByLabel("Minute (UTC)")).toHaveCount(0);
+    await expect(page.locator("cw-datebar .utc")).toHaveCount(0);
+  });
+
+  test("carry a UTC suffix, labels and a tooltip with a GOES layer", async ({ page }) => {
+    await openApp(page, "?l=tc-goes19&d=2026-12-10T12:00Z");
     const hour = page.getByLabel("Hour (UTC)");
-    const minute = page.getByLabel("Minute (UTC)");
     await expect(hour).toBeVisible();
-    await expect(hour).toBeEnabled();
-    await expect(minute).toBeEnabled();
     await expect(hour).toHaveAttribute("title", /used by hourly and 10-minute layers/);
     await expect(page.locator("cw-datebar .utc")).toHaveText("UTC");
     await expect(page.locator("cw-datebar label[for=hour]")).toHaveText("Hour");

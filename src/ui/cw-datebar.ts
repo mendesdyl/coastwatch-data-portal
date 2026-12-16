@@ -4,14 +4,13 @@
 import { html, css, nothing } from "lit";
 import { CwElement } from "./base";
 import { icon } from "./icons";
-import type { AppState } from "../core/types";
+import type { AppState, IsoDate, IsoTime } from "../core/types";
 import { setDate, setDateEnd } from "../core/actions";
 import { isIsoDate, parseIsoDate, latestDate, stripWindow } from "../core/dates";
 import { resolveUi } from "../core/ui";
 import {
   atLatest,
   finestStep,
-  isSubDaily,
   slotsOfDay,
   snapDateTime,
   snapToStep,
@@ -19,6 +18,15 @@ import {
   subDailyLayers,
   type Step,
 } from "../core/steps";
+import {
+  hourOptions,
+  limitFor,
+  minuteOptions,
+  nearestAvailable,
+  stepAvailable,
+  unionSlots,
+  type TimeOption,
+} from "../core/slots";
 import { latestSlotFor } from "../services/latestDates";
 import {
   initialToOpen,
@@ -33,7 +41,6 @@ import {
 } from "../core/dateBar";
 
 const TIME_HINT = "Time of day (UTC), used by hourly and 10-minute layers";
-const TEN_MIN: Step = { months: 0, days: 0, minutes: 10 };
 const fmtDay = new Intl.DateTimeFormat("en", { day: "numeric", timeZone: "UTC" });
 const fmtWeekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
 const fmtLong = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
@@ -64,6 +71,7 @@ export class CwDatebar extends CwElement {
   private peek = false;
   private compactMq: MediaQueryList | null = null;
   private toInit = false;
+  private unsubSlots: (() => void) | null = null;
 
   constructor() {
     super();
@@ -95,7 +103,47 @@ export class CwDatebar extends CwElement {
       this.toInit = true;
       this.toOpen = initialToOpen(this.state.dateEnd);
       this.watchHeight();
+      this.unsubSlots = this.ctx.slots.subscribe(() => this.requestUpdate());
     }
+  }
+
+  protected override updated(): void {
+    this.reconcileTime();
+  }
+
+  /** Sub-daily layers that follow the app date: they decide whether the time controls exist. */
+  private subs() {
+    return subDailyLayers(this.state, this.ctx.config);
+  }
+
+  /** Times with a file on `date` for those layers, snapped to the shown grid; null when unknown. */
+  private available(date: IsoDate): IsoTime[] | null {
+    const subs = this.subs();
+    if (!subs.length) return null;
+    const grid = finestStep(this.state, this.ctx.config);
+    return unionSlots(
+      subs.map((l) => this.ctx.slots.slotsFor(l.inst.id, date)),
+      grid,
+    );
+  }
+
+  /**
+   * Keep the time consistent with the layers: no sub-daily layer means no time in the state (so no
+   * stale THH:mmZ in the URL); otherwise a time with no file on the selected day moves to the nearest
+   * slot that has one (same or earlier first, never past now). A day with no slots keeps its time.
+   */
+  private reconcileTime(): void {
+    const s = this.state;
+    if (s.time === null) return;
+    const subs = this.subs();
+    if (!subs.length) {
+      this.ctx.store.update((st) => (st.time === null ? st : setDate(st, st.date, null)));
+      return;
+    }
+    this.ctx.slots.ensure();
+    const grid = finestStep(s, this.ctx.config);
+    const t = nearestAvailable(this.available(s.date), snapToStep(s.time, grid), limitFor(s.date));
+    if (t && t !== s.time) this.ctx.store.update((st) => setDate(st, st.date, t));
   }
 
   private focusSoon(sel: string) {
@@ -142,6 +190,8 @@ export class CwDatebar extends CwElement {
     window.removeEventListener("keydown", this.onKey);
     this.compactMq?.removeEventListener("change", this.onCompact);
     this.compactMq = null;
+    this.unsubSlots?.();
+    this.unsubSlots = null;
     this.toInit = false;
   }
 
@@ -155,11 +205,19 @@ export class CwDatebar extends CwElement {
     }
   };
 
-  step(dir: 1 | -1): void {
+  /** The slot one step away: the previous / next one with a file when a sub-daily layer is active. */
+  private neighbour(dir: 1 | -1): { date: IsoDate; time: IsoTime | null } | null {
     const s = this.state;
-    // Stepping forward past today / now is a no-op (stepDate clamps to now).
-    const next = stepDate(s.date, s.time, finestStep(s, this.ctx.config), dir);
-    this.ctx.store.update((st) => setDate(st, next.date, next.time));
+    const fine = finestStep(s, this.ctx.config);
+    if (!this.subs().length) return stepDate(s.date, s.time, fine, dir);
+    const grid = slotsOfDay(fine);
+    return stepAvailable(s.date, snapToStep(s.time ?? "00:00", fine), dir, (d) => this.available(d), grid);
+  }
+
+  step(dir: 1 | -1): void {
+    // Stepping forward past today / now is a no-op (both paths clamp to now).
+    const next = this.neighbour(dir);
+    if (next) this.ctx.store.update((st) => setDate(st, next.date, next.time));
   }
 
   private onDate(e: Event) {
@@ -169,14 +227,18 @@ export class CwDatebar extends CwElement {
     (e.target as HTMLInputElement).value = this.state.date;
   }
 
-  /** Hour or minute picked: combine with the other part, snap to the slot grid and never pass now. */
+  /** Hour or minute picked: combine with the other part (an hour keeps the nearest minute that has a file). */
   private onTimePart(part: "hour" | "minute", e: Event) {
     const v = (e.target as HTMLSelectElement).value;
-    const fine = finestStep(this.state, this.ctx.config);
-    const step = isSubDaily(fine) ? fine : TEN_MIN; // daily only: keep the chosen time on the 10-minute grid
+    const step = finestStep(this.state, this.ctx.config);
     this.ctx.store.update((s) => {
       const [hh = "00", mm = "00"] = snapToStep(s.time ?? "00:00", step).split(":");
-      const next = part === "hour" ? `${v}:${mm}` : `${hh}:${v}`;
+      let next = part === "hour" ? `${v}:${mm}` : `${hh}:${v}`;
+      if (part === "hour") {
+        const avail = this.available(s.date);
+        const inHour = slotsOfDay(step).filter((t) => t.startsWith(`${v}:`) && (!avail || avail.includes(t)));
+        next = nearestAvailable(inHour, next, limitFor(s.date)) ?? next;
+      }
       const r = snapDateTime(s.date, next, step);
       return setDate(s, r.date, r.time);
     });
@@ -195,21 +257,21 @@ export class CwDatebar extends CwElement {
   }
 
   /**
-   * Hour / minute selects: always enabled. With a sub-daily layer active they follow its slot grid;
-   * otherwise they offer 00-23 and 00,10,...,50, and the choice is kept in state.time so it applies
-   * as soon as an hourly or 10-minute layer is added. Never a time later than now on today.
+   * Hour / minute selects, shown only while a sub-daily layer follows the date. They follow the finest
+   * layer's slot grid; hours and minutes without a file that day are disabled (when the snapshot knows
+   * the day), and so is anything later than now. An hourly-only grid has no minute select.
    */
-  private timeControls(step: Step, date: string, time: string | null) {
-    const sub = isSubDaily(step);
-    const slots = sub ? slotsOfDay(step) : [];
-    // Without a sub-daily layer the minutes still sit on a 10-minute grid, so the select shows the value.
-    const [hh = "00", mm = "00"] = snapToStep(time ?? "00:00", sub ? step : TEN_MIN).split(":");
-    const now = snapDateTime(latestDate(), new Date().toISOString().slice(11, 16), step);
-    const limit = date === now.date ? (now.time ?? new Date().toISOString().slice(11, 16)) : "99:99";
-    const hours = sub
-      ? [...new Set(slots.map((t) => t.slice(0, 2)))]
-      : Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
-    const minutes = sub ? [...new Set(slots.map((t) => t.slice(3)))] : ["00", "10", "20", "30", "40", "50"];
+  private timeControls(step: Step, date: IsoDate, time: IsoTime | null) {
+    const slots = slotsOfDay(step);
+    const [hh = "00", mm = "00"] = snapToStep(time ?? "00:00", step).split(":");
+    const avail = this.available(date);
+    const limit = limitFor(date);
+    const hours = hourOptions(slots, avail, limit);
+    const minutes = minuteOptions(slots, avail, hh, limit);
+    const opt = (o: TimeOption, cur: string) =>
+      html`<option value=${o.value} ?selected=${o.value === cur} ?disabled=${o.disabled}>
+        ${o.noData ? `${o.value} (no data)` : o.value}
+      </option>`;
     return html`<span class="time" title=${TIME_HINT}>
       <label for="hour">Hour</label>
       <select
@@ -220,7 +282,7 @@ export class CwDatebar extends CwElement {
         .value=${hh}
         @change=${(e: Event) => this.onTimePart("hour", e)}
       >
-        ${hours.map((h) => html`<option value=${h} ?selected=${h === hh} ?disabled=${`${h}:00` > limit}>${h}</option>`)}
+        ${hours.map((o) => opt(o, hh))}
       </select>
       ${
         minutes.length > 1
@@ -233,12 +295,7 @@ export class CwDatebar extends CwElement {
                 .value=${mm}
                 @change=${(e: Event) => this.onTimePart("minute", e)}
               >
-                ${minutes.map(
-                  (m) =>
-                    html`<option value=${m} ?selected=${m === mm} ?disabled=${`${hh}:${m}` > limit}>
-                      ${m}
-                    </option>`,
-                )}
+                ${minutes.map((o) => opt(o, mm))}
               </select>`
           : html`<span aria-hidden="true">:${mm}</span>`
       }
@@ -257,10 +314,10 @@ export class CwDatebar extends CwElement {
     const s = this.state;
     const today = latestDate();
     const step = finestStep(s, this.ctx.config);
-    const subDaily = isSubDaily(step);
+    const subDaily = this.subs().length > 0;
     // Rolling window centred on the selection, never past the latest selectable date.
     const days = stripWindow(s.date, today, resolveUi(this.ctx.config.app).dateStripDays);
-    const atMax = atLatest(s.date, s.time, step);
+    const atMax = subDaily ? this.neighbour(1) === null : atLatest(s.date, s.time, step);
     if (this.collapsed) {
       const text = pillText(s.date, s.time, subDaily);
       return html`<button
@@ -284,7 +341,7 @@ export class CwDatebar extends CwElement {
         </button>
         <label class="visually-hidden" for="date">Date (UTC)</label>
         <input id="date" type="date" .value=${s.date} max=${today} @change=${this.onDate} />
-        ${this.timeControls(step, s.date, s.time)}
+        ${subDaily ? this.timeControls(step, s.date, s.time) : nothing}
         <button
           class="icon-btn"
           aria-label="Next date"

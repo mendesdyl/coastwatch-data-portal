@@ -111,42 +111,122 @@ test("a fresh load starts at the layer's latest slot, not 00:00", async ({ page 
   expect(await st(page)).toMatchObject({ date: "2026-12-14", time: "11:30" });
 });
 
-test("daily layers leave the time controls enabled; the chosen time survives adding a sub-daily layer; the finest step wins", async ({
-  page,
-}) => {
+const HOURLY = "ACSPO GOES-19 ABI L3C SST(v3.0)";
+const TEN_MIN = "GOES-19 ABI True Color (10 min)";
+
+async function toggle(page: Page, title: string, on: boolean) {
+  const layersBtn = page.getByRole("button", { name: "Layers", exact: true });
+  if ((await layersBtn.getAttribute("aria-expanded")) !== "true") await layersBtn.click();
+  await page.locator("cw-layers-panel").getByRole("searchbox").fill(title);
+  await setLayer(page, title, on);
+  await page.keyboard.press("Escape"); // the drawer covers the bar on phones
+}
+
+test("a daily layer alone shows no time controls and no time in the URL", async ({ page }) => {
+  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12T09:20Z");
+  await expect(page.getByLabel("Hour (UTC)")).toHaveCount(0);
+  await expect(page.getByLabel("Minute (UTC)")).toHaveCount(0);
+  await expect(page.locator("cw-datebar .utc")).toHaveCount(0);
+  // A stale time from a legacy permalink is dropped.
+  await expect.poll(async () => (await st(page)).time).toBeNull();
+  await expect.poll(() => search(page)).not.toMatch(/d=[^&]*T/);
+  await expect.poll(() => search(page)).toContain("d=2026-12-12");
+});
+
+test("hour, then minute, appear with the layers that need them and leave with them", async ({ page }) => {
   await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
   const hour = page.getByLabel("Hour (UTC)");
   const minute = page.getByLabel("Minute (UTC)");
-  await expect(hour).toBeEnabled();
-  await expect(minute).toBeEnabled();
+  await expect(hour).toHaveCount(0);
+  await toggle(page, HOURLY, true);
+  await expect(hour).toBeVisible();
+  await expect(minute).toHaveCount(0);
   await expect(hour.locator("option")).toHaveCount(24);
+  await expect(page.locator("cw-datebar .utc")).toHaveText("UTC");
+  await toggle(page, TEN_MIN, true);
+  await expect(minute).toBeVisible();
   await expect(minute.locator("option")).toHaveText(["00", "10", "20", "30", "40", "50"]);
-  await expect(hour).toHaveAttribute("title", /used by hourly and 10-minute layers/);
-  // Pick 09:20 with only a daily layer: it is stored (and written to the URL).
   await hour.selectOption("09");
   await minute.selectOption("20");
   expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:20" });
   await expect.poll(() => search(page)).toContain("d=2026-12-12T09:20Z");
-  // Add the 10-minute layer from the Layers panel: the chosen time is still 09:20.
-  const layersBtn = page.getByRole("button", { name: "Layers", exact: true });
-  if ((await layersBtn.getAttribute("aria-expanded")) !== "true") await layersBtn.click();
-  await page.locator("cw-layers-panel").getByRole("searchbox").fill("GOES-19 ABI True Color (10 min)");
-  await setLayer(page, "GOES-19 ABI True Color (10 min)", true);
-  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:20" });
-  await expect(page.getByLabel("Hour (UTC)")).toBeEnabled();
-  await expect(page.getByLabel("Minute (UTC)")).toBeEnabled();
-  await page.keyboard.press("Escape"); // the drawer covers the bar on phones
-  await page.getByRole("button", { name: "Next date" }).click();
-  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "09:30" });
+  // Dropping the 10-minute layer leaves the hourly one: Hour only, time on the hour.
+  await toggle(page, TEN_MIN, false);
+  await expect(minute).toHaveCount(0);
+  await expect(hour).toBeVisible();
+  // Dropping the last sub-daily layer removes the controls and the time.
+  await toggle(page, HOURLY, false);
+  await expect(hour).toHaveCount(0);
+  await expect(page.locator("cw-datebar .utc")).toHaveCount(0);
+  await expect.poll(async () => (await st(page)).time).toBeNull();
+  await expect.poll(() => search(page)).not.toMatch(/d=[^&]*T/);
 });
 
-test("on today the later hours and minutes stay disabled even with only a daily layer", async ({ page }) => {
-  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-14");
+test("the retracted pill shows only the date without a sub-daily layer", async ({ page }) => {
+  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
+  await page.getByRole("button", { name: "Hide date bar" }).click();
+  await expect(page.locator("cw-datebar .pill-text")).toHaveText("2026-12-12");
+});
+
+test("on today the later hours and minutes are disabled for a sub-daily layer", async ({ page }) => {
+  await openApp(page, "?l=tc-goes19&d=2026-12-14T12:00Z");
   await expect(page.getByLabel("Hour (UTC)").locator("option[value='13']")).toBeDisabled();
   await expect(page.getByLabel("Hour (UTC)").locator("option[value='12']")).toBeEnabled();
-  await page.getByLabel("Hour (UTC)").selectOption("12");
   await expect(page.getByLabel("Minute (UTC)").locator("option[value='40']")).toBeDisabled();
   await expect(page.getByLabel("Minute (UTC)").locator("option[value='30']")).toBeEnabled();
+});
+
+test("the bar stays compact and fits a 320 px screen without time controls", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
+  const box = await page.locator("cw-datebar .bar").boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+// Availability from the slots snapshot. The loader is written by another agent (ctx.slots is still
+// `noSlots` on this branch), so the fixture below is not read yet.
+test.fixme("only hours and minutes with a file are enabled; a date change snaps to the nearest slot", async ({
+  page,
+}) => {
+  // enable when the slots loader lands
+  await page.route("**/snapshots/slots.json", (r) =>
+    r.fulfill({
+      json: {
+        generated: NOW,
+        days: 3,
+        layers: {
+          "tc-goes19": {
+            step: "PT10M",
+            days: {
+              "2026-12-12": "0300,0310,0750",
+              "2026-12-13": "0420,0430",
+              "2026-12-14": "0000,0010",
+            },
+          },
+        },
+      },
+    }),
+  );
+  await openApp(page, "?l=tc-goes19&d=2026-12-12T03:10Z");
+  const hour = page.getByLabel("Hour (UTC)");
+  const minute = page.getByLabel("Minute (UTC)");
+  await expect(hour.locator("option[value='04']")).toBeDisabled();
+  await expect(hour.locator("option[value='04']")).toHaveText(/no data/);
+  await expect(hour.locator("option[value='07']")).toBeEnabled();
+  await expect(minute.locator("option[value='20']")).toBeDisabled();
+  await expect(minute.locator("option[value='00']")).toBeEnabled();
+  // Next slot skips the gap: 03:10 -> 07:50.
+  await page.getByRole("button", { name: "Next date" }).click();
+  expect(await st(page)).toMatchObject({ date: "2026-12-12", time: "07:50" });
+  // Next day has no 07:50: the nearest earlier slot is none, so the earliest later one, 04:20.
+  await page.getByRole("button", { name: "Next date" }).click();
+  expect(await st(page)).toMatchObject({ date: "2026-12-13", time: "04:20" });
+  // A date picked from the strip snaps to the nearest slot on that day.
+  await page.getByRole("button", { name: /December 12, 2026/ }).click();
+  expect((await st(page)).time).toBe("03:10");
 });
 
 test("the time controls fit a 390 px wide screen", async ({ page }) => {
