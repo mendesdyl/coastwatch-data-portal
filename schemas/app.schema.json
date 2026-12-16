@@ -307,6 +307,28 @@
             }
           }
         },
+        "featurePopup": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Feature sections of the point popup (KML placemarks, ArcGIS features). Sizes are CSS px.",
+          "properties": {
+            "maxFeatures": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Features listed per layer before the \"Show N more\" button."
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 240,
+              "description": "Popup width while a feature section is shown (phones use the full sheet)."
+            },
+            "queryWaitMs": {
+              "type": "integer",
+              "minimum": 500,
+              "description": "With nothing else to show, how long a click waits for a service query before opening nothing."
+            }
+          }
+        },
         "pointFrame": {
           "type": "object",
           "additionalProperties": false,

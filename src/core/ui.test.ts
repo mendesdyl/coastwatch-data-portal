@@ -7,6 +7,7 @@ import {
   normalisePanelHeightFraction,
   panelMaxCss,
   panelMaxHeightCss,
+  resolveFeaturePopup,
   resolvePointFrame,
   resolveUi,
   resolveWindow,
@@ -203,5 +204,21 @@ describe("resolvePointFrame", () => {
         ui: { pointFrame: { maxFrames: 0, height: 120, popupWidth: 500, slowAfterMs: 3000 } },
       }),
     ).toEqual({ maxFrames: 0, height: 120, popupWidth: 500, slowAfterMs: 3000 });
+  });
+});
+
+describe("resolveFeaturePopup", () => {
+  it("defaults, and takes the frame width when the popup width is missing", () => {
+    expect(resolveFeaturePopup({})).toEqual({ maxFeatures: 3, width: 460, queryWaitMs: 3000 });
+    expect(resolveFeaturePopup({ ui: { featurePopup: { maxFeatures: 0, width: NaN } } })).toEqual({
+      maxFeatures: 3,
+      width: 460,
+      queryWaitMs: 3000,
+    });
+  });
+  it("takes valid values", () => {
+    expect(
+      resolveFeaturePopup({ ui: { featurePopup: { maxFeatures: 5, width: 400, queryWaitMs: 1000 } } }),
+    ).toEqual({ maxFeatures: 5, width: 400, queryWaitMs: 1000 });
   });
 });

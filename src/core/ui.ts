@@ -169,6 +169,29 @@ export function resolvePointFrame(app: Pick<AppConfig, "ui">): PointFrameSpec {
   };
 }
 
+/** Feature sections of the point popup (app.json `ui.featurePopup`). Sizes are CSS px. */
+export interface FeaturePopupSpec {
+  /** Features listed per layer before "Show N more". */
+  maxFeatures: number;
+  /** Popup width while a feature section shows (never narrower than the ERDDAP frame width). */
+  width: number;
+  /** With nothing else to show, how long a click waits for a service query before it opens nothing. */
+  queryWaitMs: number;
+}
+
+export const DEFAULT_FEATURE_POPUP: FeaturePopupSpec = { maxFeatures: 3, width: 420, queryWaitMs: 3000 };
+
+/** `ui.featurePopup` with defaults for anything missing or invalid. */
+export function resolveFeaturePopup(app: Pick<AppConfig, "ui">): FeaturePopupSpec {
+  const c = app.ui?.featurePopup;
+  const d = DEFAULT_FEATURE_POPUP;
+  return {
+    maxFeatures: posNum(c?.maxFeatures, d.maxFeatures),
+    width: posNum(c?.width, resolvePointFrame(app).popupWidth),
+    queryWaitMs: posNum(c?.queryWaitMs, d.queryWaitMs),
+  };
+}
+
 export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
   const ui = app.ui ?? {};
   const theme = ui.theme === "dark" || ui.theme === "light" ? ui.theme : "system";

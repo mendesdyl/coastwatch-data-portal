@@ -1,0 +1,249 @@
+// What a click on a feature shows in the point popup, from the layer's `popup` config. Pure: no DOM
+// (except descriptionFields, which uses DOMParser when there is one), no OpenLayers. The UI sanitises any
+// HTML description (services/sanitizeHtml.ts) and fetches the live reading (services/featureLive.ts).
+import type { LayerConfig, LonLat, PopupConfig, PopupField } from "../core/types";
+import { descriptionFields, isBlankValue } from "./descriptionFields";
+
+/** A feature as the popup sees it: its id (KML Placemark id, GeoJSON id, OBJECTID) and its attributes. */
+export interface FeatureInput {
+  id: string | null;
+  props: Record<string, unknown>;
+}
+
+export interface CardRow {
+  label: string;
+  value: string;
+  units?: string;
+}
+export interface CardLink {
+  href: string;
+  label: string;
+}
+export interface LiveRequest {
+  url: string;
+  parser: "usgs-iv" | "coops-latest";
+  units: string;
+  maxAgeHours: number;
+}
+export interface FeatureCard {
+  key: string;
+  title: string;
+  rows: CardRow[];
+  links: CardLink[];
+  /** HTML for the sanitizer, or plain text to escape. */
+  description: { mode: "html" | "text"; raw: string } | null;
+  live: LiveRequest | null;
+}
+
+export const DEFAULT_TITLE = ["{name}", "{@id}"];
+export const DEFAULT_LIVE_MAX_AGE_HOURS = 72;
+export const DEFAULT_TOLERANCE_PX = 8;
+export const DEFAULT_MAX_RECORDS = 5;
+
+const isVectorFile = (t: string) => t === "kml" || t === "snapshot-vector";
+
+/** The popup settings that apply to a layer, or null when a click on it shows nothing. */
+export function effectivePopup(cfg: Pick<LayerConfig, "popup" | "source">): PopupConfig | null {
+  const p = cfg.popup;
+  if (p === false) return null;
+  if (!isVectorFile(cfg.source.type)) return p ?? null;
+  return { title: DEFAULT_TITLE, description: "html", ...p };
+}
+
+/** A value as trimmed text; null for blank, GIS "<Null>", arrays and plain objects (KML `{value}` objects are opened). */
+export function textOf(v: unknown): string | null {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "object") {
+    if ("value" in v && !Array.isArray(v)) return textOf((v as { value: unknown }).value);
+    return null;
+  }
+  const s = String(v).trim();
+  return isBlankValue(s) ? null : s;
+}
+
+export function featureValue(f: FeatureInput, key: string): unknown {
+  return key === "@id" ? f.id : f.props[key];
+}
+
+/**
+ * Fills `{field}` placeholders. Null when any is blank (so the next template is tried). `url` encodes the
+ * values, except when the template is one placeholder alone (`{URL}`): that value is already a whole address.
+ */
+export function fillTemplate(tpl: string, f: FeatureInput, url = false): string | null {
+  const encode = url && !/^\{@?[\w.-]+\}$/.test(tpl.trim());
+  let missing = false;
+  const out = tpl.replace(/\{(@?[\w.-]+)\}/g, (_m, key: string) => {
+    const t = textOf(featureValue(f, key));
+    if (t === null) {
+      missing = true;
+      return "";
+    }
+    return encode ? encodeURIComponent(t) : t;
+  });
+  const result = out.trim();
+  return missing || result === "" ? null : result;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Dec 15, 2026 14:30 UTC"; `year: false` gives "Dec 15, 14:30 UTC"; `time: false` gives "Dec 15, 2026". */
+export function formatUtc(ms: number, opts: { year?: boolean; time?: boolean } = {}): string {
+  const d = new Date(ms);
+  const day = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  const withYear = opts.year !== false;
+  if (opts.time === false) return withYear ? `${day}, ${d.getUTCFullYear()}` : day;
+  return `${day}, ${withYear ? `${d.getUTCFullYear()} ` : ""}${hh}:${mm} UTC`;
+}
+
+function formatField(text: string, raw: unknown, format: PopupField["format"]): string {
+  if (format === "number") {
+    const n = Number(text);
+    return Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : text;
+  }
+  if (format === "date" || format === "datetime") {
+    const ms = typeof raw === "number" ? raw : /^-?\d{9,}$/.test(text) ? Number(text) : Date.parse(text);
+    return Number.isFinite(ms) ? formatUtc(ms, { time: format === "datetime" }) : text;
+  }
+  return text;
+}
+
+function fieldRows(fields: PopupField[], f: FeatureInput): CardRow[] {
+  const rows: CardRow[] = [];
+  for (const spec of fields) {
+    const raw = featureValue(f, spec.field);
+    const text = textOf(raw);
+    if (text === null) continue;
+    if (spec.split) {
+      for (const part of text.split(spec.split)) {
+        const p = part.trim();
+        if (!p) continue;
+        const i = p.indexOf(": ");
+        rows.push(i > 0 ? { label: p.slice(0, i), value: p.slice(i + 2) } : { label: spec.label, value: p });
+      }
+      continue;
+    }
+    rows.push({
+      label: spec.label,
+      value: formatField(text, raw, spec.format),
+      ...(spec.units ? { units: spec.units } : {}),
+    });
+  }
+  return rows;
+}
+
+const isWebUrl = (u: string) => /^https?:\/\//i.test(u);
+
+function linkRows(popup: PopupConfig, f: FeatureInput): CardLink[] {
+  const out: CardLink[] = [];
+  for (const l of popup.links ?? []) {
+    const href = fillTemplate(l.href, f, true);
+    if (href && isWebUrl(href)) out.push({ href, label: l.label });
+  }
+  const list = popup.linksField ? f.props[popup.linksField] : null;
+  if (Array.isArray(list)) {
+    for (const item of list) {
+      const o = item as { text?: unknown; href?: unknown } | null;
+      const href = textOf(o?.href);
+      if (href && isWebUrl(href)) out.push({ href, label: textOf(o?.text) ?? href });
+    }
+  }
+  return out;
+}
+
+/** True when the popup config says to leave this feature out. */
+export function isSkipped(popup: PopupConfig, f: FeatureInput): boolean {
+  return (popup.skip ?? []).some((s) => textOf(featureValue(f, s.field)) === s.equals);
+}
+
+/** One feature's card, or null when it is skipped. `fallbackTitle` (the layer's name) stands in for a blank title. */
+export function resolveCard(
+  popup: PopupConfig,
+  f: FeatureInput,
+  fallbackTitle: string,
+  index: number,
+): FeatureCard | null {
+  if (isSkipped(popup, f)) return null;
+  let title = fallbackTitle;
+  for (const t of popup.title ?? []) {
+    const s = fillTemplate(t, f);
+    if (s) {
+      title = s;
+      break;
+    }
+  }
+  const rows = fieldRows(popup.fields ?? [], f);
+  let description: FeatureCard["description"] = null;
+  const mode = popup.description;
+  const raw = textOf(f.props["description"]);
+  if (raw && (mode === "html" || mode === "text")) description = { mode, raw };
+  if (raw && mode === "fields") {
+    const hide = new Set(popup.hide ?? []);
+    const have = new Set(rows.map((r) => r.label));
+    for (const r of descriptionFields(raw))
+      if (!hide.has(r.label) && !have.has(r.label)) rows.push({ label: r.label, value: r.value });
+  }
+  let live: LiveRequest | null = null;
+  if (popup.live) {
+    const url = fillTemplate(popup.live.url, f, true);
+    if (url && /^https:\/\//i.test(url))
+      live = {
+        url,
+        parser: popup.live.parser,
+        units: popup.live.units ?? "",
+        maxAgeHours: popup.live.maxAgeHours ?? DEFAULT_LIVE_MAX_AGE_HOURS,
+      };
+  }
+  return {
+    key: f.id ?? String(index),
+    title,
+    rows,
+    links: linkRows(popup, f),
+    description,
+    live,
+  };
+}
+
+/** Ground metres covered by `tolerancePx` pixels at `lat`, for a view resolution in EPSG:3857 metres per pixel. */
+export function queryDistanceMetres(resolution: number, lat: number, tolerancePx: number): number {
+  const m = resolution * Math.cos((lat * Math.PI) / 180) * tolerancePx;
+  return Math.max(1, Math.round(Number.isFinite(m) ? m : 1));
+}
+
+/** ArcGIS `/query` for the features within `distance` metres of a point (raw field names, no geometry). */
+export function arcgisQueryUrl(
+  serviceUrl: string,
+  layer: number,
+  [lon, lat]: LonLat,
+  distance: number,
+  maxRecords: number,
+): string {
+  const p = new URLSearchParams({
+    f: "json",
+    where: "1=1",
+    geometry: `${lon},${lat}`,
+    geometryType: "esriGeometryPoint",
+    inSR: "4326",
+    spatialRel: "esriSpatialRelIntersects",
+    distance: String(distance),
+    units: "esriSRUnit_Meter",
+    outFields: "*",
+    returnGeometry: "false",
+    resultRecordCount: String(maxRecords),
+  });
+  return `${serviceUrl.replace(/\/+$/, "")}/${layer}/query?${p}`;
+}
+
+/** The features of an ArcGIS query answer (an error answer or anything unexpected gives none). */
+export function parseArcgisQuery(json: unknown): FeatureInput[] {
+  const list = (json as { features?: unknown } | null)?.features;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((f: unknown) => {
+    const props = (f as { attributes?: unknown } | null)?.attributes;
+    if (!props || typeof props !== "object") return [];
+    const a = props as Record<string, unknown>;
+    const id = a["OBJECTID"] ?? a["objectid"] ?? a["FID"] ?? null;
+    return [{ id: id === null ? null : String(id), props: a }];
+  });
+}

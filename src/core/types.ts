@@ -83,6 +83,8 @@ export interface AppConfig {
     legend?: { startCollapsed?: boolean };
     /** ERDDAP value table framed in the point popup (no relay); see resolvePointFrame(). */
     pointFrame?: { maxFrames?: number; height?: number; popupWidth?: number; slowAfterMs?: number };
+    /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
+    featurePopup?: { maxFeatures?: number; width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };
@@ -161,7 +163,43 @@ export interface TimeTemplate {
   lagMinutes?: number;
 }
 
+/** One row of a feature popup's field list. */
+export interface PopupField {
+  /** Attribute name on the feature. */
+  field: string;
+  label: string;
+  units?: string;
+  format?: "text" | "number" | "date" | "datetime";
+  /** Splits a "label: value; label: value" string into one row per part. */
+  split?: string;
+}
+
+/** What a click on a feature of this layer shows in the point popup (see services/featurePopup.ts). */
+export interface PopupConfig {
+  /** Templates (`{field}`, `{@id}` = the feature id); the first whose result is not blank wins. */
+  title?: string[];
+  fields?: PopupField[];
+  /** Field names hidden from `description: "fields"`. */
+  hide?: string[];
+  /** How a KML `description` is shown. Default "html" for kml and snapshot-vector layers, else off. */
+  description?: "html" | "fields" | "text" | false;
+  /** Links; `href` is a template whose values are URL-encoded. Only http(s) results are shown. */
+  links?: { href: string; label: string }[];
+  /** A feature field holding an array of `{text, href}` links. */
+  linksField?: string;
+  /** Features to leave out, by field value (`@id` = the feature id). */
+  skip?: { field: string; equals: string }[];
+  /** arcgis-mapserver only: ask the service for the features at the click. */
+  query?: { layer: number; tolerancePx?: number; maxRecords?: number };
+  /** A reading fetched when the popup opens (templated URL, named parser). */
+  live?: { url: string; parser: "usgs-iv" | "coops-latest"; units?: string; maxAgeHours?: number };
+  /** Features listed before "Show N more" (default from `ui.featurePopup.maxFeatures`). */
+  maxFeatures?: number;
+}
+
 interface LayerBase {
+  /** Feature popup settings; `false` turns the popup off. See PopupConfig. */
+  popup?: PopupConfig | false;
   id: string;
   legacyId?: string;
   title: string;
