@@ -33,6 +33,11 @@ export interface HostPolicy {
    * reports/palette-params-live.md). Missing = not verified: the "outside the range" control is hidden.
    */
   outsideRange?: boolean;
+  /**
+   * True when the host may be shown in an `<iframe>` (it sends no X-Frame-Options or CSP frame-ancestors;
+   * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
+   */
+  frame?: boolean;
 }
 
 export type ThemeMode = "system" | "dark" | "light";
@@ -76,6 +81,8 @@ export interface AppConfig {
     maxPanelHeight?: number;
     /** Legend: `startCollapsed` (default true) loads it showing only its toggle and close buttons. */
     legend?: { startCollapsed?: boolean };
+    /** ERDDAP value table framed in the point popup (no relay); see resolvePointFrame(). */
+    pointFrame?: { maxFrames?: number; height?: number; popupWidth?: number; slowAfterMs?: number };
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };

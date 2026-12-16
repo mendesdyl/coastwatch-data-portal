@@ -138,6 +138,37 @@ function activeLayersConfig(ui: object): { startExpanded?: unknown; maxHeight?: 
   return a && typeof a === "object" ? (a as { startExpanded?: unknown; maxHeight?: unknown }) : {};
 }
 
+/** The ERDDAP value table framed in the point popup (app.json `ui.pointFrame`). Sizes are CSS px. */
+export interface PointFrameSpec {
+  /** Frames shown at once; the other rows keep the text link. */
+  maxFrames: number;
+  height: number;
+  /** Popup width while at least one frame is shown. */
+  popupWidth: number;
+  /** After this long without the frame loading, the row says NOAA is slow. */
+  slowAfterMs: number;
+}
+
+export const DEFAULT_POINT_FRAME: PointFrameSpec = {
+  maxFrames: 3,
+  height: 96,
+  popupWidth: 420,
+  slowAfterMs: 8000,
+};
+
+/** `ui.pointFrame` with defaults for anything missing or invalid (maxFrames may be 0 to turn frames off). */
+export function resolvePointFrame(app: Pick<AppConfig, "ui">): PointFrameSpec {
+  const c = app.ui?.pointFrame;
+  const d = DEFAULT_POINT_FRAME;
+  const max = c?.maxFrames;
+  return {
+    maxFrames: typeof max === "number" && Number.isFinite(max) && max >= 0 ? Math.floor(max) : d.maxFrames,
+    height: posNum(c?.height, d.height),
+    popupWidth: posNum(c?.popupWidth, d.popupWidth),
+    slowAfterMs: posNum(c?.slowAfterMs, d.slowAfterMs),
+  };
+}
+
 export function resolveUi(app: Pick<AppConfig, "ui">): UiSettings {
   const ui = app.ui ?? {};
   const theme = ui.theme === "dark" || ui.theme === "light" ? ui.theme : "system";

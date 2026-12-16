@@ -7,6 +7,7 @@ import {
   normalisePanelHeightFraction,
   panelMaxCss,
   panelMaxHeightCss,
+  resolvePointFrame,
   resolveUi,
   resolveWindow,
   themeAttribute,
@@ -185,5 +186,22 @@ describe("ui.activeLayers", () => {
     expect(normaliseActiveHeightFraction(3)).toBe(1);
     expect(normaliseActiveHeightFraction("x")).toBe(0.5);
     expect(normaliseActiveHeightFraction(Number.NaN)).toBe(0.5);
+  });
+});
+
+describe("resolvePointFrame", () => {
+  it("defaults when ui.pointFrame is missing or invalid", () => {
+    const d = { maxFrames: 3, height: 96, popupWidth: 420, slowAfterMs: 8000 };
+    expect(resolvePointFrame({})).toEqual(d);
+    expect(resolvePointFrame({ ui: { pointFrame: { maxFrames: -1, height: 0, popupWidth: NaN } } })).toEqual(
+      d,
+    );
+  });
+  it("takes valid values, and 0 frames turns them off", () => {
+    expect(
+      resolvePointFrame({
+        ui: { pointFrame: { maxFrames: 0, height: 120, popupWidth: 500, slowAfterMs: 3000 } },
+      }),
+    ).toEqual({ maxFrames: 0, height: 120, popupWidth: 500, slowAfterMs: 3000 });
   });
 });

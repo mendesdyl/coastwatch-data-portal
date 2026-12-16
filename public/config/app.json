@@ -20,6 +20,7 @@
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
     "dateBar": { "collapseBelowHeight": 420 },
+    "pointFrame": { "maxFrames": 3, "height": 96, "popupWidth": 420, "slowAfterMs": 8000 },
     "windows": {
       "timeseries": {
         "width": 560,
@@ -107,7 +108,8 @@
     },
     "coastwatch.noaa.gov": {
       "cors": false,
-      "outsideRange": true
+      "outsideRange": true,
+      "frame": true
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,

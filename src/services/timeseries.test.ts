@@ -92,6 +92,16 @@ describe("URL forms", () => {
     expect(decodeURIComponent(u)).toContain("[(-3):1:(-3)][(10.5):1:(10.5)]");
     expect(pointErddapUrl({ ...sst, data: { erddapId: "x" } } as LayerConfig, "2026-12-10", 0, 0)).toBeNull();
   });
+  it("the xhtml point URL is the htmlTable one with only the file type changed", () => {
+    const subsetOnly = { ...sst, data: { ...sst.data, timeseries: undefined } } as LayerConfig;
+    for (const cfg of [sst, subsetOnly]) {
+      const html = pointErddapUrl(cfg, "2026-12-10", -70.1234, 36.5)!;
+      expect(pointErddapUrl(cfg, "2026-12-10", -70.1234, 36.5, "htmlTable")).toBe(html);
+      expect(pointErddapUrl(cfg, "2026-12-10", -70.1234, 36.5, "xhtml")).toBe(
+        html.replace(".htmlTable?", ".xhtml?"),
+      );
+    }
+  });
   it("wraps longitude and clamps latitude", () => {
     expect(normalizePoint(190, 10)).toEqual([-170, 10]);
     expect(normalizePoint(-181.5, 95)).toEqual([178.5, 90]);

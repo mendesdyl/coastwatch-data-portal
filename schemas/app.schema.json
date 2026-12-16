@@ -138,6 +138,10 @@
           },
           "outsideRange": {
             "type": "boolean"
+          },
+          "frame": {
+            "type": "boolean",
+            "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .xhtml table only for these hosts."
           }
         }
       }
@@ -300,6 +304,29 @@
               "maximum": 2000,
               "default": 420,
               "description": "On viewports shorter than this many CSS px (400% zoom, a phone in landscape) the date bar retracts to its pill so it cannot cover the map and the buttons. The user's saved preference is not changed. 0 turns the rule off."
+            }
+          }
+        },
+        "pointFrame": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "ERDDAP's value table framed in the point popup when there is no relay (hosts with frame: true). Sizes are CSS px.",
+          "properties": {
+            "maxFrames": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Frames shown at once (each is a slow ERDDAP request); other rows keep the link. 0 = links only."
+            },
+            "height": { "type": "integer", "minimum": 40, "description": "Height of one frame." },
+            "popupWidth": {
+              "type": "integer",
+              "minimum": 240,
+              "description": "Width of the popup while a frame is shown (phones use the full sheet)."
+            },
+            "slowAfterMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "description": "Milliseconds before the row says ERDDAP is slow to answer."
             }
           }
         },
