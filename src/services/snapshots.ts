@@ -67,6 +67,23 @@ export interface SnapshotIndex {
 
 export type SnapshotFetcher = (url: string) => Promise<Response>;
 
+/** `p`, or `fallback` once `ms` have passed first: a stalled snapshot request must not hold up the UI. */
+export function within<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    void p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      },
+    );
+  });
+}
+
 /** Loads snapshot files relative to the app base, caching each file for the session. */
 export function createSnapshotClient(
   baseUrl: string,

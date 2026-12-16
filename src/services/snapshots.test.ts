@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSnapshotClient } from "./snapshots";
+import { createSnapshotClient, within } from "./snapshots";
 
 const res = (body: unknown, ok = true) => ({ ok, json: async () => body }) as Response;
 
@@ -29,5 +29,22 @@ describe("snapshot client", () => {
     await c.erddap();
     expect(get).toHaveBeenCalledTimes(1);
     expect(get).toHaveBeenCalledWith("/snapshots/erddap.json");
+  });
+});
+
+describe("within", () => {
+  it("gives the value when it comes in time, else the fallback", async () => {
+    vi.useFakeTimers();
+    try {
+      const fast = within(Promise.resolve("v"), 100, "late");
+      const slow = within(new Promise<string>(() => {}), 100, "late");
+      const failed = within(Promise.reject(new Error("x")), 100, "late");
+      await vi.advanceTimersByTimeAsync(150);
+      expect(await fast).toBe("v");
+      expect(await slow).toBe("late");
+      expect(await failed).toBe("late");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
