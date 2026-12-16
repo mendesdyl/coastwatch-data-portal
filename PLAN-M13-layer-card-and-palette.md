@@ -128,3 +128,11 @@ Agent split for this build: A = WP0 then WP1; B = WP2 (owns `ui/tools/paletteEdi
 - Full unit names on hover everywhere a unit shows (palette bars in the tree and On the map cards, legend, editor), from `public/config/units.json` (validated: every layer unit needs an entry). Two names to confirm with the owner: `sigma`, `Integral of potl.temp`.
 - Date ranges and "Latest" dates are grey pills (`dateTag.ts`, `--cw-tag-bg/-fg`).
 - "No data for this date" is one notice per layer above the date bar, with a Dock-style bounce and "Jump to {last day}" (`cw-nodata-notice.ts`, `services/noData.ts`).
+
+### Owner feedback round 2 on M13 (2026-12-15)
+
+- Built: full unit names on hover also in the point value popup, the product info panel (Units row) and the time-series data table header. The chart's own SVG axis label has none.
+- Built: hour and minute show only while a sub-daily layer that follows the app date is active (12 layers by their configured `step`: 7 at `PT10M`, 5 at `PT1H`); hourly-only gives Hour alone. This replaces the round 3/4 rule "always visible, clickable with daily layers".
+- Built: only times that have a file can be picked. The snapshot writes `public/snapshots/slots.json` (slots with a file for each of the last `snapshots.slotDays` = 10 days, from the same THREDDS day-folder and GOES slot listings `latest.json` uses; about 72 listing requests per run). The date bar loads it lazily (`ctx.slots`), disables hours/minutes without a file ("07 (no data)"), snaps a date change to the nearest slot and makes ‹ › skip gaps. Days outside the window, or a missing snapshot, fall back to every grid slot; today also allows slots newer than the snapshot up to now − lag.
+- Built: the °C/°F readout sits right under the Min/Max boxes.
+- In progress: crop mode for the palette. Narrowing the range today stretches the whole palette over the new range (ncWMS has no crop parameter). Crop keeps the colours of the full scale and drops values outside the window, by compositing two tile requests (full-range colours, masked by a narrow-range transparent-outside request) on the client; no pixel reads, so it works without CORS. Only on hosts with `outsideRange`, and a cropped layer costs two requests per tile.
