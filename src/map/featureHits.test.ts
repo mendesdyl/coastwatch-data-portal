@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type OlMap from "ol/Map";
+import Feature from "ol/Feature";
+import Point from "ol/geom/Point";
 import { featureHitsAt, MAX_HITS_PER_LAYER } from "./featureHits";
 
 type Props = Record<string, unknown>;
@@ -28,7 +30,7 @@ function fakeMap(hits: Array<[ReturnType<typeof feature>, ReturnType<typeof laye
 
 describe("featureHitsAt", () => {
   const all = () => true;
-  it("groups features by layer uid, topmost layer first, without geometry", () => {
+  it("groups features by layer uid, topmost layer first, with no props geometry", () => {
     const low = layer({ uid: "a" }, 100);
     const high = layer({ uid: "b" }, 102);
     const map = fakeMap([
@@ -37,15 +39,23 @@ describe("featureHitsAt", () => {
       [feature("2", { name: "z" }), low],
     ]);
     expect(featureHitsAt(map, [1, 2], all)).toEqual([
-      { uid: "b", features: [{ id: null, props: { name: "y" } }] },
+      { uid: "b", features: [{ id: null, props: { name: "y" }, geometry: null }] },
       {
         uid: "a",
         features: [
-          { id: "1", props: { name: "x" } },
-          { id: "2", props: { name: "z" } },
+          { id: "1", props: { name: "x" }, geometry: null },
+          { id: "2", props: { name: "z" }, geometry: null },
         ],
       },
     ]);
+  });
+  it("carries the OL geometry of a real feature next to its plain data", () => {
+    const geom = new Point([1, 2]);
+    const f = new Feature({ geometry: geom, name: "p" });
+    f.setId("7");
+    const map = fakeMap([[f as unknown as ReturnType<typeof feature>, layer({ uid: "a" }, 1)]]);
+    const hit = featureHitsAt(map, [0, 0], all)[0]?.features[0];
+    expect(hit).toEqual({ id: "7", props: { name: "p" }, geometry: geom });
   });
   it("skips hidden layers, layers without a uid, user layers, pickable layers and disabled ones", () => {
     const map = fakeMap([

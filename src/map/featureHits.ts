@@ -2,14 +2,21 @@
 // GeoJSON snapshots, ArcGIS FeatureServer features): no refetch. Layers are found by the `uid` layerSync sets.
 // Skipped: layers that claim their own clicks (My data) and pickable record layers (toolkit EPA/SDD), which
 // keep their own behaviour.
-import type { FeatureLike } from "ol/Feature";
+import Feature, { type FeatureLike } from "ol/Feature";
+import type { Geometry } from "ol/geom";
 import type OlMap from "ol/Map";
 import type { FeatureInput } from "../services/featurePopup";
+
+/** A hit: the plain data the popup text uses, plus the OL geometry so the map can highlight it. */
+export interface HitFeature extends FeatureInput {
+  /** In map projection; null for features without one (render features). */
+  geometry: Geometry | null;
+}
 
 export interface LayerHits {
   /** The layer instance (`LayerInstance.uid`). */
   uid: string;
-  features: FeatureInput[];
+  features: HitFeature[];
 }
 
 /** Pixels around the click that still count as a hit (fingers, thin outlines). */
@@ -27,7 +34,7 @@ const propsOf = (f: FeatureLike): Record<string, unknown> => {
  * topmost layer first (draw order), each feature once.
  */
 export function featureHitsAt(map: OlMap, pixel: number[], enabled: (uid: string) => boolean): LayerHits[] {
-  const byUid = new Map<string, { z: number; features: FeatureInput[]; seen: Set<FeatureLike> }>();
+  const byUid = new Map<string, { z: number; features: HitFeature[]; seen: Set<FeatureLike> }>();
   map.forEachFeatureAtPixel(
     pixel,
     (f, layer) => {
@@ -41,7 +48,11 @@ export function featureHitsAt(map: OlMap, pixel: number[], enabled: (uid: string
       if (entry.seen.has(f) || entry.features.length >= MAX_HITS_PER_LAYER) return undefined;
       entry.seen.add(f);
       const id = f.getId();
-      entry.features.push({ id: id === undefined ? null : String(id), props: propsOf(f) });
+      entry.features.push({
+        id: id === undefined ? null : String(id),
+        props: propsOf(f),
+        geometry: f instanceof Feature ? (f.getGeometry() ?? null) : null,
+      });
       return undefined;
     },
     {
