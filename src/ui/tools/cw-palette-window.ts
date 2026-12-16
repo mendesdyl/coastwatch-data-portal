@@ -523,6 +523,16 @@ export class CwPaletteWindow extends CwElement {
               />
             </label>
           </div>
+          ${
+            k
+              ? html`<dl class="conv" aria-label="Range in other temperature units">
+                  <dt>Celsius</dt>
+                  <dd>${k.c}</dd>
+                  <dt>Fahrenheit</dt>
+                  <dd>${k.f}</dd>
+                </dl>`
+              : nothing
+          }
         </fieldset>
         <p class="err" role="alert">${this.error}</p>
         <fieldset class="scale">
@@ -541,16 +551,6 @@ export class CwPaletteWindow extends CwElement {
           )}
         </fieldset>
         ${this.renderOutsideRange(inst)}
-        ${
-          k
-            ? html`<dl class="conv" aria-label="Range in other temperature units">
-                <dt>Celsius</dt>
-                <dd>${k.c}</dd>
-                <dt>Fahrenheit</dt>
-                <dd>${k.f}</dd>
-              </dl>`
-            : nothing
-        }
         <div class="actions">
           <button type="button" class="btn" data-act="reset" @click=${() => this.onReset()}>Reset</button>
         </div>
@@ -776,8 +776,9 @@ export class CwPaletteWindow extends CwElement {
       .err:empty {
         display: none;
       }
+      /* Right under the Min / Max boxes, as their equivalents in °C and °F. */
       .conv {
-        margin: 0;
+        margin: 6px 0 0;
         display: grid;
         grid-template-columns: auto 1fr;
         gap: 0 12px;
