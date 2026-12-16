@@ -34,6 +34,7 @@ test.describe("code splitting", () => {
       "cw-tour",
       "cw-notices",
       "vectorParse",
+      "purify",
       "cw-toolkit-chart",
       "cw-float-window",
       "cw-palette-window",
