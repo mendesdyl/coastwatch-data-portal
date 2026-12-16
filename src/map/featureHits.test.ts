@@ -39,12 +39,12 @@ describe("featureHitsAt", () => {
       [feature("2", { name: "z" }), low],
     ]);
     expect(featureHitsAt(map, [1, 2], all)).toEqual([
-      { uid: "b", features: [{ id: null, props: { name: "y" }, geometry: null }] },
+      { uid: "b", features: [{ id: null, props: { name: "y" }, olGeometry: null }] },
       {
         uid: "a",
         features: [
-          { id: "1", props: { name: "x" }, geometry: null },
-          { id: "2", props: { name: "z" }, geometry: null },
+          { id: "1", props: { name: "x" }, olGeometry: null },
+          { id: "2", props: { name: "z" }, olGeometry: null },
         ],
       },
     ]);
@@ -55,7 +55,7 @@ describe("featureHitsAt", () => {
     f.setId("7");
     const map = fakeMap([[f as unknown as ReturnType<typeof feature>, layer({ uid: "a" }, 1)]]);
     const hit = featureHitsAt(map, [0, 0], all)[0]?.features[0];
-    expect(hit).toEqual({ id: "7", props: { name: "p" }, geometry: geom });
+    expect(hit).toEqual({ id: "7", props: { name: "p" }, olGeometry: geom });
   });
   it("skips hidden layers, layers without a uid, user layers, pickable layers and disabled ones", () => {
     const map = fakeMap([

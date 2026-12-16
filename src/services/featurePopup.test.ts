@@ -153,7 +153,16 @@ describe("ArcGIS query", () => {
     expect(u.pathname).toBe("/MapServer/6/query");
     expect(u.searchParams.get("geometry")).toBe("-76.5,38.9");
     expect(u.searchParams.get("distance")).toBe("900");
-    expect(u.searchParams.get("returnGeometry")).toBe("false");
+    expect(u.searchParams.get("returnGeometry")).toBe("true");
+    expect(u.searchParams.get("outSR")).toBe("4326");
+    // About one pixel at 611 m/px, in degrees.
+    expect(
+      Number(
+        new URL(arcgisQueryUrl("https://h.test/M", 6, [0, 0], 9, 5, 611)).searchParams.get(
+          "maxAllowableOffset",
+        ),
+      ),
+    ).toBeCloseTo(0.00549, 5);
     expect(u.searchParams.get("outFields")).toBe("*");
     expect(u.searchParams.get("resultRecordCount")).toBe("5");
   });
@@ -162,6 +171,27 @@ describe("ArcGIS query", () => {
       { id: "3", props: { OBJECTID: 3, id: "8575512" } },
     ]);
     expect(parseArcgisQuery({ error: { code: 400 } })).toEqual([]);
+    expect(
+      parseArcgisQuery({ features: [{ attributes: { OBJECTID: 3 }, geometry: { x: -70, y: 40 } }] })[0]
+        ?.geometry,
+    ).toEqual({ x: -70, y: 40 });
+    const ring = [
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 0],
+      ],
+    ];
+    expect(
+      parseArcgisQuery({ features: [{ attributes: {}, geometry: { rings: ring } }] })[0]?.geometry,
+    ).toEqual({ rings: ring });
+    expect(
+      parseArcgisQuery({ features: [{ attributes: {}, geometry: { paths: ring } }] })[0]?.geometry,
+    ).toEqual({ paths: ring });
+    expect(
+      parseArcgisQuery({ features: [{ attributes: {}, geometry: { rings: "bad" } }] })[0],
+    ).not.toHaveProperty("geometry");
     expect(parseArcgisQuery(null)).toEqual([]);
   });
 });

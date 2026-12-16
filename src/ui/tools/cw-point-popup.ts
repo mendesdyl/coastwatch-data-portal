@@ -20,6 +20,7 @@ import { shortDateLabel } from "../../core/dates";
 import { isCorsHost, isFrameHost } from "../../core/config";
 import { resolveFeaturePopup, resolvePointFrame } from "../../core/ui";
 import type { AppState, IsoDate, LayerConfig, LayerInstance, LonLat } from "../../core/types";
+import { esriToOl } from "../../map/esriGeometry";
 import { featureHitsAt } from "../../map/featureHits";
 import { pointQuery, type PointEvent, type PointQuery } from "../../map/pointQuery";
 import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } from "../../map/pointValue";
@@ -239,7 +240,7 @@ export class CwPointPopup extends CwElement {
         const card = resolveCard(l.popup, f, title, i);
         if (!card) return;
         cards.push(card);
-        if (!geoms.has(pageKey(h.uid, card.key))) geoms.set(pageKey(h.uid, card.key), f.geometry);
+        if (!geoms.has(pageKey(h.uid, card.key))) geoms.set(pageKey(h.uid, card.key), f.olGeometry);
       });
       if (cards.length) sections.push(this.section(l.inst, l.cfg, cards));
     }
@@ -322,7 +323,14 @@ export class CwPointPopup extends CwElement {
       const title = l.cfg.shortTitle ?? l.cfg.title;
       const found = l.popup.query ? await this.queryFeatures(l.cfg, l.popup.query, e, abort.signal) : [];
       if (abort.signal.aborted) return;
-      const cards = found.flatMap((f, i) => resolveCard(l.popup, f, title, i) ?? []);
+      const cards: FeatureCard[] = [];
+      found.forEach((f, i) => {
+        const card = resolveCard(l.popup, f, title, i);
+        if (!card) return;
+        cards.push(card);
+        const k = pageKey(l.inst.uid, card.key);
+        if (!geoms.has(k)) geoms.set(k, esriToOl(f.geometry));
+      });
       const sec = cards.length ? this.section(l.inst, l.cfg, cards) : null;
       if (!opened && !sec) return;
       const rest = this.sections.filter((x) => x.uid !== l.inst.uid);
@@ -359,6 +367,7 @@ export class CwPointPopup extends CwElement {
       e.lonLat,
       queryDistanceMetres(e.resolution, e.lonLat[1], query.tolerancePx ?? DEFAULT_TOLERANCE_PX),
       query.maxRecords ?? DEFAULT_MAX_RECORDS,
+      e.resolution,
     );
     try {
       const res = isCorsHost(app, url)

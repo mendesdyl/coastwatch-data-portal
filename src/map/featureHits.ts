@@ -10,7 +10,7 @@ import type { FeatureInput } from "../services/featurePopup";
 /** A hit: the plain data the popup text uses, plus the OL geometry so the map can highlight it. */
 export interface HitFeature extends FeatureInput {
   /** In map projection; null for features without one (render features). */
-  geometry: Geometry | null;
+  olGeometry: Geometry | null;
 }
 
 export interface LayerHits {
@@ -51,7 +51,7 @@ export function featureHitsAt(map: OlMap, pixel: number[], enabled: (uid: string
       entry.features.push({
         id: id === undefined ? null : String(id),
         props: propsOf(f),
-        geometry: f instanceof Feature ? (f.getGeometry() ?? null) : null,
+        olGeometry: f instanceof Feature ? (f.getGeometry() ?? null) : null,
       });
       return undefined;
     },

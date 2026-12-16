@@ -8,6 +8,26 @@ import { descriptionFields, isBlankValue } from "./descriptionFields";
 export interface FeatureInput {
   id: string | null;
   props: Record<string, unknown>;
+  /** Esri JSON geometry in EPSG:4326, for ArcGIS query results (features on the map carry theirs separately). */
+  geometry?: EsriGeometry;
+}
+
+/** The Esri JSON geometries a `/query` answer can carry (point, polyline, polygon), as plain data. */
+export type EsriGeometry = { x: number; y: number } | { paths: number[][][] } | { rings: number[][][] };
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isPathList = (v: unknown): v is number[][][] =>
+  Array.isArray(v) &&
+  v.every((p) => Array.isArray(p) && p.every((c) => Array.isArray(c) && c.length >= 2 && c.every(isNum)));
+
+/** A geometry from an ArcGIS answer when it is one of the three shapes, else undefined. */
+export function esriGeometry(g: unknown): EsriGeometry | undefined {
+  if (!g || typeof g !== "object") return undefined;
+  const o = g as Record<string, unknown>;
+  if (isNum(o["x"]) && isNum(o["y"])) return { x: o["x"], y: o["y"] };
+  if (isPathList(o["rings"])) return { rings: o["rings"] };
+  if (isPathList(o["paths"])) return { paths: o["paths"] };
+  return undefined;
 }
 
 export interface CardRow {
@@ -211,13 +231,17 @@ export function queryDistanceMetres(resolution: number, lat: number, tolerancePx
   return Math.max(1, Math.round(Number.isFinite(m) ? m : 1));
 }
 
-/** ArcGIS `/query` for the features within `distance` metres of a point (raw field names, no geometry). */
+/**
+ * ArcGIS `/query` for the features within `distance` metres of a point: raw field names, and the geometry in
+ * EPSG:4326 simplified to about one screen pixel (`resolution` is EPSG:3857 metres per pixel) for the map highlight.
+ */
 export function arcgisQueryUrl(
   serviceUrl: string,
   layer: number,
   [lon, lat]: LonLat,
   distance: number,
   maxRecords: number,
+  resolution = 1000,
 ): string {
   const p = new URLSearchParams({
     f: "json",
@@ -229,7 +253,9 @@ export function arcgisQueryUrl(
     distance: String(distance),
     units: "esriSRUnit_Meter",
     outFields: "*",
-    returnGeometry: "false",
+    returnGeometry: "true",
+    outSR: "4326",
+    maxAllowableOffset: String(Number((Math.max(resolution, 0) / 111320).toPrecision(3))),
     resultRecordCount: String(maxRecords),
   });
   return `${serviceUrl.replace(/\/+$/, "")}/${layer}/query?${p}`;
@@ -244,6 +270,7 @@ export function parseArcgisQuery(json: unknown): FeatureInput[] {
     if (!props || typeof props !== "object") return [];
     const a = props as Record<string, unknown>;
     const id = a["OBJECTID"] ?? a["objectid"] ?? a["FID"] ?? null;
-    return [{ id: id === null ? null : String(id), props: a }];
+    const geometry = esriGeometry((f as { geometry?: unknown }).geometry);
+    return [{ id: id === null ? null : String(id), props: a, ...(geometry ? { geometry } : {}) }];
   });
 }
