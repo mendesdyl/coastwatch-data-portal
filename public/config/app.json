@@ -20,6 +20,15 @@
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
     "dateBar": { "collapseBelowHeight": 420 },
+    "pointFrame": {
+      "maxFrames": 3,
+      "height": 86,
+      "cropTop": 121,
+      "cropLeft": 8,
+      "popupWidth": 480,
+      "slowAfterMs": 8000
+    },
+    "featurePopup": { "width": 420, "queryWaitMs": 3000 },
     "windows": {
       "timeseries": {
         "width": 560,
@@ -107,7 +116,8 @@
     },
     "coastwatch.noaa.gov": {
       "cors": false,
-      "outsideRange": true
+      "outsideRange": true,
+      "frame": true
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,
@@ -156,6 +166,15 @@
       "cors": true
     },
     "gibs.earthdata.nasa.gov": {
+      "cors": true
+    },
+    "mapservices.weather.noaa.gov": {
+      "cors": true
+    },
+    "waterservices.usgs.gov": {
+      "cors": true
+    },
+    "api.tidesandcurrents.noaa.gov": {
       "cors": true
     }
   },

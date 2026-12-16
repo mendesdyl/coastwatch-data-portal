@@ -4,6 +4,7 @@
   "layers": [
     {
       "id": "tk-world-lakes",
+      "popup": {"title": ["{name_en}", "{name}"], "fields": [{"field": "featurecla", "label": "Type"}, {"field": "admin", "label": "Country"}, {"field": "name_alt", "label": "Also called"}], "links": [{"href": "https://www.wikidata.org/wiki/{wikidataid}", "label": "Wikidata"}]},
       "title": "World Lakes (Esri)",
       "group": "toolkit",
       "kind": "overlay",
@@ -19,6 +20,7 @@
     },
     {
       "id": "tk-nwm-lakes",
+      "popup": {"title": ["{GNIS_NAME}", "Unnamed waterbody ({feature_id})"], "fields": [{"field": "feature_id", "label": "NWM feature ID"}], "query": {"layer": 0}},
       "title": "National Water Model Lakes and Reservoirs",
       "shortTitle": "NWM Lakes and Reservoirs",
       "group": "toolkit",
@@ -34,6 +36,7 @@
     },
     {
       "id": "tk-usgs-gauges",
+      "popup": {"title": ["{site_name}"], "fields": [{"field": "site_no", "label": "USGS site"}, {"field": "da_sqkm", "label": "Drainage area", "units": "km²", "format": "number"}], "links": [{"href": "https://waterdata.usgs.gov/monitoring-location/{site_no}/", "label": "USGS site page"}], "query": {"layer": 0}, "live": {"url": "https://waterservices.usgs.gov/nwis/iv/?format=json&sites={site_no}&parameterCd=00060,00065", "parser": "usgs-iv"}},
       "title": "USGS Stream Gauges",
       "group": "toolkit",
       "kind": "overlay",
@@ -48,6 +51,7 @@
     },
     {
       "id": "tk-coops-water-temp",
+      "popup": {"title": ["{name}"], "fields": [{"field": "id", "label": "Station ID"}, {"field": "state", "label": "State"}, {"field": "affil", "label": "Programs"}], "links": [{"href": "https://tidesandcurrents.noaa.gov/stationhome.html?id={id}", "label": "Station page"}], "query": {"layer": 6}, "live": {"url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station={id}&product=water_temperature&date=latest&units=metric&time_zone=gmt&format=json", "parser": "coops-latest", "units": "°C"}},
       "title": "NOS CO-OPS Water Temperature Stations",
       "shortTitle": "CO-OPS Water Temp Obs",
       "group": "toolkit",

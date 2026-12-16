@@ -34,9 +34,10 @@ export function symbolStyle(symbol: VectorSymbol | undefined): Style | undefined
     ? new Stroke({ color: symbol.stroke, width: symbol.strokeWidth ?? 1.5 })
     : undefined;
   const fill = symbol.fill ? new Fill({ color: symbol.fill }) : undefined;
+  // An outline-only polygon has no fill to click on; a transparent one is drawn invisibly but still hit-tests.
   return new Style({
     stroke,
-    fill,
+    fill: fill ?? new Fill({ color: "rgba(0,0,0,0)" }),
     image: new CircleStyle({
       radius: symbol.radius ?? 4,
       fill: fill ?? new Fill({ color: symbol.stroke ?? "#0b5394" }),

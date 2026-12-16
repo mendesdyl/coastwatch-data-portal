@@ -6,6 +6,7 @@ import Feature from "ol/Feature";
 import Draw from "ol/interaction/Draw";
 import DragBox from "ol/interaction/DragBox";
 import DragZoom from "ol/interaction/DragZoom";
+import type { Geometry } from "ol/geom";
 import Point from "ol/geom/Point";
 import VectorLayer from "ol/layer/Vector";
 import VectorSource from "ol/source/Vector";
@@ -19,6 +20,10 @@ export type PointSource = "click" | "keyboard";
 export interface PointEvent {
   lonLat: LonLat;
   source: PointSource;
+  /** Map pixel of the point (the map centre for a keyboard request), for feature hit-testing. */
+  pixel: [number, number];
+  /** View resolution in EPSG:3857 metres per pixel, to turn a pixel tolerance into ground distance. */
+  resolution: number;
 }
 
 export interface PointQuery {
@@ -36,6 +41,8 @@ export interface PointQuery {
   screenPoint(lonLat: LonLat): [number, number] | null;
   /** Show a marker for `key` ("value", "series"), or remove it (null). */
   setMarker(key: string, lonLat: LonLat | null): void;
+  /** Outline a map feature (geometry in map projection) to show which one the popup is about, or clear it (null). */
+  setHighlight(geometry: Geometry | null): void;
 }
 
 /** True while a Draw or DragBox interaction (other than the built-in shift-drag zoom) is active. */
@@ -70,6 +77,27 @@ export function pointQuery(api: MapApi): PointQuery {
             stroke: new Stroke({ color: "#14202b", width: 2 }),
           }),
         });
+      },
+    }),
+  );
+
+  const hlSource = new VectorSource<Feature<Geometry>>();
+  const halo = new Stroke({ color: "#14202b", width: 6 });
+  const ring = new Stroke({ color: "#ffd34d", width: 3 });
+  map.addLayer(
+    new VectorLayer({
+      source: hlSource,
+      zIndex: 940,
+      properties: { role: "point-highlight" },
+      style: (f) => {
+        const type = f.getGeometry()?.getType();
+        if (type === "Point" || type === "MultiPoint")
+          return [
+            new Style({ image: new CircleStyle({ radius: 11, stroke: halo }) }),
+            new Style({ image: new CircleStyle({ radius: 11, stroke: ring }) }),
+          ];
+        const fill = new Fill({ color: "rgba(255, 211, 77, 0.18)" });
+        return [new Style({ stroke: halo }), new Style({ stroke: ring, fill })];
       },
     }),
   );
@@ -110,7 +138,12 @@ export function pointQuery(api: MapApi): PointQuery {
     )
       return;
     if (drawingAtClick || drawingActive(map)) return;
-    const p: PointEvent = { lonLat: lonLatOf(e.coordinate), source: "click" };
+    const p: PointEvent = {
+      lonLat: lonLatOf(e.coordinate),
+      source: "click",
+      pixel: [e.pixel[0] ?? 0, e.pixel[1] ?? 0],
+      resolution: map.getView().getResolution() ?? 1,
+    };
     last = p.lonLat;
     fns.forEach((fn) => fn(p));
   });
@@ -121,7 +154,13 @@ export function pointQuery(api: MapApi): PointQuery {
     if (e.key !== "Enter" || e.target !== target || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (drawingActive(map) || picking) return;
     e.preventDefault();
-    const p: PointEvent = { lonLat: q.centre(), source: "keyboard" };
+    const px = map.getPixelFromCoordinate(map.getView().getCenter() ?? [0, 0]);
+    const p: PointEvent = {
+      lonLat: q.centre(),
+      source: "keyboard",
+      pixel: [px?.[0] ?? 0, px?.[1] ?? 0],
+      resolution: map.getView().getResolution() ?? 1,
+    };
     last = p.lonLat;
     fns.forEach((fn) => fn(p));
   });
@@ -149,6 +188,10 @@ export function pointQuery(api: MapApi): PointQuery {
       const px = map.getPixelFromCoordinate(fromLonLat(lonLat));
       const rect = map.getTargetElement()?.getBoundingClientRect();
       return px && rect ? [rect.left + (px[0] ?? 0), rect.top + (px[1] ?? 0)] : null;
+    },
+    setHighlight(geometry) {
+      hlSource.clear();
+      if (geometry) hlSource.addFeature(new Feature(geometry));
     },
     setMarker(key, lonLat) {
       const old = markers.get(key);

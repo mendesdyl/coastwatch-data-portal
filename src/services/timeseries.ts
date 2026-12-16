@@ -72,10 +72,17 @@ export function timeseriesUrl(cfg: LayerConfig, req: SeriesRequest, format: Seri
 /**
  * An ERDDAP link for one point and date (the popup's "Open value in ERDDAP"): the time-series template
  * for a one-day window, else the subset template cut to the point. Null when the layer has neither.
+ * `format` is `htmlTable` (the full ERDDAP page: the link, and what the popup frames cropped).
  */
-export function pointErddapUrl(cfg: LayerConfig, date: IsoDate, lon: number, lat: number): string | null {
+export function pointErddapUrl(
+  cfg: LayerConfig,
+  date: IsoDate,
+  lon: number,
+  lat: number,
+  format: "htmlTable" = "htmlTable",
+): string | null {
   const [x, y] = normalizePoint(lon, lat);
-  const series = timeseriesUrl(cfg, { start: date, end: date, lat: y, lon: x }, "htmlTable");
+  const series = timeseriesUrl(cfg, { start: date, end: date, lat: y, lon: x }, format);
   if (series) return series;
   const parts = cfg.data?.erddapSubset ? splitErddap(cfg.data.erddapSubset) : null;
   if (!parts) return null;
@@ -87,7 +94,7 @@ export function pointErddapUrl(cfg: LayerConfig, date: IsoDate, lon: number, lat
     .replaceAll("UPPERLAT", sy)
     .replaceAll("WESTLON", sx)
     .replaceAll("EASTLON", sx);
-  return `${parts.root}${parts.id}.htmlTable?${q}`;
+  return `${parts.root}${parts.id}.${format}?${q}`;
 }
 
 // ---------- ERDDAP coverage ----------

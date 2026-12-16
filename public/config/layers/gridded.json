@@ -8692,6 +8692,21 @@
         "format": "kmz"
       },
       "attribution": "NOAA Office of Coast Survey",
+      "popup": {
+        "title": [
+          "{name}"
+        ],
+        "description": "fields",
+        "hide": [
+          "Supplemental Information Document"
+        ],
+        "skip": [
+          {
+            "field": "name",
+            "equals": "None"
+          }
+        ]
+      },
       "statusNote": "Static boundaries from the portal's own KMZ (CORS-enabled); the maritimeboundaries.noaa.gov MapServer is not used."
     },
     {

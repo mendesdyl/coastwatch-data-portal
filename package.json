@@ -1,6 +1,6 @@
 {
   "name": "coastwatch-data-portal",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Open-source, static OpenLayers rebuild of the NOAA CoastWatch Data Portal",
   "license": "Apache-2.0",
@@ -35,6 +35,7 @@
     "check:subdaily-live": "LIVE=1 node scripts/check-subdaily-live.mjs"
   },
   "dependencies": {
+    "dompurify": "^3.5.1",
     "fflate": "^0.8.4",
     "lit": "^3.3.3",
     "ol": "^10.11.0"

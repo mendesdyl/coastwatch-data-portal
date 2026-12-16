@@ -97,10 +97,21 @@ async function axe(page: Page) {
 }
 
 test.describe("point value on click", () => {
+  // The popup frames ERDDAP's .htmlTable page; answer it locally so CI never calls NOAA (see point-frame.spec.ts).
+  test.beforeEach(async ({ page }) => {
+    await page.context().route("**/erddap/griddap/*.htmlTable*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "text/html",
+        body: readFileSync(new URL("./fixtures/erddap-point.htmlTable.html", import.meta.url)),
+      }),
+    );
+  });
+
   test("without the relay: lat/lon and an ERDDAP link per gridded layer", async ({ page }) => {
     await openApp(page, `${QUERY}&l=gibs-blue-marble`);
     await clickMapCentre(page);
-    const popup = page.getByRole("dialog", { name: /Values at/ });
+    const popup = page.getByRole("dialog", { name: /Details at/ });
     await expect(popup).toBeVisible();
     await expect(popup).toContainText("38°N, 68°W");
     // Only the gridded layer is listed, not the imagery one.
@@ -110,7 +121,8 @@ test.describe("point value on click", () => {
     expect(href).toContain("/erddap/griddap/noaacwBLENDEDsstDaily.htmlTable?analysed_sst");
     expect(decodeURIComponent(href)).toContain("(2026-12-10T12:00:00Z)");
     expect(decodeURIComponent(href)).toMatch(/\[\(3[78](?:\.\d+)?\)\]\[\(-6[78](?:\.\d+)?\)\]/);
-    await expect(popup).toContainText("open the value in ERDDAP");
+    // The table itself is framed (see point-frame.spec.ts); the link stays beside it.
+    await expect(popup.locator("iframe")).toHaveCount(1);
     expect(await axe(page)).toEqual([]);
   });
 
@@ -120,7 +132,7 @@ test.describe("point value on click", () => {
     await erddapSnapshot(page, "2026-12-08T12:00:00Z");
     await openApp(page, QUERY);
     await clickMapCentre(page);
-    const popup = page.getByRole("dialog", { name: /Values at/ });
+    const popup = page.getByRole("dialog", { name: /Details at/ });
     await expect(popup).toContainText("ERDDAP has this product up to Dec 8.");
     await expect(popup.getByRole("link", { name: `Open value in ERDDAP: ${SHORT}` })).toHaveCount(0);
     const link = popup.getByRole("link", { name: `Open Dec 8 value in ERDDAP: ${SHORT}` });
@@ -139,7 +151,7 @@ test.describe("point value on click", () => {
       await erddapSnapshot(page, maxTime);
       await openApp(page, QUERY);
       await clickMapCentre(page);
-      const popup = page.getByRole("dialog", { name: /Values at/ });
+      const popup = page.getByRole("dialog", { name: /Details at/ });
       const link = popup.getByRole("link", { name: `Open value in ERDDAP: ${SHORT}` });
       expect(decodeURIComponent((await link.getAttribute("href")) ?? ""), String(maxTime)).toContain(
         "(2026-12-10T12:00:00Z)",
@@ -154,7 +166,7 @@ test.describe("point value on click", () => {
     await openApp(page, QUERY);
     await page.locator("#map").focus();
     await page.keyboard.press("Enter");
-    const popup = page.getByRole("dialog", { name: /Values at/ });
+    const popup = page.getByRole("dialog", { name: /Details at/ });
     await expect(popup).toBeVisible();
     await expect(popup).toContainText("38°N, 68°W");
     await expect(popup).toBeFocused();
@@ -167,7 +179,7 @@ test.describe("point value on click", () => {
     await openApp(page, "?v=-68,38,5&d=2026-12-10&l=gibs-blue-marble");
     await clickMapCentre(page);
     await page.waitForTimeout(600);
-    await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: /Details at/ })).toHaveCount(0);
   });
 
   test("a click that draws a search point is not also a point query", async ({ page }) => {
@@ -180,14 +192,14 @@ test.describe("point value on click", () => {
     await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.4);
     await expect(panel.locator("[data-role=shape]")).toContainText("Point at");
     await page.waitForTimeout(700); // past the single-click delay
-    await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: /Details at/ })).toHaveCount(0);
   });
 
   test("with the relay: the value and units come from GetFeatureInfo", async ({ page }) => {
     const targets = await withRelay(page);
     await openApp(page, QUERY);
     await clickMapCentre(page);
-    const popup = page.getByRole("dialog", { name: /Values at/ });
+    const popup = page.getByRole("dialog", { name: /Details at/ });
     await expect(popup.locator(".value")).toHaveText("294.7");
     await expect(popup.locator(".unit")).toHaveText(/^K/);
     await expect(popup).toContainText("(kelvin)");
@@ -299,7 +311,7 @@ test.describe("time series at a point", () => {
     await clickMapCentre(page);
     await expect(dialog).toBeVisible();
     await expect(tool.getByLabel("Latitude", { exact: true })).toHaveValue(/^3[78]\.?\d*$/);
-    await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0); // the click was a pick, not a query
+    await expect(page.getByRole("dialog", { name: /Details at/ })).toHaveCount(0); // the click was a pick, not a query
   });
 
   test("with the relay: an SVG chart, a data table and the same links", async ({ page }) => {

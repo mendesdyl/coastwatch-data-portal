@@ -198,6 +198,12 @@
     },
     "xnoaaEEZz": {
       "title": "US Maritime Limits and Boundaries (EEZ)",
+      "popup": {
+        "title": ["{name}"],
+        "description": "fields",
+        "hide": ["Supplemental Information Document"],
+        "skip": [{ "field": "name", "equals": "None" }]
+      },
       "kind": "reference",
       "group": "reference",
       "source": {
@@ -246,16 +252,40 @@
       "status": "ended",
       "statusNote": "No daily files found (404 for every sampled date back to 2021-12; checked 2026-12-14)."
     },
-    "L1s2amsi": { "title": "Sentinel-2 MSI Level-1C tiles" },
+    "L1s2amsi": { "title": "Sentinel-2 MSI Level-1C tiles", "popup": { "title": ["{@id}"] } },
     "L2paceoci": { "title": "PACE OCI Level-1/2 swaths" },
-    "swot": { "title": "SWOT significant wave height" },
-    "jason3": { "title": "Jason-3 significant wave height" },
-    "s3asral": { "title": "Sentinel-3A SRAL significant wave height" },
-    "s3bsral": { "title": "Sentinel-3B SRAL significant wave height" },
-    "saral": { "title": "SARAL significant wave height" },
-    "cryosat": { "title": "CryoSat-2 significant wave height" },
-    "poseidon4": { "title": "Sentinel-6A Poseidon-4 significant wave height" },
-    "poseidon4b": { "title": "Sentinel-6B Poseidon-4 significant wave height" },
+    "swot": {
+      "title": "SWOT significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "jason3": {
+      "title": "Jason-3 significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "s3asral": {
+      "title": "Sentinel-3A SRAL significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "s3bsral": {
+      "title": "Sentinel-3B SRAL significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "saral": {
+      "title": "SARAL significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "cryosat": {
+      "title": "CryoSat-2 significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "poseidon4": {
+      "title": "Sentinel-6A Poseidon-4 significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
+    "poseidon4b": {
+      "title": "Sentinel-6B Poseidon-4 significant wave height",
+      "popup": { "skip": [{ "field": "@id", "equals": "time" }] }
+    },
     "sunmoon": {
       "title": "Sun and Moon ground tracks",
       "group": "reference",

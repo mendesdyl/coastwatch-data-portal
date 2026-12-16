@@ -159,7 +159,7 @@ test.describe("unit tooltips", () => {
     await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
     const box = (await page.locator("#map").boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    const popup = page.getByRole("dialog", { name: /Values at/ });
+    const popup = page.getByRole("dialog", { name: /Details at/ });
     await expect(popup.locator(".value")).toHaveText("294.7");
     const unit = unitIn(popup);
     await expect(unit).toContainText("K");
