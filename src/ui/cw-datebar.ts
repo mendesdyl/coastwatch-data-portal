@@ -330,7 +330,7 @@ export class CwDatebar extends CwElement {
       </button>`;
     }
     return html`
-      <div class="bar" role="group" aria-label="Date">
+      <div class="bar ${subDaily ? "" : "no-time"}" role="group" aria-label="Date">
         <button
           class="icon-btn"
           aria-label="Previous date"
@@ -580,7 +580,8 @@ export class CwDatebar extends CwElement {
         input[type="date"] {
           min-block-size: 40px;
         }
-        /* Row 1: date, arrows, calendar; row 2: time and hide; row 3: To (with its clear button); row 4: the days. */
+        /* Row 1: date, arrows, calendar; row 2: time and hide; row 3: To (with its clear button); row 4: the days
+           (plus hide when there is no time row). */
         .to {
           flex: 1 1 100%;
           justify-content: center;
@@ -610,6 +611,13 @@ export class CwDatebar extends CwElement {
         .day {
           inline-size: 100%;
           min-block-size: 40px;
+        }
+        /* No time controls (no sub-daily layer): the hide button ends the days row instead of a row of its own. */
+        .no-time .strip {
+          flex: 1 1 calc(100% - 48px);
+        }
+        .no-time .collapse {
+          order: 3;
         }
       }
     `,

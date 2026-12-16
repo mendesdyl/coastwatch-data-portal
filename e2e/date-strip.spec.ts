@@ -70,6 +70,17 @@ test.describe("rolling day strip", () => {
     expect(bar.x).toBeGreaterThanOrEqual(0);
     expect(bar.x + bar.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
+
+  test("on a phone with no time controls the hide button ends the days row", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone project only");
+    await openApp(page, "?l=sla&d=2026-12-10");
+    const hide = (await page.locator("cw-datebar .collapse").boundingBox())!;
+    const strip = (await page.locator("cw-datebar ol.strip").boundingBox())!;
+    // Same row: their vertical centres line up, and the button sits after the days.
+    expect(Math.abs(hide.y + hide.height / 2 - (strip.y + strip.height / 2))).toBeLessThanOrEqual(4);
+    expect(hide.x).toBeGreaterThanOrEqual(strip.x + strip.width - 1);
+    expect(hide.height).toBeGreaterThanOrEqual(40);
+  });
 });
 
 test.describe("To date", () => {
