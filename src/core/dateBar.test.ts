@@ -3,6 +3,7 @@ import {
   COLLAPSED_KEY,
   compactQuery,
   isCollapsed,
+  gainedSubDaily,
   initialToOpen,
   pillLabel,
   pillText,
@@ -81,8 +82,28 @@ describe("automatic collapse on short viewports", () => {
   it("stays open on a tall viewport", () => {
     expect(isCollapsed(false, false, false)).toBe(false);
   });
+  it("opens for a reveal whatever the preference or height", () => {
+    expect(isCollapsed(true, false, false, true)).toBe(false);
+    expect(isCollapsed(false, true, false, true)).toBe(false);
+    expect(isCollapsed(true, true, false, true)).toBe(false);
+  });
   it("builds a max-height query, or none when the threshold is 0", () => {
     expect(compactQuery(420)).toBe("(max-height: 419px)");
     expect(compactQuery(0)).toBeNull();
+  });
+});
+
+describe("gainedSubDaily", () => {
+  it("is false on the first look (page load)", () => {
+    expect(gainedSubDaily(null, ["a"])).toBe(false);
+  });
+  it("is true when a sub-daily instance arrives", () => {
+    expect(gainedSubDaily([], ["a"])).toBe(true);
+    expect(gainedSubDaily(["a"], ["a", "b"])).toBe(true);
+  });
+  it("is false when one goes or nothing changes", () => {
+    expect(gainedSubDaily(["a", "b"], ["a"])).toBe(false);
+    expect(gainedSubDaily(["a"], ["a"])).toBe(false);
+    expect(gainedSubDaily([], [])).toBe(false);
   });
 });

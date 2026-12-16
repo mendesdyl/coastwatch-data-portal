@@ -34,6 +34,7 @@ import {
   pillText,
   compactQuery,
   isCollapsed,
+  gainedSubDaily,
   readCollapsed,
   toHiddenWithValue,
   toToggleLabel,
@@ -69,6 +70,10 @@ export class CwDatebar extends CwElement {
   private compact = false;
   /** The user opened the bar while the viewport was short; lasts until the viewport grows. */
   private peek = false;
+  /** A layer with hours and minutes was just added: the bar is up until the user retracts it. */
+  private reveal = false;
+  /** Uids of the sub-daily layers last seen (null before the first look), to notice one being added. */
+  private subUids: string[] | null = null;
   private compactMq: MediaQueryList | null = null;
   private toInit = false;
   private unsubSlots: (() => void) | null = null;
@@ -81,7 +86,7 @@ export class CwDatebar extends CwElement {
   }
 
   private syncCollapsed(): void {
-    this.collapsed = isCollapsed(this.pref, this.compact, this.peek);
+    this.collapsed = isCollapsed(this.pref, this.compact, this.peek, this.reveal);
   }
 
   private onCompact = (e: { matches: boolean }) => {
@@ -104,6 +109,19 @@ export class CwDatebar extends CwElement {
       this.toOpen = initialToOpen(this.state.dateEnd);
       this.watchHeight();
       this.unsubSlots = this.ctx.slots.subscribe(() => this.requestUpdate());
+    }
+    if (this.ctx) {
+      // Adding a layer with hours and minutes brings the bar up so its time controls are in view.
+      const uids = this.subs().map((l) => l.inst.uid);
+      if (gainedSubDaily(this.subUids, uids) && this.collapsed) {
+        this.reveal = true;
+        this.syncCollapsed();
+      } else if (this.reveal && !uids.length) {
+        // The last one went: back to the pill the preference asked for.
+        this.reveal = false;
+        this.syncCollapsed();
+      }
+      this.subUids = uids;
     }
   }
 
@@ -134,16 +152,18 @@ export class CwDatebar extends CwElement {
    */
   private reconcileTime(): void {
     const s = this.state;
-    if (s.time === null) return;
     const subs = this.subs();
     if (!subs.length) {
-      this.ctx.store.update((st) => (st.time === null ? st : setDate(st, st.date, null)));
+      if (s.time !== null)
+        this.ctx.store.update((st) => (st.time === null ? st : setDate(st, st.date, null)));
       return;
     }
     this.ctx.slots.ensure();
+    // No time yet means 00:00 on the map (and in the selects): move it only when 00:00 has no file that day.
+    const current = s.time ?? ("00:00" as IsoTime);
     const grid = finestStep(s, this.ctx.config);
-    const t = nearestAvailable(this.available(s.date), snapToStep(s.time, grid), limitFor(s.date));
-    if (t && t !== s.time) this.ctx.store.update((st) => setDate(st, st.date, t));
+    const t = nearestAvailable(this.available(s.date), snapToStep(current, grid), limitFor(s.date));
+    if (t && t !== current) this.ctx.store.update((st) => setDate(st, st.date, t));
   }
 
   private focusSoon(sel: string) {
@@ -151,6 +171,16 @@ export class CwDatebar extends CwElement {
   }
 
   private setCollapsed(on: boolean) {
+    if (this.reveal) {
+      // Retracting after a reveal goes back to what the saved preference and the height say.
+      this.reveal = false;
+      if (on) {
+        this.syncCollapsed();
+        if (!this.collapsed) this.setCollapsed(true);
+        else this.focusSoon(".pill");
+        return;
+      }
+    }
     if (this.compact && !this.pref) {
       // Short viewport: opening and closing is for this visit only; the saved preference stays.
       this.peek = !on;

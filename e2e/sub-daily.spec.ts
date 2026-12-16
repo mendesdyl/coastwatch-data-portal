@@ -168,6 +168,25 @@ test("the retracted pill shows only the date without a sub-daily layer", async (
   await expect(page.locator("cw-datebar .pill-text")).toHaveText("2026-12-12");
 });
 
+test("adding a layer with hours and minutes brings a retracted bar up; retracting keeps the preference", async ({
+  page,
+}) => {
+  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
+  await page.getByRole("button", { name: "Hide date bar" }).click();
+  await expect(page.locator("cw-datebar .pill")).toBeVisible();
+  await toggle(page, HOURLY, true);
+  await expect(page.getByLabel("Hour (UTC)")).toBeVisible();
+  await expect(page.locator("cw-datebar .pill")).toHaveCount(0);
+  // The saved choice is still "retracted": hiding again goes back to the pill and stays saved.
+  expect(await page.evaluate(() => localStorage.getItem("cw.datebar.collapsed"))).toBe("1");
+  await page.getByRole("button", { name: "Hide date bar" }).click();
+  await expect(page.locator("cw-datebar .pill")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("cw.datebar.collapsed"))).toBe("1");
+  // A link that already carries such a layer keeps the saved choice on load.
+  await openApp(page, "?l=acspog19-abil3-c&d=2026-12-12T03:00Z");
+  await expect(page.locator("cw-datebar .pill")).toBeVisible();
+});
+
 test("on today the later hours and minutes are disabled for a sub-daily layer", async ({ page }) => {
   await openApp(page, "?l=tc-goes19&d=2026-12-14T12:00Z");
   await expect(page.getByLabel("Hour (UTC)").locator("option[value='13']")).toBeDisabled();
@@ -184,6 +203,23 @@ test("the bar stays compact and fits a 320 px screen without time controls", asy
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(320);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("an unset time moves off 00:00 when that day has no 00:00 file", async ({ page }) => {
+  await page.route("**/snapshots/slots.json", (r) =>
+    r.fulfill({
+      json: {
+        generated: NOW,
+        days: 1,
+        layers: { "acspog19-abil3-c": { step: "PT1H", days: { "2026-12-12": "0300,0400,1500" } } },
+      },
+    }),
+  );
+  await openApp(page, "?l=ghrsst-blended-ospo&d=2026-12-12");
+  await toggle(page, HOURLY, true);
+  await expect.poll(async () => (await st(page)).time).toBe("03:00");
+  await expect(page.getByLabel("Hour (UTC)")).toHaveValue("03");
+  await expect.poll(() => search(page)).toContain("d=2026-12-12T03:00Z");
 });
 
 // Availability from the slots snapshot. The loader is written by another agent (ctx.slots is still
