@@ -14,6 +14,7 @@ import {
   watchLatestNotices,
   watchSubDailyTime,
 } from "./services/latestDates";
+import { noSlots } from "./services/slots";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
 import { createSnapshotClient } from "./services/snapshots";
 import "./map/sources/index";
@@ -61,7 +62,7 @@ async function start(): Promise<void> {
   });
   // My data: the user's own layers (restored from localStorage) and the drop target on the map.
   initUserData(map, { config, status: (m) => status.push(m), clearStatus: (uid) => status.clearFor(uid) });
-  const ctx: AppContext = { config, store, map, status, snapshots, latest };
+  const ctx: AppContext = { config, store, map, status, snapshots, latest, slots: noSlots };
   const app = document.querySelector<CwApp>("cw-app");
   bindToolkit(ctx);
   bindToolkitChart(ctx);

@@ -6,6 +6,7 @@ import type { StatusMessage } from "../map/registry";
 import type { StatusBus } from "../services/status";
 import type { SnapshotClient } from "../services/snapshots";
 import type { LatestDates } from "../services/latestDates";
+import type { SlotIndex } from "../services/slots";
 
 export interface AppContext {
   config: Config;
@@ -14,6 +15,8 @@ export interface AppContext {
   status: StatusBus;
   snapshots: SnapshotClient;
   latest: LatestDates;
+  /** Available sub-daily slots per layer and day (snapshot); `noSlots` when unknown. */
+  slots: SlotIndex;
 }
 
 export type { StatusMessage };
