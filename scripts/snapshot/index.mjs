@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Snapshot writer (pnpm snapshot): fetches what the browser can't (no CORS) and writes public/snapshots/.
 // Every source is independent: a failure is logged, recorded in index.json and the previous file is kept.
-//   --only=latest,slots,sectors,ndbc,epa,sdd,series,nhc,fire   run some sources
+//   --only=latest,slots,sectors,ndbc,epa,sdd,series,nhc,fire,erddap   run some sources
 //   --budget=<seconds>                             stop starting new requests after this long (default 1200)
 //   --layers=<n>                                   only the first n gridded layers (quick local runs)
 //   --sector-days=<n>                              dates kept per sector file (default 14)
 //   --slot-days=<n>                                days kept in slots.json (default app.json snapshots.slotDays, 10)
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createHttp } from "./lib/http.mjs";
 import { createStore } from "./lib/store.mjs";
@@ -14,6 +14,7 @@ import { dirLister, latestSource, sectorsSource } from "./sources/gridded.mjs";
 import { slotsSource } from "./sources/slots.mjs";
 import { epaSource, sddSource, seriesSource } from "./sources/points.mjs";
 import { fireSource, ndbcSource, nhcSource } from "./sources/hazards.mjs";
+import { erddapSource } from "./sources/erddap.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const args = Object.fromEntries(
@@ -32,6 +33,7 @@ const sources = [
   seriesSource,
   nhcSource,
   fireSource,
+  erddapSource,
 ];
 const only = args.only ? new Set(args.only.split(",")) : null;
 for (const name of only ?? []) {
@@ -60,6 +62,12 @@ const imagery = JSON.parse(
 const http = createHttp();
 const appConfig = JSON.parse(await readFile(path.join(root, "public/config/app.json"), "utf8"));
 
+const layerDir = path.join(root, "public/config/layers");
+const configLayers = [];
+for (const f of (await readdir(layerDir)).filter((n) => n.endsWith(".json")).sort()) {
+  configLayers.push(...(JSON.parse(await readFile(path.join(layerDir, f), "utf8")).layers ?? []));
+}
+
 const ctx = {
   store,
   index: files,
@@ -69,6 +77,9 @@ const ctx = {
   layers,
   /** Imagery layers whose source names a CORS-readable date listing (OCView). */
   imageryLayers: imagery.filter((l) => l.source?.latest?.listing),
+  /** Every layer of every public/config/layers file (the ERDDAP links). */
+  configLayers,
+  erddapBase: appConfig.erddapBase,
   today: now.slice(0, 10),
   sectorDays: Number(args["sector-days"] ?? 14),
   slotDays: Number(args["slot-days"] ?? appConfig.snapshots?.slotDays ?? 10),

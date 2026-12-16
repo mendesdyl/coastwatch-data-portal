@@ -6,9 +6,11 @@
 //   - With the relay: the JSON is fetched through relayFetch and drawn as an SVG line chart, with an
 //     accessible data table. "Keep earlier series" overlays another point or window (same units).
 // Hosted in a movable <cw-float-window> (id "timeseries"; size from app.json ui.windows); a bottom sheet on phones.
+// The end date never goes past ERDDAP's newest date for the dataset (snapshots/erddap.json, loaded with the
+// tool): NOAA's ERDDAP copy can lag the map, and ERDDAP refuses a window that ends after its data.
 import { css, html, nothing, svg } from "lit";
 import { CwElement } from "../base";
-import { latestDate } from "../../core/dates";
+import { latestDate, shortDateLabel } from "../../core/dates";
 import type { LayerConfig, LayerInstance, LonLat } from "../../core/types";
 import { pointQuery, type PointQuery } from "../../map/pointQuery";
 import { coordLabel } from "./cw-point-popup";
@@ -19,11 +21,13 @@ import {
   initialWindow,
   normalizePoint,
   parseErddapJson,
+  seriesErddapNewest,
   timeseriesUrl,
   type Series,
   type SeriesRequest,
 } from "../../services/timeseries";
 import { resolveWindow } from "../../core/ui";
+import type { ErddapCoverage } from "../../services/snapshots";
 import "../cw-float-window";
 import type { CwFloatWindow } from "../cw-float-window";
 import { icon } from "../icons";
@@ -44,6 +48,7 @@ export class CwTimeseries extends CwElement {
     inst: { attribute: false },
     cfg: { attribute: false },
     trigger: { attribute: false },
+    erddap: { attribute: false },
     lat: { state: true },
     lon: { state: true },
     start: { state: true },
@@ -61,6 +66,8 @@ export class CwTimeseries extends CwElement {
   declare inst: LayerInstance;
   declare cfg: LayerConfig;
   declare trigger: HTMLElement;
+  /** ERDDAP's newest times (snapshots/erddap.json), null when unknown. Set by the button that opens the tool. */
+  declare erddap: Record<string, ErddapCoverage> | null;
   declare lat: string;
   declare lon: string;
   declare start: string;
@@ -77,6 +84,7 @@ export class CwTimeseries extends CwElement {
 
   constructor() {
     super();
+    this.erddap = null;
     this.lat = "";
     this.lon = "";
     this.start = "";
@@ -106,6 +114,13 @@ export class CwTimeseries extends CwElement {
     const today = latestDate();
     const layerLatest = this.ctx.latest.latestFor(this.cfg.id)?.latest;
     return layerLatest && layerLatest < today ? layerLatest : today;
+  }
+
+  /** Latest end date for the series: `latestAllowed()`, or ERDDAP's newest date when its copy ends earlier. */
+  private cap(): { date: string; erddap: boolean } {
+    const base = this.latestAllowed();
+    const newest = seriesErddapNewest(this.cfg, this.erddap);
+    return newest && newest < base ? { date: newest, erddap: true } : { date: base, erddap: false };
   }
 
   protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
@@ -212,12 +227,15 @@ export class CwTimeseries extends CwElement {
       return;
     }
     this.error = "";
-    const w = clampWindow({ start: this.start, end: this.end }, this.latestAllowed());
+    const cap = this.cap();
+    const w = clampWindow({ start: this.start, end: this.end }, cap.date);
     this.start = w.start;
     this.end = w.end;
-    this.notice = w.changed
-      ? `Dates adjusted to ${w.start} to ${w.end} (no data after ${this.latestAllowed()}).`
-      : "";
+    this.notice = !w.changed
+      ? ""
+      : cap.erddap
+        ? `Dates adjusted to ${w.start} to ${w.end}: ERDDAP has this product up to ${shortDateLabel(cap.date, w.end)}.`
+        : `Dates adjusted to ${w.start} to ${w.end} (no data after ${cap.date}).`;
     const [x, y] = normalizePoint(lon, lat);
     this.lon = formatCoord(x);
     this.lat = formatCoord(y);
@@ -421,7 +439,7 @@ export class CwTimeseries extends CwElement {
   }
 
   override render() {
-    const latest = this.latestAllowed();
+    const latest = this.cap().date;
     return html`<cw-float-window
       window-id="timeseries"
       .heading=${`Time series: ${this.cfg.title}`}

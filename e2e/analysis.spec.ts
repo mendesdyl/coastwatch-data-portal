@@ -60,6 +60,20 @@ async function withRelay(page: Page): Promise<string[]> {
   return targets;
 }
 
+/** snapshots/erddap.json saying ERDDAP's copy of the SST dataset ends at `maxTime`; null answers 404 (no snapshot). */
+async function erddapSnapshot(page: Page, maxTime: string | null) {
+  await page.route("**/snapshots/erddap.json", (route) =>
+    maxTime
+      ? route.fulfill({
+          json: {
+            generated: "2026-12-15T00:00:00Z",
+            datasets: { noaacwBLENDEDsstDaily: { maxTime, timeSpacing: 86400 } },
+          },
+        })
+      : route.fulfill({ status: 404, body: "" }),
+  );
+}
+
 async function clickMapCentre(page: Page) {
   const box = (await page.locator("#map").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -98,6 +112,40 @@ test.describe("point value on click", () => {
     expect(decodeURIComponent(href)).toMatch(/\[\(3[78](?:\.\d+)?\)\]\[\(-6[78](?:\.\d+)?\)\]/);
     await expect(popup).toContainText("open the value in ERDDAP");
     expect(await axe(page)).toEqual([]);
+  });
+
+  test("when ERDDAP's copy ends before the date, it says so and links ERDDAP's newest date", async ({
+    page,
+  }) => {
+    await erddapSnapshot(page, "2026-12-08T12:00:00Z");
+    await openApp(page, QUERY);
+    await clickMapCentre(page);
+    const popup = page.getByRole("dialog", { name: /Values at/ });
+    await expect(popup).toContainText("ERDDAP has this product up to Dec 8.");
+    await expect(popup.getByRole("link", { name: `Open value in ERDDAP: ${SHORT}` })).toHaveCount(0);
+    const link = popup.getByRole("link", { name: `Open Dec 8 value in ERDDAP: ${SHORT}` });
+    await expect(link).toHaveText(/Open Dec 8 value in ERDDAP/);
+    const href = decodeURIComponent((await link.getAttribute("href")) ?? "");
+    expect(href).toContain("noaacwBLENDEDsstDaily.htmlTable?analysed_sst");
+    expect(href).toContain("(2026-12-08T12:00:00Z)");
+    expect(href).not.toContain("2026-12-10");
+    await expect(popup.locator(".name")).toContainText("2026-12-10"); // the map's date is still shown
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test("when ERDDAP has the date, or the snapshot is missing, the link is for the date", async ({ page }) => {
+    for (const maxTime of ["2026-12-10T12:00:00Z", null]) {
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+      await erddapSnapshot(page, maxTime);
+      await openApp(page, QUERY);
+      await clickMapCentre(page);
+      const popup = page.getByRole("dialog", { name: /Values at/ });
+      const link = popup.getByRole("link", { name: `Open value in ERDDAP: ${SHORT}` });
+      expect(decodeURIComponent((await link.getAttribute("href")) ?? ""), String(maxTime)).toContain(
+        "(2026-12-10T12:00:00Z)",
+      );
+      await expect(popup).not.toContainText("ERDDAP has this product");
+    }
   });
 
   test("Esc closes it and focus returns to the map; Enter on the map asks about the centre", async ({
@@ -206,6 +254,19 @@ test.describe("time series at a point", () => {
     expect(src).not.toContain("2099");
     await expect(tool.getByRole("status")).toContainText("Dates adjusted");
     await expect(tool.getByLabel("End", { exact: true })).not.toHaveValue("2099-01-31");
+  });
+
+  test("the end date stops at ERDDAP's newest date when ERDDAP's copy lags the map", async ({ page }) => {
+    await erddapSnapshot(page, "2026-12-08T12:00:00Z");
+    await mockErddap(page);
+    await openApp(page, QUERY);
+    const tool = await openTool(page);
+    await expect(tool.getByLabel("End", { exact: true })).toHaveValue("2026-12-08");
+    await expect(tool.getByLabel("Start", { exact: true })).toHaveValue("2026-11-25");
+    await expect(tool.getByRole("status")).toContainText("ERDDAP has this product up to Dec 8.");
+    const src = decodeURIComponent((await tool.locator("img.png").getAttribute("src")) ?? "");
+    expect(src).toContain("(2026-11-25T12:00:00Z):(2026-12-08T12:00:00Z)");
+    await expect(tool.getByLabel("End", { exact: true })).toHaveAttribute("max", "2026-12-08");
   });
 
   test("an invalid latitude is reported", async ({ page }) => {

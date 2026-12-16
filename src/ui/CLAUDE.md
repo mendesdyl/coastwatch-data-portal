@@ -26,7 +26,12 @@
 - Analysis (`tools/cw-point-popup.ts`, `tools/cw-timeseries.ts`, `tools/timeseriesButton.ts`, `tools/lineChart.ts`): the popup and the ⌖ time-series tool
   share `map/pointQuery.ts` (click, Enter on the map, one-shot pick; ignored while a Draw/DragBox tool is active). URLs come from
   `map/pointValue.ts` (GetFeatureInfo) and `services/timeseries.ts` (ERDDAP). Both need `relayFetch`; with `relay.url` null they
-  show ERDDAP links and the ERDDAP PNG in an `<img>`. The chart is a hand-rolled SVG (no Plotly).
+  show ERDDAP links and the ERDDAP PNG in an `<img>`. The chart is a hand-rolled SVG (no Plotly). NOAA's ERDDAP copy of a
+  dataset can lag the THREDDS files the map draws, so both read `snapshots.erddap()` (`public/snapshots/erddap.json`: each
+  dataset's `maxTime` and `timeSpacing`) on first use, never at load (`e2e/lazy-panels.spec.ts` checks), waiting at most 1.5 s
+  (`within`). `pointErddapLag` makes the popup say "ERDDAP has this product up to Dec 11" and link that date instead of a 404;
+  `seriesErddapNewest` caps the tool's end date. ERDDAP answers up to half a time step past `maxTime`, so the checks use the
+  template's time of day, not the calendar day. No snapshot or an unknown dataset keeps the plain link.
 - L1/L2 search (`panels/cw-l2-panel.ts`, `map/l2Tools.ts`, `services/l2search.ts`, options in `public/config/l2search.json`): the panel owns its
   From/To dates (default: the selected date, never after the latest). Drawing uses OL `Draw` (map-click tools yield to it) and survives the drawer closing
   (phones close it while drawing; the drawer removes a closed panel from the DOM, so panels must not cancel work in `disconnectedCallback`). Search opens the

@@ -3,15 +3,19 @@
 //   - With the relay (app.json relay.url): WMS GetFeatureInfo through relayFetch gives the value.
 //   - Without it: THREDDS sends no CORS headers, so the popup gives the lat/lon and, per layer, an
 //     "Open value in ERDDAP" link for that point and date.
+// NOAA's ERDDAP copy can lag the map; when snapshots/erddap.json (read on the first click) says ERDDAP has no
+// data for the date yet, the row says how far ERDDAP goes and links that newest date instead of a 404.
 // Esc or the close button closes it and gives focus back to the map. On phones it is a bottom sheet.
 import { css, html, nothing } from "lit";
 import { CwElement } from "../base";
-import type { AppState, LayerConfig, LonLat } from "../../core/types";
+import { shortDateLabel } from "../../core/dates";
+import type { AppState, IsoDate, LayerConfig, LonLat } from "../../core/types";
 import { pointQuery, type PointQuery } from "../../map/pointQuery";
 import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } from "../../map/pointValue";
 import { relayBase, relayFetch } from "../../services/relay";
 import { formatCoord } from "../../services/dataAccess";
-import { pointErddapUrl } from "../../services/timeseries";
+import { within } from "../../services/snapshots";
+import { pointErddapLag, pointErddapUrl } from "../../services/timeseries";
 import { icon } from "../icons";
 import { renderUnits, unitStyles } from "../tooltip";
 
@@ -21,9 +25,14 @@ type Row = {
   date: string;
   units: string;
   link: string | null;
+  /** ERDDAP's newest date when it has no data for `date` yet; `link` is then for this date. */
+  newest?: IsoDate;
   state: "loading" | "value" | "nodata" | "error" | "link" | "none";
   text?: string;
 };
+
+/** How long the first click waits for snapshots/erddap.json before it shows the plain links. */
+const ERDDAP_WAIT_MS = 1500;
 
 /** Hemisphere-suffixed coordinates, e.g. "36.5°N, 70.1234°W". */
 export function coordLabel(lon: number, lat: number): string {
@@ -108,14 +117,19 @@ export class CwPointPopup extends CwElement {
     const abort = (this.abort = new AbortController());
     const relay = relayBase(config.app) !== null;
     const [lon, lat] = lonLat;
+    // Fetched once, on the first click; without it (missing, slow) the links stay as they are.
+    const erddap = (await within(this.ctx.snapshots.erddap(), ERDDAP_WAIT_MS, null))?.datasets;
+    if (abort.signal.aborted) return;
     this.rows = layers.map(({ inst, cfg }) => {
       const date = valueDate(inst, state);
+      const newest = pointErddapLag(cfg, date, erddap) ?? undefined;
       return {
         uid: inst.uid,
         title: cfg.shortTitle ?? cfg.title,
         date,
         units: cfg.style?.units ?? "",
-        link: pointErddapUrl(cfg, date, lon, lat),
+        link: pointErddapUrl(cfg, newest ?? date, lon, lat),
+        ...(newest ? { newest } : {}),
         state: relay ? "loading" : "link",
       } satisfies Row;
     });
@@ -196,15 +210,22 @@ export class CwPointPopup extends CwElement {
         break;
       case "link":
         body = html`<span class="muted"
-          >NOAA's server can't share values with this site; open the value in ERDDAP.</span
+          >${
+            r.newest
+              ? "NOAA's server can't share values with this site."
+              : "NOAA's server can't share values with this site; open the value in ERDDAP."
+          }</span
         >`;
         break;
       default:
         body = html`<span class="muted">No value available</span>`;
     }
+    const newest = r.newest ? shortDateLabel(r.newest, r.date) : null;
+    const linkText = newest ? `Open ${newest} value in ERDDAP` : "Open value in ERDDAP";
     return html`<li data-uid=${r.uid}>
       <div class="name">${r.title} ${when}</div>
       <div class="val">${body}</div>
+      ${newest ? html`<div class="lag muted">ERDDAP has this product up to ${newest}.</div>` : nothing}
       ${
         r.link
           ? html`<a
@@ -212,8 +233,8 @@ export class CwPointPopup extends CwElement {
               href=${r.link}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label=${`Open value in ERDDAP: ${r.title}`}
-              >Open value in ERDDAP ${icon("external")}</a
+              aria-label=${`${linkText}: ${r.title}`}
+              >${linkText} ${icon("external")}</a
             >`
           : nothing
       }
