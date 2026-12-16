@@ -82,7 +82,14 @@ export interface AppConfig {
     /** Legend: `startCollapsed` (default true) loads it showing only its toggle and close buttons. */
     legend?: { startCollapsed?: boolean };
     /** ERDDAP value table framed in the point popup (no relay); see resolvePointFrame(). */
-    pointFrame?: { maxFrames?: number; height?: number; popupWidth?: number; slowAfterMs?: number };
+    pointFrame?: {
+      maxFrames?: number;
+      height?: number;
+      popupWidth?: number;
+      slowAfterMs?: number;
+      cropTop?: number;
+      cropLeft?: number;
+    };
     /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
     featurePopup?: { maxFeatures?: number; width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */

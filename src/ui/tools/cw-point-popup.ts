@@ -49,8 +49,8 @@ type Row = {
   date: string;
   units: string;
   link: string | null;
-  /** ERDDAP's `.xhtml` table for the frame under the row; set only when the row shows one. */
-  frameSrc?: string;
+  /** True when the row shows ERDDAP's table (the `.htmlTable` link, cropped) in a frame. */
+  framed?: boolean;
   /** ERDDAP's newest date when it has no data for `date` yet; `link` is then for this date. */
   newest?: IsoDate;
   state: "loading" | "value" | "nodata" | "error" | "link" | "none";
@@ -208,11 +208,8 @@ export class CwPointPopup extends CwElement {
         const newest = pointErddapLag(cfg, date, erddap) ?? undefined;
         const link = pointErddapUrl(cfg, newest ?? date, lon, lat);
         // No relay: show ERDDAP's table itself when the host may be framed and ERDDAP has the date.
-        const frameSrc =
-          !relay && !newest && link && frames < maxFrames && isFrameHost(config.app, link)
-            ? pointErddapUrl(cfg, date, lon, lat, "xhtml")
-            : null;
-        if (frameSrc) frames++;
+        const framed = !relay && !newest && !!link && frames < maxFrames && isFrameHost(config.app, link);
+        if (framed) frames++;
         return {
           uid: inst.uid,
           order: orderOf(inst.uid),
@@ -220,7 +217,7 @@ export class CwPointPopup extends CwElement {
           date,
           units: cfg.style?.units ?? "",
           link,
-          ...(frameSrc ? { frameSrc } : {}),
+          ...(framed ? { framed } : {}),
           ...(newest ? { newest } : {}),
           state: relay ? "loading" : "link",
         } satisfies Row;
@@ -402,7 +399,7 @@ export class CwPointPopup extends CwElement {
         body = html`<span class="err">Could not read the value (${r.text})</span>`;
         break;
       case "link":
-        body = r.frameSrc
+        body = r.framed
           ? nothing
           : html`<span class="muted"
               >${
@@ -419,12 +416,11 @@ export class CwPointPopup extends CwElement {
     const linkText = newest ? `Open ${newest} value in ERDDAP` : "Open value in ERDDAP";
     return html`<li data-uid=${r.uid}>
       <div class="name">${r.title} ${when}</div>
-      ${r.frameSrc ? nothing : html`<div class="val">${body}</div>`}
+      ${r.framed ? nothing : html`<div class="val">${body}</div>`}
       ${
-        r.frameSrc && r.link
+        r.framed && r.link
           ? html`<cw-erddap-frame
               .ctx=${this.ctx}
-              .src=${r.frameSrc}
               .href=${r.link}
               .label=${`${r.title}, ${r.date}`}
             ></cw-erddap-frame>`
@@ -524,7 +520,7 @@ export class CwPointPopup extends CwElement {
     const label = coordLabel(lon, lat);
     const { config } = this.ctx;
     const width = Math.max(
-      this.rows.some((r) => r.frameSrc) ? resolvePointFrame(config.app).popupWidth : 0,
+      this.rows.some((r) => r.framed) ? resolvePointFrame(config.app).popupWidth : 0,
       this.sections.length ? resolveFeaturePopup(config.app).width : 0,
     );
     const items = [

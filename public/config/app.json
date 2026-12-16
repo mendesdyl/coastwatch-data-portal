@@ -20,7 +20,14 @@
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
     "dateBar": { "collapseBelowHeight": 420 },
-    "pointFrame": { "maxFrames": 3, "height": 80, "popupWidth": 460, "slowAfterMs": 8000 },
+    "pointFrame": {
+      "maxFrames": 3,
+      "height": 86,
+      "cropTop": 121,
+      "cropLeft": 8,
+      "popupWidth": 480,
+      "slowAfterMs": 8000
+    },
     "featurePopup": { "maxFeatures": 3, "width": 420, "queryWaitMs": 3000 },
     "windows": {
       "timeseries": {

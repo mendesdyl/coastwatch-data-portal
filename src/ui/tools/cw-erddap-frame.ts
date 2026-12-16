@@ -1,9 +1,16 @@
-// ERDDAP's one-row value table (`.xhtml`: only the table, no banner or footer) in a small sandboxed <iframe>.
-// A cross-origin frame swallows clicks, so a transparent link laid over it opens the full ERDDAP page
-// (`href`, the `.htmlTable` URL) in a new tab. The overlay is a pointer convenience (aria-hidden, not in the
-// tab order); the row's own "Open value in ERDDAP" link is the keyboard and screen-reader path. The frame is
-// display only: the page cannot read numbers out of it. Size and the "slow" delay come from app.json
-// `ui.pointFrame`. The frame's load event fires for error pages too, so it only clears "Loading".
+// ERDDAP's one-row value table in a small sandboxed <iframe>. We frame the `.htmlTable` page (the same URL the
+// row links to) and crop it to the data table: the iframe is shifted up and left inside an overflow-hidden box by
+// `ui.pointFrame.cropTop` / `cropLeft`, which skip NOAA's banner (a nowrap table, so it does not reflow at narrow
+// widths) and the body margin. Why not `.xhtml`, which is only the table: NOAA's ERDDAP 2.31.1 declares the
+// namespace `https://www.w3.org/1999/xhtml` (must be `http://`), so browsers parse it as unknown XML and show
+// the cell text run together. The crop is fragile: if NOAA changes the banner height, re-measure `table.erd`'s
+// top on a `.htmlTable` page and update app.json; the LIVE=1 test (pointFrame.live.test.ts) is the early
+// warning. The footer and analytics scripts below the table are cropped away and cannot run (`sandbox=""`).
+// A cross-origin frame swallows clicks, so a transparent link laid over it opens the full page (`href`) in a new
+// tab. The overlay is a pointer convenience (aria-hidden, not in the tab order); the row's own "Open value in
+// ERDDAP" link is the keyboard and screen-reader path. The frame is display only: the page cannot read numbers
+// out of it. Sizes and the "slow" delay come from app.json `ui.pointFrame`. The frame's load event fires for
+// error pages too, so it only clears "Loading".
 import { css, html, nothing } from "lit";
 import { CwElement } from "../base";
 import { resolvePointFrame } from "../../core/ui";
@@ -11,15 +18,12 @@ import { resolvePointFrame } from "../../core/ui";
 export class CwErddapFrame extends CwElement {
   static override properties = {
     ...CwElement.properties,
-    src: {},
     href: {},
     label: {},
     loaded: { state: true },
     slow: { state: true },
   };
-  /** The `.xhtml` URL shown in the frame. */
-  declare src: string;
-  /** The `.htmlTable` URL the overlay opens. */
+  /** The `.htmlTable` URL, shown cropped in the frame and opened by the overlay. */
   declare href: string;
   /** Layer and date, for the frame's title. */
   declare label: string;
@@ -28,7 +32,6 @@ export class CwErddapFrame extends CwElement {
 
   constructor() {
     super();
-    this.src = "";
     this.href = "";
     this.label = "";
     this.loaded = false;
@@ -76,10 +79,13 @@ export class CwErddapFrame extends CwElement {
 
   override render() {
     const spec = resolvePointFrame(this.ctx.config.app);
+    // Slack below the crop so a slightly taller table is not cut by the iframe itself.
+    const frameStyle = `left:-${spec.cropLeft}px;top:-${spec.cropTop}px;width:calc(100% + ${spec.cropLeft * 2}px);height:${spec.cropTop + spec.height + 60}px`;
     return html`<div class="box" style=${`block-size:${spec.height}px`}>
         <iframe
           title=${`ERDDAP value table: ${this.label}`}
-          src=${this.src}
+          src=${this.href}
+          style=${frameStyle}
           sandbox=""
           referrerpolicy="no-referrer"
           tabindex="-1"
@@ -122,9 +128,6 @@ export class CwErddapFrame extends CwElement {
       }
       iframe {
         position: absolute;
-        inset: 0;
-        inline-size: 100%;
-        block-size: 100%;
         border: 0;
         background: #ffffff;
       }

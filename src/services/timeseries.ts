@@ -25,7 +25,7 @@ export interface SeriesRequest extends DateWindow {
   lon: number;
 }
 
-export type SeriesFormat = "png" | "csv" | "json" | "graph" | "htmlTable" | "xhtml";
+export type SeriesFormat = "png" | "csv" | "json" | "graph" | "htmlTable";
 
 export function hasTimeseries(cfg: LayerConfig): boolean {
   return Boolean(cfg.data?.timeseries && splitErddap(cfg.data.timeseries));
@@ -72,14 +72,14 @@ export function timeseriesUrl(cfg: LayerConfig, req: SeriesRequest, format: Seri
 /**
  * An ERDDAP link for one point and date (the popup's "Open value in ERDDAP"): the time-series template
  * for a one-day window, else the subset template cut to the point. Null when the layer has neither.
- * `format` is `htmlTable` (the full ERDDAP page, the link) or `xhtml` (only the table, what the popup frames).
+ * `format` is `htmlTable` (the full ERDDAP page: the link, and what the popup frames cropped).
  */
 export function pointErddapUrl(
   cfg: LayerConfig,
   date: IsoDate,
   lon: number,
   lat: number,
-  format: "htmlTable" | "xhtml" = "htmlTable",
+  format: "htmlTable" = "htmlTable",
 ): string | null {
   const [x, y] = normalizePoint(lon, lat);
   const series = timeseriesUrl(cfg, { start: date, end: date, lat: y, lon: x }, format);

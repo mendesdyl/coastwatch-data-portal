@@ -141,7 +141,7 @@
           },
           "frame": {
             "type": "boolean",
-            "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .xhtml table only for these hosts."
+            "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .htmlTable page (cropped) only for these hosts."
           }
         }
       }
@@ -339,7 +339,21 @@
               "minimum": 0,
               "description": "Frames shown at once (each is a slow ERDDAP request); other rows keep the link. 0 = links only."
             },
-            "height": { "type": "integer", "minimum": 40, "description": "Height of one frame." },
+            "height": {
+              "type": "integer",
+              "minimum": 40,
+              "description": "Visible height of the cropped data table. The frame itself is cropTop + height + slack tall."
+            },
+            "cropTop": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Offset of ERDDAP's data table (table.erd) from the top of the .htmlTable page (NOAA banner and margins). Fragile: re-measure if NOAA changes the banner."
+            },
+            "cropLeft": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Offset of ERDDAP's data table from the left of the .htmlTable page (the body margin)."
+            },
             "popupWidth": {
               "type": "integer",
               "minimum": 240,

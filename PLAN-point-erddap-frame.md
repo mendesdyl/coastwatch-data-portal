@@ -7,6 +7,8 @@ Status: **built** on `feat/map-popups` (not `feat/point-erddap-frame`). Differen
 - The WP5 snapshot "kill switch" was skipped (see section 6 risks): if NOAA starts sending `X-Frame-Options`, the frame goes blank and only the text link and the opt-in `LIVE=1` test (`src/services/pointFrame.live.test.ts`, vitest, writes `reports/point-frame-live.md`) show it.
 - The live test is a vitest file, not a Playwright test.
 
+**Changed after live check (2026-12-15):** frame `.xhtml` did not work: NOAA's ERDDAP 2.31.1 declares the XHTML namespace as `https://www.w3.org/1999/xhtml`, so browsers parse it as unknown XML and show the text run together (our fixture had the same typo, so e2e did not notice). Decisions D1 and the "`.xhtml` returns only the table" row are superseded: the frame now shows the `.htmlTable` page (same URL as the link), cropped to `table.erd` with `ui.pointFrame.cropTop` (121) and `cropLeft` (8); `height` 86, `popupWidth` 480; the `xhtml` format is gone from `pointErddapUrl`. The crop depends on NOAA's banner height; the `LIVE=1` test checks the banner still precedes the data table. Fixture: `e2e/fixtures/erddap-point.htmlTable.html`, and e2e asserts the data table lies inside the crop.
+
 ## 1. Goal
 
 When the popup (click on the map, or Enter on the focused map) cannot read a value because there is no relay, each gridded layer row today says "NOAA's server can't share values with this site" plus an "Open value in ERDDAP" link. Change that row to show **the ERDDAP table itself** (time, latitude, longitude, value, with units) in a small frame, and make **a click anywhere on that table open the full ERDDAP page in a new tab**. The text link stays as the fallback and the keyboard/screen-reader path.

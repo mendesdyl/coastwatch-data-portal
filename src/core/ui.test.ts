@@ -192,27 +192,52 @@ describe("ui.activeLayers", () => {
 
 describe("resolvePointFrame", () => {
   it("defaults when ui.pointFrame is missing or invalid", () => {
-    const d = { maxFrames: 3, height: 80, popupWidth: 460, slowAfterMs: 8000 };
+    const d = {
+      maxFrames: 3,
+      height: 86,
+      cropTop: 121,
+      cropLeft: 8,
+      popupWidth: 480,
+      slowAfterMs: 8000,
+    };
     expect(resolvePointFrame({})).toEqual(d);
-    expect(resolvePointFrame({ ui: { pointFrame: { maxFrames: -1, height: 0, popupWidth: NaN } } })).toEqual(
-      d,
-    );
+    expect(
+      resolvePointFrame({
+        ui: { pointFrame: { maxFrames: -1, height: 0, popupWidth: NaN, cropTop: -5, cropLeft: NaN } },
+      }),
+    ).toEqual(d);
   });
   it("takes valid values, and 0 frames turns them off", () => {
     expect(
       resolvePointFrame({
-        ui: { pointFrame: { maxFrames: 0, height: 120, popupWidth: 500, slowAfterMs: 3000 } },
+        ui: {
+          pointFrame: {
+            maxFrames: 0,
+            height: 120,
+            popupWidth: 500,
+            slowAfterMs: 3000,
+            cropTop: 0,
+            cropLeft: 12,
+          },
+        },
       }),
-    ).toEqual({ maxFrames: 0, height: 120, popupWidth: 500, slowAfterMs: 3000 });
+    ).toEqual({
+      maxFrames: 0,
+      height: 120,
+      cropTop: 0,
+      cropLeft: 12,
+      popupWidth: 500,
+      slowAfterMs: 3000,
+    });
   });
 });
 
 describe("resolveFeaturePopup", () => {
   it("defaults, and takes the frame width when the popup width is missing", () => {
-    expect(resolveFeaturePopup({})).toEqual({ maxFeatures: 3, width: 460, queryWaitMs: 3000 });
+    expect(resolveFeaturePopup({})).toEqual({ maxFeatures: 3, width: 480, queryWaitMs: 3000 });
     expect(resolveFeaturePopup({ ui: { featurePopup: { maxFeatures: 0, width: NaN } } })).toEqual({
       maxFeatures: 3,
-      width: 460,
+      width: 480,
       queryWaitMs: 3000,
     });
   });
