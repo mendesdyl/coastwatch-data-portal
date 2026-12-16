@@ -28,7 +28,8 @@ export function unionSlots(lists: readonly (readonly IsoTime[] | null)[], grid: 
   return [...out].sort();
 }
 
-const has = (available: readonly IsoTime[] | null, t: IsoTime): boolean => available === null || available.includes(t);
+const has = (available: readonly IsoTime[] | null, t: IsoTime): boolean =>
+  available === null || available.includes(t);
 
 /** The 24 hours: disabled when no grid slot of that hour exists (and is not past `limit`). */
 export function hourOptions(
@@ -76,7 +77,7 @@ export function nearestAvailable(
   if (ok.length === 0) return null;
   if (ok.includes(time)) return time;
   const before = ok.filter((t) => t < time);
-  return before.length ? before[before.length - 1]! : ok[0]!;
+  return before.at(-1) ?? ok[0] ?? null;
 }
 
 /** The time limit on `date`: now's clock time on today, none on earlier days. */

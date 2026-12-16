@@ -14,7 +14,15 @@ describe("unionSlots", () => {
     expect(unionSlots([], TEN)).toBeNull();
   });
   it("merges two layers, sorted and unique", () => {
-    expect(unionSlots([["01:00", "03:00"], ["02:00", "03:00"]], HOUR)).toEqual(["01:00", "02:00", "03:00"]);
+    expect(
+      unionSlots(
+        [
+          ["01:00", "03:00"],
+          ["02:00", "03:00"],
+        ],
+        HOUR,
+      ),
+    ).toEqual(["01:00", "02:00", "03:00"]);
   });
   it("ignores an unknown layer beside a known one", () => {
     expect(unionSlots([null, ["05:00"]], HOUR)).toEqual(["05:00"]);
@@ -100,17 +108,38 @@ describe("stepAvailable", () => {
   };
   const on = (d: string) => (d in days ? days[d]! : null);
   it("steps within a day over gaps", () => {
-    expect(stepAvailable("2026-12-12", "01:00", 1, on, grid1, NOW)).toEqual({ date: "2026-12-12", time: "02:00" });
-    expect(stepAvailable("2026-12-14", "00:00", 1, on, grid1, NOW)).toEqual({ date: "2026-12-14", time: "11:00" });
+    expect(stepAvailable("2026-12-12", "01:00", 1, on, grid1, NOW)).toEqual({
+      date: "2026-12-12",
+      time: "02:00",
+    });
+    expect(stepAvailable("2026-12-14", "00:00", 1, on, grid1, NOW)).toEqual({
+      date: "2026-12-14",
+      time: "11:00",
+    });
   });
   it("crosses midnight and skips an empty day", () => {
-    expect(stepAvailable("2026-12-10", "23:00", 1, on, grid1, NOW)).toEqual({ date: "2026-12-12", time: "01:00" });
-    expect(stepAvailable("2026-12-12", "01:00", -1, on, grid1, NOW)).toEqual({ date: "2026-12-10", time: "23:00" });
+    expect(stepAvailable("2026-12-10", "23:00", 1, on, grid1, NOW)).toEqual({
+      date: "2026-12-12",
+      time: "01:00",
+    });
+    expect(stepAvailable("2026-12-12", "01:00", -1, on, grid1, NOW)).toEqual({
+      date: "2026-12-10",
+      time: "23:00",
+    });
   });
   it("falls back to the grid on an unknown day", () => {
-    expect(stepAvailable("2026-12-12", "02:00", 1, on, grid1, NOW)).toEqual({ date: "2026-12-13", time: "00:00" });
-    expect(stepAvailable("2026-12-13", "10:00", 1, on, grid1, NOW)).toEqual({ date: "2026-12-13", time: "11:00" });
-    expect(stepAvailable("2026-12-14", "00:00", -1, on, grid1, NOW)).toEqual({ date: "2026-12-13", time: "23:00" });
+    expect(stepAvailable("2026-12-12", "02:00", 1, on, grid1, NOW)).toEqual({
+      date: "2026-12-13",
+      time: "00:00",
+    });
+    expect(stepAvailable("2026-12-13", "10:00", 1, on, grid1, NOW)).toEqual({
+      date: "2026-12-13",
+      time: "11:00",
+    });
+    expect(stepAvailable("2026-12-14", "00:00", -1, on, grid1, NOW)).toEqual({
+      date: "2026-12-13",
+      time: "23:00",
+    });
   });
   it("never passes now", () => {
     expect(stepAvailable("2026-12-14", "11:00", 1, on, grid1, NOW)).toBeNull();
