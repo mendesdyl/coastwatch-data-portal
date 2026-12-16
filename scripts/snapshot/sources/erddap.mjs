@@ -16,7 +16,8 @@ export const erddapSource = {
       for (const root of byHost.keys()) {
         const host = new URL(root).host;
         try {
-          const text = await ctx.http.text(allDatasetsUrl(root));
+          // A busy ERDDAP (reloading its datasets) took over two minutes to answer on 2026-12-15.
+          const text = await ctx.http.text(allDatasetsUrl(root), { timeout: 180_000 });
           if (text === null) throw new Error("HTTP error");
           fresh.set(root, parseAllDatasets(text));
         } catch (e) {

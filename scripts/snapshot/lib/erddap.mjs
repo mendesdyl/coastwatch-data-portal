@@ -52,7 +52,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
  * @returns {Map<string, { maxTime: string, timeSpacing?: number }>}
  */
 export function parseAllDatasets(csv) {
-  const lines = csv.replace(/^﻿/, "").split(/\r?\n/);
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
   if (lines[0]?.trim() !== "datasetID,maxTime,timeSpacing") throw new Error("not an allDatasets table");
   const out = new Map();
   for (const line of lines.slice(2)) {
