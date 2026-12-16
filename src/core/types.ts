@@ -91,7 +91,7 @@ export interface AppConfig {
       cropLeft?: number;
     };
     /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
-    featurePopup?: { maxFeatures?: number; width?: number; queryWaitMs?: number };
+    featurePopup?: { width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
   };
@@ -200,8 +200,6 @@ export interface PopupConfig {
   query?: { layer: number; tolerancePx?: number; maxRecords?: number };
   /** A reading fetched when the popup opens (templated URL, named parser). */
   live?: { url: string; parser: "usgs-iv" | "coops-latest"; units?: string; maxAgeHours?: number };
-  /** Features listed before "Show N more" (default from `ui.featurePopup.maxFeatures`). */
-  maxFeatures?: number;
 }
 
 interface LayerBase {

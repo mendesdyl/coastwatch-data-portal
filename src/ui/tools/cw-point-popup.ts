@@ -72,8 +72,6 @@ type Section = {
   title: string;
   state: "loading" | "ready";
   cards: Card[];
-  limit: number;
-  expanded: boolean;
 };
 
 /** How long the first click waits for snapshots/erddap.json before it shows the plain links. */
@@ -181,8 +179,7 @@ export class CwPointPopup extends CwElement {
       if (!l || l.popup.query) continue;
       const title = l.cfg.shortTitle ?? l.cfg.title;
       const cards = h.features.flatMap((f, i) => resolveCard(l.popup, f, title, i) ?? []);
-      if (cards.length)
-        sections.push(this.section(l.inst, l.cfg, l.popup.maxFeatures ?? fp.maxFeatures, cards));
+      if (cards.length) sections.push(this.section(l.inst, l.cfg, cards));
     }
     const queries = featureLayers.filter((l) => l.popup.query && l.cfg.source.type === "arcgis-mapserver");
     if (layers.length === 0 && sections.length === 0 && queries.length === 0) {
@@ -223,8 +220,7 @@ export class CwPointPopup extends CwElement {
         } satisfies Row;
       });
     }
-    const loading = (l: (typeof queries)[number]): Section =>
-      this.section(l.inst, l.cfg, l.popup.maxFeatures ?? fp.maxFeatures, [], "loading");
+    const loading = (l: (typeof queries)[number]): Section => this.section(l.inst, l.cfg, [], "loading");
     // Opened at once when there is something to show; otherwise only once a query finds something.
     let opened = false;
     const show = () => {
@@ -261,9 +257,7 @@ export class CwPointPopup extends CwElement {
       const found = l.popup.query ? await this.queryFeatures(l.cfg, l.popup.query, e, abort.signal) : [];
       if (abort.signal.aborted) return;
       const cards = found.flatMap((f, i) => resolveCard(l.popup, f, title, i) ?? []);
-      const sec = cards.length
-        ? this.section(l.inst, l.cfg, l.popup.maxFeatures ?? fp.maxFeatures, cards)
-        : null;
+      const sec = cards.length ? this.section(l.inst, l.cfg, cards) : null;
       if (!opened && !sec) return;
       const rest = this.sections.filter((x) => x.uid !== l.inst.uid);
       this.sections = (sec ? [...rest, sec] : rest).sort((a, b) => a.order - b.order);
@@ -277,12 +271,11 @@ export class CwPointPopup extends CwElement {
   private section(
     inst: LayerInstance,
     cfg: LayerConfig,
-    limit: number,
     cards: FeatureCard[],
     state: Section["state"] = "ready",
   ): Section {
     const order = [...this.ctx.store.get().layers].reverse().findIndex((i) => i.uid === inst.uid);
-    return { uid: inst.uid, order, title: cfg.shortTitle ?? cfg.title, state, cards, limit, expanded: false };
+    return { uid: inst.uid, order, title: cfg.shortTitle ?? cfg.title, state, cards };
   }
 
   /** The features a layer's service has at the click, or none (no relay and no CORS, an error, an abort). */
@@ -487,29 +480,12 @@ export class CwPointPopup extends CwElement {
   }
 
   private sectionView(s: Section, index: number) {
-    const shown = s.expanded ? s.cards : s.cards.slice(0, s.limit);
-    const more = s.cards.length - shown.length;
     const id = `pp-s-${index}`;
     return html`<li class="feature" data-uid=${s.uid} data-kind="feature">
       <section aria-labelledby=${id}>
         <div class="name" id=${id}>${s.title}</div>
         ${s.state === "loading" ? html`<div class="val"><span class="muted">Loading…</span></div>` : nothing}
-        ${shown.map((c) => this.cardView(c))}
-        ${
-          more > 0 || (s.expanded && s.cards.length > s.limit)
-            ? html`<button
-                class="more"
-                aria-expanded=${s.expanded ? "true" : "false"}
-                @click=${() => {
-                  this.sections = this.sections.map((x) =>
-                    x.uid === s.uid ? { ...x, expanded: !x.expanded } : x,
-                  );
-                }}
-              >
-                ${s.expanded ? "Show fewer" : `Show ${more} more`}
-              </button>`
-            : nothing
-        }
+        ${s.cards.map((c) => this.cardView(c))}
       </section>
     </li>`;
   }
@@ -683,25 +659,6 @@ export class CwPointPopup extends CwElement {
       }
       .desc a {
         color: var(--cw-accent);
-      }
-      .more {
-        justify-self: start;
-        min-block-size: 24px;
-        padding: 2px 8px;
-        border: 1px solid var(--cw-border);
-        border-radius: 6px;
-        background: var(--cw-surface-2);
-        color: var(--cw-fg);
-        font: inherit;
-        font-size: 12px;
-        cursor: pointer;
-      }
-      .more:hover {
-        background: var(--cw-surface-3);
-      }
-      .more:focus-visible {
-        outline: 2px solid var(--cw-focus);
-        outline-offset: 2px;
       }
       @media (max-width: 640px) {
         .popup {

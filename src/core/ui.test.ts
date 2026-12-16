@@ -234,16 +234,15 @@ describe("resolvePointFrame", () => {
 
 describe("resolveFeaturePopup", () => {
   it("defaults, and takes the frame width when the popup width is missing", () => {
-    expect(resolveFeaturePopup({})).toEqual({ maxFeatures: 3, width: 480, queryWaitMs: 3000 });
-    expect(resolveFeaturePopup({ ui: { featurePopup: { maxFeatures: 0, width: NaN } } })).toEqual({
-      maxFeatures: 3,
+    expect(resolveFeaturePopup({})).toEqual({ width: 480, queryWaitMs: 3000 });
+    expect(resolveFeaturePopup({ ui: { featurePopup: { width: NaN } } })).toEqual({
       width: 480,
       queryWaitMs: 3000,
     });
   });
   it("takes valid values", () => {
     expect(
-      resolveFeaturePopup({ ui: { featurePopup: { maxFeatures: 5, width: 400, queryWaitMs: 1000 } } }),
-    ).toEqual({ maxFeatures: 5, width: 400, queryWaitMs: 1000 });
+      resolveFeaturePopup({ ui: { featurePopup: { width: 400, queryWaitMs: 1000 } } }),
+    ).toEqual({ width: 400, queryWaitMs: 1000 });
   });
 });

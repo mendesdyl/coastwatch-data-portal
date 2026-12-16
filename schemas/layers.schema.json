@@ -514,8 +514,7 @@
                 "units": { "type": "string" },
                 "maxAgeHours": { "type": "number", "exclusiveMinimum": 0 }
               }
-            },
-            "maxFeatures": { "type": "integer", "minimum": 1 }
+            }
           }
         }
       ]

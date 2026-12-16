@@ -312,11 +312,6 @@
           "additionalProperties": false,
           "description": "Feature sections of the point popup (KML placemarks, ArcGIS features). Sizes are CSS px.",
           "properties": {
-            "maxFeatures": {
-              "type": "integer",
-              "minimum": 1,
-              "description": "Features listed per layer before the \"Show N more\" button."
-            },
             "width": {
               "type": "integer",
               "minimum": 240,

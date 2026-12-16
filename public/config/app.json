@@ -28,7 +28,7 @@
       "popupWidth": 480,
       "slowAfterMs": 8000
     },
-    "featurePopup": { "maxFeatures": 3, "width": 420, "queryWaitMs": 3000 },
+    "featurePopup": { "width": 420, "queryWaitMs": 3000 },
     "windows": {
       "timeseries": {
         "width": 560,
