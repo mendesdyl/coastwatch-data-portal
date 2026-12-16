@@ -21,7 +21,13 @@ const PANELS = [
 
 test.describe("code splitting", () => {
   test("first load fetches no lazy panel, tour, notices or KML code", async ({ page }) => {
+    const snapshots: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/snapshots/")) snapshots.push(r.url());
+    });
     await openApp(page);
+    // ERDDAP's newest times are read by the point popup and the time-series tool, not at load.
+    expect(snapshots.filter((u) => u.includes("erddap.json"))).toEqual([]);
     const files = await loaded(page);
     for (const f of [
       ...PANELS.map((p) => p.chunk),
