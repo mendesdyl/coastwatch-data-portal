@@ -3,6 +3,7 @@ import type { PaletteConfig } from "../../core/types";
 import {
   buildPaletteBar,
   colorAt,
+  croppedGradientCss,
   formatTick,
   formatUnits,
   formatValue,
@@ -181,5 +182,31 @@ describe("unitFullName", () => {
     expect(bar?.ariaLabel).toBe("Palette: 271 to 310 kelvin");
     expect(bar?.units).toBe("K");
     expect(bar?.unitsName).toBe("kelvin");
+  });
+});
+
+describe("cropped bar", () => {
+  const palette = { id: "p", title: "P", swatch: ["#000000", "#ffffff"] } as never;
+  it("labels the crop bounds and samples colours from the full scale", () => {
+    const m = buildPaletteBar({ palette, range: [0, 100], crop: [50, 100], scale: "linear" })!;
+    expect(m.minLabel).toBe("50");
+    expect(m.maxLabel).toBe("100");
+    expect(m.gradient).toContain("#818181"); // first sample is just above mid grey, never black
+    expect(m.gradient).not.toContain("#000000");
+    expect(m.ariaLabel).toContain("cropped");
+  });
+  it("log: the window's colours come from the log fraction", () => {
+    // range 1..100, crop 1..10: the upper bound of the window is the middle of the palette.
+    const g = croppedGradientCss(["#000000", "#ffffff"], [1, 10], [1, 100], "log");
+    const last = /#[0-9a-f]{6}(?= 100\.000%)/.exec(g)![0];
+    expect(parseInt(last.slice(1, 3), 16)).toBeLessThan(0x80);
+    const linear = croppedGradientCss(["#000000", "#ffffff"], [1, 10], [1, 100], "linear");
+    const lastLin = /#[0-9a-f]{6}(?= 100\.000%)/.exec(linear)![0];
+    expect(parseInt(lastLin.slice(1, 3), 16)).toBeLessThan(0x20);
+  });
+  it("ignores a crop that is not inside the range", () => {
+    const m = buildPaletteBar({ palette, range: [0, 100], crop: [50, 150], scale: "linear" })!;
+    expect(m.maxLabel).toBe("100");
+    expect(m.minLabel).toBe("0");
   });
 });
