@@ -35,6 +35,7 @@
     "check:subdaily-live": "LIVE=1 node scripts/check-subdaily-live.mjs"
   },
   "dependencies": {
+    "dompurify": "^3.5.1",
     "fflate": "^0.8.4",
     "lit": "^3.3.3",
     "ol": "^10.11.0"
