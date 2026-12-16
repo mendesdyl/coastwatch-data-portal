@@ -12,7 +12,7 @@
   - `layerTools.ts` → `registerLayerButton()` adds a per-layer tool (info, ERDDAP, download, …) to the shared row
     `layerCardTools.ts`, shown on an "on" tree row (minus Product info, which the row's (i) already opens) and on each
     "On the map" card. Palette editing is not a tool row editor: the "Edit palette" button and a click on the colour bar
-    call `tools/paletteEditor.ts`, which lazy-loads the movable window `tools/cw-palette-window.ts` (id `palette`).
+    call `tools/paletteEditor.ts`, which lazy-loads the movable window `tools/cw-palette-window.ts` (id `palette`). Where the host supports transparency outside the range the window also offers "When narrowing the range": Stretch colours (default: the handles set the colour range) or Crop (the handles set `inst.crop` on a fixed colour range; the bar shows the cut-off ends as a checkerboard and "Outside the range" is replaced by a one-line note). Pure maths in `core/crop.ts` (clamp, scale fractions, mode switching); the layer-list bar, "On the map" card and legend draw only the cropped part of the palette (`paletteBar.ts` `crop` input, `cw-legend` draws its own bar since the server legend cannot).
   - `services/legend.ts` → `registerLegendBuilder()` per source type.
 - Accessibility rules: every control has an accessible name (a visible label or `aria-label`); icon
   buttons get `aria-label` + `title`; toggles use `aria-pressed` or `aria-expanded`; accessible names

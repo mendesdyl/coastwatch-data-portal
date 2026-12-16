@@ -154,6 +154,29 @@ describe("state round trip", () => {
     expect(encodeLayer(other, cfg2)).toBe(`${layer.id}:x=dd`);
   });
 
+  it("c= round-trips the crop window next to r=", () => {
+    const inst = makeInstance("ghrsst-blended-ospo", { range: [271, 310], crop: [290, 300] });
+    const enc = encodeLayer(inst, config);
+    expect(enc).toBe("ghrsst-blended-ospo:c=290,300");
+    expect(decodeLayer(enc, ctx)!.crop).toEqual([290, 300]);
+    const wide = makeInstance("ghrsst-blended-ospo", { range: [260, 320], crop: [290.5, 300] });
+    const enc2 = encodeLayer(wide, config);
+    expect(enc2).toBe("ghrsst-blended-ospo:r=260,320:c=290.5,300");
+    const back = decodeLayer(enc2, ctx)!;
+    expect(back.range).toEqual([260, 320]);
+    expect(back.crop).toEqual([290.5, 300]);
+  });
+
+  it("c= is clamped into the colour range, and dropped when empty, whole or invalid", () => {
+    // config range is 271..310
+    expect(decodeLayer("ghrsst-blended-ospo:c=260,300", ctx)!.crop).toEqual([271, 300]);
+    expect(decodeLayer("ghrsst-blended-ospo:r=280,290:c=260,300", ctx)!.crop).toBeUndefined();
+    expect(decodeLayer("ghrsst-blended-ospo:c=320,330", ctx)!.crop).toBeUndefined();
+    expect(decodeLayer("ghrsst-blended-ospo:c=300,290", ctx)!.crop).toBeUndefined();
+    expect(decodeLayer("ghrsst-blended-ospo:c=abc", ctx)!.crop).toBeUndefined();
+    expect(decodeLayer("ghrsst-blended-ospo:c=271,310", ctx)!.crop).toBeUndefined();
+  });
+
   it("legacy permalinks and an invalid x= are unaffected", () => {
     const inst = decodeLayer("sla:o=50:x=zz", ctx)!;
     expect(inst.outside).toBeUndefined();

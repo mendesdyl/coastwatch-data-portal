@@ -5,7 +5,7 @@
 import { html, css, nothing } from "lit";
 import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
-import { effectiveStyle } from "../../map/sources/threddsParams";
+import { activeCrop, effectiveStyle } from "../../map/sources/threddsParams";
 import { buildPaletteBar, type PaletteBarModel } from "./paletteBar";
 import { openPaletteEditor } from "./paletteEditor";
 import { unitLabel, unitStyles } from "../tooltip";
@@ -49,6 +49,7 @@ export class CwPaletteBar extends CwElement {
     return buildPaletteBar({
       palette: config.palettes.find((p) => p.id === st.palette),
       range: st.range,
+      crop: activeCrop(cfg, inst, config.app),
       scale: st.scale,
       units: cfg.style.units,
       glossary: config.units,

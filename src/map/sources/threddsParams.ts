@@ -12,6 +12,7 @@ import type {
   ScaleType,
   ThreddsWmsSource,
 } from "../../core/types";
+import { clampCrop, type Crop } from "../../core/crop";
 import { effectiveOutside, SERVER_OUTSIDE, sameOutside } from "../../core/outsideRange";
 import { isSubDaily, parseStep, snapToStep } from "../../core/steps";
 import { buildDatedPart, type DatedPart } from "../../time/engine";
@@ -100,6 +101,40 @@ export function getMapParams(
     if (outside.below !== "default") params["BELOWMINCOLOR"] = outside.below;
     if (outside.above !== "default") params["ABOVEMAXCOLOR"] = outside.above;
   }
+  return params;
+}
+
+/**
+ * The crop window in force for an instance, or null: only on a host that draws transparency outside
+ * the range (crop is built from two requests, one of which relies on it), and only a window that lies
+ * inside the colour range and is narrower than it.
+ */
+export function activeCrop(
+  cfg: LayerConfig,
+  inst: LayerInstance,
+  app: Pick<AppConfig, "hosts">,
+): Crop | null {
+  if (!inst.crop || !supportsOutsideRange(cfg, app)) return null;
+  return clampCrop(inst.crop, effectiveStyle(cfg, inst).range);
+}
+
+/**
+ * GetMap params of the crop's mask request: the same file, layer, styles and scale as the colour
+ * request, but COLORSCALERANGE is the crop window and everything outside it is transparent. Only its
+ * alpha is used (the client keeps the colour request's pixels where the mask has some), so the band
+ * count is small. Pass the same `dated` as for the colour request.
+ */
+export function getCropMaskParams(
+  cfg: LayerConfig & { source: ThreddsWmsSource },
+  inst: LayerInstance,
+  dated: DatedPart | null,
+  crop: Crop,
+): Record<string, string> {
+  const params = getMapParams(cfg, inst, dated);
+  params["COLORSCALERANGE"] = `${fmt(crop[0])},${fmt(crop[1])}`;
+  params["BELOWMINCOLOR"] = "transparent";
+  params["ABOVEMAXCOLOR"] = "transparent";
+  params["NUMCOLORBANDS"] = "2";
   return params;
 }
 

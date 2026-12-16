@@ -70,6 +70,23 @@ export function checkManualRange(minText: string, maxText: string, scale: ScaleT
   return { ok: true, range: [lo, hi] };
 }
 
+/** Validate a manually typed crop window: a valid range that lies inside the colour range. */
+export function checkManualCrop(
+  minText: string,
+  maxText: string,
+  colourRange: [number, number],
+  scale: ScaleType,
+): RangeCheck {
+  const res = checkManualRange(minText, maxText, scale);
+  if (!res.ok) return res;
+  if (res.range[0] < colourRange[0] || res.range[1] > colourRange[1])
+    return {
+      ok: false,
+      error: `Keep the crop inside the colours' range, ${colourRange[0]} to ${colourRange[1]}.`,
+    };
+  return res;
+}
+
 export function isKelvin(units: string | undefined): boolean {
   return units === "Kelvin" || units === "K";
 }
@@ -97,5 +114,5 @@ export function paletteChoices<T extends { id: string; featured?: boolean }>(all
 
 /** Patch that returns an instance to the layer's configured style. */
 export function resetPatch(): Partial<LayerInstance> {
-  return { palette: undefined, range: undefined, scale: undefined, outside: undefined };
+  return { palette: undefined, range: undefined, scale: undefined, outside: undefined, crop: undefined };
 }

@@ -11,11 +11,12 @@ import { updateLayer } from "../../core/actions";
 import { resolveWindow } from "../../core/ui";
 import type { AppState, LayerConfig, LayerInstance, OutsideMode, ScaleType } from "../../core/types";
 import { effectiveOutside } from "../../core/outsideRange";
-import { effectiveStyle, supportsOutsideRange } from "../../map/sources/threddsParams";
+import { clampCrop, toCropMode, toStretchMode } from "../../core/crop";
+import { activeCrop, effectiveStyle, supportsOutsideRange } from "../../map/sources/threddsParams";
 import type { AppContext } from "../context";
 import "../cw-float-window";
 import type { CwFloatWindow } from "../cw-float-window";
-import { buildPaletteBar, paletteColors } from "./paletteBar";
+import { buildPaletteBar, gradientCss, paletteColors } from "./paletteBar";
 import { renderUnits, unitLabel, unitStyles } from "../tooltip";
 import {
   COMMIT_DELAY_MS,
@@ -30,7 +31,14 @@ import {
   type Range,
   type Which,
 } from "./paletteWindow";
-import { checkManualRange, kelvinRange, paletteChoices, resetPatch, sliderBounds } from "./styleLogic";
+import {
+  checkManualCrop,
+  checkManualRange,
+  kelvinRange,
+  paletteChoices,
+  resetPatch,
+  sliderBounds,
+} from "./styleLogic";
 
 const fmt = (n: number) => String(Number(n.toPrecision(6)));
 
@@ -63,6 +71,7 @@ export class CwPaletteWindow extends CwElement {
     error: { state: true },
     tipFor: { state: true },
     tip: { state: true },
+    cropChoice: { state: true },
   };
   /** The layer instance being edited; the window closes if it is removed. */
   declare uid: string;
@@ -74,13 +83,21 @@ export class CwPaletteWindow extends CwElement {
   /** The handle whose tooltip is wanted (shown once `tip` has a position), or null. */
   declare tipFor: Which | null;
   declare tip: HandleTip | null;
+  /** The "When narrowing the range" choice made in this window; null = follow the layer (crop set = Crop). */
+  declare cropChoice: boolean | null;
   private tipTimer = 0;
   private drag: Drag | null = null;
   private closing = false;
 
   /** Trailing debounce of the store update, so a drag is not one tile request per pixel. */
-  private commitRange = debounce((uid: string, range: Range) => {
-    this.ctx.store.update((s) => updateLayer(s, uid, { range }));
+  private commitRange = debounce((uid: string, range: Range, asCrop: boolean) => {
+    this.ctx.store.update((s) => {
+      if (!asCrop) return updateLayer(s, uid, { range });
+      const inst = s.layers.find((l) => l.uid === uid);
+      const cfg = this.cfg;
+      if (!inst || !cfg) return s;
+      return updateLayer(s, uid, { crop: clampCrop(range, effectiveStyle(cfg, inst).range) ?? undefined });
+    });
     if (this.uid === uid) this.draft = null;
   }, COMMIT_DELAY_MS);
 
@@ -92,6 +109,7 @@ export class CwPaletteWindow extends CwElement {
     this.error = "";
     this.tipFor = null;
     this.tip = null;
+    this.cropChoice = null;
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
@@ -107,6 +125,7 @@ export class CwPaletteWindow extends CwElement {
       this.commitRange.flush();
       this.draft = null;
       this.error = "";
+      this.cropChoice = null;
       this.hideTip();
     }
   }
@@ -202,14 +221,33 @@ export class CwPaletteWindow extends CwElement {
     const inst = this.instance();
     if (!inst) return null;
     const st = effectiveStyle(this.cfg, inst);
-    const range = this.draft ?? st.range;
-    return { inst, st, range, b: sliderBounds(this.cfg, st.range) };
+    const canCrop = supportsOutsideRange(this.cfg, this.ctx.config.app);
+    const crop = activeCrop(this.cfg, inst, this.ctx.config.app);
+    const cropMode = canCrop && (this.cropChoice ?? crop !== null);
+    // In crop mode the handles edit the crop window on a track that is the (fixed) colour range.
+    if (cropMode)
+      return {
+        inst,
+        st,
+        canCrop,
+        cropMode,
+        range: this.draft ?? crop ?? st.range,
+        b: { min: st.range[0], max: st.range[1] },
+      };
+    return {
+      inst,
+      st,
+      canCrop,
+      cropMode,
+      range: this.draft ?? st.range,
+      b: sliderBounds(this.cfg, st.range),
+    };
   }
 
   private setDraft(range: Range): void {
     this.draft = range;
     this.error = "";
-    this.commitRange(this.uid, range);
+    this.commitRange(this.uid, range, this.geometry()?.cropMode ?? false);
   }
 
   private patch(p: Partial<LayerInstance>): void {
@@ -268,7 +306,10 @@ export class CwPaletteWindow extends CwElement {
     const field = (n: string) => this.renderRoot.querySelector<HTMLInputElement>(`[data-field="${n}"]`);
     const g = this.geometry();
     if (!g) return;
-    const res = checkManualRange(field("min")?.value ?? "", field("max")?.value ?? "", g.st.scale);
+    const texts: [string, string] = [field("min")?.value ?? "", field("max")?.value ?? ""];
+    const res = g.cropMode
+      ? checkManualCrop(...texts, g.st.range, g.st.scale)
+      : checkManualRange(...texts, g.st.scale);
     if (!res.ok) {
       this.error = res.error;
       return;
@@ -276,13 +317,13 @@ export class CwPaletteWindow extends CwElement {
     this.error = "";
     this.commitRange.cancel();
     this.draft = null;
-    this.patch({ range: res.range });
+    this.patch(g.cropMode ? { crop: clampCrop(res.range, g.st.range) ?? undefined } : { range: res.range });
   }
 
   private onScale(scale: ScaleType): void {
     const g = this.geometry();
     if (!g) return;
-    if (scale === "log" && g.range[0] <= 0) {
+    if (scale === "log" && g.st.range[0] <= 0) {
       this.error = "A log scale needs a minimum above 0. Raise the minimum first.";
       this.requestUpdate(); // put the radio back
       return;
@@ -296,14 +337,62 @@ export class CwPaletteWindow extends CwElement {
     this.commitRange.cancel();
     this.draft = null;
     this.error = "";
+    this.cropChoice = null;
     this.patch(resetPatch());
+  }
+
+  /** Stretch ⇄ Crop. The handles stay where they are; what changes is how colours map onto them. */
+  private onCropChoice(crop: boolean): void {
+    const g = this.geometry();
+    if (!g || g.cropMode === crop) return;
+    this.commitRange.cancel();
+    this.draft = null;
+    this.error = "";
+    this.cropChoice = crop;
+    if (crop) {
+      const s = this.cfg.style;
+      const dflt: Range = s?.min != null && s?.max != null ? [s.min, s.max] : g.st.range;
+      const next = toCropMode(g.range, dflt);
+      this.patch({ range: next.range, crop: clampCrop(next.crop, next.range) ?? undefined });
+    } else {
+      this.patch(toStretchMode(g.range));
+    }
   }
 
   // ---------- render ----------
 
+  /** "Stretch colours" (the colour range follows the handles) or "Crop" (colours stay, the handles cut). */
+  private renderCropChoice(canCrop: boolean, cropMode: boolean) {
+    if (!canCrop) return nothing;
+    const opts: [boolean, string][] = [
+      [false, "Stretch colours"],
+      [true, "Crop (keep colours)"],
+    ];
+    return html`<fieldset
+      class="scale crop-choice"
+      data-tip="Stretch spreads the whole palette over the narrower range. Crop keeps the colours where they are and hides values outside the handles."
+    >
+      <legend>When narrowing the range</legend>
+      ${opts.map(
+        ([crop, label]) =>
+          html`<label class="radio"
+            ><input
+              type="radio"
+              name="crop-choice"
+              .checked=${live(cropMode === crop)}
+              @change=${() => this.onCropChoice(crop)}
+            />
+            ${label}</label
+          >`,
+      )}
+    </fieldset>`;
+  }
+
   /** "Below minimum" / "Above maximum": what the server draws outside the colour range (hosts that support it). */
   protected renderOutsideRange(inst: LayerInstance): unknown {
     if (!supportsOutsideRange(this.cfg, this.ctx.config.app)) return nothing;
+    if (this.geometry()?.cropMode)
+      return html`<p class="muted crop-note">Values outside the crop are not drawn.</p>`;
     const cur = effectiveOutside(this.cfg, inst);
     const opts: [OutsideMode, string][] = [
       ["default", "Black (server default)"],
@@ -333,7 +422,7 @@ export class CwPaletteWindow extends CwElement {
 
   /** Small cap beside an end of the bar showing what is drawn outside the range there. */
   private renderCap(side: "below" | "above", inst: LayerInstance, colors: string[]) {
-    if (!supportsOutsideRange(this.cfg, this.ctx.config.app)) return nothing;
+    if (!supportsOutsideRange(this.cfg, this.ctx.config.app) || this.geometry()?.cropMode) return nothing;
     const mode = effectiveOutside(this.cfg, inst)[side];
     const end = (side === "below" ? colors[0] : colors[colors.length - 1]) ?? "#000000";
     const cls = mode === "transparent" ? "cap checker" : "cap";
@@ -348,6 +437,7 @@ export class CwPaletteWindow extends CwElement {
   private renderBar(g: NonNullable<ReturnType<CwPaletteWindow["geometry"]>>) {
     const { st, range, b } = g;
     const units = this.cfg.style?.units;
+    const crop = g.cropMode;
     const palette = this.ctx.config.palettes.find((p) => p.id === st.palette);
     const bands = Number(
       this.cfg.source.type === "thredds-wms" ? this.cfg.source.params?.["NUMCOLORBANDS"] : NaN,
@@ -359,7 +449,7 @@ export class CwPaletteWindow extends CwElement {
       glossary: this.ctx.config.units,
       bands: Number.isFinite(bands) ? bands : undefined,
     };
-    const mid = buildPaletteBar({ ...input, range });
+    const mid = buildPaletteBar({ ...input, range: crop ? st.range : range, crop: crop ? range : undefined });
     const axis = buildPaletteBar({ ...input, range: trackRange(b, st.scale) });
     const colors = paletteColors(palette);
     const [lo, hi] = handlePositions(range, b, st.scale).map((p) => p / 10) as [number, number];
@@ -407,18 +497,27 @@ export class CwPaletteWindow extends CwElement {
       >
         ${this.renderCap("below", g.inst, colors)}${this.renderCap("above", g.inst, colors)}
         <div class="bar" aria-hidden="true">
-          <div
-            class="seg"
-            style=${`left:0;width:${lo}%;background:${colors[0] ?? "var(--cw-surface-3)"}`}
-          ></div>
-          <div
-            class="seg"
-            style=${`left:${lo}%;width:${hi - lo}%;background-image:${mid?.gradient ?? "none"}`}
-          ></div>
-          <div
-            class="seg"
-            style=${`left:${hi}%;width:${100 - hi}%;background:${colors[colors.length - 1] ?? "var(--cw-surface-3)"}`}
-          ></div>
+          ${
+            crop
+              ? html`<div
+                    class="seg"
+                    style=${`left:0;width:100%;background-image:${gradientCss(colors, input.bands)}`}
+                  ></div>
+                  <div class="seg cut" style=${`left:0;width:${lo}%`}></div>
+                  <div class="seg cut" style=${`left:${hi}%;width:${100 - hi}%`}></div>`
+              : html`<div
+                    class="seg"
+                    style=${`left:0;width:${lo}%;background:${colors[0] ?? "var(--cw-surface-3)"}`}
+                  ></div>
+                  <div
+                    class="seg"
+                    style=${`left:${lo}%;width:${hi - lo}%;background-image:${mid?.gradient ?? "none"}`}
+                  ></div>
+                  <div
+                    class="seg"
+                    style=${`left:${hi}%;width:${100 - hi}%;background:${colors[colors.length - 1] ?? "var(--cw-surface-3)"}`}
+                  ></div>`
+          }
         </div>
         ${handle("min")} ${handle("max")}
       </div>
@@ -550,7 +649,7 @@ export class CwPaletteWindow extends CwElement {
               >`,
           )}
         </fieldset>
-        ${this.renderOutsideRange(inst)}
+        ${this.renderCropChoice(g.canCrop, g.cropMode)} ${this.renderOutsideRange(inst)}
         <div class="actions">
           <button type="button" class="btn" data-act="reset" @click=${() => this.onReset()}>Reset</button>
         </div>
@@ -638,6 +737,14 @@ export class CwPaletteWindow extends CwElement {
       .seg {
         position: absolute;
         inset-block: 0;
+      }
+      /* Crop mode: the part of the colour range that is cut off. */
+      .seg.cut {
+        background: repeating-conic-gradient(#999 0 25%, #fff 0 50%) 50% / 8px 8px;
+        opacity: 0.85;
+      }
+      .crop-note {
+        font-size: 12px;
       }
       .handle {
         position: absolute;

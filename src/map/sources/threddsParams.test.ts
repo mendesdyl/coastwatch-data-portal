@@ -9,6 +9,8 @@ import {
   legendUrlFor,
   effectiveStyle,
   supportsOutsideRange,
+  activeCrop,
+  getCropMaskParams,
 } from "./threddsParams";
 
 const layers = gridded.layers as unknown as LayerConfig[];
@@ -190,5 +192,42 @@ describe("outside the range params", () => {
       (l) => l.source.type === "thredds-wms" && l.source.base.includes("www.ncei.noaa.gov"),
     )!;
     expect(supportsOutsideRange(ncei, app)).toBe(false);
+  });
+});
+
+describe("crop mask request", () => {
+  const cfg = byId("ghrsst-blended-ospo");
+  const app = { hosts: { "coastwatch.noaa.gov": { cors: false, outsideRange: true } } };
+  const dated = datedPart(cfg.source, undefined, state("2026-12-12"));
+  it("same file, layer and styles; window as colour range; transparent outside", () => {
+    const i = inst({ palette: "greyscale", crop: [290, 300] });
+    const colour = getMapParams(cfg, i, dated, app);
+    const mask = getCropMaskParams(cfg, i, dated, [290, 300]);
+    expect(colour["COLORSCALERANGE"]).toBe("271,310");
+    expect(mask).toMatchObject({
+      LAYERS: colour["LAYERS"],
+      STYLES: "boxfill/greyscale",
+      COLORSCALERANGE: "290,300",
+      BELOWMINCOLOR: "transparent",
+      ABOVEMAXCOLOR: "transparent",
+    });
+    expect(mask["TIME"]).toBe(colour["TIME"]);
+  });
+  it("uses the same scale flag (log)", () => {
+    const logLayer = layers.find((l) => l.source.type === "thredds-wms" && l.style?.scale === "log");
+    if (!logLayer) return;
+    const l = logLayer as typeof cfg;
+    expect(getCropMaskParams(l, inst(), null, [1, 2])["LOGSCALE"]).toBe("true");
+    expect(getCropMaskParams(cfg, inst({ scale: "log" }), null, [290, 300])["LOGSCALE"]).toBe("true");
+    expect(getCropMaskParams(cfg, inst(), null, [290, 300])["LOGSCALE"]).toBeUndefined();
+  });
+  it("activeCrop needs outsideRange on the host and a window inside the range", () => {
+    expect(activeCrop(cfg, inst({ crop: [290, 300] }), app)).toEqual([290, 300]);
+    expect(activeCrop(cfg, inst({ crop: [260, 300] }), app)).toEqual([271, 300]);
+    expect(
+      activeCrop(cfg, inst({ crop: [290, 300] }), { hosts: { "coastwatch.noaa.gov": { cors: false } } }),
+    ).toBeNull();
+    expect(activeCrop(cfg, inst(), app)).toBeNull();
+    expect(activeCrop(cfg, inst({ range: [280, 285], crop: [290, 300] }), app)).toBeNull();
   });
 });

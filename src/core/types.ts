@@ -503,6 +503,11 @@ export interface LayerInstance {
   scale?: ScaleType;
   /** Values below the range minimum / above the maximum; missing = the layer's config default. */
   outside?: OutsideRange;
+  /**
+   * Crop window in data units, inside the colour range: the colours keep their place on `range` and
+   * only values inside the window are drawn (needs a host that supports transparency outside the range).
+   */
+  crop?: [number, number];
   /** Pins this instance to a date instead of following the app date (study layers). */
   date?: IsoDate;
   /** Parameters this version of the app doesn't model; kept so URLs round-trip. */
