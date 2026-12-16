@@ -25,4 +25,10 @@ describe("sanitizeHtml", () => {
   it("escapes plain text instead of parsing it (no DOMPurify needed)", async () => {
     expect(await sanitizeHtml("1 < 2\nline")).toBe("1 &lt; 2<br>line");
   });
+
+  it("never returns markup unsanitised when DOMPurify cannot run (no DOM here)", async () => {
+    const out = await sanitizeHtml('<img src="https://a.test/x.png" onerror="alert(1)">');
+    expect(out).not.toContain("<img");
+    expect(out).toContain("&lt;img");
+  });
 });

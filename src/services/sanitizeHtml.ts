@@ -53,6 +53,7 @@ let purify: Promise<DOMPurify> | null = null;
 
 function load(): Promise<DOMPurify> {
   purify ??= import("dompurify").then(({ default: DOMPurify }) => {
+    if (!DOMPurify.isSupported) return DOMPurify;
     DOMPurify.addHook("afterSanitizeAttributes", (n) => {
       if (n.nodeType !== 1) return;
       const node = n as Element;
@@ -92,6 +93,8 @@ function load(): Promise<DOMPurify> {
 export async function sanitizeHtml(raw: string): Promise<string> {
   if (!/<[a-z!/]/i.test(raw)) return plainTextHtml(raw);
   const p = await load();
+  // Without a usable DOM DOMPurify returns its input untouched: show the markup as text instead.
+  if (!p.isSupported) return plainTextHtml(raw);
   return p.sanitize(raw, {
     ALLOWED_TAGS: TAGS,
     ALLOWED_ATTR: ATTRS,
