@@ -108,8 +108,8 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
       const crop = activeCrop(c, next, ctx.app);
       const colourParams = getMapParams(c, next, dated, ctx.app);
       for (const s of [mainSource, colourSource]) if (url && url !== s.getUrls()?.[0]) s.setUrl(url);
-      colourSource.updateParams(colourParams);
-      mainSource.updateParams(crop ? getCropMaskParams(c, next, dated, crop) : colourParams);
+      setParams(colourSource, colourParams);
+      setParams(mainSource, crop ? getCropMaskParams(c, next, dated, crop) : colourParams);
       if ((crop !== null) !== cropped) {
         tracker.dispose();
         cropped = crop !== null;
@@ -130,6 +130,16 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
     },
   };
 });
+
+/**
+ * Replace a source's params. `updateParams` only merges, so a key that is no longer wanted
+ * (BELOWMINCOLOR once crop is off) is set to undefined, which the URL builder leaves out.
+ */
+function setParams(source: TileWMS, params: Record<string, string>): void {
+  const stale: Record<string, undefined> = {};
+  for (const k of Object.keys(source.getParams())) if (!(k in params)) stale[k] = undefined;
+  source.updateParams({ ...stale, ...params });
+}
 
 /** Counts tile loads between idle moments and reports busy / error / "no data" per layer uid. */
 function trackLoading(
