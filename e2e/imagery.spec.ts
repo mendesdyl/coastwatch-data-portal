@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { layerToggle, mockImagery, openApp, setLayer, state, waitForRender } from "./helpers";
 
+const tilePng = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
 const OCVIEW = "/ocview/VIIRSJ1/truecolor/";
 
 test.describe("imagery layers", () => {
@@ -66,11 +68,64 @@ test.describe("imagery layers", () => {
     expect(goes().every((u) => u.includes("/20263441150/"))).toBe(true);
   });
 
-  test("the unavailable night-lights layers cannot be turned on", async ({ page }) => {
+  test("NOAA-20 night-lights come from GIBS for the selected date", async ({ page }) => {
+    const urls: string[] = [];
+    await page.route("**/gibs.earthdata.nasa.gov/**", (route) => {
+      urls.push(route.request().url());
+      return route.fulfill({
+        contentType: "image/png",
+        headers: { "access-control-allow-origin": "*" },
+        body: tilePng,
+      });
+    });
+    await openApp(page, "?v=-68,23,3&d=2026-12-10&l=x-viirsdnb");
+    const dnb = () => urls.filter((u) => u.includes("VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance"));
+    await expect.poll(() => dnb().length).toBeGreaterThan(0);
+    expect(dnb().every((u) => u.includes("/default/2026-12-10/GoogleMapsCompatible_Level8/"))).toBe(true);
+
+    urls.length = 0;
+    await page.getByRole("button", { name: "Previous date" }).click();
+    await expect.poll(() => dnb().length).toBeGreaterThan(0);
+    expect(dnb().every((u) => u.includes("/2026-12-09/"))).toBe(true);
+  });
+
+  test("the S-NPP night-lights layer is marked ended and the old NGDC service is not called", async ({
+    page,
+  }) => {
+    const ngdc: string[] = [];
+    await page.route("**/gis.ngdc.noaa.gov/arcgis/rest/services/NPP_VIIRS_DNB/**", (route) => {
+      ngdc.push(route.request().url());
+      return route.abort();
+    });
     await openApp(page);
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("night-time radiance");
-    await expect(layerToggle(panel, "S-NPP VIIRS Night-time Radiance (nightly)").first()).toBeDisabled();
+    await expect(layerToggle(panel, "VIIRS Night-time Radiance, NOAA-20 (nightly)")).toBeEnabled();
+    await expect(layerToggle(panel, "S-NPP VIIRS Night-time Radiance (nightly)")).toHaveAttribute(
+      "title",
+      /GIBS has S-NPP DNB tiles up to 2026-11-02/,
+    );
+    expect(ngdc).toEqual([]);
+  });
+
+  test("coastline and border reference layers load static GIBS tiles", async ({ page }) => {
+    const urls: string[] = [];
+    await page.route("**/gibs.earthdata.nasa.gov/**", (route) => {
+      urls.push(route.request().url());
+      return route.fulfill({
+        contentType: "image/png",
+        headers: { "access-control-allow-origin": "*" },
+        body: tilePng,
+      });
+    });
+    await openApp(page, "?v=-68,32,3&d=2026-12-10&l=ref-coastline&l=ref-countries");
+    await expect
+      .poll(() => urls.some((u) => u.includes("/Coastlines/default/GoogleMapsCompatible_Level9/")))
+      .toBe(true);
+    await expect
+      .poll(() => urls.some((u) => u.includes("/Reference_Features/default/GoogleMapsCompatible_Level9/")))
+      .toBe(true);
+    expect(urls.some((u) => /2026-12-10/.test(u) && /Coastlines|Reference_Features/.test(u))).toBe(false);
   });
 });
