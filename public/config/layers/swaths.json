@@ -140,6 +140,11 @@
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/S2/kml/{YYYYMMDD}_S2.kml",
         "todayUrl": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/S2/kml/today_S2.kml",
         "format": "kml"
+      },
+      "popup": {
+        "title": [
+          "{@id}"
+        ]
       }
     },
     {
@@ -154,6 +159,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_swot.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -168,6 +181,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_jason3.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -182,6 +203,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_sral.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -196,6 +225,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_sralb.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -210,6 +247,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_saral.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -224,6 +269,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_cryosat2.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -238,6 +291,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_poseidon4.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     },
     {
@@ -402,6 +463,14 @@
         "type": "kml",
         "url": "https://www.star.nesdis.noaa.gov/socd/coastwatch/L2demo/altimetry/kml/{YYYYMMDD}_poseidon4b.kmz",
         "format": "kmz"
+      },
+      "popup": {
+        "skip": [
+          {
+            "field": "@id",
+            "equals": "time"
+          }
+        ]
       }
     }
   ]
