@@ -188,10 +188,9 @@ test("the bar stays compact and fits a 320 px screen without time controls", asy
 
 // Availability from the slots snapshot. The loader is written by another agent (ctx.slots is still
 // `noSlots` on this branch), so the fixture below is not read yet.
-test.fixme("only hours and minutes with a file are enabled; a date change snaps to the nearest slot", async ({
+test("only hours and minutes with a file are enabled; a date change snaps to the nearest slot", async ({
   page,
 }) => {
-  // enable when the slots loader lands
   await page.route("**/snapshots/slots.json", (r) =>
     r.fulfill({
       json: {
