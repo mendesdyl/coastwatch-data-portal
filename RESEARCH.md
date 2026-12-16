@@ -276,6 +276,7 @@ Consequences for OpenLayers:
 - Use **EPSG:3857** for the view. Request THREDDS WMS in 3857 directly. Reproject the 4326-gridded OCView tiles in the browser (OpenLayers does raster reprojection; it needs `crossOrigin: 'anonymous'`, which star allows). Any 4326-only source on a non-CORS host can't be reprojected on canvas, so request it as a 3857 WMS image or keep a 4326 view option.
 - Leave `crossOrigin` unset on non-CORS image sources, or they will fail to load. Those layers taint the canvas, so "export map as PNG" only works when every visible layer is CORS-enabled. Disable export otherwise.
 - Pixel values must come from `GetFeatureInfo` / ERDDAP, not from the image.
+- **Framing is separate from CORS** (verified live 2026-12-15): an `<iframe>` needs only the framed site to omit `X-Frame-Options` / CSP `frame-ancestors`. `coastwatch.noaa.gov/erddap` sends neither (frameable, hosts 118 of the 126 ERDDAP URLs in the layer config). `cwcgom.aoml.noaa.gov/erddap` sends `X-Frame-Options: SAMEORIGIN` (blank frame; the 4 Seascapes layers keep the link), as does `coastwatch.pfeg.noaa.gov`. ERDDAP's `.xhtml` returns only the table (about 830 bytes, `application/xhtml+xml`; names, units, one data row), where `.htmlTable` carries the NOAA banner, a footer and two analytics scripts. A date ERDDAP does not have returns NOAA's full 404 website page, so the point popup frames only dates the ERDDAP snapshot says it has. `app.json` `hosts.<host>.frame` records the result; `LIVE=1 pnpm vitest run src/services/pointFrame.live.test.ts` re-checks it.
 
 ---
 

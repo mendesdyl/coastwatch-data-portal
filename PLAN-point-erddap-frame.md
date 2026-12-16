@@ -1,6 +1,11 @@
 # Plan: the ERDDAP value table inside the point popup
 
-Status: **planned, not started.** Branch `feat/point-erddap-frame`, cut from `m13-layer-card` (b69ccf2), because the popup there already carries the unit-tooltip change to `cw-point-popup.ts`. Merge it where the rest of M13 is being reviewed; if M13 ships first, rebase onto `main` (the file overlap is small).
+Status: **built** on `feat/map-popups` (not `feat/point-erddap-frame`). Differences from the plan:
+
+- The lag dependency had landed: WP3 uses `r.newest` (set means ERDDAP lacks the date, so no frame; unknown means the frame mounts).
+- Measured with the real `.xhtml` (saved as `e2e/fixtures/erddap-point.xhtml`): the table is 377 x 54 px with default browser styles, so `ui.pointFrame` is `height` 80, `popupWidth` 460 (frame inner width 434), `maxFrames` 3, `slowAfterMs` 8000. ERDDAP's own CSS (not loaded in tests) may pad cells a little; if a real table clips, raise `popupWidth`. On a 320 px phone sheet the table is wider than the frame and clips (the overlay blocks frame scrolling); the text link is the way out.
+- The WP5 snapshot "kill switch" was skipped (see section 6 risks): if NOAA starts sending `X-Frame-Options`, the frame goes blank and only the text link and the opt-in `LIVE=1` test (`src/services/pointFrame.live.test.ts`, vitest, writes `reports/point-frame-live.md`) show it.
+- The live test is a vitest file, not a Playwright test.
 
 ## 1. Goal
 
