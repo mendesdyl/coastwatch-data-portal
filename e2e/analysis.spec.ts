@@ -97,6 +97,17 @@ async function axe(page: Page) {
 }
 
 test.describe("point value on click", () => {
+  // The popup frames ERDDAP's .xhtml table; answer it locally so CI never calls NOAA (see point-frame.spec.ts).
+  test.beforeEach(async ({ page }) => {
+    await page.context().route("**/erddap/griddap/*.xhtml*", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/xhtml+xml",
+        body: readFileSync(new URL("./fixtures/erddap-point.xhtml", import.meta.url)),
+      }),
+    );
+  });
+
   test("without the relay: lat/lon and an ERDDAP link per gridded layer", async ({ page }) => {
     await openApp(page, `${QUERY}&l=gibs-blue-marble`);
     await clickMapCentre(page);
@@ -110,7 +121,8 @@ test.describe("point value on click", () => {
     expect(href).toContain("/erddap/griddap/noaacwBLENDEDsstDaily.htmlTable?analysed_sst");
     expect(decodeURIComponent(href)).toContain("(2026-12-10T12:00:00Z)");
     expect(decodeURIComponent(href)).toMatch(/\[\(3[78](?:\.\d+)?\)\]\[\(-6[78](?:\.\d+)?\)\]/);
-    await expect(popup).toContainText("open the value in ERDDAP");
+    // The table itself is framed (see point-frame.spec.ts); the link stays beside it.
+    await expect(popup.locator("iframe")).toHaveCount(1);
     expect(await axe(page)).toEqual([]);
   });
 
