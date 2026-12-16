@@ -182,7 +182,7 @@ test.describe("My data", () => {
     await expect(link).toHaveAttribute("href", "https://example.org/buoy-a");
     await expect(link).toHaveAttribute("rel", /noopener/);
     // The point-value popup does not also open for this click.
-    await expect(page.getByRole("dialog", { name: /Values at/ })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: /Details at/ })).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(popup).toHaveCount(0);
     // Clicking empty water falls through to the point-value popup rules (none here: no gridded layer).

@@ -47,7 +47,7 @@ async function axe(page: Page) {
   return r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
 }
 
-const popupOf = (page: Page) => page.getByRole("dialog", { name: /Values at/ });
+const popupOf = (page: Page) => page.getByRole("dialog", { name: /Details at/ });
 
 test.describe("ERDDAP table in the point popup", () => {
   test("a sandboxed frame of the .xhtml table; the overlay opens the ERDDAP page in a new tab", async ({
