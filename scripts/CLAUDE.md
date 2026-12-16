@@ -26,3 +26,4 @@ Rules:
 - `latest.json` records `latest` (+ `latestTime`) and each layer's first date `start` (+ `startTime` for sub-daily).
   THREDDS aggregations read it from the capabilities for free; file layouts use `findEarliest` (oldest-first,
   catalog folder lists), looked up only while `start` is missing. Ended layers are skipped once they have a `start`.
+- `slots.json` records, for each sub-daily layer, which grid slots of the last `snapshots.slotDays` days have a file (day folders via the shared `ctx.listing` cache, GOES slot folders, or the WMS time dimension). An idle layer (`latest` older than the window) is recorded as empty days without requests.

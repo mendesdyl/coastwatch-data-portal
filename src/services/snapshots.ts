@@ -30,6 +30,18 @@ export interface SectorSnapshot {
   dates: Record<IsoDate, { sector: string; path: string; extent: [number, number, number, number] }[]>;
 }
 
+/**
+ * public/snapshots/slots.json: which grid slots of each sub-daily layer have a file, per UTC day, for the
+ * last `days` days ending on the day it was generated (today's folder is partial). Times are "HHmm"
+ * joined by commas ("0000,0010,0030"); "" is a day with no file at all. A layer that could not be listed
+ * keeps its previous entry, so its newest day may be older than `generated`.
+ */
+export interface SlotsSnapshot {
+  generated: string;
+  days: number;
+  layers: Record<string, { step: string; days: Record<IsoDate, string> }>;
+}
+
 /** public/snapshots/index.json: what the last run produced (file → generated time). */
 export interface SnapshotIndex {
   generated: string;
@@ -61,6 +73,7 @@ export function createSnapshotClient(
     /** Absolute URL of a snapshot file (for mirrored KML/CSV the map loads directly). */
     url: (file: string) => root + file,
     latest: () => json<LatestSnapshot>("latest.json"),
+    slots: () => json<SlotsSnapshot>("slots.json"),
     sectors: (layerId: string) => json<SectorSnapshot>(`sectors/${layerId}.json`),
     index: () => json<SnapshotIndex>("index.json"),
     json,
