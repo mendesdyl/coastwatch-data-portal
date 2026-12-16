@@ -45,6 +45,7 @@ const GAUGE = {
         site_name: "CYR CREEK NEAR MARCOUX CORNERS, MN",
         da_sqkm: 1234.5,
       },
+      geometry: { x: -70, y: 38 },
     },
   ],
 };
@@ -96,6 +97,16 @@ async function clickMapCentre(page: Page) {
   const box = (await page.locator("#map").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
+
+const highlights = (page: Page) =>
+  page.evaluate(() => {
+    const map = (window as unknown as { __cw: { map: { map: import("ol/Map").default } } }).__cw.map.map;
+    const layer = map
+      .getLayers()
+      .getArray()
+      .find((l) => l.get("role") === "point-highlight") as import("ol/layer/Vector").default;
+    return layer.getSource()!.getFeatures().length;
+  });
 
 const popupOf = (page: Page) => page.getByRole("dialog", { name: /Details at/ });
 
@@ -189,15 +200,117 @@ test.describe("feature popups", () => {
     await expect(popup).toHaveCount(0);
   });
 
-  test("a gridded row and a feature section share one popup, top layer first", async ({ page }) => {
+  test("a gridded layer alone is a single page with no stepper", async ({ page }) => {
     await stubErddap(page);
-    await stubKml(page);
+    await openApp(page, `${VIEW}&l=ghrsst-blended-ospo`);
+    await clickMapCentre(page);
+    const popup = popupOf(page);
+    await expect(popup.locator("li")).toHaveCount(1);
+    await expect(popup.getByRole("button", { name: "Next item" })).toHaveCount(0);
+  });
+
+  test("overlapping items are stepped through one page at a time", async ({ page }) => {
+    await stubErddap(page);
+    await page.route("**/VIIRS_regions2.kml", (r) =>
+      r.fulfill({
+        status: 200,
+        contentType: "application/vnd.google-earth.kml+xml",
+        headers: { "access-control-allow-origin": "*" },
+        body: twoPlacemarks,
+      }),
+    );
     await openApp(page, `${VIEW}&l=ghrsst-blended-ospo&l=ref-regions`);
     await clickMapCentre(page);
     const popup = popupOf(page);
-    await expect(popup.locator("li")).toHaveCount(2);
-    await expect(popup.locator("li").first()).toHaveAttribute("data-kind", "feature");
-    await expect(popup.locator("li").last()).toContainText("GHRSST");
+    const count = popup.getByText(/^\d+ of \d+$/);
+    const next = popup.getByRole("button", { name: "Next item" });
+    const prev = popup.getByRole("button", { name: "Previous item" });
+    await expect(count).toHaveText("1 of 3");
+    await expect(count).toHaveAttribute("aria-live", "polite");
+    await expect(popup).toContainText("VIIRS sector Beta"); // the later (top) feature first
+    await expect(prev).toHaveAttribute("aria-disabled", "true");
+    await expect(popup.locator("iframe")).toHaveCount(0);
+    // The page's feature is outlined on the map.
+    expect(await highlights(page)).toBe(1);
+
+    await next.click();
+    await expect(count).toHaveText("2 of 3");
+    await expect(popup).toContainText("VIIRS sector Alpha");
+    await expect(next).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(count).toHaveText("3 of 3");
+    // The Values page: the ERDDAP frame, and no outline on the map.
     await expect(popup.locator("iframe")).toHaveCount(1);
+    await expect(popup).toContainText("GHRSST");
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await expect(next).toBeFocused();
+    expect(await highlights(page)).toBe(0);
+    await next.click({ force: true }); // aria-disabled: a click at the end does nothing
+    await expect(count).toHaveText("3 of 3");
+    await page.keyboard.press("ArrowLeft");
+    await expect(count).toHaveText("2 of 3");
+    await prev.click();
+    await expect(count).toHaveText("1 of 3");
+    expect(await highlights(page)).toBe(1);
+    expect(await axe(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+    expect(await highlights(page)).toBe(0);
+  });
+
+  test("the stepper fits the header on a 320px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.route("**/VIIRS_regions2.kml", (r) =>
+      r.fulfill({
+        status: 200,
+        contentType: "application/vnd.google-earth.kml+xml",
+        headers: { "access-control-allow-origin": "*" },
+        body: twoPlacemarks,
+      }),
+    );
+    await openApp(page, `${VIEW}&l=ref-regions`);
+    await clickMapCentre(page);
+    const popup = popupOf(page);
+    await expect(popup.getByText("1 of 2")).toBeVisible();
+    const h = await popup.locator("header").boundingBox();
+    const close = await popup.getByRole("button", { name: "Close point values" }).boundingBox();
+    const next = await popup.getByRole("button", { name: "Next item" }).boundingBox();
+    expect(h!.height).toBeLessThan(48);
+    expect(close!.x + close!.width).toBeLessThanOrEqual(320);
+    expect(next!.x + next!.width).toBeLessThanOrEqual(close!.x);
+  });
+
+  test("a late query result adds a page without moving the current one", async ({ page }) => {
+    await stubKml(page);
+    await stubGauges(page);
+    await page.route("**/USGS_Stream_Gauges/MapServer/0/query**", async (r) => {
+      await new Promise((res) => setTimeout(res, 1200));
+      await r.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify(GAUGE),
+      });
+    });
+    await openApp(page, `${VIEW}&l=ref-regions&l=tk-usgs-gauges`);
+    await clickMapCentre(page);
+    const popup = popupOf(page);
+    await expect(popup).toContainText("VIIRS sector Alpha");
+    await expect(popup.getByText(/Checking /)).toBeVisible();
+    await expect(popup.getByRole("button", { name: "Next item" })).toHaveCount(0);
+    await expect(popup.getByText(/^\d+ of \d+$/)).toHaveText("2 of 2", { timeout: 6000 });
+    // The gauge layer is on top, so its page sits before the one on show; the user stays on Alpha.
+    await expect(popup).toContainText("VIIRS sector Alpha");
+    await expect(popup.getByText(/Checking /)).toHaveCount(0);
+    await popup.getByRole("button", { name: "Previous item" }).click();
+    await expect(popup).toContainText("CYR CREEK");
+    // The gauge came from the service query, not the map: its point is outlined all the same.
+    expect(await highlights(page)).toBe(1);
   });
 });
+
+const twoPlacemarks = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<Placemark id="p1"><name>Alpha</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-80,30,0 -60,30,0 -60,45,0 -80,45,0 -80,30,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+<Placemark id="p2"><name>Beta</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-75,32,0 -65,32,0 -65,44,0 -75,44,0 -75,32,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+</Document></kml>`;

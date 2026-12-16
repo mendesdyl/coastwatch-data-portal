@@ -169,6 +169,7 @@ test.describe("ERDDAP table in the point popup", () => {
     await clickMapCentre(page);
     const popup = popupOf(page);
     await expect(popup.locator("li")).toHaveCount(4);
+    await expect(popup.getByRole("button", { name: "Next item" })).toHaveCount(0); // gridded rows are one page
     await expect(popup.locator("iframe")).toHaveCount(3);
     await expect(popup.locator("li").last().locator("iframe")).toHaveCount(0);
     await expect(popup.locator("li").last()).toContainText("open the value in ERDDAP");
