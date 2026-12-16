@@ -40,7 +40,7 @@ Research notes: `reports/feature-popups-research.md` (copied from the research a
 ## 4. Config to add (verify field names against `reports/feature-popups-research.md`)
 
 - `app.json hosts`: `mapservices.weather.noaa.gov`, `waterservices.usgs.gov`, `api.tidesandcurrents.noaa.gov` with `cors: true` (verified). Check that adding `mapservices…` as CORS doesn't break the MapServer image layers (OL then sets `crossOrigin`; the host echoes the Origin, so it should work: confirm in e2e with a stub, and once by eye).
-- `app.json ui.featurePopup`: `{ maxFeatures: 3, width: 420, queryWaitMs: 3000 }`.
+- `app.json ui.featurePopup`: `{ width: 420, queryWaitMs: 3000 }`.
 - `toolkit.json` `tk-usgs-gauges`: title `{site_name}`, fields `site_no` (USGS site), `da_sqkm` (Drainage area, km²), links `https://waterdata.usgs.gov/monitoring-location/{site_no}/` "USGS site page", query layer 0, live `usgs-iv` with `sites={site_no}&parameterCd=00060,00065`.
 - `tk-coops-water-temp`: title `{name}`, fields `id`, `state`, `affil`; links `https://tidesandcurrents.noaa.gov/stationhome.html?id={id}` "Station page"; query layer 6; live `coops-latest` water temperature, °C.
 - `tk-nwm-lakes`: title `["{GNIS_NAME}", "Unnamed waterbody ({feature_id})"]` (blank names are `" "`: trim), field `feature_id`; query layer 0.
@@ -78,4 +78,6 @@ Built as planned, with these differences:
 - `symbolStyle` now gives outline-only polygons a transparent fill, so a click inside an LME or MPA area hits it.
 - `PointEvent` gained `pixel` and `resolution`.
 - Swath popups needed only altimetry `skip` (id `time`) and S2 `title: ["{@id}"]`; EEZ uses `description: "fields"` with `skip` of the empty "None" placemark. KML polygons the file draws without a fill can only be hit on their outline.
-- Not done: "Show N more" for query layers beyond `maxRecords` (5); live line while loading says "Loading reading…".
+- Not done: live line while loading says "Loading reading…".
+- **Paging replaced "Show N more"** (owner request): one page at a time, each feature card its own page, all gridded rows together as the last "Values" page; header stepper (`‹ n of m ›`, Left/Right keys, `aria-disabled` at the ends so focus stays); current page tracked by key so late ArcGIS results add pages without moving the user, with a muted "Checking …" line while queries run. `ui.featurePopup.maxFeatures` and per-layer `popup.maxFeatures` are gone (D3, D9, D10 and the config line above are superseded); `MAX_HITS_PER_LAYER` (40) caps pages per layer.
+- **Map highlight** for the page on show: `pointQuery().setHighlight(geometry)` draws a yellow outline with a dark halo (ring for points). Map features carry their OL geometry from `featureHits`; ArcGIS query results ask for geometry (`returnGeometry=true`, `outSR=4326`, `maxAllowableOffset` about one pixel) and are converted by `map/esriGeometry.ts`.
