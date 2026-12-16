@@ -35,12 +35,15 @@ describe("arcgis-image factory (special imagery)", () => {
     expect(source.getParams()["time"]).toBe(millis("2026-12-09"));
   });
 
-  it("marks the NGDC night-lights layers unavailable and the radio group exclusive", () => {
-    const dnb = special.filter((l) => l.status === "unavailable");
-    expect(dnb.length).toBe(2);
+  it("serves the night-lights layers from GIBS (the NGDC service is gone) in the exclusive radio group", () => {
+    const dnb = special.filter((l) => l.source.type === "xyz-time");
+    expect(dnb.map((l) => l.id).sort()).toEqual(["x-viirsdnb", "x-xviirsdnb"]);
+    expect(dnb.map((l) => l.status).sort()).toEqual(["active", "ended"]);
+    for (const l of dnb) expect((l.source as { url: string }).url).toContain("gibs.earthdata.nasa.gov/wmts/");
+    expect(JSON.stringify(special)).not.toContain("NPP_VIIRS_DNB");
     expect(special.every((l) => l.exclusiveGroup === "special-imagery")).toBe(true);
     const lookup = (id: string) => special.find((l) => l.id === id);
-    let s = addLayer({ layers: [], selected: null } as unknown as AppState, lookup, dnb[0]!.id);
+    let s = addLayer({ layers: [], selected: null } as unknown as AppState, lookup, "x-viirsdnb");
     s = addLayer(s, lookup, nnvl.id);
     expect(s.layers.map((l) => l.id)).toEqual([nnvl.id]);
   });

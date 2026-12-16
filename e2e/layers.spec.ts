@@ -56,12 +56,21 @@ test.describe("layer catalogue", () => {
   });
 
   test("marks unavailable layers and disables them", async ({ page }) => {
+    // No layer in the shipped config is "unavailable" now; flip one so the status path stays covered.
+    await page.route("**/config/layers/reference.json", async (route) => {
+      const doc = await (await route.fetch()).json();
+      const l = doc.layers.find((x: { id: string }) => x.id === "ref-coastline");
+      l.status = "unavailable";
+      l.statusNote = "Service gone (test)";
+      await route.fulfill({ json: doc });
+    });
     await openApp(page);
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
-    await panel.getByRole("searchbox").fill("night-time radiance");
-    await expect(panel.getByText("unavailable").first()).toBeVisible();
-    await expect(panel.locator("button.pick").first()).toBeDisabled();
+    await panel.getByRole("searchbox").fill("coastlines");
+    const pick = panel.getByRole("button", { name: /^Show Coastlines.* on map$/ });
+    await expect(pick).toBeDisabled();
+    await expect(pick).toHaveAttribute("title", "Service gone (test)");
   });
 
   test("layer drawer has no serious accessibility violations with the full tree open", async ({ page }) => {

@@ -69,30 +69,44 @@
     {
       "id": "ref-coastline",
       "legacyId": "coasts",
-      "title": "Coastline (medium resolution shoreline)",
+      "title": "Coastlines (NASA GIBS, OpenStreetMap)",
+      "shortTitle": "Coastlines",
       "group": "reference",
       "kind": "reference",
-      "status": "unavailable",
-      "attribution": "NOAA NCEI",
+      "status": "active",
+      "description": "Coastline outlines from NASA GIBS (Worldview's Coastlines layer, OpenStreetMap data). Replaces the NGDC reference/coastlines service, which is gone.",
+      "attribution": "NASA EOSDIS GIBS, OpenStreetMap contributors",
+      "info": { "url": "https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/#visualization-product-catalog" },
       "source": {
-        "type": "arcgis-mapserver",
-        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/reference/coastlines/MapServer"
+        "type": "xyz-time",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Coastlines/default/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png",
+        "projection": "EPSG:3857",
+        "tileSize": 256,
+        "minZoom": 0,
+        "maxZoom": 9
       },
-      "statusNote": "NGDC service reference/coastlines returns 404 (Service not found), checked 2026-12-14."
+      "statusNote": "Repointed on 2026-12-15 from NGDC reference/coastlines (404 Service not found) to NASA GIBS Coastlines."
     },
     {
       "id": "ref-countries",
       "legacyId": "countries",
-      "title": "World countries",
+      "title": "Borders and coastlines (NASA GIBS, OpenStreetMap)",
+      "shortTitle": "Borders and coastlines",
       "group": "reference",
       "kind": "reference",
-      "status": "unavailable",
-      "attribution": "NOAA NCEI",
+      "status": "active",
+      "description": "Country borders with coastlines from NASA GIBS (Worldview's Reference Features layer, OpenStreetMap data). Replaces the NGDC reference/world_countries_overlay service, which is gone.",
+      "attribution": "NASA EOSDIS GIBS, OpenStreetMap contributors",
+      "info": { "url": "https://nasa-gibs.github.io/gibs-api-docs/available-visualizations/#visualization-product-catalog" },
       "source": {
-        "type": "arcgis-mapserver",
-        "url": "https://gis.ngdc.noaa.gov/arcgis/rest/services/reference/world_countries_overlay/MapServer"
+        "type": "xyz-time",
+        "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Reference_Features/default/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png",
+        "projection": "EPSG:3857",
+        "tileSize": 256,
+        "minZoom": 0,
+        "maxZoom": 9
       },
-      "statusNote": "NGDC service reference/world_countries_overlay returns 404 (Service not found), checked 2026-12-14."
+      "statusNote": "Repointed on 2026-12-15 from NGDC reference/world_countries_overlay (404 Service not found) to NASA GIBS Reference_Features."
     },
     {
       "id": "ref-currents",
