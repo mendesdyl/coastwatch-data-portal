@@ -135,6 +135,9 @@
         "properties": {
           "cors": {
             "type": "boolean"
+          },
+          "outsideRange": {
+            "type": "boolean"
           }
         }
       }
@@ -172,8 +175,25 @@
       "type": "string",
       "pattern": "^[^/]+\\.json$"
     },
+    "unitsFile": {
+      "type": "string",
+      "pattern": "^[^/]+\\.json$"
+    },
     "snapshotsPath": {
       "type": "string"
+    },
+    "snapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slotDays": {
+          "description": "Days (ending today, UTC) of sub-daily slot availability kept in slots.json.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31,
+          "default": 10
+        }
+      }
     },
     "erddapBase": {
       "type": "string",
@@ -238,6 +258,25 @@
             }
           }
         },
+        "activeLayers": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The \"On the map\" section pinned to the bottom of the Layers panel (the active layers, in draw order).",
+          "properties": {
+            "startExpanded": {
+              "type": "boolean",
+              "default": false,
+              "description": "Load the section expanded. Once the user has opened or closed it, their choice is remembered in this browser and wins."
+            },
+            "maxHeight": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 1,
+              "default": 0.5,
+              "description": "Tallest the expanded list may be, as a fraction of the drawer's maximum height (ui.maxPanelHeight); it scrolls beyond that."
+            }
+          }
+        },
         "dateStrip": {
           "type": "object",
           "additionalProperties": false,
@@ -266,7 +305,7 @@
         },
         "windows": {
           "type": "object",
-          "description": "Movable windows by id (\"timeseries\", \"l2results\", \"toolkitchart\"). Sizes are CSS px. A user's dragged position and size are remembered for the session.",
+          "description": "Movable windows by id (\"timeseries\", \"l2results\", \"toolkitchart\", \"palette\"). Sizes are CSS px. A user's dragged position and size are remembered for the session.",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
@@ -289,8 +328,14 @@
                 "description": "Height of the bottom sheet on phones (<= 640px wide), e.g. \"60vh\"."
               },
               "anchor": {
-                "enum": ["left", "center", "right"],
-                "description": "Where the window first appears horizontally (default right)."
+                "enum": ["left", "center", "right", "drawer"],
+                "description": "Where the window first appears horizontally (default right). \"drawer\" docks it beside the open drawer with the drawer's size (on phones, over the drawer); with no drawer open it falls back to width, height and the right edge."
+              },
+              "gap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 64,
+                "description": "With anchor \"drawer\": space in px between the drawer and the window (default 10)."
               },
               "x": {
                 "type": "integer",

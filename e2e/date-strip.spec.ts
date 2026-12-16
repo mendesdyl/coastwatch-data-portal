@@ -70,6 +70,17 @@ test.describe("rolling day strip", () => {
     expect(bar.x).toBeGreaterThanOrEqual(0);
     expect(bar.x + bar.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
+
+  test("on a phone with no time controls the hide button ends the days row", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone project only");
+    await openApp(page, "?l=sla&d=2026-12-10");
+    const hide = (await page.locator("cw-datebar .collapse").boundingBox())!;
+    const strip = (await page.locator("cw-datebar ol.strip").boundingBox())!;
+    // Same row: their vertical centres line up, and the button sits after the days.
+    expect(Math.abs(hide.y + hide.height / 2 - (strip.y + strip.height / 2))).toBeLessThanOrEqual(4);
+    expect(hide.x).toBeGreaterThanOrEqual(strip.x + strip.width - 1);
+    expect(hide.height).toBeGreaterThanOrEqual(40);
+  });
 });
 
 test.describe("To date", () => {
@@ -210,13 +221,17 @@ test.describe("collapsible date bar", () => {
 });
 
 test.describe("hour and minute selects", () => {
-  test("are shown enabled, with a UTC suffix and a tooltip, for a daily layer", async ({ page }) => {
+  test("are absent for a daily layer", async ({ page }) => {
     await openApp(page, "?l=sla&d=2026-12-10");
+    await expect(page.getByLabel("Hour (UTC)")).toHaveCount(0);
+    await expect(page.getByLabel("Minute (UTC)")).toHaveCount(0);
+    await expect(page.locator("cw-datebar .utc")).toHaveCount(0);
+  });
+
+  test("carry a UTC suffix, labels and a tooltip with a GOES layer", async ({ page }) => {
+    await openApp(page, "?l=tc-goes19&d=2026-12-10T12:00Z");
     const hour = page.getByLabel("Hour (UTC)");
-    const minute = page.getByLabel("Minute (UTC)");
     await expect(hour).toBeVisible();
-    await expect(hour).toBeEnabled();
-    await expect(minute).toBeEnabled();
     await expect(hour).toHaveAttribute("title", /used by hourly and 10-minute layers/);
     await expect(page.locator("cw-datebar .utc")).toHaveText("UTC");
     await expect(page.locator("cw-datebar label[for=hour]")).toHaveText("Hour");

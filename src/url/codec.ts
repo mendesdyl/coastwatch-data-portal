@@ -11,6 +11,7 @@ import { makeInstance } from "../core/actions";
 import { addDays, fromCompact, isIsoDate, isIsoTime } from "../core/dates";
 import { wrapLon } from "../core/format";
 import type { AppState, Config, IsoDate, IsoTime, LayerInstance } from "../core/types";
+import { clampCrop } from "../core/crop";
 import { LAYER_FIELDS, fmtNum } from "./layerFields";
 
 export interface CodecContext {
@@ -82,6 +83,12 @@ export function decodeLayer(raw: string, ctx: CodecContext): LayerInstance | nul
     else if (key) extra[key] = value;
   }
   if (inst.date && inst.date > ctx.today) inst.date = ctx.today;
+  if (inst.crop) {
+    const range = inst.range ?? [cfg?.style?.min ?? 0, cfg?.style?.max ?? 1];
+    const crop = clampCrop(inst.crop, range);
+    if (crop) inst.crop = crop;
+    else delete inst.crop;
+  }
   if (Object.keys(extra).length) inst.extra = extra;
   return inst;
 }

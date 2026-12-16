@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openApp } from "./helpers";
+import { openApp, setLayer } from "./helpers";
 
 type Box = { x: number; y: number; width: number; height: number };
 const box = async (page: Page, sel: string): Promise<Box> => (await page.locator(sel).first().boundingBox())!;
@@ -22,7 +22,7 @@ test.describe("active layers count on the rail", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    await panel.getByLabel("Blended 5km Night (2016-present)", { exact: true }).check();
+    await setLayer(panel, "Blended 5km Night (2016-present)", true);
     await page.keyboard.press("Escape"); // the drawer covers the rail on phones
     await expect(btn).toHaveAttribute("aria-label", "Active layers (1)");
     await expect(btn.locator(".count-icon")).toHaveAttribute("data-n", "1");

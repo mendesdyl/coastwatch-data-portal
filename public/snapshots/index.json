@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T08:25:22.432Z",
+ "generated": "2026-12-16T00:09:58.205Z",
  "files": {
   "epa-estuaries.json": {
    "generated": "2026-12-14T23:02:15.433Z",
@@ -60,6 +60,11 @@
    "generated": "2026-12-14T23:02:15.433Z",
    "ok": true,
    "note": "23/24 sectors, 14 dates"
+  },
+  "slots.json": {
+   "generated": "2026-12-16T00:09:58.205Z",
+   "ok": true,
+   "note": "12/12 layers, 10 days, 6625 slots"
   }
  }
 }

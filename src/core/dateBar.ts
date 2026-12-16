@@ -52,10 +52,22 @@ export function writeCollapsed(store: Store | null, collapsed: boolean): void {
 /**
  * Is the bar shown as its pill? The saved preference wins; otherwise a short viewport (at or below
  * `compact`, see app.json ui.dateBar.collapseBelowHeight) collapses it, unless the user opened it
- * for this visit (`peek`). The preference itself is never changed by the automatic rule.
+ * for this visit (`peek`). `reveal` (a layer with hours and minutes was just added) opens it whatever
+ * the rest says, until the user retracts it again. The preference itself is never changed by the
+ * automatic rules.
  */
-export function isCollapsed(pref: boolean, compact: boolean, peek: boolean): boolean {
-  return pref || (compact && !peek);
+export function isCollapsed(pref: boolean, compact: boolean, peek: boolean, reveal = false): boolean {
+  return !reveal && (pref || (compact && !peek));
+}
+
+/**
+ * Did a layer with hours and minutes just arrive? True when `next` holds an instance uid that `prev`
+ * did not. `prev` null is the first look (page load): never a reveal, so a link keeps the saved choice.
+ */
+export function gainedSubDaily(prev: readonly string[] | null, next: readonly string[]): boolean {
+  if (prev === null) return false;
+  const had = new Set(prev);
+  return next.some((uid) => !had.has(uid));
 }
 
 /** CSS media query that matches while the viewport is shorter than `px` (null when the rule is off). */

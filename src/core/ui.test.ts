@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_WINDOW,
+  normaliseActiveHeightFraction,
   normaliseCollapseHeight,
   normalisePanelFraction,
   normalisePanelHeightFraction,
@@ -20,6 +21,8 @@ describe("resolveUi", () => {
       maxPanelFraction: 2 / 3,
       maxPanelHeightFraction: 0.6,
       legendStartCollapsed: true,
+      activeLayersStartExpanded: false,
+      activeLayersMaxHeightFraction: 0.5,
       dateBarCollapseHeight: 420,
       windows: {},
     });
@@ -32,6 +35,8 @@ describe("resolveUi", () => {
       maxPanelFraction: 2 / 3,
       maxPanelHeightFraction: 0.6,
       legendStartCollapsed: true,
+      activeLayersStartExpanded: false,
+      activeLayersMaxHeightFraction: 0.5,
       dateBarCollapseHeight: 420,
       windows: {},
     });
@@ -136,6 +141,14 @@ describe("resolveWindow", () => {
     expect(w.x).toBe(12);
     expect(w.y).toBeNull();
   });
+  it("reads the drawer anchor and its gap", () => {
+    const w = resolveWindow({ ui: { windows: { p: { anchor: "drawer", gap: 12.4 } } } }, "p");
+    expect(w.anchor).toBe("drawer");
+    expect(w.gap).toBe(12);
+    expect(resolveWindow({ ui: { windows: { p: { anchor: "drawer", gap: -3 } } } }, "p").gap).toBe(
+      DEFAULT_WINDOW.gap,
+    );
+  });
   it("resolveUi lists every configured window", () => {
     const ui = resolveUi({ ui: { windows: { l2results: { width: 700 } } } });
     expect(ui.windows.l2results?.width).toBe(700);
@@ -153,5 +166,24 @@ describe("date bar collapse height", () => {
   it("is read from app.json ui.dateBar", () => {
     expect(resolveUi({ ui: { dateBar: { collapseBelowHeight: 300 } } }).dateBarCollapseHeight).toBe(300);
     expect(resolveUi({}).dateBarCollapseHeight).toBe(420);
+  });
+});
+
+describe("ui.activeLayers", () => {
+  it("defaults to collapsed with half the drawer height", () => {
+    const u = resolveUi({});
+    expect(u.activeLayersStartExpanded).toBe(false);
+    expect(u.activeLayersMaxHeightFraction).toBe(0.5);
+  });
+  it("reads startExpanded and maxHeight", () => {
+    const u = resolveUi({ ui: { activeLayers: { startExpanded: true, maxHeight: 0.35 } } } as never);
+    expect(u.activeLayersStartExpanded).toBe(true);
+    expect(u.activeLayersMaxHeightFraction).toBe(0.35);
+  });
+  it("clamps the height fraction to 0.2..1 and ignores junk", () => {
+    expect(normaliseActiveHeightFraction(0.05)).toBe(0.2);
+    expect(normaliseActiveHeightFraction(3)).toBe(1);
+    expect(normaliseActiveHeightFraction("x")).toBe(0.5);
+    expect(normaliseActiveHeightFraction(Number.NaN)).toBe(0.5);
   });
 });

@@ -16,15 +16,19 @@ import "./cw-attribution";
 import "./tools/cw-point-popup";
 import "./tools/cw-userdata-popup";
 import "./cw-status";
+import "./cw-nodata-notice";
 
 export class CwApp extends CwElement {
   static override properties = {
     ...CwElement.properties,
     open: { state: true },
+    via: { state: true },
     fullMap: { state: true },
     cue: { state: true },
   };
   declare open: string | null;
+  /** Id of the rail entry that opened `open` when it is not the panel's own button (Active layers). */
+  declare via: string | null;
   /** Phone rail: which ends have buttons scrolled out of view (shows the chevrons). */
   declare cue: RailCue;
   declare fullMap: boolean;
@@ -36,6 +40,7 @@ export class CwApp extends CwElement {
   constructor() {
     super();
     this.open = null;
+    this.via = null;
     this.fullMap = false;
     this.cue = { start: false, end: false };
   }
@@ -116,28 +121,54 @@ export class CwApp extends CwElement {
     });
   };
 
-  /** Open a panel by id (or close with null). Focus moves into the drawer. */
+  /** The open drawer's box element (what windows with `anchor: "drawer"` dock to), or null when no drawer shows. */
+  drawerElement(): HTMLElement | null {
+    const el = this.renderRoot.querySelector<HTMLElement>("#drawer");
+    return el && !el.hidden && el.getBoundingClientRect().width > 0 ? el : null;
+  }
+
+  /** The rail button that stands for the open panel: the entry that opened it, else the panel's own. */
+  private railKey(): string | null {
+    return this.open ? (this.via ?? this.open) : null;
+  }
+
+  /**
+   * Open a panel by id (or close with null). Focus moves into the drawer. A rail entry with `opens`
+   * (Active layers) opens another panel and asks it to reveal a section (`cw-reveal` window event).
+   */
   async openPanel(id: string | null, toggle = true): Promise<void> {
-    const prev = this.open;
+    const prevKey = this.railKey();
+    const def = id ? this.panelDef(id) : undefined;
+    const target = def?.opens?.panel ?? id;
+    const closing = id === null || (toggle && prevKey === id);
     // A lazy panel's module must be defined before its element is created and focused.
-    const def = id && !(toggle && prev === id) ? this.panelDef(id) : undefined;
-    if (def?.load) await def.load().catch(() => undefined);
-    this.open = toggle && this.open === id ? null : id;
+    const loadDef = !closing && target ? this.panelDef(target) : undefined;
+    if (loadDef?.load) await loadDef.load().catch(() => undefined);
+    this.open = closing ? null : target;
+    this.via = closing || !def?.opens ? null : id;
     await this.updateComplete;
     if (this.open) {
       const el = this.panelEls.get(this.open) as (HTMLElement & { focusFirst?: () => void }) | undefined;
-      if (el?.focusFirst) {
+      let handled = false;
+      if (def?.opens && el) {
+        await (el as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
+        const detail = { panel: def.opens.panel, section: def.opens.section, handled: false };
+        window.dispatchEvent(new CustomEvent("cw-reveal", { detail }));
+        handled = detail.handled;
+      }
+      if (!handled && el?.focusFirst) {
         await (el as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete;
         el.focusFirst();
       }
       // A panel with nothing to focus yet (an empty cart) leaves focus on the rail: use the drawer title.
       if (
-        !el?.focusFirst ||
-        (this.shadowRoot?.activeElement as HTMLElement | null)?.hasAttribute("data-panel")
+        !handled &&
+        (!el?.focusFirst ||
+          (this.shadowRoot?.activeElement as HTMLElement | null)?.hasAttribute("data-panel"))
       )
         this.renderRoot.querySelector<HTMLElement>("#drawer-title")?.focus();
-    } else if (prev) {
-      this.renderRoot.querySelector<HTMLElement>(`[data-panel="${prev}"]`)?.focus();
+    } else if (prevKey) {
+      this.renderRoot.querySelector<HTMLElement>(`[data-panel="${prevKey}"]`)?.focus();
     }
   }
 
@@ -149,7 +180,8 @@ export class CwApp extends CwElement {
   private placeCaret = () => {
     const root = this.renderRoot;
     const pos = root.querySelector<HTMLElement>(".drawer-pos");
-    const btn = this.open ? root.querySelector<HTMLElement>(`[data-panel="${this.open}"]`) : null;
+    const key = this.railKey();
+    const btn = key ? root.querySelector<HTMLElement>(`[data-panel="${key}"]`) : null;
     if (!pos || !btn || pos.hidden) return;
     const b = btn.getBoundingClientRect();
     const d = pos.getBoundingClientRect();
@@ -262,7 +294,7 @@ export class CwApp extends CwElement {
   }
 
   private railButton(p: PanelDef) {
-    const expanded = this.open === p.id;
+    const expanded = this.railKey() === p.id;
     const c = p.count;
     const n = c ? c.get(this.state) : 0;
     if (c) this.counts.set(p.id, n);
@@ -348,6 +380,7 @@ export class CwApp extends CwElement {
           : nothing
       }
       <cw-status class=${current && !this.fullMap ? "beside-drawer" : ""} .ctx=${this.ctx}></cw-status>
+      <cw-nodata-notice .ctx=${this.ctx}></cw-nodata-notice>
       <cw-readout .ctx=${this.ctx} ?hidden=${this.fullMap}></cw-readout>
       <div class="bottombar" ?hidden=${this.fullMap}>
         <cw-datebar .ctx=${this.ctx}></cw-datebar>

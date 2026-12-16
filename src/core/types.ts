@@ -28,6 +28,11 @@ export interface BasemapConfig {
 export interface HostPolicy {
   /** True when the host sends Access-Control-Allow-Origin, so images can use crossOrigin="anonymous". */
   cors: boolean;
+  /**
+   * True when the host's WMS honours BELOWMINCOLOR / ABOVEMAXCOLOR (verified live, see
+   * reports/palette-params-live.md). Missing = not verified: the "outside the range" control is hidden.
+   */
+  outsideRange?: boolean;
 }
 
 export type ThemeMode = "system" | "dark" | "light";
@@ -41,7 +46,9 @@ export interface WindowConfig {
   /** CSS height of the bottom sheet on phones (<= 640px), e.g. "60vh". */
   phoneHeight?: string;
   /** Where the window first appears; a remembered position wins. */
-  anchor?: "left" | "center" | "right";
+  anchor?: "left" | "center" | "right" | "drawer";
+  /** For `anchor: "drawer"`: space in px between the open drawer and the window. */
+  gap?: number;
   /** Explicit first position in px from the top-left; overrides the anchor on that axis. */
   x?: number;
   y?: number;
@@ -94,6 +101,8 @@ export interface AppConfig {
   tourFile?: string;
   /** Notices (file under config/); absent = none. */
   noticesFile?: string;
+  /** Units glossary (file under config/): full names for the short units layers show; absent = none. */
+  unitsFile?: string;
   snapshotsPath: string;
   /** ERDDAP griddap root, for layers that name an `erddapId` but have no subset template. */
   erddapBase?: string;
@@ -105,6 +114,15 @@ export interface AppConfig {
 export type LayerStatus = "active" | "test" | "ended" | "unavailable";
 export type LayerKind = "data" | "imagery" | "overlay" | "reference";
 export type ScaleType = "linear" | "log";
+/**
+ * What a gridded layer draws for values outside the colour range: "default" is the server's own
+ * behaviour (opaque black), "extend" paints the palette's end colour, "transparent" draws nothing.
+ */
+export type OutsideMode = "default" | "extend" | "transparent";
+export interface OutsideRange {
+  below: OutsideMode;
+  above: OutsideMode;
+}
 
 export interface LayerStyle {
   palette: string;
@@ -114,6 +132,8 @@ export interface LayerStyle {
   sliderMin: number;
   sliderMax: number;
   units: string;
+  /** Default for values outside min..max; each side missing = "default" (server behaviour). */
+  outside?: Partial<OutsideRange>;
 }
 
 /** How a date becomes a file path or a request parameter. See src/time/CLAUDE.md. */
@@ -442,8 +462,15 @@ export interface UserDataConfig {
   icons: { id: string; label: string; path: string; anchor?: [number, number] }[];
 }
 
+/** `units.json`: raw `style.units` string (as in the layer configs) → its full name. */
+export interface UnitsConfig {
+  units: Record<string, { name: string }>;
+}
+
 export interface Config {
   app: AppConfig;
+  /** Units glossary; undefined when app.json names no `unitsFile`. */
+  units?: UnitsConfig;
   /** Toolkit modules; undefined when app.json names no `toolkitFile`. */
   toolkit?: ToolkitConfig;
   /** My data options; undefined when app.json names no `userDataFile`. */
@@ -474,6 +501,13 @@ export interface LayerInstance {
   palette?: string;
   range?: [number, number];
   scale?: ScaleType;
+  /** Values below the range minimum / above the maximum; missing = the layer's config default. */
+  outside?: OutsideRange;
+  /**
+   * Crop window in data units, inside the colour range: the colours keep their place on `range` and
+   * only values inside the window are drawn (needs a host that supports transparency outside the range).
+   */
+  crop?: [number, number];
   /** Pins this instance to a date instead of following the app date (study layers). */
   date?: IsoDate;
   /** Parameters this version of the app doesn't model; kept so URLs round-trip. */

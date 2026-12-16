@@ -2,13 +2,16 @@
 // its colour bar; only one entry is open at a time (accordion, see legendAccordion.ts).
 import { html, css, nothing, type PropertyValues } from "lit";
 import { CwElement } from "./base";
-import type { AppState } from "../core/types";
+import type { AppState, LayerConfig, LayerInstance } from "../core/types";
 import { removeLayers, selectLayer } from "../core/actions";
 import { legendCaption, legendUrl } from "../services/legend";
 import { userDataTools } from "../map/userData";
 import type { UserLayer } from "../services/userDataStore";
 import { resolveUi } from "../core/ui";
 import { icon } from "./icons";
+import { renderUnits, unitStyles } from "./tooltip";
+import { activeCrop, effectiveStyle } from "../map/sources/threddsParams";
+import { buildPaletteBar, formatUnits, unitFullName } from "./tools/paletteBar";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
 const TIP_DELAY_MS = 500;
@@ -195,7 +198,9 @@ export class CwLegend extends CwElement {
                 if (!cfg) return nothing;
                 const sel = inst.uid === s.selected;
                 const open = this.acc.open === inst.uid;
-                const url = open ? legendUrl(cfg, inst, s) : null;
+                // A cropped layer's colour scale is drawn here (the server's legend image cannot show a crop).
+                const crop = open ? activeCrop(cfg, inst, this.ctx.config.app) : null;
+                const url = open && !crop ? legendUrl(cfg, inst, s) : null;
                 const file = open ? legendCaption(cfg, inst, s) : null;
                 const units = cfg.style?.units;
                 const panelId = `leg-${inst.uid}`;
@@ -220,15 +225,22 @@ export class CwLegend extends CwElement {
                     ${this.removeButton(inst.uid, cfg.title)}
                   </div>
                   <div id=${panelId} ?hidden=${!open}>
+                    ${crop ? this.croppedScale(cfg, inst, crop) : nothing}
                     ${
                       url
                         ? html`<figure>
                             <img
                               src=${url}
-                              alt=${`Colour scale for ${cfg.title}${units ? ` in ${units}` : ""}`}
+                              alt=${`Colour scale for ${cfg.title}${units ? ` in ${unitFullName(this.ctx.config.units, units) ?? formatUnits(units)}` : ""}`}
                               decoding="async"
                             />
-                            ${units ? html`<figcaption class="muted">${units}</figcaption>` : nothing}
+                            ${
+                              units
+                                ? html`<figcaption class="muted" aria-hidden="true">
+                                    ${renderUnits(this.ctx.config, units)}
+                                  </figcaption>`
+                                : nothing
+                            }
                             ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
                           </figure>`
                         : nothing
@@ -274,8 +286,36 @@ export class CwLegend extends CwElement {
     </section>`;
   }
 
+  /** The cropped part of the palette with the crop bounds, in place of the server's legend image. */
+  private croppedScale(cfg: LayerConfig, inst: LayerInstance, crop: [number, number]) {
+    const st = effectiveStyle(cfg, inst);
+    const units = cfg.style?.units;
+    const bands = cfg.source.type === "thredds-wms" ? Number(cfg.source.params?.["NUMCOLORBANDS"]) : NaN;
+    const m = buildPaletteBar({
+      palette: this.ctx.config.palettes.find((p) => p.id === st.palette),
+      range: st.range,
+      crop,
+      scale: st.scale,
+      units,
+      glossary: this.ctx.config.units,
+      bands: Number.isFinite(bands) ? bands : undefined,
+    });
+    if (!m) return nothing;
+    return html`<figure class="crop">
+      <div
+        class="cropbar"
+        role="img"
+        aria-label=${m.ariaLabel}
+        style=${`background-image:${m.gradient}`}
+      ></div>
+      <div class="croplabels" aria-hidden="true"><span>${m.minLabel}</span><span>${m.maxLabel}</span></div>
+      ${units ? html`<figcaption class="muted" aria-hidden="true">${renderUnits(this.ctx.config, units)}</figcaption>` : nothing}
+    </figure>`;
+  }
+
   static override styles = [
     ...CwElement.styles,
+    unitStyles,
     css`
       .legend {
         display: flex;
@@ -351,6 +391,19 @@ export class CwLegend extends CwElement {
         object-position: left top;
         background: var(--cw-legend-img-bg);
         border-radius: 4px;
+      }
+      .cropbar {
+        block-size: 16px;
+        border: 1px solid var(--cw-border);
+        border-radius: 3px;
+        forced-color-adjust: none;
+      }
+      .croplabels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--cw-fg-muted);
       }
       figcaption {
         font-size: 11px;

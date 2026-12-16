@@ -43,6 +43,8 @@ export function syncLayers(
           const handle = factory(cfg, inst, state, ctx);
           entry = { handle, inst };
           entries.set(inst.uid, entry);
+          // Companions first: at equal z-index they render before `layer` (it may read their canvas).
+          for (const c of handle.companions ?? []) group.getLayers().push(c);
           group.getLayers().push(handle.layer);
         } catch (e) {
           ctx.status({ level: "error", text: `${cfg.title}: ${(e as Error).message}`, uid: inst.uid });
@@ -56,11 +58,13 @@ export function syncLayers(
       l.setOpacity(inst.opacity);
       l.setVisible(inst.visible);
       l.setZIndex(Z_DATA + i);
+      for (const c of entry.handle.companions ?? []) c.setZIndex(Z_DATA + i);
       l.set("uid", inst.uid);
     });
     for (const [uid, entry] of entries) {
       if (seen.has(uid)) continue;
       group.getLayers().remove(entry.handle.layer);
+      for (const c of entry.handle.companions ?? []) group.getLayers().remove(c);
       entry.handle.dispose?.();
       entries.delete(uid);
     }

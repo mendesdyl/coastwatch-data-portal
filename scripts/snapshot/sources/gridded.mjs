@@ -18,7 +18,7 @@ const POOL = 6;
 const isSubDailyStep = (step) => /^PT/.test(step);
 
 /** Runs `fn(item)` for every item with `n` workers; stops taking new items when `stop()` is true. */
-async function pool(items, n, fn, stop = () => false) {
+export async function pool(items, n, fn, stop = () => false) {
   let next = 0;
   await Promise.all(
     Array.from({ length: Math.min(n, items.length) }, async () => {
@@ -28,7 +28,7 @@ async function pool(items, n, fn, stop = () => false) {
 }
 
 /** Directory listings shared by every layer that reads the same THREDDS folder: `{ files, folders }`, null if missing. */
-function dirLister(http) {
+export function dirLister(http) {
   const cache = new Map();
   return (url) => {
     if (!cache.has(url)) {
@@ -68,7 +68,7 @@ export const latestSource = {
     await ctx.attempt("latest.json", async () => {
       const prev = (await ctx.store.readJson("latest.json"))?.layers ?? {};
       const out = { ...prev };
-      const listing = dirLister(ctx.http);
+      const listing = ctx.listing ?? dirLister(ctx.http);
       const listDir = (url) => listing(url).then((l) => l?.files ?? null);
       let done = 0;
       let failed = 0;

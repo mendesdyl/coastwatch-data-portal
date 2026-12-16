@@ -59,6 +59,19 @@ export function formatDay(d: IsoDate): string {
   return `${Number(day)} ${MONTHS[Number(m) - 1] ?? m} ${y}`;
 }
 
+/** "12 Dec 2026", or "12 Dec 2026 23:50 UTC" when a time is given. */
+export function noDataWhen(date: IsoDate, time?: string | null): string {
+  return time ? `${formatDay(date)} ${time} UTC` : formatDay(date);
+}
+
+/** True when the layer's time step is shorter than a day. */
+export function layerIsSubDaily(config: Config, id: string): boolean {
+  const src = config.layers.get(id)?.source;
+  const t = src && "time" in src ? src.time : undefined;
+  const step = t ? parseStep(t.step) : null;
+  return Boolean(step && isSubDaily(step));
+}
+
 /** "11 Dec 2026", plus "23:50 UTC" for sub-daily layers. */
 export function formatLatest(e: LatestEntry): string {
   return e.latestTime ? `${formatDay(e.latest)} ${e.latestTime} UTC` : formatDay(e.latest);
@@ -145,9 +158,10 @@ export function watchSubDailyTime(store: Store<AppState>, config: Config, latest
 const noticeKey = (uid: string) => `latest:${uid}`;
 
 /**
- * When the user turns on a layer whose newest data is older than the selected date, say so with a
- * button that moves the date. Never moves the date by itself. The message clears when the layer is
- * removed or the date is no longer past the layer's latest.
+ * When the user turns on a layer whose newest data is older than the selected date, raise the "no data
+ * for this date" notice (the UI offers the jump to `latest`). Never moves the date by itself. The
+ * message follows the selected date while it stays past the layer's latest, and clears when the layer is
+ * removed or the date is no longer past it.
  */
 export function watchLatestNotices(
   store: Store<AppState>,
@@ -155,16 +169,28 @@ export function watchLatestNotices(
   latest: LatestDates,
   status: Pick<StatusBus, "push" | "clearFor">,
 ): () => void {
-  const open = new Map<string, string>(); // layer uid → latest date it was announced for
+  const open = new Set<string>(); // layer uids with a notice up
+  const announce = (inst: AppState["layers"][number], date: IsoDate, selectedTime: IsoTime | null) => {
+    const time = layerIsSubDaily(config, inst.id) ? selectedTime : null;
+    open.add(inst.uid);
+    status.push({
+      level: "info",
+      uid: noticeKey(inst.uid),
+      text: `${config.layers.get(inst.id)?.title ?? inst.id} has no data for ${noDataWhen(date, time)}.`,
+      noData: { layerId: inst.id, layerUid: inst.uid, date, time },
+    });
+  };
   return store.subscribe((next, prev) => {
     if (next.layers === prev.layers && next.date === prev.date) return;
     const live = new Set(next.layers.map((l) => l.uid));
-    for (const uid of [...open.keys()]) {
+    for (const uid of [...open]) {
       const inst = next.layers.find((l) => l.uid === uid);
       const e = inst && latest.latestFor(inst.id);
-      if (!live.has(uid) || !e || next.date <= e.latest) {
+      if (!inst || !live.has(uid) || !e || next.date <= e.latest) {
         status.clearFor(noticeKey(uid));
         open.delete(uid);
+      } else if (next.date !== prev.date || next.time !== prev.time) {
+        announce(inst, next.date, next.time);
       }
     }
     if (next.layers === prev.layers) return;
@@ -173,17 +199,7 @@ export function watchLatestNotices(
       if (before.has(inst.uid) || inst.date) continue;
       const e = latest.latestFor(inst.id);
       if (!e || next.date <= e.latest) continue;
-      const title = config.layers.get(inst.id)?.title ?? inst.id;
-      open.set(inst.uid, e.latest);
-      status.push({
-        level: "info",
-        uid: noticeKey(inst.uid),
-        text: `${title}: newest data is ${formatDay(e.latest)}`,
-        action: {
-          label: "Go to that date",
-          run: () => store.update((s) => setDate(s, e.latest, e.latestTime ?? null)),
-        },
-      });
+      announce(inst, next.date, next.time);
     }
   });
 }

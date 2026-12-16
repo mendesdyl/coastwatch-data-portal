@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 import gridded from "../../../public/config/layers/gridded.json";
-import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
-import { fileName, getMapParams, getMapUrl, datedPart, legendUrlFor, effectiveStyle } from "./threddsParams";
+import type { AppConfig, AppState, LayerConfig, LayerInstance } from "../../core/types";
+import {
+  fileName,
+  getMapParams,
+  getMapUrl,
+  datedPart,
+  legendUrlFor,
+  effectiveStyle,
+  supportsOutsideRange,
+  activeCrop,
+  getCropMaskParams,
+} from "./threddsParams";
 
 const layers = gridded.layers as unknown as LayerConfig[];
 const byId = (id: string) => {
@@ -118,5 +128,106 @@ describe("thredds legend URL", () => {
     expect(u.searchParams.get("LAYER")).toBe((noLegend.source as { layer: string }).layer);
     expect(u.searchParams.get("BGCOLOR")).toBe("0xFFFFFF");
     expect(u.searchParams.get("TRANSPARENT")).toBeNull();
+  });
+});
+
+describe("outside the range params", () => {
+  const cfg = byId("ghrsst-blended-ospo");
+  const hosts = (outsideRange?: boolean) =>
+    ({
+      hosts: {
+        "coastwatch.noaa.gov": { cors: false, ...(outsideRange === undefined ? {} : { outsideRange }) },
+      },
+    }) as Pick<AppConfig, "hosts">;
+  const dated = datedPart(cfg.source, undefined, state("2026-12-12"));
+  it("sends nothing by default, so tiles are unchanged", () => {
+    const p = getMapParams(cfg, inst(), dated, hosts(true));
+    expect(p["BELOWMINCOLOR"]).toBeUndefined();
+    expect(p["ABOVEMAXCOLOR"]).toBeUndefined();
+    const dd = inst({ outside: { below: "default", above: "default" } });
+    expect(getMapParams(cfg, dd, dated, hosts(true))).toEqual(getMapParams(cfg, inst(), dated));
+  });
+  it("sends only the sides that differ from the server default", () => {
+    const p = getMapParams(
+      cfg,
+      inst({ outside: { below: "transparent", above: "default" } }),
+      dated,
+      hosts(true),
+    );
+    expect(p["BELOWMINCOLOR"]).toBe("transparent");
+    expect(p["ABOVEMAXCOLOR"]).toBeUndefined();
+    const q = getMapParams(cfg, inst({ outside: { below: "extend", above: "extend" } }), dated, hosts(true));
+    expect([q["BELOWMINCOLOR"], q["ABOVEMAXCOLOR"]]).toEqual(["extend", "extend"]);
+  });
+  it("sends nothing for hosts that are not flagged or when no app is given", () => {
+    const i = inst({ outside: { below: "extend", above: "extend" } });
+    expect(getMapParams(cfg, i, dated, hosts(false))["BELOWMINCOLOR"]).toBeUndefined();
+    expect(getMapParams(cfg, i, dated, hosts())["ABOVEMAXCOLOR"]).toBeUndefined();
+    expect(getMapParams(cfg, i, dated)["ABOVEMAXCOLOR"]).toBeUndefined();
+  });
+  it("the config default applies when the instance has no setting", () => {
+    const c = { ...cfg, style: { ...cfg.style!, outside: { above: "extend" as const } } } as typeof cfg;
+    expect(getMapParams(c, inst(), dated, hosts(true))["ABOVEMAXCOLOR"]).toBe("extend");
+  });
+  it("legend URLs never carry them", () => {
+    const u = legendUrlFor(
+      cfg,
+      inst({ outside: { below: "extend", above: "extend" } }),
+      state("2026-12-12"),
+    )!;
+    expect(u).not.toMatch(/BELOWMINCOLOR|ABOVEMAXCOLOR/);
+  });
+  it("supportsOutsideRange follows the host flag, and only for thredds-wms", () => {
+    expect(supportsOutsideRange(cfg, hosts(true))).toBe(true);
+    expect(supportsOutsideRange(cfg, hosts(false))).toBe(false);
+    expect(supportsOutsideRange(cfg, hosts())).toBe(false);
+    expect(
+      supportsOutsideRange({ ...cfg, source: { type: "kml" } } as unknown as LayerConfig, hosts(true)),
+    ).toBe(false);
+  });
+  it("the shipped app.json flags exactly the probed hosts", async () => {
+    const app = (await import("../../../public/config/app.json")).default as unknown as AppConfig;
+    expect(supportsOutsideRange(cfg, app)).toBe(true);
+    const ncei = layers.find(
+      (l) => l.source.type === "thredds-wms" && l.source.base.includes("www.ncei.noaa.gov"),
+    )!;
+    expect(supportsOutsideRange(ncei, app)).toBe(false);
+  });
+});
+
+describe("crop mask request", () => {
+  const cfg = byId("ghrsst-blended-ospo");
+  const app = { hosts: { "coastwatch.noaa.gov": { cors: false, outsideRange: true } } };
+  const dated = datedPart(cfg.source, undefined, state("2026-12-12"));
+  it("same file, layer and styles; window as colour range; transparent outside", () => {
+    const i = inst({ palette: "greyscale", crop: [290, 300] });
+    const colour = getMapParams(cfg, i, dated, app);
+    const mask = getCropMaskParams(cfg, i, dated, [290, 300]);
+    expect(colour["COLORSCALERANGE"]).toBe("271,310");
+    expect(mask).toMatchObject({
+      LAYERS: colour["LAYERS"],
+      STYLES: "boxfill/greyscale",
+      COLORSCALERANGE: "290,300",
+      BELOWMINCOLOR: "transparent",
+      ABOVEMAXCOLOR: "transparent",
+    });
+    expect(mask["TIME"]).toBe(colour["TIME"]);
+  });
+  it("uses the same scale flag (log)", () => {
+    const logLayer = layers.find((l) => l.source.type === "thredds-wms" && l.style?.scale === "log");
+    if (!logLayer) return;
+    const l = logLayer as typeof cfg;
+    expect(getCropMaskParams(l, inst(), null, [1, 2])["LOGSCALE"]).toBe("true");
+    expect(getCropMaskParams(cfg, inst({ scale: "log" }), null, [290, 300])["LOGSCALE"]).toBe("true");
+    expect(getCropMaskParams(cfg, inst(), null, [290, 300])["LOGSCALE"]).toBeUndefined();
+  });
+  it("activeCrop needs outsideRange on the host and a window inside the range", () => {
+    expect(activeCrop(cfg, inst({ crop: [290, 300] }), app)).toEqual([290, 300]);
+    expect(activeCrop(cfg, inst({ crop: [260, 300] }), app)).toEqual([271, 300]);
+    expect(
+      activeCrop(cfg, inst({ crop: [290, 300] }), { hosts: { "coastwatch.noaa.gov": { cors: false } } }),
+    ).toBeNull();
+    expect(activeCrop(cfg, inst(), app)).toBeNull();
+    expect(activeCrop(cfg, inst({ range: [280, 285], crop: [290, 300] }), app)).toBeNull();
   });
 });

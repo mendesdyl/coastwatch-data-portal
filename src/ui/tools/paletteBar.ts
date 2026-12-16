@@ -1,6 +1,7 @@
 // Pure maths for the layer-list colour bar (no Lit, no DOM): palette colour stops, a CSS gradient
 // (smooth or in discrete colour bands), nice tick positions for linear and log scales, and label text.
-import type { PaletteConfig, ScaleType } from "../../core/types";
+import { cropValueAt, rangeFraction, type Crop } from "../../core/crop";
+import type { PaletteConfig, ScaleType, UnitsConfig } from "../../core/types";
 
 /** From this many bands up the bar is drawn as a smooth gradient (the steps are invisible). */
 export const SMOOTH_BANDS = 64;
@@ -19,6 +20,8 @@ export interface PaletteBarModel {
   maxLabel: string;
   /** Display units ("K", "°C", "m s⁻¹"), or "". */
   units: string;
+  /** Full name of the units for the tooltip, or undefined when there is none worth showing. */
+  unitsName: string | undefined;
   ariaLabel: string;
 }
 
@@ -27,8 +30,44 @@ export interface PaletteBarInput {
   range: [number, number];
   scale: ScaleType;
   units?: string;
+  /** Units glossary (`config.units`), for the full name in the tooltip and the accessible name. */
+  glossary?: UnitsConfig;
   /** NUMCOLORBANDS of the layer, if it sets one. */
   bands?: number;
+  /**
+   * Crop window inside `range`: the bar then shows only that part of the palette (the colours the
+   * full scale gives there), labelled with the window's bounds. Ignored when it is not inside the range.
+   */
+  crop?: Crop | null;
+}
+
+/** Samples along a cropped bar; each is a flat colour, so the bar is smooth to the eye and bands stay hard. */
+export const CROP_SAMPLES = 48;
+
+/**
+ * CSS gradient for the part of the palette that a crop window shows. Colours are those of the full
+ * colour range at the window's values (on the right scale, so a log layer is correct), quantised into
+ * the layer's colour bands when it has few.
+ */
+export function croppedGradientCss(
+  colors: string[],
+  crop: Crop,
+  range: [number, number],
+  scale: ScaleType,
+  bands?: number,
+): string {
+  if (colors.length === 0) return "none";
+  const n = bands !== undefined && Number.isFinite(bands) ? Math.floor(bands) : 0;
+  const parts: string[] = [];
+  const stops = CROP_SAMPLES;
+  for (let i = 0; i < stops; i++) {
+    const v = cropValueAt(crop, (i + 0.5) / stops, scale);
+    let t = rangeFraction(v, range, scale);
+    if (n >= 2 && n < SMOOTH_BANDS) t = (Math.min(n - 1, Math.floor(t * n)) + 0.5) / n;
+    const c = colorAt(colors, t);
+    parts.push(`${c} ${((i / stops) * 100).toFixed(3)}%`, `${c} ${(((i + 1) / stops) * 100).toFixed(3)}%`);
+  }
+  return `linear-gradient(90deg, ${parts.join(", ")})`;
 }
 
 /** Colours low → high: the sampled server palette, else the approximate swatch. */
@@ -190,13 +229,27 @@ export function formatUnits(units: string | undefined): string {
     .replace(/\bum\b/g, "µm");
 }
 
+/**
+ * Full name of a raw `style.units` string from the glossary ("Kelvin" → "kelvin"), or undefined when the
+ * glossary has no entry or the short text we show already says the same ("probability").
+ */
+export function unitFullName(glossary: UnitsConfig | undefined, raw: string | undefined): string | undefined {
+  const key = (raw ?? "").trim();
+  if (!key) return undefined;
+  const name = glossary?.units[key]?.name?.trim();
+  if (!name) return undefined;
+  return name.toLowerCase() === formatUnits(key).toLowerCase() ? undefined : name;
+}
+
 /** Interior ticks too near an end label would overlap it; keep them this far (fraction of the bar) away. */
 const END_MARGIN = 0.14;
 
 /** Everything the bar draws: gradient, labelled ticks (ends included) and an accessible name. */
 export function buildPaletteBar(input: PaletteBarInput): PaletteBarModel | null {
   const colors = paletteColors(input.palette);
-  const [min, max] = input.range;
+  const cropped =
+    input.crop && input.crop[0] >= input.range[0] && input.crop[1] <= input.range[1] ? input.crop : null;
+  const [min, max] = cropped ?? input.range;
   if (colors.length === 0 || !Number.isFinite(min) || !Number.isFinite(max) || !(max > min)) return null;
   const logOk = input.scale === "log" && min > 0;
   const scale: ScaleType = logOk ? "log" : "linear";
@@ -209,14 +262,24 @@ export function buildPaletteBar(input: PaletteBarInput): PaletteBarModel | null 
     }))
     .filter((t) => t.pos > END_MARGIN && t.pos < 1 - END_MARGIN);
   const units = formatUnits(input.units);
+  const unitsName = unitFullName(input.glossary, input.units);
   const minLabel = formatValue(min);
   const maxLabel = formatValue(max);
   return {
-    gradient: gradientCss(colors, input.bands),
+    gradient: cropped
+      ? croppedGradientCss(
+          colors,
+          cropped,
+          input.range,
+          input.scale === "log" && input.range[0] > 0 ? "log" : "linear",
+          input.bands,
+        )
+      : gradientCss(colors, input.bands),
     ticks,
     minLabel,
     maxLabel,
     units,
-    ariaLabel: `Palette: ${minLabel} to ${maxLabel}${units ? ` ${units}` : ""}${logOk ? ", logarithmic scale" : ""}`,
+    unitsName,
+    ariaLabel: `Palette${cropped ? " (cropped)" : ""}: ${minLabel} to ${maxLabel}${units ? ` ${unitsName ?? units}` : ""}${logOk ? ", logarithmic scale" : ""}`,
   };
 }

@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // Snapshot writer (pnpm snapshot): fetches what the browser can't (no CORS) and writes public/snapshots/.
 // Every source is independent: a failure is logged, recorded in index.json and the previous file is kept.
-//   --only=latest,sectors,ndbc,epa,sdd,series,nhc,fire   run some sources
+//   --only=latest,slots,sectors,ndbc,epa,sdd,series,nhc,fire   run some sources
 //   --budget=<seconds>                             stop starting new requests after this long (default 1200)
 //   --layers=<n>                                   only the first n gridded layers (quick local runs)
 //   --sector-days=<n>                              dates kept per sector file (default 14)
+//   --slot-days=<n>                                days kept in slots.json (default app.json snapshots.slotDays, 10)
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createHttp } from "./lib/http.mjs";
 import { createStore } from "./lib/store.mjs";
-import { latestSource, sectorsSource } from "./sources/gridded.mjs";
+import { dirLister, latestSource, sectorsSource } from "./sources/gridded.mjs";
+import { slotsSource } from "./sources/slots.mjs";
 import { epaSource, sddSource, seriesSource } from "./sources/points.mjs";
 import { fireSource, ndbcSource, nhcSource } from "./sources/hazards.mjs";
 
@@ -22,6 +24,7 @@ const args = Object.fromEntries(
 );
 const sources = [
   latestSource,
+  slotsSource,
   sectorsSource,
   ndbcSource,
   epaSource,
@@ -54,15 +57,21 @@ const imagery = JSON.parse(
   await readFile(path.join(root, "public/config/layers/imagery.json"), "utf8"),
 ).layers;
 
+const http = createHttp();
+const appConfig = JSON.parse(await readFile(path.join(root, "public/config/app.json"), "utf8"));
+
 const ctx = {
   store,
   index: files,
-  http: createHttp(),
+  http,
+  /** Catalog listings, shared by every source so a folder is fetched once per run. */
+  listing: dirLister(http),
   layers,
   /** Imagery layers whose source names a CORS-readable date listing (OCView). */
   imageryLayers: imagery.filter((l) => l.source?.latest?.listing),
   today: now.slice(0, 10),
   sectorDays: Number(args["sector-days"] ?? 14),
+  slotDays: Number(args["slot-days"] ?? appConfig.snapshots?.slotDays ?? 10),
   expired: () => Date.now() > deadline,
   log,
   /** Runs one output file's job. Success writes it; failure logs, records `ok: false` and keeps the old file. */

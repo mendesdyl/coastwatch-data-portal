@@ -1,13 +1,25 @@
-// Registers every drawer panel. Layers, Active layers and Basemaps register themselves (they are
+// Registers every drawer panel. Layers and Basemaps register themselves (they are
 // needed for first paint). The rest are registered here with a `load` that imports their module on
 // first use, so their code (and the tools only they use) is not in the entry bundle.
 import { registerPanel } from "../panels";
 import { cart } from "../tools/dataAccessState";
 import "./cw-layers-panel";
-import "./cw-active-panel";
 import "./cw-basemap-panel";
 import "../tools/dataButtons";
 import "../tools/timeseriesButton";
+
+// No panel of its own: the rail button (count in a circle, shortcut A) opens the Layers panel with its
+// "On the map" section expanded and focused.
+registerPanel({
+  id: "active",
+  label: "Active layers",
+  icon: "layers",
+  tag: "cw-layers-panel",
+  order: 20,
+  key: "a",
+  count: { mode: "icon", get: (s) => s.layers.length },
+  opens: { panel: "layers", section: "active" },
+});
 
 registerPanel({
   id: "toolkit",

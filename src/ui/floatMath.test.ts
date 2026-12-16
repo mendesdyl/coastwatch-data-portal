@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normaliseWindow } from "../core/ui";
-import { arrowDelta, clampRect, initialRect, moveBy, parseStoredRect, resizeBy } from "./floatMath";
+import { arrowDelta, clampRect, dockRect, initialRect, moveBy, parseStoredRect, resizeBy } from "./floatMath";
 
 const vp = { width: 1000, height: 700 };
 const min = { minWidth: 300, minHeight: 200 };
@@ -71,5 +71,28 @@ describe("parseStoredRect / arrowDelta", () => {
     expect(arrowDelta("ArrowLeft", false)).toEqual([-10, 0]);
     expect(arrowDelta("ArrowDown", true)).toEqual([0, 50]);
     expect(arrowDelta("a", false)).toBeNull();
+  });
+});
+
+describe("dockRect", () => {
+  const drawer = { x: 64, y: 8, width: 320, height: 420 };
+  it("sits beside the drawer, gap to its right, same top, width and height", () => {
+    expect(dockRect(drawer, 10, vp, min, false)).toEqual({ x: 394, y: 8, width: 320, height: 420 });
+  });
+  it("is pulled in, not off screen, when it does not fit to the right", () => {
+    const narrow = { width: 600, height: 700 };
+    expect(dockRect(drawer, 10, narrow, min, false)).toEqual({ x: 280, y: 8, width: 320, height: 420 });
+  });
+  it("keeps inside a viewport shorter than the drawer", () => {
+    const r = dockRect({ ...drawer, height: 900 }, 10, vp, min, false)!;
+    expect(r.y + r.height).toBeLessThanOrEqual(vp.height);
+  });
+  it("is null with no drawer or an empty one", () => {
+    expect(dockRect(null, 10, vp, min, false)).toBeNull();
+    expect(dockRect({ ...drawer, width: 0 }, 10, vp, min, false)).toBeNull();
+  });
+  it("takes exactly the drawer's box on a phone", () => {
+    const sheet = { x: 0, y: 56, width: 375, height: 540 };
+    expect(dockRect(sheet, 10, { width: 375, height: 700 }, min, true)).toEqual(sheet);
   });
 });

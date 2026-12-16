@@ -16,6 +16,7 @@
     "maxPanelWidth": 0.6667,
     "maxPanelHeight": 0.6,
     "legend": { "startCollapsed": true },
+    "activeLayers": { "startExpanded": false, "maxHeight": 0.5 },
     "dateStrip": { "days": 5 },
     "layerListPalette": true,
     "dateBar": { "collapseBelowHeight": 420 },
@@ -43,6 +44,15 @@
         "minHeight": 300,
         "phoneHeight": "70vh",
         "anchor": "right"
+      },
+      "palette": {
+        "width": 480,
+        "height": 600,
+        "minWidth": 320,
+        "minHeight": 320,
+        "phoneHeight": "75vh",
+        "anchor": "drawer",
+        "gap": 10
       }
     }
   },
@@ -96,10 +106,12 @@
       "cors": true
     },
     "coastwatch.noaa.gov": {
-      "cors": false
+      "cors": false,
+      "outsideRange": true
     },
     "cwcgom.aoml.noaa.gov": {
-      "cors": false
+      "cors": false,
+      "outsideRange": true
     },
     "opendap.co-ops.nos.noaa.gov": {
       "cors": false
@@ -160,7 +172,9 @@
   "userDataFile": "userdata.json",
   "tourFile": "tour.json",
   "noticesFile": "notices.json",
+  "unitsFile": "units.json",
   "snapshotsPath": "snapshots/",
+  "snapshots": { "slotDays": 10 },
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [
     {

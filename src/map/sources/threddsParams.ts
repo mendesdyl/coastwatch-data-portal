@@ -3,6 +3,7 @@
 // STYLES=<syntax>/<palette>, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE; GetLegendGraphic accepts
 // PALETTE, STYLES, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE on top of the config's legend URL.
 import type {
+  AppConfig,
   AppState,
   IsoDate,
   IsoTime,
@@ -11,6 +12,8 @@ import type {
   ScaleType,
   ThreddsWmsSource,
 } from "../../core/types";
+import { clampCrop, type Crop } from "../../core/crop";
+import { effectiveOutside, SERVER_OUTSIDE, sameOutside } from "../../core/outsideRange";
 import { isSubDaily, parseStep, snapToStep } from "../../core/steps";
 import { buildDatedPart, type DatedPart } from "../../time/engine";
 
@@ -55,11 +58,26 @@ export function stylesParam(src: ThreddsWmsSource, palette: string): string {
 
 const fmt = (n: number): string => String(Number(n.toPrecision(8)));
 
-/** Everything TileWMS needs except the URL, in WMS 1.3.0. */
+/**
+ * True when the layer's WMS honours BELOWMINCOLOR / ABOVEMAXCOLOR: a thredds-wms layer on a host
+ * flagged `outsideRange` in app.json (verified live; see reports/palette-params-live.md). The UI hides
+ * its "outside the range" control when this is false.
+ */
+export function supportsOutsideRange(cfg: LayerConfig, app: Pick<AppConfig, "hosts">): boolean {
+  if (!isThredds(cfg)) return false;
+  try {
+    return app.hosts[new URL(cfg.source.base).host]?.outsideRange === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Everything TileWMS needs except the URL, in WMS 1.3.0. Pass `app` so host-gated params can be sent. */
 export function getMapParams(
   cfg: LayerConfig & { source: ThreddsWmsSource },
   inst: LayerInstance,
   dated: DatedPart | null,
+  app?: Pick<AppConfig, "hosts">,
 ): Record<string, string> {
   const src = cfg.source;
   const st = effectiveStyle(cfg, inst);
@@ -74,6 +92,49 @@ export function getMapParams(
   // Log scale comes from the instance/config scale, not from the passthrough params.
   delete params["LOGSCALE"];
   if (st.scale === "log") params["LOGSCALE"] = "true";
+  // Outside the range: only sent when it differs from the server default (opaque black) and the host
+  // honours it. The legend ignores both params (live probe), so legendUrlFor never sends them.
+  delete params["BELOWMINCOLOR"];
+  delete params["ABOVEMAXCOLOR"];
+  const outside = effectiveOutside(cfg, inst);
+  if (app && supportsOutsideRange(cfg, app) && !sameOutside(outside, SERVER_OUTSIDE)) {
+    if (outside.below !== "default") params["BELOWMINCOLOR"] = outside.below;
+    if (outside.above !== "default") params["ABOVEMAXCOLOR"] = outside.above;
+  }
+  return params;
+}
+
+/**
+ * The crop window in force for an instance, or null: only on a host that draws transparency outside
+ * the range (crop is built from two requests, one of which relies on it), and only a window that lies
+ * inside the colour range and is narrower than it.
+ */
+export function activeCrop(
+  cfg: LayerConfig,
+  inst: LayerInstance,
+  app: Pick<AppConfig, "hosts">,
+): Crop | null {
+  if (!inst.crop || !supportsOutsideRange(cfg, app)) return null;
+  return clampCrop(inst.crop, effectiveStyle(cfg, inst).range);
+}
+
+/**
+ * GetMap params of the crop's mask request: the same file, layer, styles and scale as the colour
+ * request, but COLORSCALERANGE is the crop window and everything outside it is transparent. Only its
+ * alpha is used (the client keeps the colour request's pixels where the mask has some), so the band
+ * count is small. Pass the same `dated` as for the colour request.
+ */
+export function getCropMaskParams(
+  cfg: LayerConfig & { source: ThreddsWmsSource },
+  inst: LayerInstance,
+  dated: DatedPart | null,
+  crop: Crop,
+): Record<string, string> {
+  const params = getMapParams(cfg, inst, dated);
+  params["COLORSCALERANGE"] = `${fmt(crop[0])},${fmt(crop[1])}`;
+  params["BELOWMINCOLOR"] = "transparent";
+  params["ABOVEMAXCOLOR"] = "transparent";
+  params["NUMCOLORBANDS"] = "2";
   return params;
 }
 

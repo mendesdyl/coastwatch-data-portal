@@ -80,6 +80,7 @@ registerLayerFactory("kml", (cfg, inst, state, ctx) => {
           ? `${title}: no file${what}`
           : `${title}: could not load${what} (${(lastError as Error)?.message ?? "error"})`,
         uid: inst.uid,
+        ...(missing && isDated(src.url) ? { noData: { layerId: c.id, date } } : {}),
       });
     })();
   };

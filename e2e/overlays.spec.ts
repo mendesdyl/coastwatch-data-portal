@@ -48,7 +48,7 @@ test.describe("L1/L2 KML overlays", () => {
 
     await page.getByRole("button", { name: "Previous date" }).click();
     await expect.poll(() => features(page)).toBe(0);
-    await expect(page.getByRole("status")).toContainText("no file for 2026-12-08");
+    await expect(page.locator("cw-nodata-notice")).toContainText("has no data for 8 Dec 2026.");
   });
 });
 
@@ -100,7 +100,7 @@ test.describe("snapshot-backed layers", () => {
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("NDBC buoy");
-    const box = panel.getByRole("checkbox", { name: /NDBC buoy/ });
+    const box = panel.getByRole("button", { name: /^Show NDBC buoy.* on map$/ });
     await expect(box).toBeDisabled();
     await expect(panel.getByText("unavailable")).toBeVisible();
   });

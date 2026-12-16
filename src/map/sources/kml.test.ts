@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { strToU8, zipSync } from "fflate";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import app from "../../../public/config/app.json";
 import swaths from "../../../public/config/layers/swaths.json";
 import reference from "../../../public/config/layers/reference.json";
@@ -27,6 +27,11 @@ const mk = (id: string): LayerInstance => ({ uid: `u-${id}`, id, opacity: 1, vis
 const features = (h: { layer: unknown }) =>
   (h.layer as import("ol/layer/Vector").default).getSource()!.getFeatures().length;
 const settle = () => new Promise((r) => setTimeout(r, 20));
+// The loaders import the parser on demand; load it once up front so a busy machine (parallel test
+// runs) doesn't turn that first import into a timing failure. Positive checks also wait for the result.
+beforeAll(async () => {
+  await import("./vectorParse");
+});
 
 function mockFetch(handler: (url: string) => Response) {
   const urls: string[] = [];
@@ -45,12 +50,10 @@ describe("kml factory", () => {
     const urls = mockFetch(() => new Response(KML));
     const cfg = find("swath-l1n20viirs");
     const h = getLayerFactory("kml")!(cfg, mk(cfg.id), st("2026-12-10"), ctx());
-    await settle();
+    await vi.waitFor(() => expect(features(h)).toBe(1));
     expect(urls).toEqual(["https://www.star.nesdis.noaa.gov/socd/coastwatch/viirs/KML/20261210_N20.kml"]);
-    expect(features(h)).toBe(1);
     h.update(mk(cfg.id), st("2026-12-09"));
-    await settle();
-    expect(urls[1]).toContain("20261209_N20.kml");
+    await vi.waitFor(() => expect(urls[1]).toContain("20261209_N20.kml"));
     h.update(mk(cfg.id), st("2026-12-09"));
     expect(urls).toHaveLength(2); // same date: no new request
   });
@@ -69,8 +72,7 @@ describe("kml factory", () => {
     mockFetch(() => new Response(zipSync({ "20261210_jason3.kml": strToU8(KML) })));
     const cfg = find("swath-jason3");
     const h = getLayerFactory("kml")!(cfg, mk(cfg.id), st("2026-12-10"), ctx());
-    await settle();
-    expect(features(h)).toBe(1);
+    await vi.waitFor(() => expect(features(h)).toBe(1));
   });
 
   it("reports a missing day instead of showing the previous day's file", async () => {
@@ -80,11 +82,12 @@ describe("kml factory", () => {
     const h = getLayerFactory("kml")!(cfg, mk(cfg.id), st("2026-12-10"), c);
     await settle();
     h.update(mk(cfg.id), st("2026-12-09"));
-    await settle();
-    expect(features(h)).toBe(0);
-    expect(c.status).toHaveBeenCalledWith(
-      expect.objectContaining({ level: "error", text: expect.stringContaining("no file for 2026-12-09") }),
+    await vi.waitFor(() =>
+      expect(c.status).toHaveBeenCalledWith(
+        expect.objectContaining({ level: "error", text: expect.stringContaining("no file for 2026-12-09") }),
+      ),
     );
+    expect(features(h)).toBe(0);
   });
 
   it("loads a static reference KMZ once, whatever the date", async () => {

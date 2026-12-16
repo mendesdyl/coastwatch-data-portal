@@ -32,7 +32,7 @@ const clicks = (page: Page) =>
 async function openActive(page: Page) {
   const btn = page.getByRole("button", { name: "Active layers" });
   if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
-  return page.locator("cw-active-panel");
+  return page.locator("cw-active-section");
 }
 
 test.beforeEach(async ({ page }) => {

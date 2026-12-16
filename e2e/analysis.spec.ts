@@ -69,7 +69,7 @@ async function openTool(page: Page) {
   const btn = page.getByRole("button", { name: "Active layers" });
   if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
   await page
-    .locator("cw-active-panel")
+    .locator("cw-active-section")
     .getByRole("button", { name: `Time series at a point: ${SST}` })
     .click();
   await expect(page.getByRole("dialog", { name: `Time series: ${SST}` })).toBeVisible();
@@ -141,7 +141,8 @@ test.describe("point value on click", () => {
     await clickMapCentre(page);
     const popup = page.getByRole("dialog", { name: /Values at/ });
     await expect(popup.locator(".value")).toHaveText("294.7");
-    await expect(popup).toContainText("Kelvin");
+    await expect(popup.locator(".unit")).toHaveText(/^K/);
+    await expect(popup).toContainText("(kelvin)");
     expect(targets.some((t) => t.includes("REQUEST=GetFeatureInfo") && t.includes("20261210000000-"))).toBe(
       true,
     );
@@ -223,7 +224,7 @@ test.describe("time series at a point", () => {
     await page.keyboard.press("Escape");
     await expect(tool).toHaveCount(0);
     await expect(
-      page.locator("cw-active-panel").getByRole("button", { name: `Time series at a point: ${SST}` }),
+      page.locator("cw-active-section").getByRole("button", { name: `Time series at a point: ${SST}` }),
     ).toBeFocused();
   });
 

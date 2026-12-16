@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openApp, openTo, state } from "./helpers";
+import { layerToggle, openApp, openOnTheMap, openTo, setLayer, state } from "./helpers";
 
 const NAME = "Blended 5km Night (2016-present)";
 
@@ -17,7 +17,7 @@ async function addFromList(page: Page) {
   await page.keyboard.press("l");
   const panel = page.locator("cw-layers-panel");
   await panel.getByRole("searchbox").fill("blended night 2016-present");
-  await panel.getByLabel(NAME, { exact: true }).check();
+  await setLayer(panel, NAME, true);
   await panel.getByRole("searchbox").fill("");
   await expect(panel.locator(".count").first()).toHaveText("1");
   return panel;
@@ -41,7 +41,7 @@ test.describe("layer list stays in step with the legend", () => {
     await expect(panel).not.toBeAttached();
     await removeViaLegend(page);
     await page.keyboard.press("l");
-    await expect(panel.getByLabel(NAME, { exact: true })).not.toBeChecked();
+    await expect(layerToggle(panel, NAME, true)).toHaveAttribute("aria-pressed", "false");
     await expect(panel.locator(".count")).toHaveCount(0);
   });
 
@@ -52,7 +52,7 @@ test.describe("layer list stays in step with the legend", () => {
     await page.keyboard.press("Escape");
     await removeViaLegend(page);
     await page.keyboard.press("l");
-    await expect(panel.getByLabel(NAME, { exact: true })).not.toBeChecked();
+    await expect(layerToggle(panel, NAME, true)).toHaveAttribute("aria-pressed", "false");
     await expect(panel.locator(".count")).toHaveCount(0);
   });
 
@@ -65,7 +65,7 @@ test.describe("layer list stays in step with the legend", () => {
     const header = legend.getByRole("button", { name: /^Legend/ });
     if ((await header.first().getAttribute("aria-expanded")) === "false") await header.first().click();
     await legend.getByRole("button", { name: /^Remove Blended 5km Night/ }).click();
-    await expect(panel.getByLabel(NAME, { exact: true })).not.toBeChecked();
+    await expect(layerToggle(panel, NAME, true)).toHaveAttribute("aria-pressed", "false");
     await expect(panel.locator(".count")).toHaveCount(0);
   });
 
@@ -76,7 +76,7 @@ test.describe("layer list stays in step with the legend", () => {
     await clearLayers(page);
     await addFromList(page);
     await page.locator('cw-app [data-panel="active"]').click();
-    await expect(page.locator("cw-active-panel")).toContainText("Night");
+    await expect(page.locator("cw-active-section")).toContainText("Night");
     await page.locator('cw-app [data-panel="layers"]').click();
     await removeViaLegend(page);
     await expect(page.locator('cw-app [data-panel="active"]')).toHaveAttribute(
@@ -84,12 +84,12 @@ test.describe("layer list stays in step with the legend", () => {
       "Active layers (0)",
     );
     await page.locator('cw-app [data-panel="active"]').click();
-    await expect(page.locator("cw-active-panel")).not.toContainText("Night");
+    await expect(page.locator("cw-active-section")).not.toContainText("Night");
   });
 });
 
 test.describe("(i) button in the layer list", () => {
-  test("opens the product info dialog, Esc closes it and focus returns, checkbox unchanged", async ({
+  test("opens the product info dialog, Esc closes it and focus returns, toggle unchanged", async ({
     page,
   }) => {
     await openApp(page);
@@ -104,7 +104,7 @@ test.describe("(i) button in the layer list", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("heading", { level: 2 })).toContainText("Blended 5km Night");
     expect((await state(page)).layers).toHaveLength(0);
-    await expect(panel.getByLabel(NAME, { exact: true })).not.toBeChecked();
+    await expect(layerToggle(panel, NAME, true)).toHaveAttribute("aria-pressed", "false");
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(btn).toBeFocused();
@@ -117,7 +117,7 @@ test.describe("(i) button in the layer list", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    await panel.getByLabel(NAME, { exact: true }).focus();
+    await layerToggle(panel, NAME).focus();
     await page.keyboard.press("Tab");
     const btn = panel.getByRole("button", { name: `About ${NAME}`, exact: true });
     await expect(btn).toBeFocused();
@@ -156,8 +156,8 @@ test.describe("shared To date", () => {
     const to = await openTo(page);
     await to.fill("2026-12-12");
     await to.dispatchEvent("change");
-    await page.getByRole("button", { name: "Active layers" }).click();
-    await page.getByRole("button", { name: `Download data: ${NAME}` }).click();
+    const section = await openOnTheMap(page);
+    await section.getByRole("button", { name: `Download data: ${NAME}` }).click();
     const menu = page.getByRole("dialog", { name: `Download ${NAME}` });
     await expect(menu.getByLabel("To (optional)")).toHaveCount(0);
     await expect(menu.getByLabel("Subset (ERDDAP) URL")).toContainText(
@@ -184,7 +184,7 @@ async function searchEnded(page: Page) {
   await page.keyboard.press("l");
   const panel = page.locator("cw-layers-panel");
   await panel.getByRole("searchbox").fill("Ocean Heat Content Atlantic Daily");
-  const row = panel.locator("li.row").filter({ has: page.getByLabel(ENDED, { exact: true }) });
+  const row = panel.locator("li.row").filter({ has: layerToggle(page, ENDED) });
   await expect(row).toHaveCount(1);
   return { panel, row };
 }
@@ -291,8 +291,8 @@ test.describe("drawer width cap", () => {
     test.skip(isMobile, "the menu is a bottom sheet on phones");
     await page.setViewportSize({ width: 900, height: 700 });
     await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
-    await page.getByRole("button", { name: "Active layers" }).click();
-    await page.getByRole("button", { name: `Download data: ${NAME}` }).click();
+    const section = await openOnTheMap(page);
+    await section.getByRole("button", { name: `Download data: ${NAME}` }).click();
     const menu = page.getByRole("dialog", { name: `Download ${NAME}` });
     await expect(menu).toBeVisible();
     const b = (await menu.boundingBox())!;

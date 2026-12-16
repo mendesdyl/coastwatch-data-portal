@@ -27,6 +27,7 @@ import { resolveWindow } from "../../core/ui";
 import "../cw-float-window";
 import type { CwFloatWindow } from "../cw-float-window";
 import { icon } from "../icons";
+import { renderUnits, unitStyles } from "../tooltip";
 import { hideDrawerForDrawing } from "./dataAccessState";
 import { buildChart, type ChartSeries } from "./lineChart";
 
@@ -372,7 +373,7 @@ export class CwTimeseries extends CwElement {
           <thead>
             <tr>
               <th scope="col">Time (UTC)</th>
-              ${this.series.map((s) => html`<th scope="col">${s.label}${units ? html` (${units})` : nothing}</th>`)}
+              ${this.series.map((s) => html`<th scope="col">${s.label}${units ? html` (${renderUnits(this.ctx.config, units, { hiddenName: true })})` : nothing}</th>`)}
             </tr>
           </thead>
           <tbody>
@@ -514,6 +515,7 @@ export class CwTimeseries extends CwElement {
 
   static override styles = [
     ...CwElement.styles,
+    unitStyles,
     css`
       :host {
         position: fixed;

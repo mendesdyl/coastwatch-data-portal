@@ -105,15 +105,22 @@ describe("watchLatestNotices", () => {
     watchLatestNotices(store, config, latest, { push, clearFor });
     return { store, push, clearFor };
   };
-  it("announces a lagging layer with an action that moves the date", () => {
+  it("raises a structured no-data notice for a lagging layer and never moves the date", () => {
     const { store, push } = setup();
     store.update((s) => withLayer("lag", s));
     expect(push).toHaveBeenCalledTimes(1);
     const msg = push.mock.calls[0]![0];
-    expect(msg.text).toBe("Lagging layer: newest data is 10 Dec 2026");
+    const uid = store.get().layers[0]!.uid;
+    expect(msg.text).toBe("Lagging layer has no data for 12 Dec 2026.");
+    expect(msg.noData).toEqual({ layerId: "lag", layerUid: uid, date: "2026-12-12", time: null });
     expect(store.get().date).toBe("2026-12-12");
-    msg.action.run();
-    expect(store.get().date).toBe("2026-12-10");
+  });
+  it("follows the selected date while it stays past the latest", () => {
+    const { store, push } = setup();
+    store.update((s) => withLayer("lag", s));
+    store.update((s) => ({ ...s, date: "2026-12-11" }));
+    expect(push).toHaveBeenCalledTimes(2);
+    expect(push.mock.calls[1]![0].noData.date).toBe("2026-12-11");
   });
   it("stays quiet for current layers, unknown layers and dates at or before latest", () => {
     const { store, push } = setup();

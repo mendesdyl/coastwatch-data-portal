@@ -96,3 +96,25 @@ export function arrowDelta(key: string, big: boolean): [number, number] | null {
       return null;
   }
 }
+
+/**
+ * A window docked beside the open drawer: same top, width and height as the drawer, `gap` px to its right.
+ * Where that does not fit the viewport it is pulled in as little as needed (so it may overlap the map,
+ * and covers the drawer only when the viewport is too narrow for both). On a phone the drawer is a
+ * full-width sheet, so the window takes exactly its box. With no drawer the result is null.
+ */
+export function dockRect(
+  drawer: Rect | null,
+  gap: number,
+  vp: Viewport,
+  min: MinSize,
+  phone: boolean,
+): Rect | null {
+  if (!drawer || !(drawer.width > 0) || !(drawer.height > 0)) return null;
+  if (phone) return { ...drawer };
+  return clampRect(
+    { x: drawer.x + drawer.width + gap, y: drawer.y, width: drawer.width, height: drawer.height },
+    vp,
+    min,
+  );
+}

@@ -16,8 +16,17 @@
     {
       "id": "active-button",
       "title": "Active layers",
-      "text": "Reorder, hide, fade or remove the layers on the map, and change their colours and ranges. Shortcut: A.",
+      "text": "The number is how many layers are on the map. The button opens the On the map list at the bottom of the Layers panel. Shortcut: A.",
       "target": ["cw-app", "button[data-panel='active']"]
+    },
+    {
+      "id": "on-the-map",
+      "title": "On the map",
+      "text": "Your active layers, top of the map first. Drag a card, or press Alt+Up or Alt+Down, to change the draw order. Hide, fade or remove a layer, edit its palette, or add it to your study layers from its card.",
+      "target": ["cw-app", "cw-layers-panel", "cw-active-section"],
+      "action": {
+        "openPanel": "active"
+      }
     },
     {
       "id": "toolkit-button",
