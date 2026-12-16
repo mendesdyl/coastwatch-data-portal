@@ -9,8 +9,11 @@
 // section in the same box, in draw order with the gridded rows: name, fields, a live reading, the layer's HTML
 // description (sanitised) and links. What each layer shows is its `popup` config (services/featurePopup.ts);
 // a layer with `popup.query` asks its ArcGIS service for the features at the click (nothing found = no section).
+// The box shows one page at a time: every feature card is a page (layers in draw order, top first), and all the
+// gridded rows together are the last page, "Values". With more than one page the header has a stepper
+// (previous / "2 of 5" / next, also Left/Right while focus is in the box). The page's feature is outlined on the map.
 // Esc or the close button closes it and gives focus back to the map. On phones it is a bottom sheet.
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type PropertyValues } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { CwElement } from "../base";
 import { shortDateLabel } from "../../core/dates";
@@ -39,6 +42,8 @@ import { within } from "../../services/snapshots";
 import { pointErddapLag, pointErddapUrl } from "../../services/timeseries";
 import "./cw-erddap-frame";
 import { icon } from "../icons";
+import type { Geometry } from "ol/geom";
+import { currentPageIndex, pageCount, pageKey, popupPages, stepForKey, type PopupPage } from "./popupPages";
 import { renderUnits, unitStyles } from "../tooltip";
 
 type Row = {
@@ -89,11 +94,14 @@ export class CwPointPopup extends CwElement {
     rows: { state: true },
     sections: { state: true },
     pos: { state: true },
+    pageKey: { state: true },
   };
   declare point: LonLat | null;
   declare rows: Row[];
   declare sections: Section[];
   declare pos: { x: number; y: number } | null;
+  /** Key of the page on show (null until the box opens). Tracked by key so late pages do not move the user. */
+  declare pageKey: string | null;
 
   constructor() {
     super();
@@ -101,6 +109,7 @@ export class CwPointPopup extends CwElement {
     this.rows = [];
     this.sections = [];
     this.pos = null;
+    this.pageKey = null;
   }
 
   // The popup reads state only when it opens; later date or layer changes are not followed.
@@ -112,14 +121,36 @@ export class CwPointPopup extends CwElement {
   private off: (() => void) | null = null;
   private abort: AbortController | null = null;
   private onMove = () => this.place();
+  private pages: PopupPage[] = [];
+  private pageIdx = 0;
+  /** Map geometry of the feature behind a page (see `pageKey()`); query results have none. */
+  private geoms = new Map<string, Geometry | null>();
+  private hlKey: string | null = null;
 
-  protected override updated(changed: Map<PropertyKey, unknown>): void {
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    this.pages = popupPages(this.rows.length, this.sections);
+    this.pageIdx = Math.max(0, currentPageIndex(this.pages, this.pageKey, this.pageIdx));
+    const cur = this.pages[this.pageIdx];
+    if (cur && cur.key !== this.pageKey) this.pageKey = cur.key;
+  }
+
+  protected override updated(_changed: PropertyValues): void {
     if (this.ctx && !this.q) {
       this.q = pointQuery(this.ctx.map);
       this.off = this.q.onPoint((e) => void this.open(e));
       this.ctx.map.map.on("postrender", this.onMove);
     }
-    if (changed.has("point") || changed.has("pos")) this.place();
+    // Every update: a page change resizes the box.
+    this.place();
+    const cur = this.point ? this.pages[this.pageIdx] : undefined;
+    const hl = cur?.kind === "feature" ? cur.key : null;
+    if (hl !== this.hlKey) {
+      this.hlKey = hl;
+      this.q?.setHighlight(
+        cur?.kind === "feature" ? (this.geoms.get(pageKey(cur.uid, cur.cardKey)) ?? null) : null,
+      );
+    }
   }
 
   override disconnectedCallback(): void {
@@ -132,18 +163,42 @@ export class CwPointPopup extends CwElement {
   }
 
   private onKey = (e: KeyboardEvent) => {
-    if (e.key !== "Escape" || !this.point) return;
+    if (!this.point) return;
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      e.preventDefault();
+      this.close(true);
+      return;
+    }
+    const path = e.composedPath();
+    if (!path.includes(this)) return;
+    const t = path[0];
+    const typing =
+      t instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
+    const d = stepForKey(e, typing);
+    if (d === 0 || this.pages.length < 2) return;
     e.stopPropagation();
     e.preventDefault();
-    this.close(true);
+    this.step(d);
   };
+
+  /** One page back or on; stays put at the ends. */
+  private step(d: -1 | 1): void {
+    const next = this.pages[this.pageIdx + d];
+    if (next) this.pageKey = next.key;
+  }
 
   close(refocus: boolean): void {
     this.abort?.abort();
     this.point = null;
     this.rows = [];
     this.sections = [];
+    this.pageKey = null;
+    this.pageIdx = 0;
+    this.geoms = new Map();
     this.q?.setMarker("value", null);
+    this.q?.setHighlight(null);
+    this.hlKey = null;
     document.removeEventListener("keydown", this.onKey, true);
     if (refocus) this.ctx.map.map.getTargetElement()?.focus();
   }
@@ -174,11 +229,18 @@ export class CwPointPopup extends CwElement {
       ? featureHitsAt(this.ctx.map.map, e.pixel, (uid) => byUid.has(uid))
       : [];
     const sections: Section[] = [];
+    const geoms = new Map<string, Geometry | null>();
     for (const h of hits) {
       const l = byUid.get(h.uid);
       if (!l || l.popup.query) continue;
       const title = l.cfg.shortTitle ?? l.cfg.title;
-      const cards = h.features.flatMap((f, i) => resolveCard(l.popup, f, title, i) ?? []);
+      const cards: FeatureCard[] = [];
+      h.features.forEach((f, i) => {
+        const card = resolveCard(l.popup, f, title, i);
+        if (!card) return;
+        cards.push(card);
+        if (!geoms.has(pageKey(h.uid, card.key))) geoms.set(pageKey(h.uid, card.key), f.geometry);
+      });
       if (cards.length) sections.push(this.section(l.inst, l.cfg, cards));
     }
     const queries = featureLayers.filter((l) => l.popup.query && l.cfg.source.type === "arcgis-mapserver");
@@ -226,6 +288,10 @@ export class CwPointPopup extends CwElement {
     const show = () => {
       opened = true;
       this.rows = rows;
+      this.geoms = geoms;
+      this.hlKey = null;
+      this.pageKey = null;
+      this.pageIdx = 0;
       this.point = lonLat;
       this.q?.setMarker("value", lonLat);
       document.addEventListener("keydown", this.onKey, true);
@@ -479,15 +545,37 @@ export class CwPointPopup extends CwElement {
     </div>`;
   }
 
-  private sectionView(s: Section, index: number) {
-    const id = `pp-s-${index}`;
-    return html`<li class="feature" data-uid=${s.uid} data-kind="feature">
-      <section aria-labelledby=${id}>
-        <div class="name" id=${id}>${s.title}</div>
-        ${s.state === "loading" ? html`<div class="val"><span class="muted">Loading…</span></div>` : nothing}
-        ${s.cards.map((c) => this.cardView(c))}
+  /** A feature page: the layer's name above the card. */
+  private featureView(p: Extract<PopupPage, { kind: "feature" }>) {
+    const card = this.sections.find((x) => x.uid === p.uid)?.cards.find((c) => c.key === p.cardKey);
+    return html`<li class="feature" data-uid=${p.uid} data-kind="feature">
+      <section aria-labelledby="pp-layer">
+        <div class="name" id="pp-layer">${p.layerTitle}</div>
+        ${card ? this.cardView(card) : nothing}
       </section>
     </li>`;
+  }
+
+  private stepper() {
+    const n = this.pages.length;
+    const btn = (d: -1 | 1, label: string, ic: "chevronLeft" | "chevronRight") => {
+      const off = this.pageIdx + d < 0 || this.pageIdx + d >= n;
+      // aria-disabled, not disabled: a button that was just pressed keeps focus when it reaches the end.
+      return html`<button
+        class="icon-btn step"
+        aria-label=${label}
+        title=${label}
+        aria-disabled=${off ? "true" : "false"}
+        @click=${() => this.step(d)}
+      >
+        ${icon(ic)}
+      </button>`;
+    };
+    return html`<div class="stepper">
+      ${btn(-1, "Previous item", "chevronLeft")}
+      <span class="count" aria-live="polite">${pageCount(this.pageIdx, n)}</span>
+      ${btn(1, "Next item", "chevronRight")}
+    </div>`;
   }
 
   override render() {
@@ -499,10 +587,9 @@ export class CwPointPopup extends CwElement {
       this.rows.some((r) => r.framed) ? resolvePointFrame(config.app).popupWidth : 0,
       this.sections.length ? resolveFeaturePopup(config.app).width : 0,
     );
-    const items = [
-      ...this.rows.map((r) => ({ order: r.order, view: this.rowView(r) })),
-      ...this.sections.map((s, i) => ({ order: s.order, view: this.sectionView(s, i) })),
-    ].sort((a, b) => a.order - b.order);
+    const cur = this.pages[this.pageIdx];
+    const pending = this.sections.filter((s) => s.state === "loading");
+    const rows = [...this.rows].sort((a, b) => a.order - b.order);
     return html`<div
       class="popup"
       style=${width ? `--popup-w:${width}px` : nothing}
@@ -514,6 +601,7 @@ export class CwPointPopup extends CwElement {
     >
       <header>
         <h2 id="pp-title">Details at <span class="coords">${label}</span></h2>
+        ${this.pages.length > 1 ? this.stepper() : nothing}
         <button
           class="icon-btn"
           aria-label="Close point values"
@@ -523,8 +611,15 @@ export class CwPointPopup extends CwElement {
           ${icon("close")}
         </button>
       </header>
+      ${
+        pending.length
+          ? html`<div class="pending muted">
+              ${pending.length === 1 ? `Checking ${pending[0]?.title}…` : `Checking ${pending.length} more layers…`}
+            </div>`
+          : nothing
+      }
       <ul aria-live="polite">
-        ${items.map((i) => i.view)}
+        ${cur?.kind === "feature" ? this.featureView(cur) : rows.map((r) => this.rowView(r))}
       </ul>
     </div>`;
   }
@@ -563,6 +658,41 @@ export class CwPointPopup extends CwElement {
       h2 {
         margin: 0;
         font-size: 14px;
+        flex: 1 1 0;
+        min-inline-size: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .stepper {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+      }
+      .stepper .count {
+        font-size: 12px;
+        color: var(--cw-fg-muted);
+        white-space: nowrap;
+        padding-inline: 2px;
+      }
+      .icon-btn.step {
+        inline-size: 28px;
+        block-size: 28px;
+      }
+      .icon-btn.step[aria-disabled="true"] {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .icon-btn.step[aria-disabled="true"]:hover {
+        background: none;
+        color: var(--cw-fg-muted);
+      }
+      header .icon-btn {
+        flex: none;
+      }
+      .pending {
+        font-size: 12px;
+        padding-block-end: 4px;
       }
       ul {
         list-style: none;

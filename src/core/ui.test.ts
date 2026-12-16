@@ -241,8 +241,9 @@ describe("resolveFeaturePopup", () => {
     });
   });
   it("takes valid values", () => {
-    expect(
-      resolveFeaturePopup({ ui: { featurePopup: { width: 400, queryWaitMs: 1000 } } }),
-    ).toEqual({ width: 400, queryWaitMs: 1000 });
+    expect(resolveFeaturePopup({ ui: { featurePopup: { width: 400, queryWaitMs: 1000 } } })).toEqual({
+      width: 400,
+      queryWaitMs: 1000,
+    });
   });
 });
