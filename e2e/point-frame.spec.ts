@@ -3,22 +3,22 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openApp } from "./helpers";
 
-// A real .xhtml answer (one table: names, units, one data row) saved from NOAA; CI never calls NOAA.
+// A real .htmlTable answer (banner, the data table, footer; scripts and images removed) saved from NOAA; CI never calls NOAA.
 const tile = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
-const xhtml = readFileSync(new URL("./fixtures/erddap-point.xhtml", import.meta.url));
+const erddapPage = readFileSync(new URL("./fixtures/erddap-point.htmlTable.html", import.meta.url));
 const SHORT = "GHRSST-Blended Night OSPO";
 const QUERY = "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo";
 const RELAY = "https://relay.test/";
 
-/** Answer ERDDAP's .xhtml with the fixture and everything else under /erddap/ with a stub page; record URLs. */
+/** Answer ERDDAP's .htmlTable with the fixture and everything else under /erddap/ with a stub page; record URLs. */
 async function mockErddap(page: Page): Promise<string[]> {
   const urls: string[] = [];
   await page.context().route("**/erddap/**", (route) => {
     const url = route.request().url();
     urls.push(url);
     if (url.endsWith(".css")) return route.fulfill({ status: 200, contentType: "text/css", body: "" });
-    if (url.includes(".xhtml?"))
-      return route.fulfill({ status: 200, contentType: "application/xhtml+xml", body: xhtml });
+    if (url.includes(".htmlTable?"))
+      return route.fulfill({ status: 200, contentType: "text/html", body: erddapPage });
     return route.fulfill({ status: 200, contentType: "text/html", body: "<title>ERDDAP stub</title>" });
   });
   return urls;
@@ -50,7 +50,7 @@ async function axe(page: Page) {
 const popupOf = (page: Page) => page.getByRole("dialog", { name: /Details at/ });
 
 test.describe("ERDDAP table in the point popup", () => {
-  test("a sandboxed frame of the .xhtml table; the overlay opens the ERDDAP page in a new tab", async ({
+  test("a sandboxed, cropped frame of the .htmlTable page; the overlay opens the ERDDAP page in a new tab", async ({
     page,
   }) => {
     await mockErddap(page);
@@ -63,7 +63,7 @@ test.describe("ERDDAP table in the point popup", () => {
     await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
     await expect(frame).toHaveAttribute("title", `ERDDAP value table: ${SHORT}, 2026-12-10`);
     const src = decodeURIComponent((await frame.getAttribute("src")) ?? "");
-    expect(src).toContain("/erddap/griddap/noaacwBLENDEDsstDaily.xhtml?analysed_sst");
+    expect(src).toContain("/erddap/griddap/noaacwBLENDEDsstDaily.htmlTable?analysed_sst");
     expect(src).toContain("(2026-12-10T12:00:00Z)");
     expect(src).toMatch(/\[\(3[78](?:\.\d+)?\)\]\[\(-6[78](?:\.\d+)?\)\]/);
     // The "can't share" sentence goes; the text link stays as the keyboard path.
@@ -78,7 +78,9 @@ test.describe("ERDDAP table in the point popup", () => {
     await tab.close();
   });
 
-  test("the popup is wider while a frame shows, and the table fits the frame", async ({ page }) => {
+  test("the popup is wider while a frame shows, and the data table is inside the visible crop", async ({
+    page,
+  }) => {
     await mockErddap(page);
     await openApp(page, QUERY);
     await clickMapCentre(page);
@@ -86,19 +88,26 @@ test.describe("ERDDAP table in the point popup", () => {
     await expect(popup.locator("iframe")).toHaveCount(1);
     const width = (await popup.boundingBox())!.width;
     expect(width).toBeGreaterThan(400);
-    const f = page.frames().find((fr) => fr.url().includes(".xhtml?"))!;
-    await expect(f.locator("table")).toBeVisible();
-    const fit = await f.evaluate(() => {
-      const t = document.querySelector("table")!.getBoundingClientRect();
-      return {
-        w: t.width,
-        h: t.height,
-        cw: document.documentElement.clientWidth,
-        ch: document.documentElement.clientHeight,
-      };
+    const { cropTop, height } = (
+      (await (await page.request.get("/config/app.json")).json()) as {
+        ui: { pointFrame: { cropTop: number; height: number } };
+      }
+    ).ui.pointFrame;
+    const f = page.frames().find((fr) => fr.url().includes(".htmlTable?"))!;
+    await expect(f.locator("table.erd")).toBeVisible();
+    const t = await f.evaluate(() => {
+      const r = document.querySelector("table.erd")!.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
     });
-    expect(fit.w).toBeLessThanOrEqual(fit.cw);
-    expect(fit.h).toBeLessThanOrEqual(fit.ch);
+    // Table top sits just below the crop line (a little margin is fine); its bottom is inside the box.
+    expect(t.top - cropTop).toBeGreaterThanOrEqual(0);
+    expect(t.top - cropTop).toBeLessThanOrEqual(16);
+    expect(t.bottom - cropTop).toBeLessThanOrEqual(height);
+    // The banner is above the crop: the first table in the page ends before the data table starts.
+    const banner = await f.evaluate(
+      () => document.querySelector("table.compact")!.getBoundingClientRect().bottom,
+    );
+    expect(banner).toBeLessThanOrEqual(t.top);
   });
 
   test("the overlay shows a focus/hover outline; axe is clean; Esc still closes to the map", async ({

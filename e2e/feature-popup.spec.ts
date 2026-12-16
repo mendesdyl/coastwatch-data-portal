@@ -6,7 +6,7 @@ import { openApp } from "./helpers";
 // Feature sections of the point popup: a KML placemark with a hostile description, an ArcGIS point layer asked
 // for its features at the click, and a gridded layer in the same box. Every NOAA host is stubbed.
 const tile = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
-const xhtml = readFileSync(new URL("./fixtures/erddap-point.xhtml", import.meta.url));
+const erddapPage = readFileSync(new URL("./fixtures/erddap-point.htmlTable.html", import.meta.url));
 const VIEW = "?v=-70,38,5&d=2026-12-10";
 
 const kml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -87,8 +87,8 @@ async function stubGauges(page: Page, features = GAUGE.features) {
 async function stubErddap(page: Page) {
   await page
     .context()
-    .route("**/erddap/griddap/*.xhtml*", (r) =>
-      r.fulfill({ status: 200, contentType: "application/xhtml+xml", body: xhtml }),
+    .route("**/erddap/griddap/*.htmlTable*", (r) =>
+      r.fulfill({ status: 200, contentType: "text/html", body: erddapPage }),
     );
 }
 

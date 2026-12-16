@@ -97,13 +97,13 @@ async function axe(page: Page) {
 }
 
 test.describe("point value on click", () => {
-  // The popup frames ERDDAP's .xhtml table; answer it locally so CI never calls NOAA (see point-frame.spec.ts).
+  // The popup frames ERDDAP's .htmlTable page; answer it locally so CI never calls NOAA (see point-frame.spec.ts).
   test.beforeEach(async ({ page }) => {
-    await page.context().route("**/erddap/griddap/*.xhtml*", (route) =>
+    await page.context().route("**/erddap/griddap/*.htmlTable*", (route) =>
       route.fulfill({
         status: 200,
-        contentType: "application/xhtml+xml",
-        body: readFileSync(new URL("./fixtures/erddap-point.xhtml", import.meta.url)),
+        contentType: "text/html",
+        body: readFileSync(new URL("./fixtures/erddap-point.htmlTable.html", import.meta.url)),
       }),
     );
   });
