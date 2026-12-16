@@ -372,6 +372,10 @@ Keep accepting the legacy keys (`layer*`, `lat`, `lon`, `z`, `date`, `daysback`,
 - Imagery radio ids don't match their labels (`TCg16abi` → GOES-19, `TCg17abi` → GOES-18).
 - The TEST / Ended products are still listed without a status badge.
 
+### 9a. Feature popups
+
+Endpoint facts behind the feature popups (field names, CORS, KML description shapes) are in `reports/feature-popups-research.md`; the design is `PLAN-feature-popups.md`. `mapservices.weather.noaa.gov` (gauges, NWM lakes, CO-OPS stations), `waterservices.usgs.gov` and `api.tidesandcurrents.noaa.gov` send `Access-Control-Allow-Origin`; the station web pages forbid framing and are links only.
+
 ## 10. Reproducing this research
 
 - `node scripts/extract-catalog.mjs` downloads the portal's JS into `research/source/` (git-ignored) and writes `research/catalog/{products.raw.json, swaths.raw.json, inventory.md}`.
