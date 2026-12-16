@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { expandLegend, layerToggle, onTheMap, openApp, openOnTheMap } from "./helpers";
 
 const SLA = "Sea Level Anomaly (NRT)"; // units "meters", shown "m"
 const TIP = "#cw-unit-tip";
+const RELAY = "https://relay.test/";
+const tile = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
 
 async function setLayers(page: Page, ids: string[]) {
   await page.evaluate((list) => {
@@ -113,6 +116,58 @@ test.describe("unit tooltips", () => {
     const range = win.locator("legend .unit");
     await hoverTip(page, range, "kelvin", info.project.name);
     await expect(win.getByRole("group", { name: /Data range/ })).toBeVisible();
+  });
+
+  test("the product info panel: the Units value has the underline, tooltip and a full name for screen readers", async ({
+    page,
+  }, info) => {
+    await page.route("**/cw/sites/default/files/**", (r) =>
+      r.fulfill({ status: 200, contentType: "image/png", body: tile }),
+    );
+    await openApp(page, "?l=ghrsst-blended-ospo");
+    const rail = page.getByRole("button", { name: "Active layers" });
+    if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
+    await page
+      .locator("cw-active-section")
+      .getByRole("button", { name: /^Product info:/ })
+      .click();
+    const dialog = page.getByRole("dialog", { name: /Blended 5km Night/ });
+    await expect(dialog).toBeVisible();
+    const unit = unitIn(dialog.locator("dd", { has: page.locator(".unit") }));
+    await expect(unit).toContainText("K");
+    expect(await unit.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");
+    await expect(unit.locator(".visually-hidden")).toHaveText(" (kelvin)");
+    await hoverTip(page, unit, "kelvin", info.project.name);
+  });
+
+  test("the point value popup: units in the row have the tooltip and a full name for screen readers", async ({
+    page,
+  }, info) => {
+    await page.route("**/config/app.json", async (route) => {
+      const app = (await (await route.fetch()).json()) as { relay: { url: string | null } };
+      app.relay.url = RELAY;
+      await route.fulfill({ json: app });
+    });
+    await page.route(`${RELAY}**`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/xml",
+        headers: { "access-control-allow-origin": "*" },
+        body: `<?xml version="1.0"?><FeatureInfoResponse><FeatureInfo><time>2026-12-10T12:00:00.000Z</time><value>294.71</value></FeatureInfo></FeatureInfoResponse>`,
+      }),
+    );
+    await openApp(page, "?v=-68,38,5&d=2026-12-10&l=ghrsst-blended-ospo");
+    const box = (await page.locator("#map").boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const popup = page.getByRole("dialog", { name: /Values at/ });
+    await expect(popup.locator(".value")).toHaveText("294.7");
+    const unit = unitIn(popup);
+    await expect(unit).toContainText("K");
+    await expect(unit.locator(".visually-hidden")).toHaveText(" (kelvin)");
+    expect(await unit.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");
+    await hoverTip(page, unit, "kelvin", info.project.name);
+    const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(res.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);
   });
 
   test("a unit without a glossary name gets no underline", async ({ page }) => {
