@@ -35,7 +35,7 @@ describe("info content", () => {
     expect(c.facts).toEqual([
       { label: "Time step", value: "Daily" },
       { label: "Latest available", value: "Dec 13, 2026" },
-      { label: "Units", value: "degC" },
+      { label: "Units", value: "degC", kind: "units" },
     ]);
     expect(c.links.map((l) => l.label)).toEqual([
       "Product page",

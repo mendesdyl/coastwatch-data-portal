@@ -12,7 +12,7 @@ export interface InfoContent {
   description?: string;
   sampleImage?: string;
   /** Label/value rows (coverage, time step, units, ...). */
-  facts: { label: string; value: string }[];
+  facts: { label: string; value: string; kind?: "units" }[];
   links: InfoLink[];
   /** Why geographic/temporal coverage is not shown inline, when it is not. */
   coverageNote?: string;
@@ -70,7 +70,7 @@ export function infoContent(cfg: LayerConfig, latest?: string): InfoContent {
   const step = describeStep(time?.step);
   if (step) facts.push({ label: "Time step", value: step });
   if (latest) facts.push({ label: "Latest available", value: latest });
-  if (cfg.style?.units) facts.push({ label: "Units", value: cfg.style.units });
+  if (cfg.style?.units) facts.push({ label: "Units", value: cfg.style.units, kind: "units" });
   if (cfg.status !== "active") facts.push({ label: "Status", value: cfg.statusNote ?? cfg.status });
   if (cfg.attribution) facts.push({ label: "Source", value: cfg.attribution });
 
