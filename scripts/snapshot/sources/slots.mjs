@@ -71,8 +71,9 @@ async function slotsOfLayer(ctx, listing, layer, days, latestDate) {
     if (!html) throw new Error("slot listing unavailable");
     return groupSlots(parseSlotListing(html, src.latest.format), days);
   }
-  // An ended product whose newest file predates the window has nothing to list.
-  if (layer.status === "ended" && latestDate && latestDate < days[0]) return groupSlots([], days);
+  // A product (ended or just idle) whose newest file predates the window has nothing to list. latest.json is
+  // refreshed by the latest source earlier in the same run.
+  if (latestDate && latestDate < days[0]) return groupSlots([], days);
   // Aggregations answer with the whole time dimension at once.
   if (isAggregation(layer, ctx.today)) {
     const xml = await ctx.http.text(

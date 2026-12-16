@@ -87,7 +87,7 @@ describe("slotsSource", () => {
     expect(out.layers.a.days["2026-12-15"]).toBe("0000");
   });
 
-  it("records an ended layer older than the window without listing", async () => {
+  it("records a layer whose newest file is older than the window without listing", async () => {
     const { out, requests } = await run(
       [mk("e", "ended")],
       [],
