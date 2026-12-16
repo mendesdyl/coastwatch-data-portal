@@ -5,12 +5,17 @@ import type { LayerConfig } from "../core/types";
 import {
   clampWindow,
   defaultWindow,
+  erddapAnswers,
+  erddapNewestDate,
   fillTimeseries,
   hasTimeseries,
   initialWindow,
   normalizePoint,
   parseErddapJson,
+  pointErddapLag,
   pointErddapUrl,
+  requestedTime,
+  seriesErddapNewest,
   timeseriesUrl,
 } from "./timeseries";
 
@@ -91,6 +96,81 @@ describe("URL forms", () => {
     expect(normalizePoint(190, 10)).toEqual([-170, 10]);
     expect(normalizePoint(-181.5, 95)).toEqual([178.5, 90]);
     expect(normalizePoint(180, 0)).toEqual([-180, 0]);
+  });
+});
+
+describe("ERDDAP coverage", () => {
+  const hotspot = layers.find((l) => l.id === "crwssthot-spot")!;
+  const DAY = 86400;
+  // Found 2026-12-15: THREDDS had CRW HotSpot for Dec 13, ERDDAP only up to Dec 11 12:00Z.
+  const datasets = { noaacrwhotspotDaily: { maxTime: "2026-12-11T12:00:00Z", timeSpacing: DAY } };
+  const at = (iso: string) => Date.parse(iso);
+
+  it("reads the time of day a template asks for, URL-encoded or not, midnight without one", () => {
+    expect(requestedTime("hotspot%5B(SSSST12%3a00%3a00Z)%3a1%3a(EEEET12%3a00%3a00Z)%5D", "2026-12-11")).toBe(
+      at("2026-12-11T12:00:00Z"),
+    );
+    expect(requestedTime("analysed_sst[(SSSST09:00:00Z):1:(EEEET09:00:00Z)]", "2026-12-11")).toBe(
+      at("2026-12-11T09:00:00Z"),
+    );
+    expect(requestedTime("chlor_a%5B(SSSS)%3a1%3a(EEEE)%5D", "2026-12-11")).toBe(at("2026-12-11T00:00:00Z"));
+    expect(requestedTime("no placeholders", "2026-12-11")).toBe(at("2026-12-11T00:00:00Z"));
+  });
+
+  it("answers up to half a time step past maxTime, like ERDDAP", () => {
+    const tpl = "x%5B(SSSST00%3a00%3a00Z)%5D";
+    // 8-day seascapes: maxTime Jun 26 12:00Z, ERDDAP still answered Jun 30 (and refused Jul 4).
+    const seascapes = { maxTime: "2026-06-26T12:00:00Z", timeSpacing: 691676 };
+    expect(erddapAnswers(tpl, "2026-06-30", seascapes)).toBe(true);
+    expect(erddapAnswers(tpl, "2026-07-04", seascapes)).toBe(false);
+    // Daily at 00:00Z with a 12:00Z template: the newest day is still answered.
+    expect(
+      erddapAnswers("x(SSSST12:00:00Z)", "2026-12-13", { maxTime: "2026-12-13T00:00:00Z", timeSpacing: DAY }),
+    ).toBe(true);
+    // No spacing: nothing past maxTime.
+    expect(erddapAnswers(tpl, "2026-12-14", { maxTime: "2026-12-13T12:00:00Z" })).toBe(false);
+    expect(erddapAnswers(tpl, "2026-12-14", { maxTime: "garbage" })).toBe(true);
+  });
+
+  it("gives the newest date to link: maxTime's day, or the day before when its time of day is too late", () => {
+    expect(erddapNewestDate("x(SSSST12:00:00Z)", datasets.noaacrwhotspotDaily)).toBe("2026-12-11");
+    // 6-hourly data ending 06:00Z: a 12:00Z request is 6 h past, more than the 3 h half step.
+    expect(
+      erddapNewestDate("x(SSSST12:00:00Z)", { maxTime: "2026-12-11T06:00:00Z", timeSpacing: 21600 }),
+    ).toBe("2026-12-10");
+    expect(erddapNewestDate("x(SSSS)", { maxTime: "nope" })).toBeNull();
+  });
+
+  it("flags a point link for a date after ERDDAP's newest, with the date to link instead", () => {
+    expect(pointErddapLag(hotspot, "2026-12-13", datasets)).toBe("2026-12-11");
+    expect(pointErddapLag(hotspot, "2026-12-12", datasets)).toBe("2026-12-11");
+    expect(pointErddapLag(hotspot, "2026-12-11", datasets)).toBeNull();
+    expect(pointErddapLag(hotspot, "2026-01-01", datasets)).toBeNull();
+  });
+
+  it("keeps today's link when nothing is known", () => {
+    expect(pointErddapLag(hotspot, "2026-12-13", null)).toBeNull();
+    expect(pointErddapLag(hotspot, "2026-12-13", {})).toBeNull();
+    expect(pointErddapLag(sst, "2026-12-13", datasets)).toBeNull(); // another dataset
+    expect(
+      pointErddapLag({ ...hotspot, data: { erddapId: "noaacrwhotspotDaily" } }, "2026-12-13", datasets),
+    ).toBeNull();
+  });
+
+  it("checks the subset template's dataset when the layer has no time-series template", () => {
+    const subsetOnly = { ...hotspot, data: { ...hotspot.data, timeseries: undefined } } as LayerConfig;
+    expect(pointErddapLag(subsetOnly, "2026-12-13", datasets)).toBe("2026-12-11");
+  });
+
+  it("caps the time-series tool at the newest date of its dataset", () => {
+    expect(seriesErddapNewest(hotspot, datasets)).toBe("2026-12-11");
+    expect(seriesErddapNewest(hotspot, null)).toBeNull();
+    expect(
+      seriesErddapNewest(
+        { ...hotspot, data: { ...hotspot.data, timeseries: undefined } } as LayerConfig,
+        datasets,
+      ),
+    ).toBeNull();
   });
 });
 

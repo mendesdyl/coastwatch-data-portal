@@ -6,9 +6,10 @@
 // where SSSS/EEEE are the first and last date, PPPP the latitude and GGGG the longitude.
 // `timeseries.test.ts` checks `fillTimeseries()` against what the original function produced
 // (fixtures/timeseries-urls.json). The PNG, CSV and other forms only change the file type.
-import { addDays } from "../core/dates";
+import { addDays, isIsoDate } from "../core/dates";
 import type { IsoDate, LayerConfig, LonLat } from "../core/types";
 import { formatCoord, splitErddap } from "./dataAccess";
+import type { ErddapCoverage } from "./snapshots";
 
 /** Days before the selected date that the default window starts (the portal's "minus 15 days"). */
 export const DEFAULT_WINDOW_DAYS = 15;
@@ -87,6 +88,79 @@ export function pointErddapUrl(cfg: LayerConfig, date: IsoDate, lon: number, lat
     .replaceAll("WESTLON", sx)
     .replaceAll("EASTLON", sx);
   return `${parts.root}${parts.id}.htmlTable?${q}`;
+}
+
+// ---------- ERDDAP coverage ----------
+// NOAA's ERDDAP copy of a product can lag the THREDDS files the map draws, so a link for the selected date
+// can be a 404. public/snapshots/erddap.json gives each dataset's maxTime and average time step; ERDDAP snaps
+// a requested time to the nearest step and answers up to half a step past maxTime (verified live: an 8-day
+// dataset ending Jun 26 12:00Z still answered Jun 30 12:03Z), refusing anything later.
+
+/** The ERDDAP time (UTC ms) a template asks for once SSSS and EEEE are `date`: the latest placeholder's time of day ("SSSST12:00:00Z", URL-encoded or not), midnight when it gives none. */
+export function requestedTime(tpl: string, date: IsoDate): number {
+  let latest = Number.NaN;
+  for (const m of tpl.matchAll(/(?:SSSS|EEEE)([^)\]&]*)/g)) {
+    let suffix = m[1] ?? "";
+    try {
+      suffix = decodeURIComponent(suffix);
+    } catch {
+      /* keep it as written */
+    }
+    const t = /^T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(suffix);
+    const ms = Date.parse(`${date}T${t ? `${t[1]}:${t[2]}:${t[3] ?? "00"}` : "00:00:00"}Z`);
+    if (Number.isNaN(latest) || ms > latest) latest = ms;
+  }
+  return Number.isNaN(latest) ? Date.parse(`${date}T00:00:00Z`) : latest;
+}
+
+/** Whether ERDDAP answers `tpl` filled with `date` (at most half a time step past its maxTime). True when maxTime can't be read. */
+export function erddapAnswers(tpl: string, date: IsoDate, cov: ErddapCoverage): boolean {
+  const max = Date.parse(cov.maxTime);
+  if (Number.isNaN(max)) return true;
+  return requestedTime(tpl, date) <= max + ((cov.timeSpacing ?? 0) * 1000) / 2;
+}
+
+/** The newest date `tpl` can ask ERDDAP for: maxTime's day, or the day before when the template's time of day lands too far past maxTime. */
+export function erddapNewestDate(tpl: string, cov: ErddapCoverage): IsoDate | null {
+  const day = cov.maxTime.slice(0, 10);
+  if (!isIsoDate(day)) return null;
+  return erddapAnswers(tpl, day, cov) ? day : addDays(day, -1);
+}
+
+/** The template the point link is built from (as in `pointErddapUrl`): the time-series one, else the subset one. */
+function pointTemplate(cfg: LayerConfig): { query: string; id: string } | null {
+  for (const tpl of [cfg.data?.timeseries, cfg.data?.erddapSubset]) {
+    const parts = tpl ? splitErddap(tpl) : null;
+    if (parts) return parts;
+  }
+  return null;
+}
+
+/**
+ * The popup's check. When ERDDAP's copy of the layer's dataset ends before `date` (the point link would be a
+ * 404), the newest date it has; null when the link is fine or nothing is known (no snapshot, dataset not in
+ * it, no ERDDAP link), so the link stays as it is.
+ */
+export function pointErddapLag(
+  cfg: LayerConfig,
+  date: IsoDate,
+  datasets: Record<string, ErddapCoverage> | null | undefined,
+): IsoDate | null {
+  const t = pointTemplate(cfg);
+  const cov = t ? datasets?.[t.id] : undefined;
+  if (!t || !cov || erddapAnswers(t.query, date, cov)) return null;
+  const newest = erddapNewestDate(t.query, cov);
+  return newest && newest < date ? newest : null;
+}
+
+/** The time-series tool's cap: the newest end date ERDDAP has for the layer's time-series dataset, or null when unknown. */
+export function seriesErddapNewest(
+  cfg: LayerConfig,
+  datasets: Record<string, ErddapCoverage> | null | undefined,
+): IsoDate | null {
+  const parts = cfg.data?.timeseries ? splitErddap(cfg.data.timeseries) : null;
+  const cov = parts ? datasets?.[parts.id] : undefined;
+  return parts && cov ? erddapNewestDate(parts.query, cov) : null;
 }
 
 // ---------- the date window ----------

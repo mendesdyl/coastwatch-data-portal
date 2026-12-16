@@ -20,4 +20,14 @@ describe("snapshot client", () => {
     expect(await c.sectors("chl750-viirsv")).toBeNull();
     expect(await c.latest()).toBeNull();
   });
+  it("fetches erddap.json only when first asked, then from the cache", async () => {
+    const body = { generated: "x", datasets: { a: { maxTime: "2026-12-11T12:00:00Z", timeSpacing: 86400 } } };
+    const get = vi.fn(async () => res(body));
+    const c = createSnapshotClient("/", "snapshots/", get);
+    expect(get).not.toHaveBeenCalled();
+    expect((await c.erddap())?.datasets.a?.maxTime).toBe("2026-12-11T12:00:00Z");
+    await c.erddap();
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledWith("/snapshots/erddap.json");
+  });
 });
