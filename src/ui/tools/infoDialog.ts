@@ -8,6 +8,7 @@ import type { AppContext } from "../context";
 import { icon } from "../icons";
 import { registerLayerButton } from "../layerTools";
 import { sharedStyles } from "../styles";
+import { renderUnits, unitStyles } from "../tooltip";
 import { infoContent } from "./infoFields";
 
 export class CwInfoDialog extends LitElement {
@@ -87,7 +88,13 @@ export class CwInfoDialog extends LitElement {
                 ${c.facts.map(
                   (f) =>
                     html`<dt>${f.label}</dt>
-                      <dd>${f.value}</dd>`,
+                      <dd>
+                        ${
+                          f.kind === "units"
+                            ? renderUnits(this.ctx.config, f.value, { hiddenName: true })
+                            : f.value
+                        }
+                      </dd>`,
                 )}
               </dl>`
             : nothing
@@ -114,6 +121,7 @@ export class CwInfoDialog extends LitElement {
 
   static override styles = [
     sharedStyles,
+    unitStyles,
     css`
       dialog {
         inline-size: min(560px, calc(100vw - 24px));

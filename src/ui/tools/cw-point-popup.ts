@@ -13,6 +13,7 @@ import { relayBase, relayFetch } from "../../services/relay";
 import { formatCoord } from "../../services/dataAccess";
 import { pointErddapUrl } from "../../services/timeseries";
 import { icon } from "../icons";
+import { renderUnits, unitStyles } from "../tooltip";
 
 type Row = {
   uid: string;
@@ -184,7 +185,8 @@ export class CwPointPopup extends CwElement {
         body = html`<span class="muted">Loading…</span>`;
         break;
       case "value":
-        body = html`<strong class="value">${r.text}</strong>${r.units ? html` ${r.units}` : nothing}`;
+        body = html`<strong class="value">${r.text}</strong
+          >${r.units ? html` ${renderUnits(this.ctx.config, r.units, { hiddenName: true })}` : nothing}`;
         break;
       case "nodata":
         body = html`<span class="muted">No data at this point</span>`;
@@ -249,6 +251,7 @@ export class CwPointPopup extends CwElement {
 
   static override styles = [
     ...CwElement.styles,
+    unitStyles,
     css`
       :host {
         position: fixed;

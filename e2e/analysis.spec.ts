@@ -141,7 +141,8 @@ test.describe("point value on click", () => {
     await clickMapCentre(page);
     const popup = page.getByRole("dialog", { name: /Values at/ });
     await expect(popup.locator(".value")).toHaveText("294.7");
-    await expect(popup).toContainText("Kelvin");
+    await expect(popup.locator(".unit")).toHaveText(/^K/);
+    await expect(popup).toContainText("(kelvin)");
     expect(targets.some((t) => t.includes("REQUEST=GetFeatureInfo") && t.includes("20261210000000-"))).toBe(
       true,
     );
