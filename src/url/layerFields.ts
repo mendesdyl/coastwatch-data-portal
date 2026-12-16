@@ -65,6 +65,15 @@ export const LAYER_FIELDS: LayerField[] = [
     },
   },
   {
+    // c = crop window "lo,hi" (data units, inside the colour range `r`). Clamped on decode (codec).
+    key: "c",
+    encode: (i) => (i.crop ? `${fmtNum(i.crop[0])},${fmtNum(i.crop[1])}` : undefined),
+    decode: (v) => {
+      const [a, b] = v.split(",").map(num);
+      return a != null && b != null && a < b ? { crop: [a, b] } : null;
+    },
+  },
+  {
     key: "d",
     encode: (i) => i.date,
     decode: (v) => (isIsoDate(v) ? { date: v } : null),
