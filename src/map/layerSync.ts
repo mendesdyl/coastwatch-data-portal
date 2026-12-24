@@ -77,6 +77,14 @@ export function syncLayers(
     },
   });
 
+  /** The context of a layer with one service: nothing to move on to, but others want to know that it draws. */
+  const alone = (uid: string): LayerContext => ({
+    ...ctx,
+    health: (_uid, result) => {
+      if (result === "ok") ctx.active?.set(uid, { index: 0, status: "ok" });
+    },
+  });
+
   const serviceName = (cfg: LayerConfig) => serviceOf(config, cfg)?.shortName;
 
   const chain = (entry: Entry, cfg: LayerConfig, state: AppState): ChainRun => {
@@ -142,7 +150,7 @@ export function syncLayers(
           entry.run.start();
         } else {
           try {
-            build(entry, cfg, state, ctx);
+            build(entry, cfg, state, alone(inst.uid));
           } catch (e) {
             ctx.status({ level: "error", text: `${cfg.title}: ${(e as Error).message}`, uid: inst.uid });
             return;
@@ -161,6 +169,8 @@ export function syncLayers(
             replaced = run.changeDate(inst.date ?? state.date);
           else if (STYLE_KEYS.some((k) => old[k] !== inst[k])) run.restyle();
         }
+        if (!run && (old.date !== inst.date || (timeChanged && !inst.date)))
+          ctx.active?.set(inst.uid, { index: 0, status: "trying" });
         if (!replaced) entry.handle?.update(inst, state);
       }
       entry.order = i;
@@ -171,10 +181,8 @@ export function syncLayers(
       entry.run?.dispose();
       remove(entry);
       entries.delete(uid);
-      if (entry.run) {
-        ctx.clearStatus?.(uid);
-        ctx.active?.remove(uid);
-      }
+      if (entry.run) ctx.clearStatus?.(uid);
+      ctx.active?.remove(uid);
     }
   };
 
