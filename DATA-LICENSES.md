@@ -71,9 +71,9 @@ Layers from NOAA CoastWatch, OceanWatch, AOML, NESDIS STAR, the National Weather
 offices are credited to the office named on the layer. Some datasets carry their own terms, which are shown
 on the dataset's page.
 
-- **NOAA Coral Reef Watch** (through the West Coast ERDDAP, dataset `NOAA_DHW`): credit "NOAA Coral Reef
-  Watch". Its data for 1985 to 2002 include UK Met Office data (OSTIA) with
-  [stricter terms](https://coastwatch.pfeg.noaa.gov/erddap/info/NOAA_DHW/index.html): academic research only,
+- **NOAA Coral Reef Watch** (through the PacIOOS ERDDAP of the University of Hawaiʻi, dataset `dhw_5km`): credit
+  "NOAA Coral Reef Watch". Its data for 1985 to 2002 include UK Met Office data (OSTIA) with
+  [stricter terms](https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html): academic research only,
   with an application form. The portal does not use this service for dates before 2003.
 
 ## Basemaps

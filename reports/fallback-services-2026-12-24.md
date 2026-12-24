@@ -19,13 +19,18 @@ script (no browser), its pixels counted; each colour map, description URL, produ
   2003-01-01. 2002 onward is free; NOAA Coral Reef Watch asks to be credited.
 - `coastwatch.pfeg.noaa.gov/erddap/griddap/NOAA_DHW` answers with a 302 to PacIOOS without a CORS header, which a browser
   cannot follow. The config uses PacIOOS `dhw_5km` directly (sends `Access-Control-Allow-Origin: *`).
-- Rolling near-real-time windows: the `start` of the chlorophyll and KD490 NRT products (and the `end` of the multi-year
-  ones) are those of 2026-12-24 and will drift.
+- Rolling near-real-time windows: the `start` of the chlorophyll and KD490 NRT products is that of 2026-12-24 and will
+  drift. Copernicus answers HTTP 400 for a date it does not have and never draws another day (checked for chlorophyll and
+  sea level), so a date that has left the NRT window moves on to the multi-year product. Multi-year products that still
+  grow therefore have no `end`; the Coverage column below shows their newest date on 2026-12-24.
 
 ## Unit conversions
 
 - Kelvin layers: GIBS temperatures are °C (offset 273.15); OSTIA is already Kelvin.
 - Chlorophyll: services give mg/m³; layers say `mg/l` or `mg m-3` but hold mg/m³ numbers, so no conversion.
+- Checked against live Copernicus point values on 2026-12-24: SST (kelvin), KD490 (m-1), wind (m s-1), sea level (m),
+  geostrophic velocity (m/s), mixed layer depth (m) and model temperature (degrees_C). Salinity is reported in `.001`,
+  the same number as PSU.
 - Geostrophic velocities: services give m/s; layers say `meters`, so no conversion.
 - Degree heating weeks: °C-weeks; the layer says `degrees Celsius`.
 
