@@ -341,6 +341,22 @@
             }
           }
         },
+        "coverageFrame": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "ERDDAP's coverage table framed in the layer description (hosts with frame: true). Sizes are CSS px; the crop works as in pointFrame.",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 100,
+              "description": "Narrowest the frame may be before it scrolls sideways."
+            },
+            "height": { "type": "integer", "minimum": 40 },
+            "cropTop": { "type": "integer", "minimum": 0 },
+            "cropLeft": { "type": "integer", "minimum": 0 },
+            "slowAfterMs": { "type": "integer", "minimum": 1 }
+          }
+        },
         "pointFrame": {
           "type": "object",
           "additionalProperties": false,

@@ -138,6 +138,14 @@ export interface AppConfig {
       cropTop?: number;
       cropLeft?: number;
     };
+    /** ERDDAP's coverage table framed in the layer description; see resolveCoverageFrame(). */
+    coverageFrame?: {
+      width?: number;
+      height?: number;
+      cropTop?: number;
+      cropLeft?: number;
+      slowAfterMs?: number;
+    };
     /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
     featurePopup?: { width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */

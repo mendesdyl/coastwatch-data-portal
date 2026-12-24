@@ -180,6 +180,36 @@ export function resolvePointFrame(app: Pick<AppConfig, "ui">): PointFrameSpec {
   };
 }
 
+/** How a framed ERDDAP table is cropped. Sizes are CSS px. */
+export type FrameCrop = Pick<PointFrameSpec, "height" | "cropTop" | "cropLeft" | "slowAfterMs">;
+
+/** ERDDAP's coverage table framed in the layer description (app.json `ui.coverageFrame`). */
+export interface CoverageFrameSpec extends FrameCrop {
+  /** Narrowest the frame may be before it scrolls sideways; at least the table's width. */
+  width: number;
+}
+
+export const DEFAULT_COVERAGE_FRAME: CoverageFrameSpec = {
+  width: 310,
+  height: 72,
+  cropTop: 129,
+  cropLeft: 8,
+  slowAfterMs: 8000,
+};
+
+/** `ui.coverageFrame` with defaults for anything missing or invalid. */
+export function resolveCoverageFrame(app: Pick<AppConfig, "ui">): CoverageFrameSpec {
+  const c = app.ui?.coverageFrame;
+  const d = DEFAULT_COVERAGE_FRAME;
+  return {
+    width: posNum(c?.width, d.width),
+    height: posNum(c?.height, d.height),
+    cropTop: nonNegNum(c?.cropTop, d.cropTop),
+    cropLeft: nonNegNum(c?.cropLeft, d.cropLeft),
+    slowAfterMs: posNum(c?.slowAfterMs, d.slowAfterMs),
+  };
+}
+
 /** Feature sections of the point popup (app.json `ui.featurePopup`). Sizes are CSS px. */
 export interface FeaturePopupSpec {
   /** Popup width while a feature section shows (never narrower than the ERDDAP frame width). */
