@@ -3,6 +3,7 @@
 //
 // Known facts, best first: coverage.json (own source gone, other services' dates), latest.json (own dates),
 // config (`start`/`end` of a fallback, dates in an ended layer's title or note).
+import { addDays } from "./dates";
 import { layerRange, type LayerRange, type RangeSnapshot } from "./layerRange";
 import { fallbackAt, chainLength } from "./sourceChain";
 import { sourceKey } from "./sourceKey";
@@ -26,6 +27,8 @@ export interface ServiceSpan {
   /** New days are still being added. */
   growing: boolean;
   down: SourceDown | null;
+  /** Days without data between start and end: "2020-05-09" or "2020-06-01/2020-06-04". */
+  gaps?: readonly string[];
 }
 
 export interface LayerCoverage {
@@ -39,19 +42,41 @@ export interface LayerCoverage {
   none: boolean;
 }
 
+/** What a service publishes about a data set. */
+export interface SourceDates {
+  start: string;
+  end: string;
+  gaps?: readonly string[];
+}
+
 export interface CoverageFacts {
   own?: RangeSnapshot | null | undefined;
   down?: SourceDown | null | undefined;
   /** Dates by sourceKey(). */
-  sources?: Readonly<Record<string, { start: string; end: string }>> | undefined;
+  sources?: Readonly<Record<string, SourceDates>> | undefined;
 }
 
 // Ends may be a bare year or month: compare at the precision given.
 const from = (start: string | null, d: IsoDate) => !start || d.slice(0, start.length) >= start;
 const until = (end: string | null, d: IsoDate) => !end || d.slice(0, end.length) <= end;
 
-export const spanCovers = (s: Pick<ServiceSpan, "start" | "end">, date: IsoDate): boolean =>
-  from(s.start, date) && until(s.end, date);
+/** The first day of the gap that `date` falls in, or null. */
+const gapStart = (s: Pick<ServiceSpan, "gaps">, date: IsoDate): IsoDate | null => {
+  for (const gap of s.gaps ?? []) {
+    const [a = "", b = a] = gap.split("/");
+    if (date >= a && date <= b) return a;
+  }
+  return null;
+};
+
+export const spanCovers = (s: Pick<ServiceSpan, "start" | "end" | "gaps">, date: IsoDate): boolean =>
+  from(s.start, date) && until(s.end, date) && gapStart(s, date) === null;
+
+/** The service at `index` is known to miss this day, though it has days before and after it. */
+export const inGap = (c: LayerCoverage, index: number, date: IsoDate): boolean => {
+  const s = c.spans.find((x) => x.index === index);
+  return s !== undefined && gapStart(s, date) !== null;
+};
 
 const pick = (values: (string | null)[], best: (a: string, b: string) => boolean): string | null =>
   values.reduce((a, b) => (a && b ? (best(a, b) ? a : b) : (a ?? b)), null);
@@ -73,6 +98,7 @@ export function layerCoverage(cfg: LayerConfig, facts: CoverageFacts, date: IsoD
         end: f.end && p ? (p.end < f.end ? p.end : f.end) : (f.end ?? p?.end ?? null),
         growing: !f.end,
         down: null,
+        ...(p?.gaps ? { gaps: p.gaps } : {}),
       });
       continue;
     }
@@ -100,7 +126,13 @@ export function layerCoverage(cfg: LayerConfig, facts: CoverageFacts, date: IsoD
 
 /** The last day with data before `date`, else the last of all; null when no working service gives one. */
 export function lastCoveredDay(c: LayerCoverage, date: IsoDate): IsoDate | null {
-  const days = c.spans.flatMap((s) => (!s.down && s.end?.length === 10 ? [s.end] : [])).sort();
+  const days = c.spans
+    .flatMap((s) => {
+      if (s.down || s.end?.length !== 10) return [];
+      const gap = from(s.start, date) && until(s.end, date) ? gapStart(s, date) : null;
+      return gap ? [addDays(gap, -1), s.end] : [s.end];
+    })
+    .sort();
   return days.filter((d) => d < date).at(-1) ?? days.at(-1) ?? null;
 }
 

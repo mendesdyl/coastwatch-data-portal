@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastCoveredDay, layerCoverage, showsDates } from "./coverage";
+import { inGap, lastCoveredDay, layerCoverage, showsDates } from "./coverage";
 import type { LayerConfig, LayerFallback } from "./types";
 
 const TCHP = "https://a.example/TCHP/ImageServer";
@@ -69,6 +69,31 @@ describe("layerCoverage", () => {
     expect(layerCoverage(l, {}, "2016-12-31").covered).toBe(true);
     expect(layerCoverage(l, {}, "2017-01-01").covered).toBe(false);
     expect(layerCoverage(l, {}, "2002-01-01").covered).toBe(true);
+  });
+});
+
+describe("days missing within a service's dates", () => {
+  const l = layer({ fallbacks: [weekly({ end: "2026-09-06" })] });
+  const sources = {
+    [TCHP]: { start: "1993-01-04", end: "2026-09-06", gaps: ["2020-05-09", "2020-06-01/2020-06-04"] },
+  };
+  const at = (date: string) => layerCoverage(l, { down: removed, sources }, date);
+  it("count as days without data", () => {
+    expect(at("2020-05-08").covered).toBe(true);
+    expect(at("2020-05-09").covered).toBe(false);
+    expect(at("2020-06-04").covered).toBe(false);
+    expect(at("2020-06-05").covered).toBe(true);
+    expect([inGap(at("2020-05-09"), 1, "2020-05-09"), inGap(at("2020-05-09"), 0, "2020-05-09")]).toEqual([
+      true,
+      false,
+    ]);
+  });
+  it("offer the day before them", () => {
+    expect(lastCoveredDay(at("2020-06-03"), "2020-06-03")).toBe("2020-05-31");
+    expect(lastCoveredDay(at("2026-12-01"), "2026-12-01")).toBe("2026-09-06");
+  });
+  it("do not hide another service that has the day", () => {
+    expect(layerCoverage(l, { own: { start: "2020-01-01" }, sources }, "2020-05-09").covered).toBe(true);
   });
 });
 

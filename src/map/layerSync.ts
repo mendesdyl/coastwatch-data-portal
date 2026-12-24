@@ -130,6 +130,7 @@ export function syncLayers(
       policy: ctx.app.fallback,
       date: entry.inst.date ?? state.date,
       visible: entry.inst.visible,
+      lacks: ctx.lacks,
       hooks,
     });
   };

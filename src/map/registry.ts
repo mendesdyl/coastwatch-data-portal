@@ -4,6 +4,7 @@ import type BaseLayer from "ol/layer/Base";
 import type {
   AppConfig,
   AppState,
+  IsoDate,
   LayerConfig,
   LayerInstance,
   LayerSource,
@@ -36,6 +37,8 @@ export interface LayerContext {
   withKey?: (cfg: LayerConfig, url: string, uid: string) => string | undefined;
   /** Which service draws each layer; written by layerSync, read by the UI. */
   active?: ActiveSources;
+  /** The service at `index` of a layer's chain is known to miss this day (services/coverage.ts). */
+  lacks?: (cfg: LayerConfig, index: number, date: IsoDate) => boolean;
   /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
   snapshots: SnapshotClient;
 }

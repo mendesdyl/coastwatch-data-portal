@@ -7,7 +7,10 @@ const cfg = (...fallbacks: object[]) => ({ id: "a", source: {}, fallbacks }) as 
 const BUSY = { level: "busy" as const, text: "Loading", uid: "u" };
 const NO_DATA = { level: "error" as const, text: "No data", uid: "u", noData: { layerId: "a", date: "d" } };
 
-function run(c = cfg(fb(), fb()), opts: { visible?: boolean; throws?: number[] } = {}) {
+function run(
+  c = cfg(fb(), fb()),
+  opts: { visible?: boolean; throws?: number[]; lacks?: (index: number, date: string) => boolean } = {},
+) {
   const memory = createFallbackMemory();
   const reports: Report[] = [];
   const hooks = {
@@ -26,6 +29,7 @@ function run(c = cfg(fb(), fb()), opts: { visible?: boolean; throws?: number[] }
     date: "2026-01-01",
     visible: opts.visible ?? true,
     policy: { failures: 3, timeoutMs: 1000 },
+    lacks: (_cfg, index, date) => opts.lacks?.(index, date) ?? false,
     hooks,
   });
   chain.start();
@@ -251,5 +255,23 @@ describe("ChainRun", () => {
       refused.failThrice();
       refused.now().health("ok");
     }
+  });
+
+  it("never asks a service for a day it is known to miss, which it might answer with another day", () => {
+    const { chain, failThrice, now, hooks } = run(cfg(fb(), fb()), {
+      lacks: (index, date) => index === 1 && date === "2026-01-01",
+    });
+    failThrice();
+    expect(chain.index).toBe(2);
+    now().health("ok");
+    chain.changeDate("2026-01-02");
+    failThrice();
+    expect(chain.index).toBe(1);
+
+    const only = run(cfg(fb()), { lacks: () => true });
+    only.failThrice();
+    expect(only.hooks.exhausted).toHaveBeenCalled();
+    expect(only.hooks.draw).toHaveBeenCalledTimes(1);
+    expect(hooks.exhausted).not.toHaveBeenCalled();
   });
 });

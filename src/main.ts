@@ -75,6 +75,7 @@ async function start(): Promise<void> {
     status: (m) => status.push(m),
     clearStatus: (uid) => status.clearFor(uid),
     withKey,
+    lacks: coverage.lacks,
     snapshots,
   });
   // My data: the user's own layers (restored from localStorage) and the drop target on the map.

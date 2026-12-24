@@ -110,6 +110,8 @@ export interface ChainOptions {
   policy?: FallbackPolicy | undefined;
   date: IsoDate;
   visible: boolean;
+  /** The service at `index` is known to miss this day (it may answer with another one). */
+  lacks?: ((cfg: LayerConfig, index: number, date: IsoDate) => boolean) | undefined;
   hooks: ChainHooks;
 }
 
@@ -138,7 +140,7 @@ export class ChainRun {
 
   /** Draw for the first time. */
   start(): void {
-    this.go(this.o.memory.startIndex(this.o.cfg, this.date, true));
+    this.go(this.startIndex(true));
   }
 
   /**
@@ -150,7 +152,7 @@ export class ChainRun {
     this.date = date;
     this.tried.clear();
     this.noData = this.error = null;
-    const next = this.o.memory.startIndex(this.o.cfg, date, false);
+    const next = this.startIndex(false);
     if (next !== this.index) {
       this.go(next);
       return true;
@@ -175,6 +177,15 @@ export class ChainRun {
   dispose(): void {
     this.generation++;
     this.disarm();
+  }
+
+  private startIndex(added: boolean): number {
+    const i = this.o.memory.startIndex(this.o.cfg, this.date, added);
+    return i > 0 && this.lacks(i) ? 0 : i;
+  }
+
+  private lacks(index: number): boolean {
+    return this.o.lacks?.(this.o.cfg, index, this.date) ?? false;
   }
 
   private resetCounts(): void {
@@ -275,7 +286,7 @@ export class ChainRun {
     const { cfg } = this.o;
     for (const from of [this.index, 0]) {
       let i = nextIndex(cfg, from, this.date);
-      while (i !== null && this.tried.has(i)) i = nextIndex(cfg, i, this.date);
+      while (i !== null && (this.tried.has(i) || this.lacks(i))) i = nextIndex(cfg, i, this.date);
       if (i !== null) return i;
     }
     // Started further down the chain (memory): the layer's own source has not been asked yet.

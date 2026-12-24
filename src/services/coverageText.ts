@@ -32,7 +32,8 @@ function nameOf(config: Services, cfg: LayerConfig, index: number): string {
   }
 }
 
-const datesOf = (s: ServiceSpan) => (s.start || s.end ? formatRange(s) : "Dates not known");
+const datesOf = (s: ServiceSpan) =>
+  s.start || s.end ? `${formatRange(s)}${s.gaps?.length ? ", some days missing" : ""}` : "Dates not known";
 
 /** One line per service, in the order they are tried. */
 export function serviceLines(
