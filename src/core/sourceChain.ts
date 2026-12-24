@@ -64,6 +64,11 @@ export function layerVia(cfg: LayerConfig, index: number): LayerConfig {
       service: f.service,
       ...(f.attribution ? { attribution: f.attribution } : {}),
     };
+    // Version and data type describe the product drawn, never the one it stands in for.
+    delete via.version;
+    delete via.dataType;
+    if (f.version) via.version = f.version;
+    if (f.dataType) via.dataType = f.dataType;
     // The original's legend image shows the original server's rendering, not this one's.
     delete via.legend;
     byIndex.set(index, via);

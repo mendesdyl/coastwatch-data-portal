@@ -123,6 +123,15 @@
         "source": { "$ref": "#/$defs/source" },
         "product": { "type": "string", "minLength": 1 },
         "differs": { "type": "string" },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The replacement product's version as the provider states it, without a leading \"v\"."
+        },
+        "dataType": {
+          "enum": ["NRT", "STD"],
+          "description": "Near real-time, or standard (science quality, reanalysis, reprocessed)."
+        },
         "url": { "$ref": "#/$defs/url" },
         "description": {
           "type": "object",
@@ -644,6 +653,15 @@
         },
         "statusNote": {
           "type": "string"
+        },
+        "version": {
+          "description": "The data product's version as the provider states it, without a leading \"v\". Shown in the version tag.",
+          "type": "string",
+          "minLength": 1
+        },
+        "dataType": {
+          "description": "Near real-time (NRT) or standard: science quality, reanalysis, reprocessed (STD). Absent when the provider does not say.",
+          "enum": ["NRT", "STD"]
         },
         "latencyDays": {
           "description": "Observed publication lag of the newest file, in days (documentation and the live smoke check only; the app ignores it).",

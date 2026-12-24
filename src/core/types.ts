@@ -280,6 +280,9 @@ export interface PopupConfig {
   live?: { url: string; parser: "usgs-iv" | "coops-latest"; units?: string; maxAgeHours?: number };
 }
 
+/** How the provider processed the data: near real-time, or standard (science quality, reanalysis, reprocessed). */
+export type DataType = "NRT" | "STD";
+
 interface LayerBase {
   /** Feature popup settings; `false` turns the popup off. See PopupConfig. */
   popup?: PopupConfig | false;
@@ -291,6 +294,10 @@ interface LayerBase {
   kind: LayerKind;
   status: LayerStatus;
   statusNote?: string;
+  /** The data product's version as the provider states it, without a leading "v". */
+  version?: string;
+  /** Absent when the provider does not say. */
+  dataType?: DataType;
   /** Observed lag of the newest file in days. Documentation and the live smoke check only; the app ignores it. */
   latencyDays?: number;
   /** Layers sharing an exclusive group behave like a radio set (one active at a time). */
@@ -525,6 +532,9 @@ export interface LayerFallback {
   product: string;
   /** How it differs from the layer's own data (sensor, resolution, averaging), in plain words. */
   differs?: string;
+  /** The replacement product's own version and data type (see LayerBase). */
+  version?: string;
+  dataType?: DataType;
   /** The product's page. */
   url?: string;
   description?: ServiceDescription;

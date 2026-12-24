@@ -76,6 +76,20 @@ describe("source chain", () => {
     expect(layerVia(cfg, 0)).toBe(cfg);
   });
 
+  it("takes version and data type from the product drawing", () => {
+    const own: LayerConfig = {
+      ...cfg,
+      version: "2.8",
+      dataType: "NRT",
+      fallbacks: [cfg.fallbacks![0]!, { ...cfg.fallbacks![1]!, version: "4.1", dataType: "STD" }],
+    };
+    expect(layerVia(own, 2)).toMatchObject({ version: "4.1", dataType: "STD" });
+    const bare = layerVia(own, 1);
+    expect(bare).not.toHaveProperty("version");
+    expect(bare).not.toHaveProperty("dataType");
+    expect(own.version).toBe("2.8");
+  });
+
   it("knows which services are painted in the layer's own palette", () => {
     expect(isRepainted(layerVia(cfg, 2).source)).toBe(true);
     expect(isRepainted(cfg.source)).toBe(false);
