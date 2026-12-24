@@ -12,6 +12,8 @@ import { icon } from "./icons";
 import { renderUnits, unitStyles } from "./tooltip";
 import { activeCrop, effectiveStyle } from "../map/sources/threddsParams";
 import { buildPaletteBar, formatUnits, unitFullName } from "./tools/paletteBar";
+import { bandsFor, canStyle } from "./tools/styleLogic";
+import { isRepainted, serviceOf } from "../core/sourceChain";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
 const TIP_DELAY_MS = 500;
@@ -49,6 +51,10 @@ export class CwLegend extends CwElement {
 
   protected override watches(n: AppState, p: AppState): boolean {
     return n.layers !== p.layers || n.selected !== p.selected || n.date !== p.date || n.time !== p.time;
+  }
+
+  protected override watchesSources(): boolean {
+    return true;
   }
 
   protected override willUpdate(changed: PropertyValues): void {
@@ -198,10 +204,16 @@ export class CwLegend extends CwElement {
                 if (!cfg) return nothing;
                 const sel = inst.uid === s.selected;
                 const open = this.acc.open === inst.uid;
-                // A cropped layer's colour scale is drawn here (the server's legend image cannot show a crop).
-                const crop = open ? activeCrop(cfg, inst, this.ctx.config.app) : null;
-                const url = open && !crop ? legendUrl(cfg, inst, s) : null;
-                const file = open ? legendCaption(cfg, inst, s) : null;
+                const drawn = this.ctx.active.cfgFor(cfg, inst);
+                // The colour scale is drawn here for a cropped layer (the server's legend image cannot
+                // show a crop) and for a repainted stand-in (which has no server legend).
+                const crop = open ? activeCrop(drawn, inst, this.ctx.config.app) : null;
+                const repainted = open && canStyle(cfg, drawn) && isRepainted(drawn.source);
+                const own = crop !== null || repainted;
+                const url = open && !own ? legendUrl(drawn, inst, s) : null;
+                const file = open ? legendCaption(drawn, inst, s) : null;
+                // A stand-in that draws its own colours has no scale we can show.
+                const noScale = open && !own && !url && drawn !== cfg;
                 const units = cfg.style?.units;
                 const panelId = `leg-${inst.uid}`;
                 return html`<li class=${sel ? "sel" : ""}>
@@ -225,7 +237,16 @@ export class CwLegend extends CwElement {
                     ${this.removeButton(inst.uid, cfg.title)}
                   </div>
                   <div id=${panelId} ?hidden=${!open}>
-                    ${crop ? this.croppedScale(cfg, inst, crop) : nothing}
+                    ${own ? this.ownScale(cfg, inst, crop) : nothing}
+                    ${
+                      noScale
+                        ? html`<p class="muted no-scale">
+                            No colour scale while
+                            ${serviceOf(this.ctx.config, drawn)?.shortName ?? "another service"} draws this
+                            layer.
+                          </p>`
+                        : nothing
+                    }
                     ${
                       url
                         ? html`<figure>
@@ -286,11 +307,10 @@ export class CwLegend extends CwElement {
     </section>`;
   }
 
-  /** The cropped part of the palette with the crop bounds, in place of the server's legend image. */
-  private croppedScale(cfg: LayerConfig, inst: LayerInstance, crop: [number, number]) {
+  /** Our own colour bar (cropped to `crop` if set), in place of the server's legend image. */
+  private ownScale(cfg: LayerConfig, inst: LayerInstance, crop: [number, number] | null) {
     const st = effectiveStyle(cfg, inst);
     const units = cfg.style?.units;
-    const bands = cfg.source.type === "thredds-wms" ? Number(cfg.source.params?.["NUMCOLORBANDS"]) : NaN;
     const m = buildPaletteBar({
       palette: this.ctx.config.palettes.find((p) => p.id === st.palette),
       range: st.range,
@@ -298,17 +318,24 @@ export class CwLegend extends CwElement {
       scale: st.scale,
       units,
       glossary: this.ctx.config.units,
-      bands: Number.isFinite(bands) ? bands : undefined,
+      bands: bandsFor(cfg),
     });
     if (!m) return nothing;
-    return html`<figure class="crop">
+    return html`<figure class=${crop ? "crop" : "own"}>
       <div
         class="cropbar"
         role="img"
         aria-label=${m.ariaLabel}
         style=${`background-image:${m.gradient}`}
       ></div>
-      <div class="croplabels" aria-hidden="true"><span>${m.minLabel}</span><span>${m.maxLabel}</span></div>
+      <div class="croplabels" aria-hidden="true">
+        <span>${m.minLabel}</span>${m.ticks.map(
+          (t) =>
+            html`<span class="tick" style=${`inset-inline-start:${(t.pos * 100).toFixed(2)}%`}
+              >${t.label}</span
+            >`,
+        )}<span>${m.maxLabel}</span>
+      </div>
       ${units ? html`<figcaption class="muted" aria-hidden="true">${renderUnits(this.ctx.config, units)}</figcaption>` : nothing}
     </figure>`;
   }
@@ -398,12 +425,26 @@ export class CwLegend extends CwElement {
         border-radius: 3px;
         forced-color-adjust: none;
       }
+      figure.own,
+      figure.crop {
+        inline-size: min(280px, 70vw);
+      }
       .croplabels {
+        position: relative;
         display: flex;
         justify-content: space-between;
         font-size: 11px;
         font-variant-numeric: tabular-nums;
         color: var(--cw-fg-muted);
+      }
+      .croplabels .tick {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+      .no-scale {
+        margin: 0;
+        padding: 0 10px 8px;
+        font-size: 11px;
       }
       figcaption {
         font-size: 11px;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSource, sourceCredits } from "./credits";
+import { formatSource, sourceCredits, linkParts } from "./credits";
 import type { AppState, Config, LayerConfig, LayerInstance } from "./types";
 
 const layer = (id: string, attribution?: string) => ({ id, attribution }) as LayerConfig;
@@ -37,4 +37,15 @@ describe("sourceCredits", () => {
 describe("formatSource", () => {
   it("joins with semicolons", () => expect(formatSource(["a", "b"])).toBe("Source: a; b"));
   it("is empty without credits", () => expect(formatSource([])).toBe(""));
+});
+
+describe("linkParts", () => {
+  it("turns https addresses into links and leaves the rest as text", () => {
+    expect(linkParts("Made with X; https://doi.org/10.48670/moi-00165. Also <b>http://a.test</b>")).toEqual([
+      { text: "Made with X; " },
+      { text: "https://doi.org/10.48670/moi-00165", href: "https://doi.org/10.48670/moi-00165" },
+      { text: ". Also <b>http://a.test</b>" },
+    ]);
+    expect(linkParts("plain")).toEqual([{ text: "plain" }]);
+  });
 });

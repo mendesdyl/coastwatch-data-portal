@@ -11,7 +11,7 @@ import { resolveUi } from "../../core/ui";
 import { formatLatest } from "../../services/latestDates";
 import { dateTagStyles } from "../dateTag";
 import { icon } from "../icons";
-import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
+import { layerToolsStyles, renderLayerTools, renderViaBadge } from "../layerCardTools";
 import { startDrag } from "../tools/dragReorder";
 import { UserDataElement } from "../tools/userDataBase";
 import {
@@ -74,6 +74,10 @@ export class CwActiveSection extends UserDataElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener("cw-reveal", this.onReveal as EventListener);
+  }
+
+  protected override watchesSources(): boolean {
+    return true;
   }
 
   private count(): number {
@@ -191,6 +195,7 @@ export class CwActiveSection extends UserDataElement {
         </button>
       </div>
       ${lt ? html`<div class="latest"><span class="date-tag">Latest: ${formatLatest(lt)}</span></div>` : nothing}
+      ${renderViaBadge(this.ctx, inst, cfg)}
       <cw-palette-bar .ctx=${this.ctx} .layerId=${inst.id} .uid=${inst.uid}></cw-palette-bar>
       <div class="foot">
         ${renderLayerTools(this.ctx, inst, cfg)}
