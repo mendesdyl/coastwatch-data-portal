@@ -2,7 +2,10 @@
 // COLORBARONLY=true) for public/config/palettes.json (the UI draws colour bars from them; `swatch`
 // stays the approximate picker preview). `stops` are the portal's original colours: set once, never
 // overwritten. A server that now draws a visibly different version goes under `hostStops.<host>`.
-// Usage: LIVE=1 node scripts/gen-palette-stops.mjs   (needs network; the result is committed)
+// Servers with only ncWMS's stock palettes (`STOCK_HOSTS`) draw most of ours differently: all their colours are
+// sampled from one of them.
+// Usage: LIVE=1 node scripts/gen-palette-stops.mjs [stock]   (needs network; the result is committed)
+// "stock" samples only the stock servers.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 
@@ -14,6 +17,10 @@ const FILE = new URL("../public/config/palettes.json", import.meta.url);
 const BASE =
   "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc" +
   "?REQUEST=GetLegendGraphic&LAYER=sst_analysis&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
+const STOCK_HOSTS = ["thredds.ucar.edu", "opendap.co-ops.nos.noaa.gov"];
+const STOCK_BASE =
+  "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/Best" +
+  "?REQUEST=GetLegendGraphic&LAYER=Temperature_surface&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
 const STOPS = 16;
 /** Channel difference (0-255) from which two versions of a palette look different in the colour bar. */
 const VISIBLE = 24;
@@ -114,12 +121,13 @@ function difference(a, b) {
 
 const hex = (n) => n.toString(16).padStart(2, "0");
 const doc = JSON.parse(readFileSync(FILE, "utf8"));
-for (const pal of doc.palettes) {
-  const url = colourBarUrl(pal.id);
+
+/** The colours of a colour-bar image, low to high; null when the server has none. */
+async function sample(id, url) {
   const res = await fetch(url);
   if (!res.ok || !(res.headers.get("content-type") ?? "").includes("png")) {
-    console.warn(`${pal.id}: HTTP ${res.status}, left without stops`);
-    continue;
+    console.warn(`${id}: HTTP ${res.status}, left without stops`);
+    return null;
   }
   const { w, h, bpp, px } = decodePng(Buffer.from(await res.arrayBuffer()));
   const stops = [];
@@ -129,13 +137,37 @@ for (const pal of doc.palettes) {
     const o = (y * w + (w >> 1)) * bpp;
     stops.push(`#${hex(px[o])}${hex(px[o + 1])}${hex(px[o + 2])}`);
   }
-  const { host } = new URL(url);
-  const { [host]: _old, ...others } = pal.hostStops ?? {};
-  delete pal.hostStops;
-  if (!pal.stops) pal.stops = stops;
-  else if (difference(pal.stops, stops) > VISIBLE) others[host] = stops;
-  if (Object.keys(others).length > 0) pal.hostStops = others;
-  console.log(pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+  return stops;
+}
+
+if (process.argv[2] !== "stock") await sampleOwn();
+for (const pal of doc.palettes) {
+  const stops = await sample(pal.id, setStyle(new URL(STOCK_BASE), pal.id));
+  if (!stops) continue;
+  const differs = difference(pal.stops, stops) > VISIBLE;
+  const hostStops = { ...pal.hostStops };
+  for (const host of STOCK_HOSTS) {
+    if (differs) hostStops[host] = stops;
+    else delete hostStops[host];
+  }
+  if (Object.keys(hostStops).length > 0) pal.hostStops = hostStops;
+  else delete pal.hostStops;
+  console.log("stock", pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+}
+
+async function sampleOwn() {
+  for (const pal of doc.palettes) {
+    const url = colourBarUrl(pal.id);
+    const stops = await sample(pal.id, url);
+    if (!stops) continue;
+    const { host } = new URL(url);
+    const { [host]: _old, ...others } = pal.hostStops ?? {};
+    delete pal.hostStops;
+    if (!pal.stops) pal.stops = stops;
+    else if (difference(pal.stops, stops) > VISIBLE) others[host] = stops;
+    if (Object.keys(others).length > 0) pal.hostStops = others;
+    console.log(pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+  }
 }
 const lines = doc.palettes.map(
   (p) =>

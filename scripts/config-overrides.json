@@ -3,10 +3,22 @@
   "layers": {
     "nlw410VIIRSm": { "source": { "time": { "fileBase": "V<fbftag>_WW00_nLw410.nc" } } },
     "nlw410VIIRSw": { "source": { "time": { "fileBase": "V<fbftag>_WW00_nLw410.nc" } } },
-    "wcofsavgsfcd": { "legend": null },
-    "wcofsavgsncd": { "legend": null },
-    "wcofsavgfcd": { "legend": null },
-    "wcofsavgncd": { "legend": null },
+    "wcofsavgsfcd": {
+      "legend": null,
+      "source": { "time": { "fileBase": "wcofs.t03z.<fbftag>.avg.forecast.nc" } }
+    },
+    "wcofsavgsncd": {
+      "legend": null,
+      "source": { "time": { "fileBase": "wcofs.t03z.<fbftag>.avg.nowcast.nc" } }
+    },
+    "wcofsavgfcd": {
+      "legend": null,
+      "source": { "time": { "fileBase": "wcofs.t03z.<fbftag>.avg.forecast.nc" } }
+    },
+    "wcofsavgncd": {
+      "legend": null,
+      "source": { "time": { "fileBase": "wcofs.t03z.<fbftag>.avg.nowcast.nc" } }
+    },
     "ISO20sp14d": { "legend": null },
     "MLDsp14d": { "legend": null },
     "OHCsp14d": { "legend": null },
@@ -19,6 +31,7 @@
     "nrcsSARe": { "legend": null },
     "cyclonicEddyb": { "legend": null },
     "acyclonicEddyb": { "legend": null },
+    "cbofsvib00d": { "source": { "time": { "fileBase": "cbofs.t00z.<fbftag>.vibrioprob.nc" } } },
     "chl750VIIRSVf": { "source": { "layer": "chlor_a" } },
     "scatsatwindbdsd": { "source": { "layer": "u_wind:v_wind-group" } },
     "metopAwindbdsd": { "source": { "layer": "u_wind:v_wind-group" } },

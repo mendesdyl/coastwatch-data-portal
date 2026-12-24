@@ -15,11 +15,20 @@
     "theme": "system",
     "maxPanelWidth": 0.6667,
     "maxPanelHeight": 0.6,
-    "legend": { "startCollapsed": true },
-    "activeLayers": { "startExpanded": false, "maxHeight": 0.5 },
-    "dateStrip": { "days": 5 },
+    "legend": {
+      "startCollapsed": true
+    },
+    "activeLayers": {
+      "startExpanded": false,
+      "maxHeight": 0.5
+    },
+    "dateStrip": {
+      "days": 5
+    },
     "layerListPalette": true,
-    "dateBar": { "collapseBelowHeight": 420 },
+    "dateBar": {
+      "collapseBelowHeight": 420
+    },
     "pointFrame": {
       "maxFrames": 3,
       "height": 86,
@@ -28,8 +37,17 @@
       "popupWidth": 480,
       "slowAfterMs": 8000
     },
-    "coverageFrame": { "width": 300, "height": 72, "cropTop": 129, "cropLeft": 8, "slowAfterMs": 8000 },
-    "featurePopup": { "width": 420, "queryWaitMs": 3000 },
+    "coverageFrame": {
+      "width": 300,
+      "height": 72,
+      "cropTop": 129,
+      "cropLeft": 8,
+      "slowAfterMs": 8000
+    },
+    "featurePopup": {
+      "width": 420,
+      "queryWaitMs": 3000
+    },
     "windows": {
       "timeseries": {
         "width": 560,
@@ -71,7 +89,7 @@
       "id": "esri-imagery",
       "title": "Esri World Imagery",
       "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      "attribution": "Imagery \u00a9 Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+      "attribution": "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community",
       "maxZoom": 18
     },
     {
@@ -79,14 +97,14 @@
       "title": "Esri Dark Gray",
       "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
       "labelsUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-      "attribution": "Basemap \u00a9 Esri, HERE, Garmin, \u00a9 OpenStreetMap contributors, and the GIS User Community",
+      "attribution": "Basemap © Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community",
       "maxZoom": 16
     },
     {
       "id": "esri-ocean",
       "title": "Esri World Ocean",
       "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",
-      "attribution": "Basemap \u00a9 Esri, GEBCO, NOAA, National Geographic, DeLorme, HERE, Geonames.org, and other contributors",
+      "attribution": "Basemap © Esri, GEBCO, NOAA, National Geographic, DeLorme, HERE, Geonames.org, and other contributors",
       "maxZoom": 13
     },
     {
@@ -162,7 +180,42 @@
     },
     "opendap.co-ops.nos.noaa.gov": {
       "cors": false,
-      "service": "co-ops-thredds"
+      "service": "co-ops-thredds",
+      "outsideRange": true,
+      "wmsStyles": {
+        "prefixes": {
+          "boxfill": "default-scalar",
+          "barb": "vector_wind_barbs",
+          "vector": "vector_arrows"
+        },
+        "palettes": {
+          "Rainbow": "x-Rainbow",
+          "rainbow": "x-Rainbow",
+          "alg": "x-Rainbow",
+          "alg2": "x-Rainbow",
+          "turbo": "x-Rainbow",
+          "seascapes": "x-Rainbow",
+          "turtlewatch2": "x-Rainbow",
+          "ferret": "x-Sst",
+          "sst_36": "x-Sst",
+          "crw_sst": "x-Sst",
+          "ncview": "x-Ncview",
+          "occam": "x-Occam",
+          "occam_pastel-30": "x-Occam",
+          "gmt": "div-RdYlBu-inv",
+          "greyscale": "seq-GreysRev",
+          "redblue": "div-RdBu-inv",
+          "crw_sstanomaly": "div-RdBu-inv",
+          "cmocean_balance": "div-RdBu-inv",
+          "crw_hotspot": "seq-YlOrRd",
+          "crw_dhw": "seq-YlOrRd",
+          "crw_alert": "seq-YlOrRd",
+          "cmocean_haline": "psu-viridis",
+          "cmocean_speed": "seq-YlGn",
+          "cmocean_thermal": "psu-inferno",
+          "cmocean_deep": "seq-YlGnBu"
+        }
+      }
     },
     "www.ncei.noaa.gov": {
       "cors": false,
@@ -232,6 +285,56 @@
     },
     "api.tidesandcurrents.noaa.gov": {
       "cors": true
+    },
+    "thredds.ucar.edu": {
+      "cors": false,
+      "service": "unidata-thredds",
+      "maxConnections": 6,
+      "outsideRange": true,
+      "wmsStyles": {
+        "prefixes": {
+          "boxfill": "default-scalar",
+          "barb": "vector_wind_barbs",
+          "vector": "vector_arrows"
+        },
+        "palettes": {
+          "Rainbow": "x-Rainbow",
+          "rainbow": "x-Rainbow",
+          "alg": "x-Rainbow",
+          "alg2": "x-Rainbow",
+          "turbo": "x-Rainbow",
+          "seascapes": "x-Rainbow",
+          "turtlewatch2": "x-Rainbow",
+          "ferret": "x-Sst",
+          "sst_36": "x-Sst",
+          "crw_sst": "x-Sst",
+          "ncview": "x-Ncview",
+          "occam": "x-Occam",
+          "occam_pastel-30": "x-Occam",
+          "gmt": "div-RdYlBu-inv",
+          "greyscale": "seq-GreysRev",
+          "redblue": "div-RdBu-inv",
+          "crw_sstanomaly": "div-RdBu-inv",
+          "cmocean_balance": "div-RdBu-inv",
+          "crw_hotspot": "seq-YlOrRd",
+          "crw_dhw": "seq-YlOrRd",
+          "crw_alert": "seq-YlOrRd",
+          "cmocean_haline": "psu-viridis",
+          "cmocean_speed": "seq-YlGn",
+          "cmocean_thermal": "psu-inferno",
+          "cmocean_deep": "seq-YlGnBu"
+        }
+      }
+    },
+    "coastwatch.pfeg.noaa.gov": {
+      "cors": false,
+      "service": "coastwatch-westcoast-erddap",
+      "maxConnections": 4
+    },
+    "polarwatch.noaa.gov": {
+      "cors": false,
+      "service": "polarwatch-erddap",
+      "maxConnections": 4
     }
   },
   "layerFiles": [
@@ -241,17 +344,26 @@
     "layers/reference.json",
     "layers/toolkit.json"
   ],
-  "modules": { "l2search": true, "toolkit": true, "userData": true },
+  "modules": {
+    "l2search": true,
+    "toolkit": true,
+    "userData": true
+  },
   "l2searchFile": "l2search.json",
   "toolkitFile": "toolkit.json",
   "userDataFile": "userdata.json",
   "tourFile": "tour.json",
   "noticesFile": "notices.json",
   "servicesFile": "services.json",
-  "fallback": { "failures": 3, "timeoutMs": 15000 },
+  "fallback": {
+    "failures": 3,
+    "timeoutMs": 15000
+  },
   "unitsFile": "units.json",
   "snapshotsPath": "snapshots/",
-  "snapshots": { "slotDays": 10 },
+  "snapshots": {
+    "slotDays": 10
+  },
   "erddapBase": "https://coastwatch.noaa.gov/erddap/griddap/",
   "links": [
     {

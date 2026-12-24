@@ -3319,7 +3319,36 @@
       },
       "version": "3.0",
       "dataType": "NRT",
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only copy found (AOML ERDDAP) cannot be read by this site (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "GOES-19 hourly sea surface temperature (NOAA AOML)",
+          "differs": "AOML's own hourly GOES-19 grid, kept for about five days. AOML does not state how it was processed, so it may differ from the ACSPO product.",
+          "url": "https://cwcgom.aoml.noaa.gov/thredds/catalog/GOES19SSTHOURLY/catalog.html",
+          "attribution": "NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/GOES19SSTHOURLY/",
+            "layer": "sst",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "SST.nc",
+              "step": "PT1H",
+              "lagMinutes": 240
+            },
+            "units": {
+              "offset": 273.15
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "acspog17-abil3-c",
@@ -3428,7 +3457,48 @@
       },
       "version": "2.9",
       "dataType": "NRT",
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "coastwatch-westcoast-erddap",
+          "product": "ACSPO GOES-18 ABI L3C sea surface temperature",
+          "differs": "The same NOAA ACSPO product, served by the CoastWatch West Coast Node. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/goes_west.html",
+          "attribution": "These data were provided by Group for High Resolution Sea Surface Temperature (GHRSST) and the National Oceanic and Atmospheric Administration (NOAA)",
+          "version": "2.90",
+          "dataType": "NRT",
+          "start": "2022-06-07",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/goes_west",
+            "variable": "sea_surface_temperature",
+            "grid": {
+              "lat": {
+                "min": -89.99,
+                "max": 89.99,
+                "step": 0.02,
+                "descending": true
+              },
+              "lon": {
+                "min": -179.99,
+                "max": 179.99,
+                "step": 0.02
+              }
+            },
+            "colorBar": {
+              "palette": "Rainbow",
+              "min": 0,
+              "max": 37.35,
+              "scale": "linear"
+            },
+            "time": {
+              "code": "d",
+              "step": "PT1H",
+              "lagMinutes": 180
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "murssteez-d",
@@ -7683,7 +7753,47 @@
         "iso": "https://coastwatch.noaa.gov/thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/ChlCDOMOLCIs3abRegionDailyLIS/"
       },
-      "statusNote": "NOAA removed this experimental product from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "polarwatch-erddap",
+          "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: aCDOM(300)",
+          "differs": "NOAA's archive of the same daily product, in 1/m, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
+          "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
+          "start": "2017-01-01",
+          "end": "2025-02-28",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily",
+            "variable": "cdom",
+            "grid": {
+              "lat": {
+                "min": 40.204,
+                "max": 41.5,
+                "step": 0.0027,
+                "descending": true
+              },
+              "lon": {
+                "min": -74,
+                "max": -71.8049,
+                "step": 0.0027
+              }
+            },
+            "timeOfDay": "00:00",
+            "colorBar": {
+              "palette": "Rainbow",
+              "min": 0.1,
+              "max": 25,
+              "scale": "log"
+            },
+            "time": {
+              "code": "d",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "spm300-olcilis",
@@ -7738,7 +7848,47 @@
         "iso": "https://coastwatch.noaa.gov/thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/ChlCDOMOLCIs3abRegionDailyLIS/"
       },
-      "statusNote": "NOAA removed this experimental product from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "polarwatch-erddap",
+          "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: suspended particulate matter",
+          "differs": "NOAA's archive of the same daily product, in mg/L, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
+          "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
+          "start": "2017-01-01",
+          "end": "2025-02-28",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily",
+            "variable": "spm",
+            "grid": {
+              "lat": {
+                "min": 40.204,
+                "max": 41.5,
+                "step": 0.0027,
+                "descending": true
+              },
+              "lon": {
+                "min": -74,
+                "max": -71.8049,
+                "step": 0.0027
+              }
+            },
+            "timeOfDay": "00:00",
+            "colorBar": {
+              "palette": "Rainbow",
+              "min": 1,
+              "max": 20,
+              "scale": "log"
+            },
+            "time": {
+              "code": "d",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "doc300-olcilis",
@@ -7793,7 +7943,47 @@
         "iso": "https://coastwatch.noaa.gov/thredds/wms/ChlCDOMOLCIs3abRegionDailyLIS",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/ChlCDOMOLCIs3abRegionDailyLIS/"
       },
-      "statusNote": "NOAA removed this experimental product from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "polarwatch-erddap",
+          "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: dissolved organic carbon",
+          "differs": "NOAA's archive of the same daily product, in µmol/L, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
+          "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
+          "start": "2017-01-01",
+          "end": "2025-02-28",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily",
+            "variable": "doc",
+            "grid": {
+              "lat": {
+                "min": 40.204,
+                "max": 41.5,
+                "step": 0.0027,
+                "descending": true
+              },
+              "lon": {
+                "min": -74,
+                "max": -71.8049,
+                "step": 0.0027
+              }
+            },
+            "timeOfDay": "00:00",
+            "colorBar": {
+              "palette": "Rainbow",
+              "min": 50,
+              "max": 1500,
+              "scale": "log"
+            },
+            "time": {
+              "code": "d",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "chl750-viirsv",
@@ -10554,7 +10744,45 @@
       },
       "latencyDays": 41,
       "version": "1",
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "coastwatch-erddap",
+          "product": "Multiparameter Eddy Significance Index (experimental)",
+          "differs": "The same product from CoastWatch's ERDDAP. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymesidaily.html",
+          "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
+          "start": "2020-05-06",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymesidaily",
+            "variable": "mesi",
+            "grid": {
+              "lat": {
+                "min": -89.875,
+                "max": 89.875,
+                "step": 0.25
+              },
+              "lon": {
+                "min": -179.875,
+                "max": 179.875,
+                "step": 0.25
+              }
+            },
+            "timeOfDay": "00:00",
+            "colorBar": {
+              "palette": "BlueWhiteRed",
+              "min": -5,
+              "max": 5,
+              "scale": "linear"
+            },
+            "time": {
+              "code": "d",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "acyclonic-eddy",
@@ -10607,7 +10835,46 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SLAEddyIdentificationGlobalMunsterWW00/"
       },
       "version": "1",
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "coastwatch-erddap",
+          "product": "MUNSTER eddy tracking: anticyclonic eddy labels",
+          "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily.html",
+          "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
+          "start": "2020-05-05",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily",
+            "variable": "Label_anti",
+            "grid": {
+              "lat": {
+                "min": -59.875,
+                "max": 59.875,
+                "step": 0.25
+              },
+              "lon": {
+                "min": -179.875,
+                "max": 179.875,
+                "step": 0.25
+              }
+            },
+            "timeOfDay": "00:00",
+            "colorBar": {
+              "palette": "WhiteRedBlack",
+              "min": 0,
+              "max": 5000,
+              "scale": "linear"
+            },
+            "hideWhite": true,
+            "time": {
+              "code": "d",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "cyclonic-eddy",
@@ -10660,7 +10927,46 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SLAEddyIdentificationGlobalMunsterWW00/"
       },
       "version": "1",
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "coastwatch-erddap",
+          "product": "MUNSTER eddy tracking: cyclonic eddy labels",
+          "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+          "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily.html",
+          "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
+          "start": "2020-05-05",
+          "source": {
+            "type": "erddap-picture",
+            "base": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily",
+            "variable": "Label_cyclo",
+            "grid": {
+              "lat": {
+                "min": -59.875,
+                "max": 59.875,
+                "step": 0.25
+              },
+              "lon": {
+                "min": -179.875,
+                "max": 179.875,
+                "step": 0.25
+              }
+            },
+            "timeOfDay": "00:00",
+            "colorBar": {
+              "palette": "WhiteRedBlack",
+              "min": 0,
+              "max": 5000,
+              "scale": "linear"
+            },
+            "hideWhite": true,
+            "time": {
+              "code": "d",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23."
     },
     {
       "id": "nrcs-sar",
@@ -10770,6 +11076,30 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/14Day/"
       },
       "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "Ocean_Heat_Content",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        },
         {
           "service": "nnvl",
           "product": "NNVL weekly Tropical Cyclone Heat Potential",
@@ -10944,7 +11274,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/14Day/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/14Day/"
       },
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D20",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this 14-day product's folder from THREDDS between 2026-12-14 and 2026-12-23; the daily product stands in."
     },
     {
       "id": "ohcnp14",
@@ -10999,6 +11355,30 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/14Day/"
       },
       "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "Ocean_Heat_Content",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        },
         {
           "service": "nnvl",
           "product": "NNVL weekly Tropical Cyclone Heat Potential",
@@ -11173,7 +11553,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/14Day/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/14Day/"
       },
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D20",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this 14-day product's folder from THREDDS between 2026-12-14 and 2026-12-23; the daily product stands in."
     },
     {
       "id": "ohcsp14",
@@ -11228,6 +11634,30 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/14Day/"
       },
       "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "Ocean_Heat_Content",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        },
         {
           "service": "nnvl",
           "product": "NNVL weekly Tropical Cyclone Heat Potential",
@@ -11402,7 +11832,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/14Day/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/14Day/"
       },
-      "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D20",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ],
+      "statusNote": "NOAA removed this 14-day product's folder from THREDDS between 2026-12-14 and 2026-12-23; the daily product stands in."
     },
     {
       "id": "ohcna",
@@ -11461,6 +11917,30 @@
       },
       "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use ohcna14. Verified 2026-12-14.",
       "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "Ocean_Heat_Content",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        },
         {
           "service": "nnvl",
           "product": "NNVL weekly Tropical Cyclone Heat Potential",
@@ -11642,7 +12122,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/Daily/"
       },
-      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use iso20na14. Verified 2026-12-14."
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). Use iso20na14. Verified 2026-12-14.",
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D20",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "iso26na",
@@ -11697,7 +12203,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NA/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NA/Daily/"
       },
-      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_naQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14.",
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 26 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D26",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "ohcnp",
@@ -11756,6 +12288,30 @@
       },
       "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use ohcnp14. Verified 2026-12-14.",
       "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "Ocean_Heat_Content",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        },
         {
           "service": "nnvl",
           "product": "NNVL weekly Tropical Cyclone Heat Potential",
@@ -11931,7 +12487,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/Daily/"
       },
-      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use iso20np14. Verified 2026-12-14."
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). Use iso20np14. Verified 2026-12-14.",
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D20",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "iso26np",
@@ -11983,7 +12565,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/NP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/NP/Daily/"
       },
-      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_npQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14.",
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 26 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D26",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "ohcsp",
@@ -12042,6 +12650,30 @@
       },
       "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use ohcsp14. Verified 2026-12-14.",
       "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "Ocean_Heat_Content",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        },
         {
           "service": "nnvl",
           "product": "NNVL weekly Tropical Cyclone Heat Potential",
@@ -12217,7 +12849,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/Daily/"
       },
-      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use iso20sp14. Verified 2026-12-14."
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). Use iso20sp14. Verified 2026-12-14.",
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D20",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "iso26sp",
@@ -12272,7 +12930,33 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/OHC/SP/Daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/OHC/SP/Daily/"
       },
-      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14."
+      "statusNote": "Product ended: the Daily series stops at 2024-01-18 (ohc_spQG3_2024_018.nc). No 14-day 26 degree isotherm layer exists. Verified 2026-12-14.",
+      "fallbacks": [
+        {
+          "service": "aoml-thredds",
+          "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 26 °C isotherm",
+          "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+          "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+          "start": "2012-08-27",
+          "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+            "layer": "D26",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "UOHC.nc",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "tchp",
@@ -12373,7 +13057,7 @@
           "code": "d",
           "dir": "YYYY/MM/DD/",
           "file": "YYYYMMDD",
-          "fileBase": "nos.cbofs.vibrioprob.<fbftag>.t00z.nc",
+          "fileBase": "cbofs.t00z.<fbftag>.vibrioprob.nc",
           "step": "P1D"
         }
       },
@@ -12417,7 +13101,7 @@
           "code": "d",
           "dir": "YYYY/MM/DD/",
           "file": "YYYYMMDD",
-          "fileBase": "nos.wcofs.avg.nowcast.<fbftag>.t03z.nc",
+          "fileBase": "wcofs.t03z.<fbftag>.avg.nowcast.nc",
           "step": "P1D"
         }
       },
@@ -12458,7 +13142,7 @@
           "code": "d",
           "dir": "YYYY/MM/DD/",
           "file": "YYYYMMDD",
-          "fileBase": "nos.wcofs.avg.forecast.<fbftag>.t03z.nc",
+          "fileBase": "wcofs.t03z.<fbftag>.avg.forecast.nc",
           "step": "P1D"
         }
       },
@@ -12499,7 +13183,7 @@
           "code": "d",
           "dir": "YYYY/MM/DD/",
           "file": "YYYYMMDD",
-          "fileBase": "nos.wcofs.avg.nowcast.<fbftag>.t03z.nc",
+          "fileBase": "wcofs.t03z.<fbftag>.avg.nowcast.nc",
           "step": "P1D"
         }
       },
@@ -12540,7 +13224,7 @@
           "code": "d",
           "dir": "YYYY/MM/DD/",
           "file": "YYYYMMDD",
-          "fileBase": "nos.wcofs.avg.forecast.<fbftag>.t03z.nc",
+          "fileBase": "wcofs.t03z.<fbftag>.avg.forecast.nc",
           "step": "P1D"
         }
       },
@@ -12670,7 +13354,32 @@
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=Temperature_surface&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
-      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+      "statusNote": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+      "fallbacks": [
+        {
+          "service": "unidata-thredds",
+          "product": "NCEP GFS 0.5 degree forecast: surface temperature",
+          "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+          "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+          "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+            "layer": "Temperature_surface",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "Best",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "gfsuwind",
@@ -12715,7 +13424,32 @@
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=u-component_of_wind_maximum_wind&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
-      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+      "statusNote": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+      "fallbacks": [
+        {
+          "service": "unidata-thredds",
+          "product": "NCEP GFS 0.5 degree forecast: eastward wind at the level of maximum wind",
+          "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+          "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+          "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+            "layer": "u-component_of_wind_maximum_wind",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "Best",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "gfsvwind",
@@ -12760,7 +13494,32 @@
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=v-component_of_wind_maximum_wind&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
-      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+      "statusNote": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+      "fallbacks": [
+        {
+          "service": "unidata-thredds",
+          "product": "NCEP GFS 0.5 degree forecast: northward wind at the level of maximum wind",
+          "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+          "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+          "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+            "layer": "v-component_of_wind_maximum_wind",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "Best",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "gfsozone",
@@ -12805,7 +13564,32 @@
       "legend": {
         "url": "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/GFS_3.nc?REQUEST=GetLegendGraphic&LAYER=Total_ozone_entire_atmosphere_single_layer&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
       },
-      "statusNote": "Product ended: NCEI GFS 0.5 degree archive stops at 2023-11-29 (newest catalog folder 202311). Verified 2026-12-14."
+      "statusNote": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+      "fallbacks": [
+        {
+          "service": "unidata-thredds",
+          "product": "NCEP GFS 0.5 degree forecast: total ozone",
+          "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+          "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+          "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+          "source": {
+            "type": "thredds-wms",
+            "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+            "layer": "Total_ozone_entire_atmosphere_single_layer",
+            "params": {
+              "TRANSPARENT": "true",
+              "FORMAT": "image/png",
+              "NUMCOLORBANDS": "215"
+            },
+            "styleSyntax": "boxfill",
+            "time": {
+              "code": "T",
+              "fileBase": "Best",
+              "step": "P1D"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "turtle-watch",

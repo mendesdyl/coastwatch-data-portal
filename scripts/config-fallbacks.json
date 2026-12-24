@@ -1440,6 +1440,458 @@
           "step": "P7D"
         }
       }
+    },
+    "unidata-gfstemp": {
+      "service": "unidata-thredds",
+      "product": "NCEP GFS 0.5 degree forecast: surface temperature",
+      "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+      "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+      "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+        "layer": "Temperature_surface",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "Best",
+          "step": "P1D"
+        }
+      }
+    },
+    "unidata-gfsuwind": {
+      "service": "unidata-thredds",
+      "product": "NCEP GFS 0.5 degree forecast: eastward wind at the level of maximum wind",
+      "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+      "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+      "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+        "layer": "u-component_of_wind_maximum_wind",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "Best",
+          "step": "P1D"
+        }
+      }
+    },
+    "unidata-gfsvwind": {
+      "service": "unidata-thredds",
+      "product": "NCEP GFS 0.5 degree forecast: northward wind at the level of maximum wind",
+      "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+      "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+      "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+        "layer": "v-component_of_wind_maximum_wind",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "Best",
+          "step": "P1D"
+        }
+      }
+    },
+    "unidata-gfsozone": {
+      "service": "unidata-thredds",
+      "product": "NCEP GFS 0.5 degree forecast: total ozone",
+      "differs": "The same GFS variable from NSF Unidata's server: the newest forecast valid at 12:00 UTC, for about the last month only.",
+      "url": "https://thredds.ucar.edu/thredds/catalog/grib/NCEP/GFS/Global_0p5deg/catalog.html",
+      "attribution": "NOAA NCEP GFS via NSF Unidata THREDDS",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/",
+        "layer": "Total_ozone_entire_atmosphere_single_layer",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "Best",
+          "step": "P1D"
+        }
+      }
+    },
+    "aoml-d20": {
+      "service": "aoml-thredds",
+      "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 20 °C isotherm",
+      "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+      "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+      "start": "2012-08-27",
+      "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+        "layer": "D20",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "UOHC.nc",
+          "step": "P1D"
+        }
+      }
+    },
+    "aoml-d26": {
+      "service": "aoml-thredds",
+      "product": "NOAA OSPO Satellite Ocean Heat Content Suite: depth of the 26 °C isotherm",
+      "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+      "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+      "start": "2012-08-27",
+      "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+        "layer": "D26",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "UOHC.nc",
+          "step": "P1D"
+        }
+      }
+    },
+    "aoml-ohc": {
+      "service": "aoml-thredds",
+      "product": "NOAA OSPO Satellite Ocean Heat Content Suite: ocean heat content",
+      "differs": "One daily global field on a 0.25 degree grid instead of a regional file.",
+      "url": "https://www.ospo.noaa.gov/Products/ocean/ocean_heat.html",
+      "start": "2012-08-27",
+      "attribution": "NOAA NESDIS OSPO, NOAA AOML",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/UOHC/",
+        "layer": "Ocean_Heat_Content",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "UOHC.nc",
+          "step": "P1D"
+        }
+      }
+    },
+    "aoml-goes19": {
+      "service": "aoml-thredds",
+      "product": "GOES-19 hourly sea surface temperature (NOAA AOML)",
+      "differs": "AOML's own hourly GOES-19 grid, kept for about five days. AOML does not state how it was processed, so it may differ from the ACSPO product.",
+      "url": "https://cwcgom.aoml.noaa.gov/thredds/catalog/GOES19SSTHOURLY/catalog.html",
+      "attribution": "NOAA AOML",
+      "serviceUnits": "°C",
+      "source": {
+        "type": "thredds-wms",
+        "base": "https://cwcgom.aoml.noaa.gov/thredds/wms/GOES19SSTHOURLY/",
+        "layer": "sst",
+        "params": {
+          "TRANSPARENT": "true",
+          "FORMAT": "image/png",
+          "NUMCOLORBANDS": "215"
+        },
+        "styleSyntax": "boxfill",
+        "time": {
+          "code": "T",
+          "fileBase": "SST.nc",
+          "step": "PT1H",
+          "lagMinutes": 240
+        }
+      }
+    },
+    "erddap-goes18": {
+      "service": "coastwatch-westcoast-erddap",
+      "product": "ACSPO GOES-18 ABI L3C sea surface temperature",
+      "differs": "The same NOAA ACSPO product, served by the CoastWatch West Coast Node. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/goes_west.html",
+      "attribution": "These data were provided by Group for High Resolution Sea Surface Temperature (GHRSST) and the National Oceanic and Atmospheric Administration (NOAA)",
+      "version": "2.90",
+      "dataType": "NRT",
+      "start": "2022-06-07",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/goes_west",
+        "variable": "sea_surface_temperature",
+        "grid": {
+          "lat": {
+            "min": -89.99,
+            "max": 89.99,
+            "step": 0.02,
+            "descending": true
+          },
+          "lon": {
+            "min": -179.99,
+            "max": 179.99,
+            "step": 0.02
+          }
+        },
+        "colorBar": {
+          "palette": "Rainbow",
+          "min": 0,
+          "max": 37.35,
+          "scale": "linear"
+        },
+        "time": {
+          "code": "d",
+          "step": "PT1H",
+          "lagMinutes": 180
+        }
+      }
+    },
+    "polarwatch-cdom-lis": {
+      "service": "polarwatch-erddap",
+      "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: aCDOM(300)",
+      "differs": "NOAA's archive of the same daily product, in 1/m, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
+      "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
+      "start": "2017-01-01",
+      "end": "2025-02-28",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily",
+        "variable": "cdom",
+        "grid": {
+          "lat": {
+            "min": 40.204,
+            "max": 41.5,
+            "step": 0.0027,
+            "descending": true
+          },
+          "lon": {
+            "min": -74.0,
+            "max": -71.8049,
+            "step": 0.0027
+          }
+        },
+        "timeOfDay": "00:00",
+        "colorBar": {
+          "palette": "Rainbow",
+          "min": 0.1,
+          "max": 25,
+          "scale": "log"
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        }
+      }
+    },
+    "polarwatch-spm-lis": {
+      "service": "polarwatch-erddap",
+      "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: suspended particulate matter",
+      "differs": "NOAA's archive of the same daily product, in mg/L, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
+      "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
+      "start": "2017-01-01",
+      "end": "2025-02-28",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily",
+        "variable": "spm",
+        "grid": {
+          "lat": {
+            "min": 40.204,
+            "max": 41.5,
+            "step": 0.0027,
+            "descending": true
+          },
+          "lon": {
+            "min": -74.0,
+            "max": -71.8049,
+            "step": 0.0027
+          }
+        },
+        "timeOfDay": "00:00",
+        "colorBar": {
+          "palette": "Rainbow",
+          "min": 1,
+          "max": 20,
+          "scale": "log"
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        }
+      }
+    },
+    "polarwatch-doc-lis": {
+      "service": "polarwatch-erddap",
+      "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: dissolved organic carbon",
+      "differs": "NOAA's archive of the same daily product, in µmol/L, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
+      "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
+      "start": "2017-01-01",
+      "end": "2025-02-28",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily",
+        "variable": "doc",
+        "grid": {
+          "lat": {
+            "min": 40.204,
+            "max": 41.5,
+            "step": 0.0027,
+            "descending": true
+          },
+          "lon": {
+            "min": -74.0,
+            "max": -71.8049,
+            "step": 0.0027
+          }
+        },
+        "timeOfDay": "00:00",
+        "colorBar": {
+          "palette": "Rainbow",
+          "min": 50,
+          "max": 1500,
+          "scale": "log"
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        }
+      }
+    },
+    "erddap-acyclonic-eddy": {
+      "service": "coastwatch-erddap",
+      "product": "MUNSTER eddy tracking: anticyclonic eddy labels",
+      "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily.html",
+      "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
+      "start": "2020-05-05",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily",
+        "variable": "Label_anti",
+        "grid": {
+          "lat": {
+            "min": -59.875,
+            "max": 59.875,
+            "step": 0.25
+          },
+          "lon": {
+            "min": -179.875,
+            "max": 179.875,
+            "step": 0.25
+          }
+        },
+        "timeOfDay": "00:00",
+        "colorBar": {
+          "palette": "WhiteRedBlack",
+          "min": 0,
+          "max": 5000,
+          "scale": "linear"
+        },
+        "hideWhite": true,
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        }
+      }
+    },
+    "erddap-cyclonic-eddy": {
+      "service": "coastwatch-erddap",
+      "product": "MUNSTER eddy tracking: cyclonic eddy labels",
+      "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily.html",
+      "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
+      "start": "2020-05-05",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily",
+        "variable": "Label_cyclo",
+        "grid": {
+          "lat": {
+            "min": -59.875,
+            "max": 59.875,
+            "step": 0.25
+          },
+          "lon": {
+            "min": -179.875,
+            "max": 179.875,
+            "step": 0.25
+          }
+        },
+        "timeOfDay": "00:00",
+        "colorBar": {
+          "palette": "WhiteRedBlack",
+          "min": 0,
+          "max": 5000,
+          "scale": "linear"
+        },
+        "hideWhite": true,
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        }
+      }
+    },
+    "erddap-mesi": {
+      "service": "coastwatch-erddap",
+      "product": "Multiparameter Eddy Significance Index (experimental)",
+      "differs": "The same product from CoastWatch's ERDDAP. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymesidaily.html",
+      "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
+      "start": "2020-05-06",
+      "source": {
+        "type": "erddap-picture",
+        "base": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymesidaily",
+        "variable": "mesi",
+        "grid": {
+          "lat": {
+            "min": -89.875,
+            "max": 89.875,
+            "step": 0.25
+          },
+          "lon": {
+            "min": -179.875,
+            "max": 179.875,
+            "step": 0.25
+          }
+        },
+        "timeOfDay": "00:00",
+        "colorBar": {
+          "palette": "BlueWhiteRed",
+          "min": -5,
+          "max": 5,
+          "scale": "linear"
+        },
+        "time": {
+          "code": "d",
+          "step": "P1D"
+        }
+      }
     }
   },
   "layers": {
@@ -1593,33 +2045,58 @@
     "mldna": ["cm-mld-nrt", "cm-mld-my"],
     "mldnp": ["cm-mld-nrt", "cm-mld-my"],
     "mldsp": ["cm-mld-nrt", "cm-mld-my"],
-    "ohcna14": ["nnvl-tchp"],
-    "ohcnp14": ["nnvl-tchp"],
-    "ohcsp14": ["nnvl-tchp"],
-    "ohcna": ["nnvl-tchp"],
-    "ohcnp": ["nnvl-tchp"],
-    "ohcsp": ["nnvl-tchp"],
+    "ohcna14": ["aoml-ohc", "nnvl-tchp"],
+    "ohcnp14": ["aoml-ohc", "nnvl-tchp"],
+    "ohcsp14": ["aoml-ohc", "nnvl-tchp"],
+    "ohcna": ["aoml-ohc", "nnvl-tchp"],
+    "ohcnp": ["aoml-ohc", "nnvl-tchp"],
+    "ohcsp": ["aoml-ohc", "nnvl-tchp"],
     "tchp": ["nnvl-tchp"],
-    "ncomeast": ["cm-thetao"]
+    "ncomeast": ["cm-thetao"],
+    "gfstemp": ["unidata-gfstemp"],
+    "gfsuwind": ["unidata-gfsuwind"],
+    "gfsvwind": ["unidata-gfsvwind"],
+    "gfsozone": ["unidata-gfsozone"],
+    "iso20na14": ["aoml-d20"],
+    "iso20na": ["aoml-d20"],
+    "iso26na": ["aoml-d26"],
+    "iso20np14": ["aoml-d20"],
+    "iso20np": ["aoml-d20"],
+    "iso26np": ["aoml-d26"],
+    "iso20sp14": ["aoml-d20"],
+    "iso20sp": ["aoml-d20"],
+    "iso26sp": ["aoml-d26"],
+    "acspog19-abil3-c": ["aoml-goes19"],
+    "acspog18-abil3-c": ["erddap-goes18"],
+    "cdom300-olcilis": ["polarwatch-cdom-lis"],
+    "spm300-olcilis": ["polarwatch-spm-lis"],
+    "doc300-olcilis": ["polarwatch-doc-lis"],
+    "acyclonic-eddy": ["erddap-acyclonic-eddy"],
+    "cyclonic-eddy": ["erddap-cyclonic-eddy"],
+    "mesi": ["erddap-mesi"]
   },
   "notes": {
     "acsporan-dyl3-sfr": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
     "acsponrt-dyl3-sfr": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The AM and PM LEO L3S front layers are still served (checked 2026-12-24).",
     "acspoh09-ahil3-c": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "acspog18-abil3-c": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "acspog19-abil3-c": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only copy found (AOML ERDDAP) cannot be read by this site (checked 2026-12-24).",
-    "cdom300-olcilis": "NOAA removed this experimental product from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "spm300-olcilis": "NOAA removed this experimental product from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "doc300-olcilis": "NOAA removed this experimental product from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "mesi": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24).",
-    "acyclonic-eddy": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24).",
-    "cyclonic-eddy": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24).",
+    "acspog18-abil3-c": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "acspog19-abil3-c": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "cdom300-olcilis": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "spm300-olcilis": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "doc300-olcilis": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "mesi": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "acyclonic-eddy": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
+    "cyclonic-eddy": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23.",
     "nrcs-sar": "NOAA removed this product from THREDDS and ERDDAP between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "iso20na14": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "iso20np14": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
-    "iso20sp14": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24).",
+    "iso20na14": "NOAA removed this 14-day product's folder from THREDDS between 2026-12-14 and 2026-12-23; the daily product stands in.",
+    "iso20np14": "NOAA removed this 14-day product's folder from THREDDS between 2026-12-14 and 2026-12-23; the daily product stands in.",
+    "iso20sp14": "NOAA removed this 14-day product's folder from THREDDS between 2026-12-14 and 2026-12-23; the daily product stands in.",
     "swath-cryosat": "Files arrive about two weeks late, so the newest dates have none (checked 2026-12-24).",
     "swath-l2s1cnrcs": "Dated files are published; the separate file for today was missing when checked (2026-12-24).",
-    "swath-l2s1dnrcs": "Dated files are published; the separate file for today was missing when checked (2026-12-24)."
+    "swath-l2s1dnrcs": "Dated files are published; the separate file for today was missing when checked (2026-12-24).",
+    "gfstemp": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+    "gfsuwind": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+    "gfsvwind": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24).",
+    "gfsozone": "NOAA NCEI's server lists its GFS files up to 2023-11-29 but answers every map request with an error (HTTP 500, checked 2026-12-24)."
   }
 }
