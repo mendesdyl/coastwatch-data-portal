@@ -152,7 +152,7 @@ test.describe("no-data notice", () => {
       const b = page.getByRole("button", { name: "Layers", exact: true });
       if ((await b.getAttribute("aria-expanded")) !== "true") await b.click();
       const panel = page.locator("cw-layers-panel");
-      await panel.getByRole("searchbox").fill("(2002-2016)");
+      await panel.getByRole("searchbox").fill("SCATSAT-1 windspeed descending");
       const tag = panel.locator(".date-tag").first();
       await expect(tag).toBeVisible();
       const css = await tag.evaluate((e) => {

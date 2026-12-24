@@ -51,8 +51,19 @@ export async function mockImagery(page: Page): Promise<string[]> {
 }
 
 /** The services that stand in for a layer whose own source fails (`fallbacks` in the layer config). */
-const STAND_INS =
-  /^https:\/\/([\w.-]+\.)?(marine\.copernicus\.eu|gibs\.earthdata\.nasa\.gov|pae-paha\.pacioos\.hawaii\.edu|gis\.nnvl\.noaa\.gov)\//;
+const STAND_INS = new RegExp(
+  "^https://(([\\w.-]+\\.)?(" +
+    [
+      "marine\\.copernicus\\.eu",
+      "gibs\\.earthdata\\.nasa\\.gov",
+      "pae-paha\\.pacioos\\.hawaii\\.edu",
+      "gis\\.nnvl\\.noaa\\.gov",
+      "thredds\\.ucar\\.edu",
+      "polarwatch\\.noaa\\.gov",
+      "coastwatch\\.pfeg\\.noaa\\.gov",
+    ].join("|") +
+    ")/|coastwatch\\.noaa\\.gov/erddap/griddap/noaacweddy|cwcgom\\.aoml\\.noaa\\.gov/thredds/wms/(UOHC|GOES19SST))",
+);
 
 /**
  * No stand-in service has the day asked for (Copernicus really answers 400), so a layer that fails on its
