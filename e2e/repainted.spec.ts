@@ -101,3 +101,13 @@ test("a GIBS-drawn layer uses our palette, repaints without refetching and answe
   await expect(popup.getByText("(293.15 to 293.3)")).toBeVisible();
   await expect(popup.getByText(/^From .*GIBS/)).toBeVisible();
 });
+
+test("a view across the date line asks for real tile columns and fills both sides", async ({ page }) => {
+  const tiles = await route(page);
+  await openApp(page, URL_Q.replace("v=-68,23,3", "v=-179,23,4"));
+  await expect.poll(() => centre(page)).toEqual(expected([271, 310]));
+  const columns = new Set(tiles.map((u) => Number(/\/(-?\d+)\.png$/.exec(u)![1])));
+  expect(Math.min(...columns)).toBeGreaterThanOrEqual(0);
+  expect(Math.max(...columns)).toBeLessThan(16); // zoom 4 has 16 columns
+  expect([...columns]).toEqual(expect.arrayContaining([0, 15])); // the two sides of the line
+});

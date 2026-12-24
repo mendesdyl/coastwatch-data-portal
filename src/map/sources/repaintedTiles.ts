@@ -129,8 +129,10 @@ export function repaintedLayer(
   const aborts = new Set<AbortController>();
   const keyed = keyedBy(ctx, cfg, inst.uid);
   const keyless = new WeakSet<Tile>();
-  const load = async (tile: ImageTile) => {
-    const [z, x, y] = tile.getTileCoord() as [number, number, number];
+  const load = async (tile: ImageTile, url: string) => {
+    // From the URL, not tile.getTileCoord(): OpenLayers wraps the column there, so a view across the date
+    // line asks for a column that exists.
+    const [z, x, y] = url.split("#")[1]!.split("/").map(Number) as [number, number, number];
     const image = tile.getImage() as HTMLImageElement;
     const abort = new AbortController();
     aborts.add(abort);
@@ -161,7 +163,7 @@ export function repaintedLayer(
 
   const source = new XYZ({
     tileUrlFunction: urlFn,
-    tileLoadFunction: (tile) => void load(tile as ImageTile),
+    tileLoadFunction: (tile, url) => void load(tile as ImageTile, url),
     maxZoom: spec.maxZoom,
     attributions: cfg.attribution,
     interpolate: false,
