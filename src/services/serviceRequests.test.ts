@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+import type { CmemsWmtsSource, ErddapImageSource, GibsWmtsSource } from "../core/types";
+import * as r from "./serviceRequests";
+
+const slot = { date: "2026-12-20", time: null };
+const time = { code: "d", step: "P1D" };
+const gibs: GibsWmtsSource = {
+  type: "gibs-wmts",
+  url: "https://g.example/{YYYY}-{MM}-{DD}/L7/{z}/{y}/{x}.png",
+  layer: "L",
+  maxZoom: 7,
+  colormap: "https://g.example/c.xml",
+  time,
+};
+const cmems: CmemsWmtsSource = {
+  type: "cmems-wmts",
+  url: "https://c.example/wmts",
+  layer: "p/d/sla",
+  maxZoom: 8,
+  time,
+};
+const erddap: ErddapImageSource = {
+  type: "erddap-image",
+  base: "https://e.example/erddap/griddap/dhw_5km",
+  variable: "CRW_SST",
+  time,
+};
+// The rows of dhw_5km's /info page that matter.
+const info = {
+  table: {
+    rows: [
+      [
+        "dimension",
+        "latitude",
+        "",
+        "float",
+        "nValues=3600, evenlySpaced=true, averageSpacing=-0.049999999999999996",
+      ],
+      ["attribute", "latitude", "actual_range", "float", "-89.975, 89.975"],
+      [
+        "dimension",
+        "longitude",
+        "",
+        "float",
+        "nValues=7200, evenlySpaced=true, averageSpacing=0.049999999999999996",
+      ],
+      ["attribute", "longitude", "actual_range", "float", "-179.975, 179.975"],
+    ],
+  },
+};
+
+describe("requests", () => {
+  it("fills GIBS time and tile tokens", () => {
+    expect(r.gibsTileUrl(gibs, slot, { z: 3, x: 2, y: 3 })).toBe("https://g.example/2026-12-20/L7/3/3/2.png");
+  });
+  it("builds Copernicus tile and feature info URLs", () => {
+    const style = r.cmemsStyle(cmems, { min: -0.5, max: 0.5, log: false });
+    expect(style).toBe("cmap:turbo,range:-0.5/0.5");
+    const url = r.cmemsUrl(cmems, slot, { z: 3, x: 2, y: 3 }, style, { i: 1, j: 2 });
+    expect(url).toContain("REQUEST=GetFeatureInfo&LAYER=p/d/sla&STYLE=cmap:turbo,range:-0.5/0.5");
+    expect(url).toContain("TILEMATRIX=3&TILEROW=3&TILECOL=2&TIME=2026-12-20T00:00:00.000Z");
+    expect(url).toContain("&I=1&J=2");
+    expect(r.cmemsStyle({ ...cmems, vector: true }, { min: 0, max: 2, log: false })).toContain(
+      "vectorStyle:vector",
+    );
+  });
+  it("asks for the grid points around a tile, north first where the dataset runs so", () => {
+    const grid = r.parseErddapInfo(info);
+    expect(grid.lat).toMatchObject({ descending: true, min: -89.975 });
+    const win = r.erddapWindow(grid, { z: 3, x: 2, y: 3 })!;
+    expect(win.lon).toEqual([-90.025, -44.975]);
+    expect(win.lat[0]).toBeLessThan(0.001);
+    const url = decodeURIComponent(
+      r.erddapImageUrl(erddap, grid, slot, win, { min: 0, max: 32, log: false }),
+    );
+    expect(url).toContain(
+      `CRW_SST[(2026-12-20T12:00:00Z)][(${win.lat[1]}):(${win.lat[0]})][(-90.025):(-44.975)]`,
+    );
+    expect(url).toContain(".colorBar=BlackWhite|C|Linear|0|32|&.size=256|256");
+    expect(r.erddapValueUrl(erddap, slot, -70, 30)).toContain(".json?CRW_SST%5B(2026-12-20T12:00:00Z)%5D");
+  });
+  it("finds the tile and pixel under a point", () => {
+    const at = r.tileAt(-72.3, 31.4, 3);
+    expect(at).toMatchObject({ z: 3, x: 2, y: 3 });
+    expect(r.tileLon(at.x + at.i / 256, 3)).toBeCloseTo(-72.3, 0);
+    expect(r.tileLat(at.y + at.j / 256, 3)).toBeCloseTo(31.4, 0);
+  });
+});
+
+describe("grey ramp", () => {
+  it("puts the colour range on steps 1 to 254, in service units", () => {
+    const ramp = r.rampRange([283.15, 303.15], "linear", { offset: 273.15 });
+    expect(r.rampValue(1, ramp)).toBeCloseTo(10, 6);
+    expect(r.rampValue(254, ramp)).toBeCloseTo(30, 6);
+    expect(r.rampValue(0, ramp)).toBeLessThan(10);
+    expect(r.rampValue(255, ramp)).toBeGreaterThan(30);
+  });
+  it("does the same on a log scale", () => {
+    const ramp = r.rampRange([0.01, 64], "log", undefined);
+    expect(ramp.log).toBe(true);
+    expect(r.rampValue(1, ramp)).toBeCloseTo(0.01, 6);
+    expect(r.rampValue(254, ramp)).toBeCloseTo(64, 4);
+  });
+});
+
+describe("remapToMercator", () => {
+  it("places latitude rows where Web Mercator has them, without mixing colours", () => {
+    const grid = r.parseErddapInfo(info);
+    const tile = { z: 1, x: 0, y: 0 };
+    const win = r.erddapWindow(grid, tile)!;
+    // Source picture: 4 rows from north to south, one value each.
+    const src = new Uint32Array(4 * 4).map((_, i) => 10 + Math.floor(i / 4));
+    const out = r.remapToMercator(src, 4, 4, grid, win, tile);
+    const [lo, hi] = win.lat;
+    for (const j of [0, 100, 200, 255]) {
+      const lat = r.tileLat((j + 0.5) / 256, 1);
+      const rowFromSouth = Math.min(3, Math.floor(((lat - lo) / (hi - lo)) * 4));
+      expect(out[j * 256 + 128]).toBe(10 + (3 - rowFromSouth));
+    }
+    // Equal steps in Mercator are not equal steps in latitude: the middle row is near 66 degrees,
+    // in the northern quarter of the picture.
+    expect(out[128 * 256]).toBe(10);
+  });
+});
+
+describe("answers", () => {
+  it("reads Copernicus, its legend and ERDDAP", () => {
+    expect(r.parseCmemsValue({ features: [{ properties: { value: 0.2 } }] })).toBe(0.2);
+    expect(r.parseCmemsValue({ features: [] })).toBeNull();
+    const lut = r.parseCmemsLegend(
+      `<stop offset="0%" stop-color="rgb(1, 2, 3)"/><stop offset="100%" stop-color="rgb(4, 5, 6)"/>`,
+    );
+    expect([r.rampStepOf(lut, 1, 2, 3), r.rampStepOf(lut, 4, 5, 6)]).toEqual([255, 0]);
+    const json = { table: { columnNames: ["time", "CRW_SST"], rows: [["t", 23.79]] } };
+    expect(r.parseErddapValue(json, "CRW_SST")).toBe(23.79);
+  });
+});
