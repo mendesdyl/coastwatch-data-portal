@@ -556,8 +556,10 @@ export interface PaletteConfig {
   featured?: boolean;
   /** CSS gradient stops used to draw the swatch in the UI. */
   swatch: string[];
-  /** The server palette sampled low to high; the layer-list colour bar draws from these (else `swatch`). */
+  /** The portal's original server palette sampled low to high; colour bars draw from these (else `swatch`). */
   stops?: string[];
+  /** Hosts whose own version of this palette looks different, sampled the same way (core/palettes.ts). */
+  hostStops?: Record<string, string[]>;
 }
 
 /** One selectable product of a spacecraft; sensor/satellite/product go to cwn_L2.cgi as they are. */

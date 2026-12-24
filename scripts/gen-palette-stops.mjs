@@ -1,6 +1,7 @@
 // Samples each palette's real colours from the THREDDS ncWMS server (GetLegendGraphic with
-// COLORBARONLY=true) and writes them to public/config/palettes.json as `stops` (the UI draws the
-// layer-list colour bar from them; `swatch` stays the approximate picker preview).
+// COLORBARONLY=true) for public/config/palettes.json (the UI draws colour bars from them; `swatch`
+// stays the approximate picker preview). `stops` are the portal's original colours: set once, never
+// overwritten. A server that now draws a visibly different version goes under `hostStops.<host>`.
 // Usage: LIVE=1 node scripts/gen-palette-stops.mjs   (needs network; the result is committed)
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
@@ -14,6 +15,8 @@ const BASE =
   "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc" +
   "?REQUEST=GetLegendGraphic&LAYER=sst_analysis&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
 const STOPS = 16;
+/** Channel difference (0-255) from which two versions of a palette look different in the colour bar. */
+const VISIBLE = 24;
 const GENERIC_HOST = new URL(BASE).host;
 const APP = JSON.parse(readFileSync(new URL("../public/config/app.json", import.meta.url), "utf8"));
 
@@ -103,10 +106,17 @@ function decodePng(buf) {
   return { w, h, bpp, px: out };
 }
 
+/** Largest difference in any colour channel between two samplings of a palette. */
+function difference(a, b) {
+  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  return Math.max(...a.flatMap((c, i) => rgb(c).map((v, k) => Math.abs(v - rgb(b[i])[k]))));
+}
+
 const hex = (n) => n.toString(16).padStart(2, "0");
 const doc = JSON.parse(readFileSync(FILE, "utf8"));
 for (const pal of doc.palettes) {
-  const res = await fetch(colourBarUrl(pal.id));
+  const url = colourBarUrl(pal.id);
+  const res = await fetch(url);
   if (!res.ok || !(res.headers.get("content-type") ?? "").includes("png")) {
     console.warn(`${pal.id}: HTTP ${res.status}, left without stops`);
     continue;
@@ -119,7 +129,12 @@ for (const pal of doc.palettes) {
     const o = (y * w + (w >> 1)) * bpp;
     stops.push(`#${hex(px[o])}${hex(px[o + 1])}${hex(px[o + 2])}`);
   }
-  pal.stops = stops;
+  const { host } = new URL(url);
+  const { [host]: _old, ...others } = pal.hostStops ?? {};
+  delete pal.hostStops;
+  if (!pal.stops) pal.stops = stops;
+  else if (difference(pal.stops, stops) > VISIBLE) others[host] = stops;
+  if (Object.keys(others).length > 0) pal.hostStops = others;
   console.log(pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
 }
 const lines = doc.palettes.map(
