@@ -10,6 +10,7 @@ import {
   formatArea,
   infoContent,
   serviceRows,
+  withoutOwn,
 } from "./infoFields";
 
 const cfg: LayerConfig = {
@@ -150,6 +151,18 @@ describe("service rows", () => {
 });
 
 describe("coverage", () => {
+  it("does not call dates available once the layer's own files are out of reach", () => {
+    expect(
+      withoutOwn([
+        { label: "Time step", value: "Daily" },
+        { label: "Latest available", value: "13 Dec 2026" },
+        { label: "Time coverage", value: "15 Jan 2024 to 13 Dec 2026" },
+      ]),
+    ).toEqual([
+      { label: "Time step", value: "Daily" },
+      { label: "Last known dates", value: "15 Jan 2024 to 13 Dec 2026" },
+    ]);
+  });
   it("writes time and area rows from the first source that has them", () => {
     expect(coverageFacts({ start: "2020-01-02" }, { extent: [-180, -90, 180, 0] })).toEqual([
       { label: "Time coverage", value: "2 Jan 2020 to present" },

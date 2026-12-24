@@ -189,6 +189,13 @@ export interface Coverage {
   extent?: [number, number, number, number];
 }
 
+/** Rows for a layer whose own files are out of reach: what is known of them is the past. */
+export function withoutOwn(facts: InfoContent["facts"]): InfoContent["facts"] {
+  return facts
+    .filter((f) => f.label !== "Latest available")
+    .map((f) => (f.label === "Time coverage" ? { ...f, label: "Last known dates" } : f));
+}
+
 /** "Time coverage" and "Area covered" rows. The first of `sources` to give a value wins. */
 export function coverageFacts(...sources: (Coverage | undefined)[]): InfoContent["facts"] {
   const timed = sources.find((c) => c?.start || c?.end);

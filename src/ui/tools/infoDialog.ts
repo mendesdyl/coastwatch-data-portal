@@ -27,6 +27,7 @@ import {
   serviceRows,
   type InfoContent,
   type ServiceRef,
+  withoutOwn,
 } from "./infoFields";
 
 const external = (url: string, text: unknown) =>
@@ -158,6 +159,7 @@ export class CwInfoDialog extends LitElement {
           ...(lt?.start ? { end: lt.latest } : {}),
           ...(this.extent ? { extent: this.extent } : {}),
         });
+    const facts = [...c.facts.filter((f) => !none || f.label !== "Status"), ...coverage];
     return html`<dialog
       aria-labelledby="info-title"
       aria-describedby="info-body"
@@ -201,7 +203,7 @@ export class CwInfoDialog extends LitElement {
         }
         ${c.description ? html`<p class="desc">${c.description}</p>` : nothing}
         ${none ? nothing : this.renderService(index)} ${this.renderDates(dates, date, none)}
-        ${this.renderFacts([...c.facts.filter((f) => !none || f.label !== "Status"), ...coverage])}
+        ${this.renderFacts(!fallback && dates.spans[0]?.down ? withoutOwn(facts) : facts)}
         ${this.renderCoverage(c, coverage, Boolean(fallback))} ${this.renderAbout()}
         ${
           c.links.length
