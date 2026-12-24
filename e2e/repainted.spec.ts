@@ -1,0 +1,103 @@
+// A layer drawn by a repainted service (here NASA GIBS, on fixtures): our palette, our range, no refetch.
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { colourer } from "../src/map/repaint";
+import { openApp } from "./helpers";
+import { makePng } from "./png";
+
+const ID = "ghrsst-blended-ospo"; // Rainbow, 271 to 310 K, linear
+const URL_Q = `?v=-68,23,3&d=2026-12-10&l=${ID}`;
+const palettes = JSON.parse(readFileSync("public/config/palettes.json", "utf8")) as {
+  palettes: Array<{ id: string; stops: string[] }>;
+};
+const rainbow = palettes.palettes.find((p) => p.id === "Rainbow")!.stops;
+
+// The GIBS class [20.00, 20.15) degrees C has this colour.
+const GIBS_RGB = [10, 200, 30] as const;
+const VALUE = 20.075 + 273.15;
+const tile = makePng(256, () => [...GIBS_RGB, 255]);
+const xml = `<ColorMaps><ColorMap><Entries>
+<ColorMapEntry rgb="0,0,0" transparent="true" nodata="true"/>
+<ColorMapEntry rgb="${GIBS_RGB.join(",")}" transparent="false" value="[20.00,20.15)"/>
+<ColorMapEntry rgb="200,0,0" transparent="false" value="[20.15,20.30)"/>
+</Entries></ColorMap></ColorMaps>`;
+
+const expected = (range: [number, number]): number[] => {
+  const c = colourer({
+    stops: rainbow,
+    range,
+    scale: "linear",
+    outside: { below: "default", above: "default" },
+  })(VALUE);
+  return [c & 255, (c >> 8) & 255, (c >> 16) & 255];
+};
+
+async function route(page: Page): Promise<string[]> {
+  const tiles: string[] = [];
+  const cors = { "access-control-allow-origin": "*" };
+  // Nothing but the app and the fixtures, so the map canvas stays readable and holds only this layer.
+  await page.route(/^https:\/\//, (r) => r.abort());
+  await page.route("**/config/layers/gridded.json", async (r) => {
+    const json = (await (await r.fetch()).json()) as {
+      layers: Array<{ id: string; source: unknown }>;
+    };
+    const layer = json.layers.find((l) => l.id === ID)!;
+    layer.source = {
+      type: "gibs-wmts",
+      url: "https://gibs.earthdata.nasa.gov/wmts/test/{YYYY}-{MM}-{DD}/{z}/{y}/{x}.png",
+      layer: "test",
+      maxZoom: 7,
+      colormap: "https://gibs.earthdata.nasa.gov/colormaps/test.xml",
+      units: { offset: 273.15 },
+      time: { code: "d", step: "P1D" },
+    };
+    await r.fulfill({ json });
+  });
+  await page.route("**/gibs.earthdata.nasa.gov/colormaps/test.xml", (r) =>
+    r.fulfill({ headers: cors, contentType: "text/xml", body: xml }),
+  );
+  await page.route("**/gibs.earthdata.nasa.gov/wmts/test/**", (r) => {
+    tiles.push(r.request().url());
+    return r.fulfill({ headers: cors, contentType: "image/png", body: tile });
+  });
+  return tiles;
+}
+
+/** RGB at the middle of the map. */
+const centre = (page: Page) =>
+  page.evaluate(() => {
+    for (const c of document.querySelectorAll<HTMLCanvasElement>("#map canvas")) {
+      const p = c.getContext("2d")?.getImageData(c.width / 2, c.height / 2, 1, 1).data;
+      if (p && p[3]) return [p[0], p[1], p[2]];
+    }
+    return null;
+  });
+
+test("a GIBS-drawn layer uses our palette, repaints without refetching and answers a click", async ({
+  page,
+}) => {
+  const tiles = await route(page);
+  await openApp(page, URL_Q);
+  await expect.poll(() => centre(page)).toEqual(expected([271, 310]));
+  expect(tiles[0]).toContain("/2026-12-10/");
+
+  const fetched = tiles.length;
+  await page.evaluate(() => {
+    const { store } = (
+      window as unknown as {
+        __cw: { store: { update(fn: (s: { layers: object[] }) => object): void } };
+      }
+    ).__cw;
+    store.update((s) => ({ ...s, layers: s.layers.map((l) => ({ ...l, range: [290, 296] })) }));
+  });
+  await expect.poll(() => centre(page)).toEqual(expected([290, 296]));
+  expect(expected([290, 296])).not.toEqual(expected([271, 310]));
+  expect(tiles.length).toBe(fetched);
+
+  const box = (await page.locator("#map").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const popup = page.locator("cw-point-popup");
+  await expect(popup.getByText("about 293.2")).toBeVisible();
+  await expect(popup.getByText("(293.15 to 293.3)")).toBeVisible();
+  await expect(popup.getByText(/^From .*GIBS/)).toBeVisible();
+});

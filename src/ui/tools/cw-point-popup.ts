@@ -449,7 +449,8 @@ export class CwPointPopup extends CwElement {
         const v = await fetchServiceValue(this.ctx.config.app, cfg, inst, state, lon, lat, signal);
         if (v.value === null) return { state: "nodata" };
         if (!v.interval) return { state: "value", text: formatValue(v.value) };
-        const [lo, hi] = v.interval.map((n) => (n === null ? null : formatValue(n)));
+        // One more digit than a value, or a narrow class in kelvin would read as a point.
+        const [lo, hi] = v.interval.map((n) => (n === null ? null : String(Number(n.toPrecision(5)))));
         const interval = lo === null ? `below ${hi}` : hi === null ? `${lo} or more` : `${lo} to ${hi}`;
         return { state: "value", text: `about ${formatValue(v.value)}`, interval };
       } catch (e) {
