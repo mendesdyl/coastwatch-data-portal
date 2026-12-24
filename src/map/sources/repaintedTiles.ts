@@ -132,7 +132,10 @@ export function repaintedLayer(
   const load = async (tile: ImageTile, url: string) => {
     // From the URL, not tile.getTileCoord(): OpenLayers wraps the column there, so a view across the date
     // line asks for a column that exists.
-    const [z, x, y] = url.split("#")[1]!.split("/").map(Number) as [number, number, number];
+    const [z, x, y] = url
+      .slice(url.indexOf("#") + 1)
+      .split("/")
+      .map(Number) as [number, number, number];
     const image = tile.getImage() as HTMLImageElement;
     const abort = new AbortController();
     aborts.add(abort);
