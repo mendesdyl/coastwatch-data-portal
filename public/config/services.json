@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schemas/services.schema.json",
+  "$comment": "Services that serve layers. Hosts point here (app.json hosts.<host>.service); fallbacks name one directly.",
+  "services": [
+    {
+      "id": "coastwatch-thredds",
+      "name": "NOAA CoastWatch THREDDS data server (WMS)",
+      "shortName": "CoastWatch THREDDS",
+      "url": "https://coastwatch.noaa.gov/cwn/index.html"
+    },
+    {
+      "id": "aoml-thredds",
+      "name": "NOAA AOML CoastWatch THREDDS data server (WMS)",
+      "shortName": "AOML THREDDS",
+      "url": "https://cwcgom.aoml.noaa.gov/"
+    },
+    {
+      "id": "nasa-gibs",
+      "name": "NASA GIBS (Global Imagery Browse Services)",
+      "shortName": "NASA GIBS",
+      "url": "https://nasa-gibs.github.io/gibs-api-docs/",
+      "attribution": "Imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)"
+    },
+    {
+      "id": "copernicus-marine",
+      "name": "Copernicus Marine Service (WMTS)",
+      "shortName": "Copernicus Marine",
+      "url": "https://marine.copernicus.eu/",
+      "attribution": "E.U. Copernicus Marine Service Information",
+      "licenseUrl": "https://marine.copernicus.eu/user-corner/service-commitments-and-licence"
+    },
+    {
+      "id": "westcoast-erddap",
+      "name": "NOAA CoastWatch West Coast Regional Node ERDDAP",
+      "shortName": "West Coast ERDDAP",
+      "url": "https://coastwatch.pfeg.noaa.gov/erddap/index.html"
+    },
+    {
+      "id": "nnvl",
+      "name": "NOAA Environmental Visualization Laboratory (NNVL) image service",
+      "shortName": "NOAA NNVL",
+      "url": "https://www.nnvl.noaa.gov/"
+    }
+  ]
+}

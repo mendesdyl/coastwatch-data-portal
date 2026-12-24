@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   crossChecks,
   l2searchChecks,
+  serviceChecks,
   toolkitChecks,
   uniqueIdChecks,
   unitsChecks,
@@ -166,5 +167,45 @@ describe("unitsChecks", () => {
   });
   it("needs nothing when no layer has units", () => {
     expect(unitsChecks({}, undefined, new Map())).toEqual([]);
+  });
+});
+
+describe("serviceChecks", () => {
+  const app = {
+    servicesFile: "services.json",
+    layerFiles: ["a.json"],
+    hosts: { "cors.example": { cors: true, service: "s" }, "plain.example": { cors: false } },
+  };
+  const docs = (layer, services = [{ id: "s" }]) =>
+    new Map([
+      ["services.json", { services }],
+      ["a.json", { layers: [{ id: "x", source: { type: "kml" }, ...layer }] }],
+    ]);
+  const gibs = (host) => ({ type: "gibs-wmts", url: `https://${host}/t`, colormap: `https://${host}/c.xml` });
+
+  it("accepts known services on CORS hosts", () => {
+    expect(serviceChecks(app, docs({ fallbacks: [{ service: "s", source: gibs("cors.example") }] }))).toEqual(
+      [],
+    );
+  });
+  it("catches unknown services, non-CORS repainted sources and reversed dates", () => {
+    const errors = serviceChecks(
+      app,
+      docs({
+        service: "nope",
+        fallbacks: [
+          { service: "s", source: gibs("plain.example"), start: "2020-01-02", end: "2020-01-01" },
+          { service: "gone", source: { type: "xyz-time", url: "https://plain.example/t" } },
+        ],
+      }),
+    ).join("\n");
+    expect(errors).toMatch(/unknown service "nope"/);
+    expect(errors).toMatch(/fallbacks\[1\]: unknown service "gone"/);
+    expect(errors).toMatch(/"plain.example" is not marked cors/);
+    expect(errors).toMatch(/start is after end/);
+  });
+  it("catches a query key without a parameter name and a bad key pattern", () => {
+    const errors = serviceChecks(app, docs({}, [{ id: "s", key: { in: "query", pattern: "(" } }]));
+    expect(errors).toHaveLength(2);
   });
 });

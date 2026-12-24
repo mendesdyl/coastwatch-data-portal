@@ -108,6 +108,36 @@
       "minItems": 2,
       "maxItems": 2
     },
+    "valueUnits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Layer units = service value * scale + offset.",
+      "properties": { "scale": { "type": "number" }, "offset": { "type": "number" } }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "source", "product"],
+      "properties": {
+        "service": { "type": "string", "description": "Id in services.json." },
+        "source": { "$ref": "#/$defs/source" },
+        "product": { "type": "string", "minLength": 1 },
+        "differs": { "type": "string" },
+        "url": { "$ref": "#/$defs/url" },
+        "description": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["format", "url"],
+          "properties": {
+            "format": { "enum": ["worldview-html", "stac", "erddap-info"] },
+            "url": { "$ref": "#/$defs/url" }
+          }
+        },
+        "attribution": { "type": "string" },
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" }
+      }
+    },
     "source": {
       "type": "object",
       "required": ["type"],
@@ -117,6 +147,9 @@
             "thredds-wms",
             "arcgis-image",
             "xyz-time",
+            "gibs-wmts",
+            "cmems-wmts",
+            "erddap-image",
             "kml",
             "arcgis-mapserver",
             "arcgis-featureserver",
@@ -128,6 +161,57 @@
         }
       },
       "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "gibs-wmts" } } },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "layer", "maxZoom", "colormap", "time"],
+            "properties": {
+              "type": true,
+              "url": { "$ref": "#/$defs/url" },
+              "layer": { "type": "string", "minLength": 1 },
+              "maxZoom": { "type": "integer", "minimum": 0, "maximum": 13 },
+              "colormap": { "$ref": "#/$defs/url" },
+              "units": { "$ref": "#/$defs/valueUnits" },
+              "time": { "$ref": "#/$defs/time" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "cmems-wmts" } } },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "layer", "maxZoom", "time"],
+            "properties": {
+              "type": true,
+              "url": { "$ref": "#/$defs/url" },
+              "layer": { "type": "string", "pattern": "^[^/]+/[^/]+/[^/]+$" },
+              "maxZoom": { "type": "integer", "minimum": 0, "maximum": 18 },
+              "units": { "$ref": "#/$defs/valueUnits" },
+              "vector": { "type": "boolean" },
+              "time": { "$ref": "#/$defs/time" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "erddap-image" } } },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["base", "variable", "time"],
+            "properties": {
+              "type": true,
+              "base": { "type": "string", "pattern": "^https://.+/erddap/griddap/[^/.?]+$" },
+              "variable": { "type": "string", "minLength": 1 },
+              "extraDims": { "type": "string" },
+              "lon360": { "type": "boolean" },
+              "units": { "$ref": "#/$defs/valueUnits" },
+              "time": { "$ref": "#/$defs/time" }
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -524,6 +608,16 @@
       "additionalProperties": false,
       "required": ["id", "title", "group", "kind", "status", "source"],
       "properties": {
+        "service": {
+          "type": "string",
+          "description": "Id in services.json; absent = the service of the source's host."
+        },
+        "fallbacks": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Other services, tried in order when the layer's own source does not answer.",
+          "items": { "$ref": "#/$defs/fallback" }
+        },
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$"

@@ -116,11 +116,13 @@
     },
     "coastwatch.noaa.gov": {
       "cors": false,
+      "service": "coastwatch-thredds",
       "outsideRange": true,
       "frame": true
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,
+      "service": "aoml-thredds",
       "outsideRange": true
     },
     "opendap.co-ops.nos.noaa.gov": {
@@ -154,7 +156,8 @@
       "cors": true
     },
     "gis.nnvl.noaa.gov": {
-      "cors": true
+      "cors": true,
+      "service": "nnvl"
     },
     "services1.arcgis.com": {
       "cors": true
@@ -166,7 +169,22 @@
       "cors": true
     },
     "gibs.earthdata.nasa.gov": {
+      "cors": true,
+      "service": "nasa-gibs"
+    },
+    "worldview.earthdata.nasa.gov": {
       "cors": true
+    },
+    "wmts.marine.copernicus.eu": {
+      "cors": true,
+      "service": "copernicus-marine"
+    },
+    "stac.marine.copernicus.eu": {
+      "cors": true
+    },
+    "coastwatch.pfeg.noaa.gov": {
+      "cors": true,
+      "service": "westcoast-erddap"
     },
     "mapservices.weather.noaa.gov": {
       "cors": true
@@ -191,6 +209,8 @@
   "userDataFile": "userdata.json",
   "tourFile": "tour.json",
   "noticesFile": "notices.json",
+  "servicesFile": "services.json",
+  "fallback": { "failures": 3, "timeoutMs": 15000 },
   "unitsFile": "units.json",
   "snapshotsPath": "snapshots/",
   "snapshots": { "slotDays": 10 },

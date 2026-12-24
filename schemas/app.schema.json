@@ -126,6 +126,19 @@
         }
       }
     },
+    "servicesFile": {
+      "type": "string",
+      "description": "Services that serve layers (file under config/)."
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When the map moves on to a layer's next service.",
+      "properties": {
+        "failures": { "type": "integer", "minimum": 1 },
+        "timeoutMs": { "type": "integer", "minimum": 1000 }
+      }
+    },
     "hosts": {
       "type": "object",
       "additionalProperties": {
@@ -142,6 +155,10 @@
           "frame": {
             "type": "boolean",
             "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .htmlTable page (cropped) only for these hosts."
+          },
+          "service": {
+            "type": "string",
+            "description": "Id in services.json of the service on this host, for layers that don't name one."
           }
         }
       }

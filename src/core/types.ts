@@ -38,6 +38,54 @@ export interface HostPolicy {
    * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
    */
   frame?: boolean;
+  /** Id in services.json of the service that runs on this host, for layers that don't name one. */
+  service?: string;
+}
+
+/**
+ * A key the user must supply before a service answers. The user types their own key once; it is kept in
+ * this browser only (services/serviceKeys.ts), never in the URL, a snapshot or the repository.
+ */
+export interface ServiceKeyConfig {
+  /** What the service calls it, e.g. "MAP_KEY". */
+  label: string;
+  /** Where to get one. */
+  helpUrl: string;
+  help?: string;
+  /** How requests carry it: a query parameter `name`, or the `{key}` token in the source's URLs. */
+  in: "query" | "token";
+  name?: string;
+  /** Hosts (https only) that may receive the key. A request to any other host is sent without it. */
+  hosts: string[];
+  /** Regular expression a key must match, to catch paste mistakes. */
+  pattern?: string;
+}
+
+/** Who serves a layer's pictures: shown as "Displayed via" in the layer description. */
+export interface ServiceConfig {
+  id: string;
+  /** Full name, e.g. "NASA GIBS (Global Imagery Browse Services)". */
+  name: string;
+  shortName?: string;
+  /** Page about the service. */
+  url: string;
+  attribution?: string;
+  licenseUrl?: string;
+  /** Present only when the service needs the user's own key. */
+  key?: ServiceKeyConfig;
+}
+
+/** config/services.json */
+export interface ServicesConfig {
+  services: ServiceConfig[];
+}
+
+/** When the map gives up on a layer's current service and tries the next one. */
+export interface FallbackPolicy {
+  /** Failed tiles with none loaded before moving on. Default 3. */
+  failures?: number;
+  /** Milliseconds without a single answer before moving on. Default 15000. */
+  timeoutMs?: number;
 }
 
 export type ThemeMode = "system" | "dark" | "light";
@@ -117,6 +165,10 @@ export interface AppConfig {
   tourFile?: string;
   /** Notices (file under config/); absent = none. */
   noticesFile?: string;
+  /** Services that serve layers (file under config/); absent = none. */
+  servicesFile?: string;
+  /** Automatic switch to a layer's next service; see FallbackPolicy. */
+  fallback?: FallbackPolicy;
   /** Units glossary (file under config/): full names for the short units layers show; absent = none. */
   unitsFile?: string;
   snapshotsPath: string;
@@ -349,6 +401,59 @@ export interface SnapshotPointsSource {
   classes?: PointClasses;
 }
 
+/**
+ * How a source whose pixels we can read (CORS) is painted in the layer's own palette: the pixel gives a
+ * value, the value gives a colour. So a replacement service looks like the layer it stands in for, and the
+ * palette, colour range and crop controls keep working.
+ */
+export interface ValueUnits {
+  /** Layer units = service value * scale + offset (Kelvin layer, Celsius service: offset 273.15). */
+  scale?: number;
+  offset?: number;
+}
+
+/** NASA GIBS: tiles already coloured with a published colour map, which is inverted to get values back. */
+export interface GibsWmtsSource {
+  type: "gibs-wmts";
+  /** Tile URL with {z} {x} {y} and time tokens (see src/time/template.ts). EPSG:3857, 256 px. */
+  url: string;
+  /** GIBS layer identifier. */
+  layer: string;
+  maxZoom: number;
+  /** Colour map XML (v1.3). */
+  colormap: string;
+  units?: ValueUnits;
+  time: TimeTemplate;
+}
+
+/** Copernicus Marine WMTS: asked for a grey ramp over the wanted range, which is then repainted. */
+export interface CmemsWmtsSource {
+  type: "cmems-wmts";
+  /** Service endpoint, without a query string. */
+  url: string;
+  /** product/dataset/variable */
+  layer: string;
+  maxZoom: number;
+  units?: ValueUnits;
+  /** Draw arrows (the service's own vector style) instead of a repainted colour field. */
+  vector?: boolean;
+  time: TimeTemplate;
+}
+
+/** ERDDAP griddap `.transparentPng`, one request per tile, asked for a grey ramp and repainted. */
+export interface ErddapImageSource {
+  type: "erddap-image";
+  /** ".../erddap/griddap/<datasetID>", no extension. */
+  base: string;
+  variable: string;
+  /** Fixed selectors between time and latitude, e.g. "[(0.0)]" for an altitude axis. */
+  extraDims?: string;
+  /** Longitudes run 0..360 instead of -180..180. */
+  lon360?: boolean;
+  units?: ValueUnits;
+  time: TimeTemplate;
+}
+
 export interface GeoJsonSource {
   type: "geojson" | "csv-points";
   url: string;
@@ -358,6 +463,9 @@ export type LayerSource =
   | ThreddsWmsSource
   | ArcGisImageSource
   | XyzTimeSource
+  | GibsWmtsSource
+  | CmemsWmtsSource
+  | ErddapImageSource
   | KmlSource
   | ArcGisServiceSource
   | GeoJsonSource
@@ -375,8 +483,37 @@ export interface DataAccess {
   fileServer?: string;
 }
 
+/** Where a service publishes its own words about a product; fetched when the description opens. */
+export interface ServiceDescription {
+  /** worldview-html: NASA Worldview's layer text. stac: Copernicus product JSON. erddap-info: /info/<id>/index.json. */
+  format: "worldview-html" | "stac" | "erddap-info";
+  url: string;
+}
+
+/** Another service that can draw the layer when the ones before it can't. */
+export interface LayerFallback {
+  /** Id in services.json. */
+  service: string;
+  source: LayerSource;
+  /** The replacement's own product name. */
+  product: string;
+  /** How it differs from the layer's own data (sensor, resolution, averaging), in plain words. */
+  differs?: string;
+  /** The product's page. */
+  url?: string;
+  description?: ServiceDescription;
+  attribution?: string;
+  /** Dates it covers; outside them it is skipped. `end` absent = ongoing. */
+  start?: IsoDate;
+  end?: IsoDate;
+}
+
 export interface LayerConfig extends LayerBase {
   source: LayerSource;
+  /** Id in services.json; absent = the service of the source's host (`hosts.<host>.service`). */
+  service?: string;
+  /** Tried in order when `source` does not answer. */
+  fallbacks?: LayerFallback[];
   style?: LayerStyle;
   legend?: { url: string };
   data?: DataAccess;
@@ -521,6 +658,8 @@ export interface Config {
   app: AppConfig;
   /** Units glossary; undefined when app.json names no `unitsFile`. */
   units?: UnitsConfig;
+  /** Services by id; empty when app.json names no `servicesFile`. */
+  services?: Map<string, ServiceConfig>;
   /** Toolkit modules; undefined when app.json names no `toolkitFile`. */
   toolkit?: ToolkitConfig;
   /** My data options; undefined when app.json names no `userDataFile`. */

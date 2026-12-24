@@ -113,6 +113,8 @@ export function crossChecks(docs) {
   errors.push(...toolkitChecks(app, docs.get(app.toolkitFile ?? ""), layerSources));
   errors.push(...userDataChecks(app, docs.get(app.userDataFile ?? "")));
   errors.push(...unitsChecks(app, docs.get(app.unitsFile ?? ""), layerUnits(app, docs)));
+  errors.push(...uniqueIdChecks(app.servicesFile, docs.get(app.servicesFile ?? ""), "services", "service"));
+  errors.push(...serviceChecks(app, docs));
   errors.push(...uniqueIdChecks(app.tourFile, docs.get(app.tourFile ?? ""), "steps", "step"));
   errors.push(...uniqueIdChecks(app.noticesFile, docs.get(app.noticesFile ?? ""), "notices", "notice"));
   return errors;
@@ -147,6 +149,49 @@ export function unitsChecks(app, doc, used) {
         `${app.unitsFile}: no entry for unit "${u}" (used by ${ids.slice(0, 3).join(", ")}${ids.length > 3 ? `, +${ids.length - 3}` : ""})`,
       );
   }
+  return errors;
+}
+
+/**
+ * Service references resolve, and every replacement source we repaint pixel by pixel sits on a host marked
+ * CORS-enabled (the browser refuses to give us the pixels otherwise).
+ */
+export function serviceChecks(app, docs) {
+  const errors = [];
+  const services = docs.get(app.servicesFile ?? "")?.services ?? [];
+  const known = new Set(services.map((s) => s.id));
+  for (const s of services) {
+    if (s.key?.in === "query" && !s.key.name)
+      errors.push(`${app.servicesFile} ${s.id}: key.in "query" needs key.name (the parameter)`);
+    try {
+      if (s.key?.pattern) new RegExp(s.key.pattern);
+    } catch {
+      errors.push(`${app.servicesFile} ${s.id}: key.pattern is not a valid regular expression`);
+    }
+  }
+  const need = (where, id) => {
+    if (id && !known.has(id)) errors.push(`${where}: unknown service "${id}"`);
+  };
+  for (const [host, h] of Object.entries(app.hosts ?? {})) need(`app.json hosts.${host}`, h.service);
+  const repainted = new Set(["gibs-wmts", "cmems-wmts", "erddap-image"]);
+  const corsCheck = (where, source) => {
+    if (!repainted.has(source?.type)) return;
+    for (const url of [source.url ?? source.base, source.colormap].filter(Boolean)) {
+      const host = new URL(url).host;
+      if (app.hosts?.[host]?.cors !== true) errors.push(`${where}: host "${host}" is not marked cors: true`);
+    }
+  };
+  for (const f of app.layerFiles ?? [])
+    for (const l of docs.get(f)?.layers ?? []) {
+      need(`${f} ${l.id}`, l.service);
+      corsCheck(`${f} ${l.id}`, l.source);
+      (l.fallbacks ?? []).forEach((fb, i) => {
+        need(`${f} ${l.id} fallbacks[${i}]`, fb.service);
+        corsCheck(`${f} ${l.id} fallbacks[${i}]`, fb.source);
+        if (fb.start && fb.end && fb.start > fb.end)
+          errors.push(`${f} ${l.id} fallbacks[${i}]: start is after end`);
+      });
+    }
   return errors;
 }
 
