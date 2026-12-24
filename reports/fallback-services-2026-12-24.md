@@ -8,8 +8,29 @@ script (no browser), its pixels counted; each colour map, description URL, produ
 - 88 layers have fallbacks, from 58 product definitions. 18 layers got a `statusNote`.
 - Every description URL, colour map, product page and DOI link answered 200. The NASA CMR product pages and Copernicus
   pages are script-rendered, so for those only the status was checked, not the content.
-- Not tested: drawing in the app (the `gibs-wmts`, `cmems-wmts` and `erddap-image` source factories were built separately),
-  value-for-value agreement with the THREDDS originals, legends, and dates near each `start` / `end`.
+- Not tested: value-for-value agreement with the THREDDS originals, and dates near each `start` / `end`.
+
+## In the app
+
+Every layer with a fallback was added on its own to the running app on 2026-12-24 (view 160°W 20°N, zoom 3; date
+2026-12-10, or the last known date of an ended layer), and the service that ended up drawing it was recorded.
+
+| Drawn by | Layers |
+|---|---|
+| NOAA THREDDS (own source) | 31 |
+| Copernicus Marine | 25 |
+| NASA GIBS | 15 |
+| PacIOOS ERDDAP | 5 |
+| NOAA NNVL | 3 |
+| Nothing on that date | 9 |
+
+The nine without data on that date all draw on a date they cover: four monthly products (December was not finished),
+three 14-day ocean heat content layers and `tchp` (data end in September 2026) and MetOp-A temperature (ended 2021).
+Monthly wind (`cm-wind-month`, `cm-windarrows-month`) lags: its newest month was August 2026. One layer (`ohcna`) moved on
+because THREDDS stayed silent for 15 s; the others moved on within about 2 s.
+
+Grey levels: ERDDAP rounds a value down to a level (measured against `dhw_5km` values), Copernicus rounds to the
+nearest (measured with GetFeatureInfo). `erddapRamp` corrects for it.
 
 ## Licences and coverage
 

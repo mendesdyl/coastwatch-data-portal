@@ -380,6 +380,7 @@ Keep accepting the legacy keys (`layer*`, `lat`, `lon`, `z`, `date`, `daysback`,
 
 - VIIRS Day-Night Band ImageServer (NGDC) returns 404, which affects `SPviirsDNB` and two SpecialImagery products. (This app serves them from NASA GIBS instead, see §4.)
 - S-NPP true color and S-NPP false color stop at 2026-11-20.
+- NOAA removed many product folders from THREDDS between 2026-12-14 and 2026-12-23, and its new server version renamed styles and palettes. The survey is `reports/layer-replacement-survey-2026-12-23.md`; the backup services this app uses instead are in `reports/fallback-services-2026-12-24.md`.
 - The permalink skips the first layer, and the URL bar never updates.
 - Imagery radio ids don't match their labels (`TCg16abi` → GOES-19, `TCg17abi` → GOES-18).
 - The TEST / Ended products are still listed without a status badge.

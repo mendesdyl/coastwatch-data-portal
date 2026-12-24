@@ -164,11 +164,12 @@ Open question (no change yet): for layers that are not near-real-time, should th
 
 ### Later
 
-| #   | Item                                                                                                                                                                                                                 |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L1  | Help (?) button: a guided tutorial that walks through the panels, layer types, the date bar, legend and tools (step-by-step tour with highlights, keyboard operable, skippable, remembers it was seen). Part of M12. |
-| L2  | README with a screenshot once the display is final (the README stays short: what the site is, the link, licence, credits).                                                                                           |
-| L3  | Remaining unresolved gridded layers (see M4 row) and NHC storms live test.                                                                                                                                           |
+| #                                              | Item                                                                                                                                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1                                             | Help (?) button: a guided tutorial that walks through the panels, layer types, the date bar, legend and tools (step-by-step tour with highlights, keyboard operable, skippable, remembers it was seen). Part of M12. |
+| L2                                             | README with a screenshot once the display is final (the README stays short: what the site is, the link, licence, credits).                                                                                           |
+| L3                                             | Remaining unresolved gridded layers (see M4 row) and NHC storms live test.                                                                                                                                           |
+| Backup services (December 2026 THREDDS outage) | on `feat/layer-fallbacks`, not merged: 88 layers with GIBS, Copernicus, PacIOOS or NNVL backups, switched at run time; "Displayed via" and service descriptions; user-supplied service keys; viewport-first tiles    |
 
 ## Resuming (for the next session or agent)
 

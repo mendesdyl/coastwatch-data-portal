@@ -8,7 +8,9 @@ Everything the app shows is defined here; `src/` has no layer ids.
 - `app.json` `ui.maxPanelHeight` (fraction of window height, 0.3 to 1, default 0.6): tallest the left drawer may be on desktop (never below 240px; phones use the full sheet). `ui.legend.startCollapsed` (default true): the legend loads showing only its Legend (N) toggle and close button; phones always do.
 - `app.json` `ui.dateBar.collapseBelowHeight`: viewport height (CSS px, default 420, 0 = off) below which the date bar retracts to its pill.
 - `layertree.json`: drawer groups → ordered layer ids.
-- `palettes.json`: palette ids, labels and swatch colours.
+- `palettes.json`: palette ids, labels and swatch colours. `stops` are the portal's original colours (used to repaint
+  stand-in services); `hostStops.<host>` are what that server draws for the same name, where it differs clearly. Both come
+  from `scripts/gen-palette-stops.mjs`; read them through `paletteFor()` (`src/core/palettes.ts`).
 - `layers/*.json`: `{ "layers": [LayerConfig, ...] }`. Shapes are in `src/core/types.ts` and
   `schemas/`. `gridded.json` and `swaths.json` are **generated** by `pnpm gen:config` from
   `research/catalog/`; hand edits go in `scripts/config-overrides.json`, or they're lost on regeneration.
