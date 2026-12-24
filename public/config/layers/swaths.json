@@ -277,7 +277,8 @@
             "equals": "time"
           }
         ]
-      }
+      },
+      "statusNote": "Files arrive about two weeks late, so the newest dates have none (checked 2026-12-24)."
     },
     {
       "id": "swath-poseidon4",
@@ -434,7 +435,8 @@
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1c/sar/nrcs/kml/{YYYYMMDD}_S1C_nrcs.kml",
         "todayUrl": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1c/sar/nrcs/kml/today_S1C.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "Dated files are published; the separate file for today was missing when checked (2026-12-24)."
     },
     {
       "id": "swath-l2s1dnrcs",
@@ -449,7 +451,8 @@
         "url": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1d/sar/nrcs/kml/{YYYYMMDD}_S1D_nrcs.kml",
         "todayUrl": "https://star.nesdis.noaa.gov/data/pub0022/coastwatch/s1d/sar/nrcs/kml/today_S1D.kml",
         "format": "kml"
-      }
+      },
+      "statusNote": "Dated files are published; the separate file for today was missing when checked (2026-12-24)."
     },
     {
       "id": "swath-poseidon4b",

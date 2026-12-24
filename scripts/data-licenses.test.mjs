@@ -30,6 +30,10 @@ describe("DATA-LICENSES.md", () => {
       expect(x.attribution).toContain(`https://doi.org/${listed.get(product)}`);
     }
   });
+  it("lists no Copernicus product that no layer uses", () => {
+    const used = new Set(cmems.map((x) => x.source.layer.split("/")[0]));
+    expect([...listed.keys()].filter((p) => !used.has(p))).toEqual([]);
+  });
   it("is what NOTICE, README and the Help links point to", () => {
     expect(read("NOTICE")).toContain("DATA-LICENSES.md");
     expect(read("README.md")).toContain("DATA-LICENSES.md");
