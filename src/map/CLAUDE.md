@@ -48,3 +48,25 @@ layer and calls the returned function on dispose** (after detaching load-event l
 - Sources OpenLayers reprojects (EPSG:4326 xyz-time) are not cancelled or capped: a ReprojTile would
   be completed with holes.
 - The rules (`tilePriority.ts`) are pure and unit tested.
+
+## Repainted sources (gibs-wmts, cmems-wmts, erddap-image)
+
+Replacement services must look like the THREDDS layer they stand in for, so we read their pixels
+(`access-control-allow-origin` required) and paint them ourselves: pixel → value → `units.scale/offset` →
+palette colour (`repaint.ts`: palettes.json stops in 215 bands, range, linear/log, crop, outside modes).
+`sources/repaintedTiles.ts` is the shared XYZ layer; raw pixels are kept per request URL and a style
+change only changes the source key, so OpenLayers shows the old tiles until the new ones are painted.
+Point values are `serviceValue.ts`; requests and parsers are pure in `services/serviceRequests.ts`.
+
+- **Never scale or colour-manage a picture before decoding it** (`readPixels.ts`, `interpolate: false`).
+- **GIBS** colours are inverted with the published colour map (`services/gibsColormap.ts`), so values are
+  classes. No GetFeatureInfo. The request never depends on the style.
+- **Copernicus** is asked for `cmap:turbo` over the colour range and inverted with its `GetLegend` SVG
+  (verified linear in legend step against GetFeatureInfo). Its `cmap:gray` is not linear in sRGB and has
+  repeated colours. Out-of-range values clamp to the end colours, so the requested range is one step wider
+  on each side (`rampRange`). `logScale` is refused (HTTP 400) for some variables. `vectorStyle:vector`
+  gives arrows only.
+- **ERDDAP** `.transparentPng` runs exactly from the first selected grid point to the last (no margins), so
+  requests are aligned to the grid read from `/info/<id>/index.json`, then remapped to Web Mercator.
+- **Not every ERDDAP shares pixels.** `coastwatch.pfeg.noaa.gov` sent no CORS header (checked 2026-12-24),
+  and its `NOAA_DHW` redirects to PacIOOS `dhw_5km`; use the PacIOOS address directly.
