@@ -6,6 +6,7 @@ import type { ErddapImageSource } from "../../core/types";
 import {
   erddapImageUrl,
   erddapInfoUrl,
+  erddapRamp,
   erddapWindow,
   parseErddapInfo,
   rampRange,
@@ -45,7 +46,7 @@ registerLayerFactory("erddap-image", (cfg, inst, state, ctx) => {
       const win = erddapWindow(grid, tile);
       if (!win) return null;
       const ramp = rampRange(style.range, style.scale, src.units);
-      const url = erddapImageUrl(src, grid, slot, win, ramp);
+      const url = erddapImageUrl(src, grid, slot, win, erddapRamp(ramp));
       return {
         url,
         // Grey: the red channel is the ramp step.

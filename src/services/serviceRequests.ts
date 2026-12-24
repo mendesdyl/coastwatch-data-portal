@@ -261,6 +261,21 @@ function erddapTime(slot: ServiceSlot): string {
 const escapeQuery = (q: string) =>
   q.replace(/[[\]|]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 
+/**
+ * The colour range to ask ERDDAP for. It rounds a value down to a grey level (measured 2026-12-24 on
+ * PacIOOS dhw_5km), where Copernicus rounds to the nearest: half a step lower makes the two alike. Without
+ * it a value at the very bottom of the scale, such as 0 heat stress, comes back as "below the scale".
+ */
+export function erddapRamp<T extends { min: number; max: number; log: boolean }>(ramp: T): T {
+  const fmt = (n: number) => Number(n.toPrecision(10));
+  if (ramp.log) {
+    const k = (ramp.max / ramp.min) ** (0.5 / 255);
+    return { ...ramp, min: fmt(ramp.min / k), max: fmt(ramp.max / k) };
+  }
+  const half = (ramp.max - ramp.min) / 510;
+  return { ...ramp, min: fmt(ramp.min - half), max: fmt(ramp.max - half) };
+}
+
 export function erddapImageUrl(
   src: ErddapImageSource,
   grid: Grid,

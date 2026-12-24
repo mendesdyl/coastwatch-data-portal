@@ -67,7 +67,8 @@ Point values are `serviceValue.ts`; requests and parsers are pure in `services/s
   on each side (`rampRange`). `logScale` is refused (HTTP 400) for some variables. `vectorStyle:vector`
   gives arrows only.
 - **ERDDAP** `.transparentPng` runs exactly from the first selected grid point to the last (no margins), so
-  requests are aligned to the grid read from `/info/<id>/index.json`, then remapped to Web Mercator.
+  requests are aligned to the grid read from `/info/<id>/index.json`, then remapped to Web Mercator. It
+  rounds values down to a grey level, Copernicus to the nearest: `erddapRamp` asks half a step lower.
 - **Not every ERDDAP shares pixels.** `coastwatch.pfeg.noaa.gov` sent no CORS header (checked 2026-12-24),
   and its `NOAA_DHW` redirects to PacIOOS `dhw_5km`; use the PacIOOS address directly.
 

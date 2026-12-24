@@ -101,6 +101,28 @@ describe("grey ramp", () => {
     expect(r.rampValue(1, ramp)).toBeCloseTo(0.01, 6);
     expect(r.rampValue(254, ramp)).toBeCloseTo(64, 4);
   });
+
+  it("asks ERDDAP, which rounds down, so that each value comes back as its nearest step", () => {
+    const cases = [
+      { range: [0, 20], scale: "linear", values: [0, 0.01, 3.14, 10, 19.99, 20] },
+      { range: [0.01, 64], scale: "log", values: [0.01, 0.3, 5, 64] },
+    ] as const;
+    for (const { range, scale, values } of cases) {
+      const ramp = r.rampRange([...range], scale, undefined);
+      const asked = r.erddapRamp(ramp);
+      const f = ramp.log ? Math.log : (n: number) => n;
+      /** The grey level the server draws (measured: rounded down, and no more than 255). */
+      const level = (v: number) =>
+        Math.max(0, Math.min(255, Math.floor(((f(v) - f(asked.min)) / (f(asked.max) - f(asked.min))) * 255)));
+      const step = (f(ramp.max) - f(ramp.min)) / 255;
+      for (const v of values)
+        expect(Math.abs(f(r.rampValue(level(v), ramp)) - f(v)), `${v}`).toBeLessThanOrEqual(step / 2 + 1e-6);
+      // The ends of the scale are inside it; what is beyond them is not.
+      expect([level(range[0]), level(range[1])]).toEqual([1, 254]);
+      expect(level(ramp.min)).toBe(0);
+      expect(level(ramp.max)).toBe(255);
+    }
+  });
 });
 
 describe("remapToMercator", () => {
