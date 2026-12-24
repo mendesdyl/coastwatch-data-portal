@@ -36,6 +36,12 @@
       "url": "https://coastwatch.pfeg.noaa.gov/erddap/index.html"
     },
     {
+      "id": "pacioos-erddap",
+      "name": "PacIOOS ERDDAP (Pacific Islands Ocean Observing System, University of Hawaiʻi)",
+      "shortName": "PacIOOS ERDDAP",
+      "url": "https://pae-paha.pacioos.hawaii.edu/erddap/index.html"
+    },
+    {
       "id": "nnvl",
       "name": "NOAA Environmental Visualization Laboratory (NNVL) image service",
       "shortName": "NOAA NNVL",
