@@ -182,6 +182,10 @@
     "stac.marine.copernicus.eu": {
       "cors": true
     },
+    "pae-paha.pacioos.hawaii.edu": {
+      "cors": true,
+      "service": "pacioos-erddap"
+    },
     "coastwatch.pfeg.noaa.gov": {
       "cors": true,
       "service": "westcoast-erddap"
