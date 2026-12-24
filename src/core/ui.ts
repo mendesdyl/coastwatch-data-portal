@@ -190,7 +190,7 @@ export interface CoverageFrameSpec extends FrameCrop {
 }
 
 export const DEFAULT_COVERAGE_FRAME: CoverageFrameSpec = {
-  width: 310,
+  width: 300,
   height: 72,
   cropTop: 129,
   cropLeft: 8,
