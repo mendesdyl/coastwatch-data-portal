@@ -5,14 +5,26 @@
     {
       "id": "coastwatch-thredds",
       "name": "NOAA CoastWatch THREDDS data server (WMS)",
-      "shortName": "CoastWatch THREDDS",
+      "shortName": "NOAA CoastWatch THREDDS",
       "url": "https://coastwatch.noaa.gov/cwn/index.html"
     },
     {
       "id": "aoml-thredds",
       "name": "NOAA AOML CoastWatch THREDDS data server (WMS)",
-      "shortName": "AOML THREDDS",
+      "shortName": "NOAA AOML THREDDS",
       "url": "https://cwcgom.aoml.noaa.gov/"
+    },
+    {
+      "id": "co-ops-thredds",
+      "name": "NOAA CO-OPS THREDDS data server (WMS)",
+      "shortName": "NOAA CO-OPS THREDDS",
+      "url": "https://tidesandcurrents.noaa.gov/models.html"
+    },
+    {
+      "id": "ncei-thredds",
+      "name": "NOAA NCEI THREDDS data server (WMS)",
+      "shortName": "NOAA NCEI THREDDS",
+      "url": "https://www.ncei.noaa.gov/products/weather-climate-models/global-forecast"
     },
     {
       "id": "nasa-gibs",

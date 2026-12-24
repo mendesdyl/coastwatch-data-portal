@@ -125,6 +125,14 @@ export interface WindowConfig {
   y?: number;
 }
 
+/** Who answers questions about the data (app.json `contact`). */
+export interface ContactConfig {
+  name: string;
+  email: string;
+  /** Page with their other contact details. */
+  url: string;
+}
+
 export interface AppConfig {
   title: string;
   shortTitle: string;
@@ -174,6 +182,8 @@ export interface AppConfig {
   featuredLayers: string[];
   /** Optional CORS relay. When url is null every relay feature uses its fallback. */
   relay: { url: string | null };
+  /** Help desk of the data provider, offered where a layer's data is missing. Absent = no link. */
+  contact?: ContactConfig;
   /** Google Tag Manager container id (GTM-XXXX), injected at build time on the release site only. null disables. */
   analytics: { gtmId: string | null };
   /** Keyed by host name. Hosts not listed are treated as not CORS-enabled. */

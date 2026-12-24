@@ -68,18 +68,10 @@ export function layerRange(
   };
 }
 
-/** "2012-01-02 – 2026-11-20", "until 2026-11-20", or "Ended" when nothing is known. */
+/** "2012-01-02 to 2026-11-20", "until 2026-11-20", or "Ended" when nothing is known. */
 export function formatRange(r: LayerRange): string {
-  if (r.start && r.end) return `${r.start} – ${r.end}`;
+  if (r.start && r.end) return `${r.start} to ${r.end}`;
   if (r.end) return `until ${r.end}`;
   if (r.start) return `from ${r.start}`;
-  return "Ended";
-}
-
-/** Screen-reader text: always says the layer ended. */
-export function rangeLabel(r: LayerRange): string {
-  if (r.start && r.end) return `Ended. Data from ${r.start} to ${r.end}`;
-  if (r.end) return `Ended. Data until ${r.end}`;
-  if (r.start) return `Ended. Data from ${r.start}`;
   return "Ended";
 }

@@ -11,10 +11,11 @@ import { hasDate } from "./url/codec";
 import {
   applyLatestDate,
   loadLatestDates,
-  watchLatestNotices,
+  watchCoverageNotices,
   watchSubDailyTime,
 } from "./services/latestDates";
 import { createActiveSources } from "./services/activeSources";
+import { loadCoverage } from "./services/coverage";
 import { createSlotIndex } from "./services/slots";
 import { createServiceKeys } from "./services/serviceKeys";
 import { browserStorage } from "./services/flags";
@@ -36,9 +37,11 @@ async function start(): Promise<void> {
   // files and the other config are still loading.
   let snapshots: ReturnType<typeof createSnapshotClient> | undefined;
   let latestP: ReturnType<typeof loadLatestDates> | undefined;
+  let coverageP: ReturnType<typeof loadCoverage> | undefined;
   const config = await loadConfig(import.meta.env.BASE_URL, undefined, (app) => {
     snapshots = createSnapshotClient(import.meta.env.BASE_URL, app.snapshotsPath);
     latestP = loadLatestDates(snapshots);
+    coverageP = loadCoverage(snapshots, latestP);
   });
   // Theme: "system" leaves CSS to follow prefers-color-scheme (live); dark/light force one.
   const ui = resolveUi(config.app);
@@ -49,18 +52,19 @@ async function start(): Promise<void> {
     panelMaxHeightCss(ui.maxPanelHeightFraction),
   );
   if (forced) document.documentElement.dataset.theme = forced;
-  if (!snapshots || !latestP) throw new Error("config loaded without app.json");
+  if (!snapshots || !latestP || !coverageP) throw new Error("config loaded without app.json");
   const latest = await latestP;
+  const coverage = await coverageP;
   const initial = stateFromUrl(window.location.search, defaultState(config), config);
   const store = createStore(applyLatestDate(initial, latest, hasDate(window.location.search), config));
   startUrlSync(store, config);
   const keys = createServiceKeys(browserStorage() as Storage | null, window);
   const status = createStatusBus(5, (text) => keys.redact(text, config.services));
-  watchLatestNotices(store, config, latest, status);
   watchSubDailyTime(store, config, latest);
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");
   const active = createActiveSources();
+  watchCoverageNotices(store, config, coverage, status, active);
   const askForKey = (service: ServiceConfig) =>
     void import("./ui/tools/cw-key-dialog").then((m) => m.openKeyDialog(keys, service));
   const { withKey } = createKeyGate({ config, store, keys, status, askForKey });
@@ -81,7 +85,7 @@ async function start(): Promise<void> {
       return (src && "time" in src ? src.time?.lagMinutes : undefined) ?? 0;
     },
   });
-  const ctx: AppContext = { config, store, map, status, snapshots, latest, active, slots, keys };
+  const ctx: AppContext = { config, store, map, status, snapshots, latest, coverage, active, slots, keys };
   const app = document.querySelector<CwApp>("cw-app");
   bindToolkit(ctx);
   bindToolkitChart(ctx);

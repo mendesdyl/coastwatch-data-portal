@@ -108,6 +108,11 @@
   "relay": {
     "url": null
   },
+  "contact": {
+    "name": "NOAA CoastWatch",
+    "email": "coastwatch.info@noaa.gov",
+    "url": "https://coastwatch.noaa.gov/cwn/about/contact-us.html"
+  },
   "analytics": {
     "gtmId": "GTM-N4Z7RQJV"
   },
@@ -156,10 +161,12 @@
       "outsideRange": true
     },
     "opendap.co-ops.nos.noaa.gov": {
-      "cors": false
+      "cors": false,
+      "service": "co-ops-thredds"
     },
     "www.ncei.noaa.gov": {
-      "cors": false
+      "cors": false,
+      "service": "ncei-thredds"
     },
     "oceanwatch.aoml.noaa.gov": {
       "cors": false

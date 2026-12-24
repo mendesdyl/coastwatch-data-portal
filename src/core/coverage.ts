@@ -98,10 +98,10 @@ export function layerCoverage(cfg: LayerConfig, facts: CoverageFacts, date: IsoD
   };
 }
 
-/** The last day a working service has data, no later than `date` when one has; null when none is known. */
+/** The last day with data before `date`, else the last of all; null when no working service gives one. */
 export function lastCoveredDay(c: LayerCoverage, date: IsoDate): IsoDate | null {
   const days = c.spans.flatMap((s) => (!s.down && s.end?.length === 10 ? [s.end] : [])).sort();
-  return days.filter((d) => d < date).at(-1) ?? days[0] ?? null;
+  return days.filter((d) => d < date).at(-1) ?? days.at(-1) ?? null;
 }
 
 /**

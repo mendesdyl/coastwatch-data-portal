@@ -98,7 +98,7 @@ describe("lastCoveredDay", () => {
     expect(day({ own }, "2026-10-01")).toBe("2026-09-06");
     expect(day({ own, down: removed }, "2026-12-22")).toBe("2026-09-06");
   });
-  it("offers the earliest known end for a day before everything", () => {
+  it("offers the last day of all for a day before everything", () => {
     expect(day({ own, down: removed }, "1980-01-01")).toBe("2026-09-06");
   });
   it("offers nothing when no service has data", () => {

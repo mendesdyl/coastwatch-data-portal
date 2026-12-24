@@ -4,6 +4,8 @@ import { setDate } from "../core/actions";
 import { isSubDaily, latestSlot, parseStep, snapDateTime, snapToStep, subDailyLayers } from "../core/steps";
 import type { Store } from "../core/store";
 import type { AppState, Config, IsoDate, IsoTime } from "../core/types";
+import type { ActiveSources } from "./activeSources";
+import type { CoverageIndex } from "./coverage";
 import type { StatusBus } from "./status";
 import type { LatestSnapshot, SnapshotClient } from "./snapshots";
 
@@ -158,18 +160,26 @@ export function watchSubDailyTime(store: Store<AppState>, config: Config, latest
 const noticeKey = (uid: string) => `latest:${uid}`;
 
 /**
- * When the user turns on a layer whose newest data is older than the selected date, raise the "no data
- * for this date" notice (the UI offers the jump to `latest`). Never moves the date by itself. The
- * message follows the selected date while it stays past the layer's latest, and clears when the layer is
- * removed or the date is no longer past it.
+ * When the user turns on a layer that no service covers on the selected date, raise the "no data for this
+ * date" notice (the UI offers the jump to a day with data). Never moves the date by itself. The message
+ * follows the selected date while it stays uncovered, and clears when the layer is removed, the date is
+ * covered, or a service draws it after all (a snapshot can be a few hours behind).
  */
-export function watchLatestNotices(
+export function watchCoverageNotices(
   store: Store<AppState>,
   config: Config,
-  latest: LatestDates,
+  coverage: CoverageIndex,
   status: Pick<StatusBus, "push" | "clearFor">,
+  active?: Pick<ActiveSources, "get" | "subscribe">,
 ): () => void {
   const open = new Set<string>(); // layer uids with a notice up
+  const covered = (id: string, date: IsoDate) => {
+    const cfg = config.layers.get(id);
+    return !cfg || coverage.of(cfg, date).covered;
+  };
+  const close = (uid: string) => {
+    if (open.delete(uid)) status.clearFor(noticeKey(uid));
+  };
   const announce = (inst: AppState["layers"][number], date: IsoDate, selectedTime: IsoTime | null) => {
     const time = layerIsSubDaily(config, inst.id) ? selectedTime : null;
     open.add(inst.uid);
@@ -180,26 +190,25 @@ export function watchLatestNotices(
       noData: { layerId: inst.id, layerUid: inst.uid, date, time },
     });
   };
-  return store.subscribe((next, prev) => {
+  const offActive = active?.subscribe((uid) => {
+    if (active.get(uid).status === "ok") close(uid);
+  });
+  const offStore = store.subscribe((next, prev) => {
     if (next.layers === prev.layers && next.date === prev.date) return;
-    const live = new Set(next.layers.map((l) => l.uid));
     for (const uid of [...open]) {
       const inst = next.layers.find((l) => l.uid === uid);
-      const e = inst && latest.latestFor(inst.id);
-      if (!inst || !live.has(uid) || !e || next.date <= e.latest) {
-        status.clearFor(noticeKey(uid));
-        open.delete(uid);
-      } else if (next.date !== prev.date || next.time !== prev.time) {
-        announce(inst, next.date, next.time);
-      }
+      if (!inst || covered(inst.id, next.date)) close(uid);
+      else if (next.date !== prev.date || next.time !== prev.time) announce(inst, next.date, next.time);
     }
     if (next.layers === prev.layers) return;
     const before = new Set(prev.layers.map((l) => l.uid));
     for (const inst of next.layers) {
-      if (before.has(inst.uid) || inst.date) continue;
-      const e = latest.latestFor(inst.id);
-      if (!e || next.date <= e.latest) continue;
+      if (before.has(inst.uid) || inst.date || covered(inst.id, next.date)) continue;
       announce(inst, next.date, next.time);
     }
   });
+  return () => {
+    offStore();
+    offActive?.();
+  };
 }

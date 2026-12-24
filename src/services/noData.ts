@@ -1,7 +1,8 @@
 // The "this layer has no data for this date" notice: which status messages become notices, and where
 // the "jump to the last day of data" button goes. Pure (no DOM), so it is unit-tested in Node.
-import { layerRange } from "../core/layerRange";
-import type { AppState, Config, IsoDate, IsoTime } from "../core/types";
+import { lastCoveredDay } from "../core/coverage";
+import type { AppState, Config, IsoDate, IsoTime, LayerConfig } from "../core/types";
+import type { CoverageIndex } from "./coverage";
 import { formatDay, formatLatest, noDataWhen, type LatestDates } from "./latestDates";
 import type { StatusEntry } from "./status";
 
@@ -21,30 +22,24 @@ export interface NoDataNotice {
   text: string;
   /** Null when the last day is unknown, already the selected date, or the layer is date-pinned. */
   jump: JumpTarget | null;
+  /** The layer, when no service has any data for it: the notice then leads to its description. */
+  explain: LayerConfig | null;
 }
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * The layer's last day of data: the snapshot's latest (with its time), else the end of an ended layer's
- * configured range when that is a full date. Null when neither is known.
- */
-export function lastDayOf(config: Config, latest: LatestDates, layerId: string): JumpTarget | null {
-  const e = latest.latestFor(layerId);
-  if (e) return { date: e.latest, time: e.latestTime ?? null, label: formatLatest(e) };
-  const cfg = config.layers.get(layerId);
-  if (!cfg || cfg.status !== "ended") return null;
-  const end = layerRange(cfg).end;
-  return end && ISO_DAY.test(end) ? { date: end, time: null, label: formatDay(end) } : null;
-}
-
-/** The last day, before `date`, that a backup service with an end date still covers. */
-function backupDayBefore(config: Config, layerId: string, date: IsoDate): JumpTarget | null {
-  const ends = (config.layers.get(layerId)?.fallbacks ?? []).flatMap((f) =>
-    f.end && f.end < date ? [f.end] : [],
-  );
-  const end = ends.sort().at(-1);
-  return end ? { date: end, time: null, label: formatDay(end) } : null;
+/** Where to jump from `date`: the last day a working service has, before it when there is one. */
+export function jumpFrom(
+  cfg: LayerConfig,
+  coverage: CoverageIndex,
+  latest: LatestDates,
+  date: IsoDate,
+): JumpTarget | null {
+  const day = lastCoveredDay(coverage.of(cfg, date), date);
+  if (!day) return null;
+  // The layer's own newest day has a time of day when it is sub-daily.
+  const own = latest.latestFor(cfg.id);
+  return own?.latest === day
+    ? { date: day, time: own.latestTime ?? null, label: formatLatest(own) }
+    : { date: day, time: null, label: formatDay(day) };
 }
 
 /** The notices for the status entries that carry `noData`, newest last, one per layer instance. */
@@ -53,6 +48,7 @@ export function noDataNotices(
   state: AppState,
   config: Config,
   latest: LatestDates,
+  coverage: CoverageIndex,
 ): NoDataNotice[] {
   const byLayer = new Map<string, StatusEntry>();
   for (const e of entries) {
@@ -68,19 +64,20 @@ export function noDataNotices(
     const inst = state.layers.find((l) => l.uid === key);
     // A message for a layer that has since been removed is stale.
     if (!inst) continue;
-    const title = config.layers.get(nd.layerId)?.title ?? nd.layerId;
-    let jump = inst?.date ? null : lastDayOf(config, latest, nd.layerId);
+    const cfg = config.layers.get(nd.layerId);
+    const title = cfg?.title ?? nd.layerId;
+    const none = cfg ? coverage.of(cfg, nd.date).none : false;
+    let jump = cfg && !inst.date ? jumpFrom(cfg, coverage, latest, nd.date) : null;
     if (jump && jump.date === nd.date && (jump.time ?? null) === (nd.time ?? null)) jump = null;
-    // Not a gap after the last day: the own source failed on a day it lists, so its last day may well fail
-    // too. A day that a backup covers is the safer offer.
-    if (!inst.date && (!jump || jump.date > nd.date))
-      jump = backupDayBefore(config, nd.layerId, nd.date) ?? jump;
     out.push({
       key,
       statusId: e.id,
       title,
-      text: `${title} has no data for ${noDataWhen(nd.date, nd.time)}.`,
+      text: none
+        ? `${title} has no data at the moment: no service can show it.`
+        : `${title} has no data for ${noDataWhen(nd.date, nd.time)}.`,
       jump,
+      explain: none && cfg ? cfg : null,
     });
   }
   return out;
