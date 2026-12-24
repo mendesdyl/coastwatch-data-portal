@@ -1,7 +1,8 @@
 // The real tile trackers feeding a ChainRun: tiles cancelled for leaving the view are not failures.
-import type ImageSource from "ol/source/Image";
 import type TileSource from "ol/source/Tile";
+import type TileArcGISRest from "ol/source/TileArcGISRest";
 import type Tile from "ol/Tile";
+import TileState from "ol/TileState";
 import { describe, expect, it, vi } from "vitest";
 import app from "../../public/config/app.json";
 import gridded from "../../public/config/layers/gridded.json";
@@ -25,7 +26,13 @@ const xyz = {
   },
 } as unknown as LayerConfig;
 
-describe.each([thredds, xyz])("cancelled tiles ($source.type)", (cfg) => {
+const arcgis = {
+  id: "i",
+  title: "I",
+  source: { type: "arcgis-image", url: "https://i.test/ImageServer/exportImage", params: {} },
+} as unknown as LayerConfig;
+
+describe.each([thredds, xyz, arcgis])("cancelled tiles ($source.type)", (cfg) => {
   it("are asked for, never reported as failed, and leave nothing pending", () => {
     const health = vi.fn();
     const clearStatus = vi.fn();
@@ -50,13 +57,8 @@ describe.each([thredds, xyz])("cancelled tiles ($source.type)", (cfg) => {
 });
 
 describe("a keyed image layer without its key", () => {
-  it("does not count the blank stand-in image as an answer", () => {
+  it("sends nothing, and counts it neither as an answer nor as a failure", () => {
     const health = vi.fn();
-    const cfg = {
-      id: "i",
-      title: "I",
-      source: { type: "arcgis-image", url: "https://i.test/ImageServer/exportImage", params: {} },
-    } as unknown as LayerConfig;
     const ctx = {
       app: app as unknown as AppConfig,
       status: vi.fn(),
@@ -66,20 +68,21 @@ describe("a keyed image layer without its key", () => {
     } as unknown as LayerContext;
     const inst: LayerInstance = { uid: "u", id: "i", opacity: 1, visible: true };
     const h = getLayerFactory("arcgis-image")!(
-      cfg,
+      arcgis,
       inst,
       { date: "2026-12-01", time: null } as AppState,
       ctx,
     );
-    const source = (h.layer as unknown as { getSource(): ImageSource }).getSource();
-    const load = (
-      source as unknown as { getImageLoadFunction(): (i: unknown, url: string) => void }
-    ).getImageLoadFunction();
+    const source = (h.layer as unknown as { getSource(): TileArcGISRest }).getSource();
     const img = { src: "" };
-    load({ getImage: () => img }, "https://i.test/x");
-    expect(img.src).toMatch(/^data:/);
-    source.dispatchEvent({ type: "imageloadend" } as never);
-    expect(health).not.toHaveBeenCalledWith("u", "ok");
+    const tile = { getImage: () => img, setState: vi.fn() } as unknown as Tile;
+    source.dispatchEvent({ type: "tileloadstart", tile } as never);
+    source.getTileLoadFunction()(tile, "https://i.test/x");
+    expect(img.src).toBe("");
+    expect(tile.setState).toHaveBeenCalledWith(TileState.ERROR);
+    source.dispatchEvent({ type: "tileloaderror", tile } as never);
+    expect(health.mock.calls.map((c) => c[1])).toEqual(["request"]);
+    expect(ctx.status).not.toHaveBeenCalledWith(expect.objectContaining({ level: "error" }));
     h.dispose?.();
   });
 });

@@ -1,12 +1,19 @@
-// "arcgis-image": one image per view from an ArcGIS ImageServer/MapServer export endpoint (NNVL
-// true colour, the unavailable NGDC night-lights service). The date goes in `time=` as epoch ms.
-// A load error is shown as a status error, since a single image failing means no data.
-import ImageLayer from "ol/layer/Image";
-import ImageArcGISRest from "ol/source/ImageArcGISRest";
+// "arcgis-image": an ArcGIS ImageServer/MapServer export endpoint (NNVL imagery and heat content), asked
+// for as tiles: one image per view would stop at the date line and be fetched again on every move.
+// The date goes in `time=` as epoch ms. A status error appears when nothing in view could be loaded.
+import type { EventsKey } from "ol/events";
+import type ImageTile from "ol/ImageTile";
+import TileLayer from "ol/layer/Tile";
+import { unByKey } from "ol/Observable";
+import type { TileSourceEvent } from "ol/source/Tile";
+import TileArcGISRest from "ol/source/TileArcGISRest";
+import type Tile from "ol/Tile";
+import TileState from "ol/TileState";
 import { isCorsHost } from "../../core/config";
 import type { ArcGisImageSource, LayerConfig, LayerInstance, AppState } from "../../core/types";
 import { millis } from "../../time/engine";
 import { registerLayerFactory } from "../registry";
+import { focusTiles, wasCancelled } from "../tileFocus";
 
 /** OpenLayers wants the service root and appends `/export` or `/exportImage` itself. */
 export function serviceRoot(url: string): string {
@@ -20,51 +27,68 @@ export function imageParams(src: ArcGisImageSource, inst: LayerInstance, state: 
   return params;
 }
 
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
 registerLayerFactory("arcgis-image", (cfg: LayerConfig, inst, state, ctx) => {
   const src = cfg.source as ArcGisImageSource;
   const title = cfg.shortTitle ?? cfg.title;
-  /** The last image was the blank one, which is not an answer from the service. */
-  let blocked = false;
-  const source = new ImageArcGISRest({
+  /** Tiles not asked for because the service key is missing: that says nothing about the service. */
+  const keyless = new WeakSet<Tile>();
+  const source = new TileArcGISRest({
     url: serviceRoot(src.url),
     params: imageParams(src, inst, state),
-    ratio: 1,
-    // A missing service key loads a blank inline pixel instead: no request leaves the browser.
-    imageLoadFunction: (image, url) => {
+    tileLoadFunction: (tile, url) => {
       const keyed = ctx.withKey ? ctx.withKey(cfg, url, inst.uid) : url;
-      blocked = keyed === undefined;
-      (image.getImage() as HTMLImageElement).src = keyed ?? BLANK;
+      if (keyed === undefined) {
+        keyless.add(tile);
+        tile.setState(TileState.ERROR);
+      } else ((tile as ImageTile).getImage() as HTMLImageElement).src = keyed;
     },
     crossOrigin: isCorsHost(ctx.app, src.url) ? "anonymous" : undefined,
     attributions: cfg.attribution,
+    transition: 0,
   });
-  const layer = new ImageLayer({ source });
-  const onStart = () => {
-    ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+  const layer = new TileLayer({ source });
+
+  const pending = new Set<Tile>();
+  let loaded = 0;
+  let failed = 0;
+  const onStart = ({ tile }: TileSourceEvent) => {
+    if (pending.size === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+    pending.add(tile);
     ctx.health?.(inst.uid, "request");
   };
-  const onEnd = () => {
-    if (!blocked) ctx.health?.(inst.uid, "ok");
-    ctx.clearStatus?.(inst.uid);
-  };
-  const onErr = () => {
-    ctx.health?.(inst.uid, "fail");
-    ctx.status({ level: "error", text: `${title}: could not load image`, uid: inst.uid });
-  };
-  source.on("imageloadstart", onStart);
-  source.on("imageloadend", onEnd);
-  source.on("imageloaderror", onErr);
+  const onEnd =
+    (ok: boolean) =>
+    ({ tile }: TileSourceEvent) => {
+      if (!pending.delete(tile)) return;
+      if (!wasCancelled(tile) && !keyless.has(tile)) {
+        ctx.health?.(inst.uid, ok ? "ok" : "fail");
+        if (ok) loaded++;
+        else failed++;
+      }
+      if (pending.size > 0) return;
+      if (failed > 0 && loaded === 0)
+        ctx.status({ level: "error", text: `${title}: could not load image`, uid: inst.uid });
+      else ctx.clearStatus?.(inst.uid);
+      loaded = failed = 0;
+    };
+  const events: EventsKey[] = [
+    source.on("tileloadstart", onStart),
+    source.on("tileloadend", onEnd(true)),
+    source.on("tileloaderror", onEnd(false)),
+  ];
+  const unfocus = focusTiles(source, layer, ctx);
   return {
     layer,
     update(next, st) {
-      source.updateParams(imageParams(src, next, st));
+      const params = imageParams(src, next, st);
+      if (params["time"] === source.getParams()["time"]) return;
+      pending.clear();
+      loaded = failed = 0;
+      source.updateParams(params);
     },
     dispose() {
-      source.un("imageloadstart", onStart);
-      source.un("imageloadend", onEnd);
-      source.un("imageloaderror", onErr);
+      unByKey(events);
+      unfocus();
       ctx.clearStatus?.(inst.uid);
       source.dispose();
     },
