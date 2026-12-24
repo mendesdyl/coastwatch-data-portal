@@ -28,6 +28,7 @@
       "popupWidth": 480,
       "slowAfterMs": 8000
     },
+    "coverageFrame": { "width": 300, "height": 72, "cropTop": 129, "cropLeft": 8, "slowAfterMs": 8000 },
     "featurePopup": { "width": 420, "queryWaitMs": 3000 },
     "windows": {
       "timeseries": {

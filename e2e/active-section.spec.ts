@@ -162,7 +162,7 @@ test.describe("On the map section", () => {
     await expect(sec.getByRole("button", { name: `Edit palette: ${TITLE}` })).toHaveCount(4);
     await expect(sec.getByRole("button", { name: `Time series at a point: ${TITLE}` })).toHaveCount(2);
     await sec
-      .getByRole("button", { name: `Product info: ${TITLE}` })
+      .getByRole("button", { name: `Layer description: ${TITLE}` })
       .first()
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();

@@ -1,6 +1,9 @@
 // Info dialog content, derived only from a layer's config (and the latest-date snapshot).
 // Pure: no DOM, so the field mapping is unit-testable.
-import type { LayerConfig } from "../../core/types";
+import { isFrameHost } from "../../core/config";
+import { fallbackAt, isRepainted, sourceUrl } from "../../core/sourceChain";
+import type { AppConfig, Config, LayerConfig, LayerFallback, ServiceConfig } from "../../core/types";
+import { formatDay } from "../../services/latestDates";
 
 export interface InfoLink {
   label: string;
@@ -14,8 +17,8 @@ export interface InfoContent {
   /** Label/value rows (coverage, time step, units, ...). */
   facts: { label: string; value: string; kind?: "units" }[];
   links: InfoLink[];
-  /** Why geographic/temporal coverage is not shown inline, when it is not. */
-  coverageNote?: string;
+  /** True when config links a coverage document for the layer's own data. */
+  coverageDoc: boolean;
 }
 
 const UNITS: Record<string, [string, string]> = {
@@ -54,7 +57,12 @@ export function erddapPage(cfg: LayerConfig): string | undefined {
   return m ? `${m[1]}.html` : undefined;
 }
 
-export function infoContent(cfg: LayerConfig, latest?: string): InfoContent {
+/** `fallback`: the replacement drawing the layer now; its step replaces the layer's own. */
+export function infoContent(
+  cfg: LayerConfig,
+  latest?: string,
+  fallback: LayerFallback | null = null,
+): InfoContent {
   const links: InfoLink[] = [];
   const add = (label: string, url: string | undefined) => {
     if (url && /^https?:\/\//i.test(url)) links.push({ label, url });
@@ -66,26 +74,161 @@ export function infoContent(cfg: LayerConfig, latest?: string): InfoContent {
   add("Coverage (THREDDS WCS GetCapabilities)", cfg.info?.coverageUrl ?? cfg.data?.wcs);
 
   const facts: InfoContent["facts"] = [];
-  const time = "time" in cfg.source ? cfg.source.time : undefined;
+  const source = fallback?.source ?? cfg.source;
+  const time = "time" in source ? source.time : undefined;
   const step = describeStep(time?.step);
   if (step) facts.push({ label: "Time step", value: step });
-  if (latest) facts.push({ label: "Latest available", value: latest });
-  if (cfg.style?.units) facts.push({ label: "Units", value: cfg.style.units, kind: "units" });
+  if (latest && !fallback) facts.push({ label: "Latest available", value: latest });
+  // A replacement that paints its own colours has no values in the layer's units.
+  if (cfg.style?.units && (!fallback || isRepainted(fallback.source)))
+    facts.push({ label: "Units", value: cfg.style.units, kind: "units" });
   if (cfg.status !== "active") facts.push({ label: "Status", value: cfg.statusNote ?? cfg.status });
-  if (cfg.attribution) facts.push({ label: "Source", value: cfg.attribution });
+  // The service in use has its own "Credit" row; this one is only for layers credited by nothing else.
+  if (cfg.attribution && !fallback) facts.push({ label: "Source", value: cfg.attribution });
 
-  const hasCoverage = Boolean(cfg.info?.coverageUrl ?? cfg.data?.wcs);
   return {
     title: cfg.title,
     ...(cfg.description ? { description: cfg.description } : {}),
     ...(cfg.info?.sampleImage ? { sampleImage: cfg.info.sampleImage } : {}),
     facts,
     links,
-    ...(hasCoverage
+    coverageDoc: Boolean(cfg.info?.coverageUrl ?? cfg.data?.wcs),
+  };
+}
+
+export interface ServiceRef {
+  /** The service's name, or the host name when config does not describe it. */
+  name: string;
+  url?: string;
+}
+
+export interface ServiceRows {
+  via: ServiceRef;
+  /** Set when a replacement draws the layer. */
+  fallback?: { product: string; url?: string; differs?: string; usual: string };
+  /** The services tried after this one, in order. */
+  next: (ServiceRef & { product: string })[];
+  credit?: string;
+  licenceUrl?: string;
+}
+
+type Services = Pick<Config, "app" | "services">;
+
+function refOf(config: Services, source: LayerConfig["source"], id: string | undefined): ServiceRef {
+  const url = sourceUrl(source);
+  let host = "";
+  try {
+    host = url ? new URL(url).host : "";
+  } catch {
+    // A path on this site.
+  }
+  const service = config.services?.get(id ?? config.app.hosts[host]?.service ?? "");
+  if (service) return { name: service.name, url: service.url };
+  return host ? { name: host, url: `https://${host}/` } : { name: "This site's saved copy" };
+}
+
+function serviceConfig(config: Services, cfg: LayerConfig, index: number): ServiceConfig | undefined {
+  const f = fallbackAt(cfg, index);
+  let id = f?.service ?? cfg.service;
+  if (!id) {
+    try {
+      id = config.app.hosts[new URL(sourceUrl(cfg.source) ?? "").host]?.service;
+    } catch {
+      return undefined;
+    }
+  }
+  return config.services?.get(id ?? "");
+}
+
+/** Who draws the layer when the service at chain position `index` is in use, and what comes after it. */
+export function serviceRows(config: Services, cfg: LayerConfig, index: number): ServiceRows {
+  const f = fallbackAt(cfg, index);
+  const service = serviceConfig(config, cfg, index);
+  const usual = refOf(config, cfg.source, cfg.service);
+  const credit = f?.attribution ?? service?.attribution;
+  return {
+    via: f ? refOf(config, f.source, f.service) : usual,
+    ...(f
       ? {
-          coverageNote:
-            "Temporal and geographic coverage is published by the data server, which this page cannot read directly. Open the coverage document to see the extent.",
+          fallback: {
+            product: f.product,
+            ...(f.url ? { url: f.url } : {}),
+            ...(f.differs ? { differs: f.differs } : {}),
+            usual: usual.name,
+          },
         }
       : {}),
+    next: (cfg.fallbacks ?? [])
+      .slice(f ? index : 0)
+      .map((x) => ({ ...refOf(config, x.source, x.service), product: x.product })),
+    ...(credit ? { credit } : {}),
+    ...(service?.licenseUrl ? { licenceUrl: service.licenseUrl } : {}),
+  };
+}
+
+/** `text` in pieces, DOI addresses marked as links. */
+export function doiPieces(text: string): { text: string; url?: string }[] {
+  return text
+    .split(/(https?:\/\/(?:dx\.)?doi\.org\/[^\s,;]*[^\s,;.)\]])/i)
+    .filter(Boolean)
+    .map((t) => (/^https?:\/\/(dx\.)?doi\.org\//i.test(t) ? { text: t, url: doiUrl(t) } : { text: t }));
+}
+
+/** [w, s, e, n] as "180°W to 180°E, 90°S to 90°N". */
+export function formatArea([w, s, e, n]: [number, number, number, number]): string {
+  const deg = (v: number, plus: string, minus: string) => {
+    const a = Math.round(Math.abs(v) * 100) / 100;
+    return a === 0 ? "0°" : `${a}°${v < 0 ? minus : plus}`;
+  };
+  return `${deg(w, "E", "W")} to ${deg(e, "E", "W")}, ${deg(s, "N", "S")} to ${deg(n, "N", "S")}`;
+}
+
+export interface Coverage {
+  start?: string;
+  end?: string;
+  extent?: [number, number, number, number];
+}
+
+/** "Time coverage" and "Area covered" rows. The first of `sources` to give a value wins. */
+export function coverageFacts(...sources: (Coverage | undefined)[]): InfoContent["facts"] {
+  const timed = sources.find((c) => c?.start || c?.end);
+  const extent = sources.find((c) => c?.extent)?.extent;
+  const facts: InfoContent["facts"] = [];
+  if (timed) {
+    const { start, end } = timed;
+    const value = start
+      ? `${formatDay(start)} to ${end ? formatDay(end) : "present"}`
+      : `up to ${formatDay(end as string)}`;
+    facts.push({ label: "Time coverage", value });
+  }
+  if (extent) facts.push({ label: "Area covered", value: formatArea(extent) });
+  return facts;
+}
+
+export interface CoverageFrames {
+  /** ERDDAP's table with every coverage column: the plain link. */
+  page: string;
+  /** Narrow cuts of the same table, each small enough to frame on a phone. */
+  frames: { label: string; url: string }[];
+}
+
+const COLUMNS: [string, string][] = [
+  ["Time range (UTC)", "minTime,maxTime"],
+  ["Longitude range", "minLongitude,maxLongitude"],
+  ["Latitude range", "minLatitude,maxLatitude"],
+];
+
+/** ERDDAP's own coverage table for the layer's dataset, when its host allows framing. */
+export function coverageFrames(app: AppConfig, cfg: LayerConfig): CoverageFrames | null {
+  const page = erddapPage(cfg);
+  const fromPage = page ? /^(.*)\/griddap\/([^/]+)\.html$/.exec(page) : null;
+  const id = fromPage?.[2] ?? cfg.data?.erddapId;
+  const root = fromPage?.[1] ?? app.erddapBase?.replace(/\/griddap\/?$/, "");
+  if (!id || !root || !isFrameHost(app, `${root}/`)) return null;
+  const url = (columns: string) =>
+    `${root}/tabledap/allDatasets.htmlTable?${columns}&datasetID=%22${encodeURIComponent(id)}%22`;
+  return {
+    page: url(["datasetID", ...COLUMNS.map((c) => c[1])].join(",")),
+    frames: COLUMNS.map(([label, columns]) => ({ label, url: url(columns) })),
   };
 }

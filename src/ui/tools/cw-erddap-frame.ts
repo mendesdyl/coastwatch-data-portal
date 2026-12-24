@@ -11,15 +11,19 @@
 // ERDDAP" link is the keyboard and screen-reader path. The frame is display only: the page cannot read numbers
 // out of it. Sizes and the "slow" delay come from app.json `ui.pointFrame`. The frame's load event fires for
 // error pages too, so it only clears "Loading".
+// The layer description frames ERDDAP's coverage table with the same component: `spec` (`ui.coverageFrame`)
+// and `frameTitle` replace the point popup's.
 import { css, html, nothing } from "lit";
 import { CwElement } from "../base";
-import { resolvePointFrame } from "../../core/ui";
+import { resolvePointFrame, type FrameCrop } from "../../core/ui";
 
 export class CwErddapFrame extends CwElement {
   static override properties = {
     ...CwElement.properties,
     href: {},
     label: {},
+    frameTitle: {},
+    spec: { attribute: false },
     loaded: { state: true },
     slow: { state: true },
   };
@@ -27,6 +31,10 @@ export class CwErddapFrame extends CwElement {
   declare href: string;
   /** Layer and date, for the frame's title. */
   declare label: string;
+  /** The frame's accessible title; default: "ERDDAP value table: <label>". */
+  declare frameTitle: string;
+  /** Height, crop and "slow" delay; default: app.json `ui.pointFrame` (the point popup). */
+  declare spec: FrameCrop | undefined;
   declare loaded: boolean;
   declare slow: boolean;
 
@@ -34,6 +42,8 @@ export class CwErddapFrame extends CwElement {
     super();
     this.href = "";
     this.label = "";
+    this.frameTitle = "";
+    this.spec = undefined;
     this.loaded = false;
     this.slow = false;
   }
@@ -67,7 +77,11 @@ export class CwErddapFrame extends CwElement {
     this.timer = setTimeout(() => {
       this.timer = null;
       if (!this.loaded) this.slow = true;
-    }, resolvePointFrame(this.ctx.config.app).slowAfterMs);
+    }, this.crop().slowAfterMs);
+  }
+
+  private crop(): FrameCrop {
+    return this.spec ?? resolvePointFrame(this.ctx.config.app);
   }
 
   private onLoad = () => {
@@ -78,12 +92,12 @@ export class CwErddapFrame extends CwElement {
   };
 
   override render() {
-    const spec = resolvePointFrame(this.ctx.config.app);
+    const spec = this.crop();
     // Slack below the crop so a slightly taller table is not cut by the iframe itself.
     const frameStyle = `left:-${spec.cropLeft}px;top:-${spec.cropTop}px;width:calc(100% + ${spec.cropLeft * 2}px);height:${spec.cropTop + spec.height + 60}px`;
     return html`<div class="box" style=${`block-size:${spec.height}px`}>
         <iframe
-          title=${`ERDDAP value table: ${this.label}`}
+          title=${this.frameTitle || `ERDDAP value table: ${this.label}`}
           src=${this.href}
           style=${frameStyle}
           sandbox=""

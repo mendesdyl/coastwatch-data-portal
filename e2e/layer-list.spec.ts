@@ -89,7 +89,7 @@ test.describe("layer list stays in step with the legend", () => {
 });
 
 test.describe("(i) button in the layer list", () => {
-  test("opens the product info dialog, Esc closes it and focus returns, toggle unchanged", async ({
+  test("opens the layer description dialog, Esc closes it and focus returns, toggle unchanged", async ({
     page,
   }) => {
     await openApp(page);
@@ -97,8 +97,8 @@ test.describe("(i) button in the layer list", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    const btn = panel.getByRole("button", { name: `About ${NAME}`, exact: true });
-    await expect(btn).toHaveAttribute("title", `About ${NAME}`);
+    const btn = panel.getByRole("button", { name: `Layer description: ${NAME}`, exact: true });
+    await expect(btn).toHaveAttribute("title", "Layer description");
     await btn.click();
     const dialog = page.locator("cw-info-dialog dialog");
     await expect(dialog).toBeVisible();
@@ -119,7 +119,7 @@ test.describe("(i) button in the layer list", () => {
     await panel.getByRole("searchbox").fill("blended night 2016-present");
     await layerToggle(panel, NAME).focus();
     await page.keyboard.press("Tab");
-    const btn = panel.getByRole("button", { name: `About ${NAME}`, exact: true });
+    const btn = panel.getByRole("button", { name: `Layer description: ${NAME}`, exact: true });
     await expect(btn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("cw-info-dialog dialog")).toBeVisible();
@@ -137,7 +137,9 @@ test.describe("(i) button in the layer list", () => {
     await page.locator('cw-app [data-panel="layers"]').click();
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    const box = (await panel.getByRole("button", { name: `About ${NAME}`, exact: true }).boundingBox())!;
+    const box = (await panel
+      .getByRole("button", { name: `Layer description: ${NAME}`, exact: true })
+      .boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(40);
     expect(box.height).toBeGreaterThanOrEqual(40);
   });
