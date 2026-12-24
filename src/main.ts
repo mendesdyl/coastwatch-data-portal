@@ -59,6 +59,7 @@ async function start(): Promise<void> {
   const map = createMap(mapEl, config, store, {
     app: config.app,
     active,
+    palettes: config.palettes,
     status: (m) => status.push(m),
     clearStatus: (uid) => status.clearFor(uid),
     snapshots,
