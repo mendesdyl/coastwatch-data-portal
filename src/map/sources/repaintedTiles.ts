@@ -180,6 +180,7 @@ export function repaintedLayer(
   const onStart = ({ tile }: TileSourceEvent) => {
     if (pending.size === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
     pending.add(tile);
+    ctx.health?.(inst.uid, "request");
   };
   const onEnd =
     (ok: boolean) =>

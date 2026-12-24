@@ -109,6 +109,7 @@ function arrows(cfg: LayerConfig, inst: LayerInstance, state: AppState, ctx: Lay
   let failed = 0;
   source.on("tileloadstart", () => {
     if (pending++ === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+    ctx.health?.(inst.uid, "request");
   });
   const end = (ok: boolean) => (e: { tile: Parameters<typeof wasCancelled>[0] }) => {
     pending = Math.max(0, pending - 1);
