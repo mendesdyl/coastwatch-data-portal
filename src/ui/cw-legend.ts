@@ -13,6 +13,7 @@ import { renderUnits, unitStyles } from "./tooltip";
 import { activeCrop, effectiveStyle } from "../map/sources/threddsParams";
 import { buildPaletteBar, formatUnits, unitFullName } from "./tools/paletteBar";
 import { bandsFor, canStyle } from "./tools/styleLogic";
+import { paletteFor } from "../core/palettes";
 import { isRepainted, serviceOf } from "../core/sourceChain";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
@@ -312,7 +313,7 @@ export class CwLegend extends CwElement {
     const st = effectiveStyle(cfg, inst);
     const units = cfg.style?.units;
     const m = buildPaletteBar({
-      palette: this.ctx.config.palettes.find((p) => p.id === st.palette),
+      palette: paletteFor(this.ctx.config.palettes, st.palette, this.ctx.active.cfgFor(cfg, inst).source),
       range: st.range,
       crop,
       scale: st.scale,

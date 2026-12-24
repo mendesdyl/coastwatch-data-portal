@@ -8,6 +8,7 @@ import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
 import { activeCrop, effectiveStyle } from "../../map/sources/threddsParams";
 import { buildPaletteBar, type PaletteBarModel } from "./paletteBar";
 import { openPaletteEditor } from "./paletteEditor";
+import { paletteFor } from "../../core/palettes";
 import { bandsFor, canStyle } from "./styleLogic";
 import { unitLabel, unitStyles } from "../tooltip";
 
@@ -53,7 +54,7 @@ export class CwPaletteBar extends CwElement {
     if (!canStyle(cfg, drawn)) return null;
     const st = effectiveStyle(cfg, inst);
     return buildPaletteBar({
-      palette: config.palettes.find((p) => p.id === st.palette),
+      palette: paletteFor(config.palettes, st.palette, drawn.source),
       range: st.range,
       crop: activeCrop(drawn, inst, config.app),
       scale: st.scale,

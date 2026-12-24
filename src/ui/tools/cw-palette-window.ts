@@ -17,6 +17,7 @@ import type {
   PaletteConfig,
   ScaleType,
 } from "../../core/types";
+import { paletteFor } from "../../core/palettes";
 import { serviceOf } from "../../core/sourceChain";
 import { effectiveOutside } from "../../core/outsideRange";
 import { clampCrop, toCropMode, toStretchMode } from "../../core/crop";
@@ -457,7 +458,7 @@ export class CwPaletteWindow extends CwElement {
     const { st, range, b } = g;
     const units = this.cfg.style?.units;
     const crop = g.cropMode;
-    const palette = this.ctx.config.palettes.find((p) => p.id === st.palette);
+    const palette = paletteFor(this.ctx.config.palettes, st.palette, this.drawn.source);
     const input = {
       palette,
       scale: st.scale,
@@ -625,7 +626,7 @@ export class CwPaletteWindow extends CwElement {
                 <span
                   class="swatch"
                   aria-hidden="true"
-                  style=${`background:linear-gradient(90deg,${(p.stops && p.stops.length >= 2 ? p.stops : p.swatch).join(",")})`}
+                  style=${`background:linear-gradient(90deg,${paletteColors(paletteFor(this.ctx.config.palettes, p.id, this.drawn.source)).join(",")})`}
                 ></span>
                 <span>${p.title}</span>
               </button>`,
