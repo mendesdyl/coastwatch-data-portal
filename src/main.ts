@@ -14,6 +14,7 @@ import {
   watchLatestNotices,
   watchSubDailyTime,
 } from "./services/latestDates";
+import { createActiveSources } from "./services/activeSources";
 import { createSlotIndex } from "./services/slots";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
 import { createSnapshotClient } from "./services/snapshots";
@@ -54,8 +55,10 @@ async function start(): Promise<void> {
   watchSubDailyTime(store, config, latest);
   const mapEl = document.getElementById("map");
   if (!mapEl) throw new Error("#map element missing");
+  const active = createActiveSources();
   const map = createMap(mapEl, config, store, {
     app: config.app,
+    active,
     status: (m) => status.push(m),
     clearStatus: (uid) => status.clearFor(uid),
     snapshots,
@@ -68,7 +71,7 @@ async function start(): Promise<void> {
       return (src && "time" in src ? src.time?.lagMinutes : undefined) ?? 0;
     },
   });
-  const ctx: AppContext = { config, store, map, status, snapshots, latest, slots };
+  const ctx: AppContext = { config, store, map, status, snapshots, latest, active, slots };
   const app = document.querySelector<CwApp>("cw-app");
   bindToolkit(ctx);
   bindToolkitChart(ctx);

@@ -4,6 +4,7 @@ import type { AppState, Config } from "../core/types";
 import type { MapApi } from "../map/createMap";
 import type { StatusMessage } from "../map/registry";
 import type { StatusBus } from "../services/status";
+import type { ActiveSources } from "../services/activeSources";
 import type { SnapshotClient } from "../services/snapshots";
 import type { LatestDates } from "../services/latestDates";
 import type { SlotIndex } from "../services/slots";
@@ -15,6 +16,8 @@ export interface AppContext {
   status: StatusBus;
   snapshots: SnapshotClient;
   latest: LatestDates;
+  /** Which service draws each layer right now. Use `active.cfgFor(cfg, inst)` before reading `source`. */
+  active: ActiveSources;
   /** Available sub-daily slots per layer and day (snapshot); `noSlots` when unknown. */
   slots: SlotIndex;
 }

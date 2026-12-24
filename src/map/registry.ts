@@ -2,6 +2,7 @@
 // a factory here (see src/map/CLAUDE.md). The map code never branches on layer ids.
 import type BaseLayer from "ol/layer/Base";
 import type { AppConfig, AppState, LayerConfig, LayerInstance, LayerSource } from "../core/types";
+import type { ActiveSources } from "../services/activeSources";
 import type { SnapshotClient } from "../services/snapshots";
 
 export interface LayerContext {
@@ -10,6 +11,13 @@ export interface LayerContext {
   status: (msg: StatusMessage) => void;
   /** Remove the layer's busy/info messages once it has finished loading. */
   clearStatus?: (uid: string) => void;
+  /**
+   * A tile or image of layer `uid` arrived ("ok") or failed ("fail"). Tiles cancelled on purpose are not
+   * reported. Decides when to move to the layer's next service.
+   */
+  health?: (uid: string, result: "ok" | "fail") => void;
+  /** Which service draws each layer; written by layerSync, read by the UI. */
+  active?: ActiveSources;
   /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
   snapshots: SnapshotClient;
 }

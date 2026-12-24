@@ -2,6 +2,7 @@
 // GetLegendGraphic URL. Verified against coastwatch.noaa.gov: GetMap accepts CRS=EPSG:3857 and
 // STYLES=<syntax>/<palette>, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE; GetLegendGraphic accepts
 // PALETTE, STYLES, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE on top of the config's legend URL.
+import { isRepainted } from "../../core/sourceChain";
 import type {
   AppConfig,
   AppState,
@@ -64,6 +65,7 @@ const fmt = (n: number): string => String(Number(n.toPrecision(8)));
  * its "outside the range" control when this is false.
  */
 export function supportsOutsideRange(cfg: LayerConfig, app: Pick<AppConfig, "hosts">): boolean {
+  if (isRepainted(cfg.source)) return true;
   if (!isThredds(cfg)) return false;
   try {
     return app.hosts[new URL(cfg.source.base).host]?.outsideRange === true;
