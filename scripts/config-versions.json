@@ -185,19 +185,16 @@
       "evidence": "file attribute cw:processing_version NRT S3x_OL_2_WFR (no version)"
     },
     "chl-n20-viirs-p": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "chl-n20-viirs-x": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "chl-nppviirs": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "chl-sciviirs": {
       "dataType": "STD",
@@ -244,14 +241,12 @@
       "evidence": "title SCI (science quality)"
     },
     "k490n20-viirs": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "k490-viirs-p": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "k490-viirs-d": {
       "dataType": "STD",
@@ -266,14 +261,12 @@
       "evidence": "title SCI (science quality)"
     },
     "k-parn20-viirs": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "k-parnpp-viirs": {
-      "version": "1.30",
       "dataType": "NRT",
-      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30"
+      "evidence": "file attribute cw:processing_version NRT_IDPS_V1.30 (1.30 is the processing software, not the product)"
     },
     "k-parviirs-d": {
       "dataType": "STD",

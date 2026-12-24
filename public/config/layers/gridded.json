@@ -4416,7 +4416,6 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraVIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSn20GlobalDailyWW00/"
       },
-      "version": "1.30",
       "dataType": "NRT",
       "fallbacks": [
         {
@@ -4549,7 +4548,6 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraVIIRSn20GlobalWeeklyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSn20GlobalWeeklyWW00/"
       },
-      "version": "1.30",
       "dataType": "NRT",
       "fallbacks": [
         {
@@ -4811,7 +4809,6 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraVIIRSnppGlobalWeeklyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSnppGlobalWeeklyWW00/"
       },
-      "version": "1.30",
       "dataType": "NRT",
       "fallbacks": [
         {
@@ -5800,7 +5797,6 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kd490VIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490VIIRSn20GlobalDailyWW00/"
       },
-      "version": "1.30",
       "dataType": "NRT",
       "fallbacks": [
         {
@@ -5909,7 +5905,6 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490VIIRSnppGlobalDailyWW00/"
       },
       "latencyDays": 31,
-      "version": "1.30",
       "dataType": "NRT",
       "fallbacks": [
         {
@@ -6313,7 +6308,6 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kdparVIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparVIIRSn20GlobalDailyWW00/"
       },
-      "version": "1.30",
       "dataType": "NRT"
     },
     {
@@ -6372,7 +6366,6 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparVIIRSnppGlobalDailyWW00/"
       },
       "latencyDays": 31,
-      "version": "1.30",
       "dataType": "NRT"
     },
     {
@@ -7819,7 +7812,7 @@
       "source": {
         "type": "thredds-wms",
         "base": "https://coastwatch.noaa.gov/thredds/wms/chloraVIIRSnppSectorDaily",
-        "layer": "cdom",
+        "layer": "chlor_a",
         "params": {
           "LOGSCALE": "true",
           "TRANSPARENT": "true",
