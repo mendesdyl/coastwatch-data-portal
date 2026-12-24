@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-24T20:16:50.852Z",
+ "generated": "2026-12-24T20:32:07.262Z",
  "files": {
   "coverage.json": {
-   "generated": "2026-12-24T20:16:50.852Z",
+   "generated": "2026-12-24T20:32:07.262Z",
    "ok": true,
-   "note": "141/157 layers checked, 52 without their own data; dates of 50 services, 16 errors"
+   "note": "140/157 layers checked, 52 without their own data; dates of 50 services, 17 errors"
   },
   "epa-estuaries.json": {
    "generated": "2026-12-14T23:02:15.433Z",
