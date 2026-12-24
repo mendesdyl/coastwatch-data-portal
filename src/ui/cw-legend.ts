@@ -13,7 +13,7 @@ import { renderUnits, unitStyles } from "./tooltip";
 import { activeCrop, effectiveStyle } from "../map/sources/threddsParams";
 import { buildPaletteBar, formatUnits, unitFullName } from "./tools/paletteBar";
 import { bandsFor, canStyle } from "./tools/styleLogic";
-import { paletteFor } from "../core/palettes";
+import { legendDiffers, paletteFor } from "../core/palettes";
 import { isRepainted, serviceOf } from "../core/sourceChain";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
@@ -210,7 +210,18 @@ export class CwLegend extends CwElement {
                 // show a crop) and for a repainted stand-in (which has no server legend).
                 const crop = open ? activeCrop(drawn, inst, this.ctx.config.app) : null;
                 const repainted = open && canStyle(cfg, drawn) && isRepainted(drawn.source);
-                const own = crop !== null || repainted;
+                // The image would show other units, or other colours, than the layer has on the map.
+                const misleading =
+                  open &&
+                  drawn.source.type === "thredds-wms" &&
+                  (!!drawn.source.units ||
+                    legendDiffers(
+                      this.ctx.config.palettes,
+                      effectiveStyle(cfg, inst).palette,
+                      drawn.source,
+                      drawn.legend?.url,
+                    ));
+                const own = crop !== null || repainted || misleading;
                 const url = open && !own ? legendUrl(drawn, inst, s, this.ctx.config.app) : null;
                 const file = open ? legendCaption(drawn, inst, s) : null;
                 // A stand-in that draws its own colours has no scale we can show.

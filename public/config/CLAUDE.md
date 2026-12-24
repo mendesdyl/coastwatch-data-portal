@@ -17,6 +17,7 @@ Everything the app shows is defined here; `src/` has no layer ids.
 - `version` (number only, no `v`) and `dataType` (`NRT`|`STD`) on a layer or fallback make the version tag; leave out
   what the provider does not state. Generated layers get them from `scripts/config-versions.json`; keep the version out
   of the title when the tag carries it.
+- `erddap-picture` sources (servers without CORS) carry their grid, colour bar and time of day here: see `src/map/CLAUDE.md`.
 - Every file names its schema in `"$schema"`. `pnpm validate:config` checks the schemas plus the
   cross-file rules (unique ids and legacyIds, tree ids exist, palettes exist, default basemap exists).
 - Adding a layer = adding JSON. If it needs a new `source.type`, that's a code change in

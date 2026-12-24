@@ -328,6 +328,8 @@ export interface ThreddsWmsSource {
   params: Record<string, string>;
   /** STYLES prefix: STYLES={styleSyntax}/{palette}. "barb" and "vector" are wind/current arrows. */
   styleSyntax: "boxfill" | "raster" | "barb" | "vector";
+  /** How the server's values become the layer's units (a stand-in may serve °C for a layer in kelvin). */
+  units?: ValueUnits;
   time: TimeTemplate;
 }
 
@@ -497,6 +499,42 @@ export interface ErddapImageSource {
   time: TimeTemplate;
 }
 
+/** One evenly spaced axis of an ERDDAP grid. */
+export interface GridAxis {
+  /** Lowest and highest coordinate. */
+  min: number;
+  max: number;
+  step: number;
+  /** The dataset lists this axis from high to low, so selectors must too. */
+  descending?: boolean;
+}
+
+export interface Grid {
+  lat: GridAxis;
+  lon: GridAxis;
+}
+
+/**
+ * An ERDDAP griddap picture shown as the server paints it, for servers that let no page read their answers
+ * (no CORS): the grid and the colours come from config, and the layer's palette and range do not apply.
+ */
+export interface ErddapPictureSource {
+  type: "erddap-picture";
+  /** ".../erddap/griddap/<datasetID>", no extension. */
+  base: string;
+  variable: string;
+  extraDims?: string;
+  /** Longitudes run -180..180. */
+  grid: Grid;
+  /** Time of day the daily grids are stamped with, "HH:MM" UTC (default 12:00). ERDDAP takes the nearest. */
+  timeOfDay?: IsoTime;
+  /** An ERDDAP palette name and the range in the server's units. */
+  colorBar: { palette: string; min: number; max: number; scale: ScaleType };
+  /** The picture paints "nothing here" white: leave that out, so the map shows through. */
+  hideWhite?: boolean;
+  time: TimeTemplate;
+}
+
 export interface GeoJsonSource {
   type: "geojson" | "csv-points";
   url: string;
@@ -509,6 +547,7 @@ export type LayerSource =
   | GibsWmtsSource
   | CmemsWmtsSource
   | ErddapImageSource
+  | ErddapPictureSource
   | KmlSource
   | ArcGisServiceSource
   | GeoJsonSource

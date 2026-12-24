@@ -238,6 +238,16 @@ describe("crop mask request", () => {
   });
 });
 
+describe("a server that works in other units", () => {
+  const kelvin = byId("ghrsst-blended-ospo");
+  const cfg = { ...kelvin, source: { ...kelvin.source, units: { offset: 273.15 } } };
+  it("asks for the colour range and the crop window in the server's units", () => {
+    const i = inst({ range: [273.15, 310.5] });
+    expect(getMapParams(cfg, i, null, plain)["COLORSCALERANGE"]).toBe("0,37.35");
+    expect(getCropMaskParams(cfg, i, null, [283.15, 293.15], plain)["COLORSCALERANGE"]).toBe("10,20");
+  });
+});
+
 describe("host style dialects (app.json wmsStyles)", () => {
   const cfg = byId("ghrsst-blended-ospo");
   const barb = byId("metop-bwindbas");

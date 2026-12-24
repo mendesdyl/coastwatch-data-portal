@@ -15,6 +15,7 @@ import type {
   ThreddsWmsSource,
   WmsStyleDialect,
 } from "../../core/types";
+import { serviceRange } from "../../services/serviceRequests";
 import { clampCrop, type Crop } from "../../core/crop";
 import { effectiveOutside, SERVER_OUTSIDE, sameOutside } from "../../core/outsideRange";
 import { isSubDaily, parseStep, snapToStep } from "../../core/steps";
@@ -113,7 +114,7 @@ export function getMapParams(
     LAYERS: src.layer,
     VERSION: "1.3.0",
     STYLES: stylesParam(src, st.palette, app),
-    COLORSCALERANGE: `${fmt(st.range[0])},${fmt(st.range[1])}`,
+    COLORSCALERANGE: serviceRange(st.range, src).map(fmt).join(","),
     ...(dated?.params ?? {}),
   };
   // Log scale comes from the instance/config scale, not from the passthrough params.
@@ -159,7 +160,7 @@ export function getCropMaskParams(
   app: Pick<AppConfig, "hosts">,
 ): Record<string, string> {
   const params = getMapParams(cfg, inst, dated, app);
-  params["COLORSCALERANGE"] = `${fmt(crop[0])},${fmt(crop[1])}`;
+  params["COLORSCALERANGE"] = serviceRange(crop, cfg.source).map(fmt).join(",");
   params["BELOWMINCOLOR"] = "transparent";
   params["ABOVEMAXCOLOR"] = "transparent";
   params["NUMCOLORBANDS"] = "2";
@@ -218,7 +219,7 @@ export function legendUrlFor(
   q.delete("TRANSPARENT");
   q.delete("LEGEND_OPTIONS");
   q.set("BGCOLOR", LEGEND_BGCOLOR);
-  q.set("COLORSCALERANGE", `${fmt(st.range[0])},${fmt(st.range[1])}`);
+  q.set("COLORSCALERANGE", serviceRange(st.range, src).map(fmt).join(","));
   // The colour bar is always a scalar one, whatever the layer draws; the legend file's host names it.
   const syntax = src.styleSyntax === "raster" ? "raster" : "boxfill";
   const names = wmsStyleNames(url.toString(), syntax, st.palette, app);

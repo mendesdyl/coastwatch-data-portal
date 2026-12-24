@@ -106,10 +106,10 @@ export function lastCoveredDay(c: LayerCoverage, date: IsoDate): IsoDate | null 
 
 /**
  * Whether the layer list shows the dates: the selected day has no data, or nothing new is coming in (an ended
- * product, or one that lives on only in a backup that stops).
+ * product without a live backup, or one that lives on only in a backup that stops).
  */
-export function showsDates(cfg: Pick<LayerConfig, "status">, c: LayerCoverage): boolean {
+export function showsDates(c: LayerCoverage): boolean {
   if (c.none) return true;
   const growing = c.spans.some((s) => !s.down && s.growing);
-  return cfg.status === "ended" || !c.covered || !growing;
+  return !c.covered || !growing;
 }

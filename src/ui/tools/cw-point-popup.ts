@@ -29,6 +29,7 @@ import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } f
 import { fetchServiceValue, isServiceDrawn } from "../../map/serviceValue";
 import { serviceOf } from "../../core/sourceChain";
 import { applyKey } from "../../services/serviceKeys";
+import { toLayerUnits } from "../../services/serviceRequests";
 import { fetchLive } from "../../services/featureLive";
 import {
   arcgisQueryUrl,
@@ -473,11 +474,11 @@ export class CwPointPopup extends CwElement {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const info = parseFeatureInfo(await res.text());
       if (info.value === null) return { state: "nodata" };
+      if (!info.vector)
+        return { state: "value", text: formatValue(toLayerUnits(info.value, cfg.source.units)) };
       return {
         state: "value",
-        text: info.vector
-          ? `${formatValue(info.value)} (x ${formatValue(info.vector.x)}, y ${formatValue(info.vector.y)})`
-          : formatValue(info.value),
+        text: `${formatValue(info.value)} (x ${formatValue(info.vector.x)}, y ${formatValue(info.vector.y)})`,
       };
     } catch (e) {
       if (signal.aborted) return {};

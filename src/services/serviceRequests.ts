@@ -5,11 +5,15 @@ import type {
   AppState,
   CmemsWmtsSource,
   ErddapImageSource,
+  ErddapPictureSource,
+  Grid,
+  GridAxis,
   GibsWmtsSource,
   IsoDate,
   IsoTime,
   LayerInstance,
   ScaleType,
+  ThreddsWmsSource,
   TimeTemplate,
   ValueUnits,
 } from "../core/types";
@@ -42,6 +46,15 @@ export const toLayerUnits = (v: number, u: ValueUnits | undefined): number =>
   v * (u?.scale ?? 1) + (u?.offset ?? 0);
 export const toServiceUnits = (v: number, u: ValueUnits | undefined): number =>
   (v - (u?.offset ?? 0)) / (u?.scale ?? 1);
+
+/** The layer's colour range as a map server that works in other units wants it, lowest first. */
+export function serviceRange(
+  range: readonly [number, number],
+  src: Pick<ThreddsWmsSource, "units">,
+): [number, number] {
+  const [a, b] = [toServiceUnits(range[0], src.units), toServiceUnits(range[1], src.units)];
+  return a <= b ? [a, b] : [b, a];
+}
 
 /**
  * The range to ask a grey-ramp service for, in service units, so that of its 256 steps number 1 is
@@ -186,20 +199,6 @@ export function parseCmemsValue(json: unknown): number | null {
 
 // ---------- ERDDAP ----------
 
-export interface GridAxis {
-  /** Lowest and highest coordinate. */
-  min: number;
-  max: number;
-  step: number;
-  /** The dataset lists this axis from high to low, so selectors must too. */
-  descending: boolean;
-}
-
-export interface Grid {
-  lat: GridAxis;
-  lon: GridAxis;
-}
-
 export const erddapInfoUrl = (base: string): string => `${base.replace("/griddap/", "/info/")}/index.json`;
 
 /** Latitude and longitude axes from ERDDAP's `/info/<id>/index.json` (evenly spaced grids only). */
@@ -283,13 +282,75 @@ export function erddapImageUrl(
   win: ErddapWindow,
   ramp: { min: number; max: number; log: boolean },
 ): string {
+  const q = surfaceQuery(src, grid, slot, win, { palette: "BlackWhite", ...ramp });
+  return `${src.base}.transparentPng?${escapeQuery(`${q}&.size=256|256`)}`;
+}
+
+type Selected = Pick<ErddapImageSource, "variable" | "extraDims">;
+
+function surfaceQuery(
+  src: Selected,
+  grid: Grid,
+  slot: ServiceSlot,
+  win: ErddapWindow,
+  bar: { palette: string; min: number; max: number; log: boolean },
+): string {
   const sel = ([lo, hi]: [number, number], a: GridAxis) =>
     a.descending ? `[(${hi}):(${lo})]` : `[(${lo}):(${hi})]`;
-  const q =
+  return (
     `${src.variable}[(${erddapTime(slot)})]${src.extraDims ?? ""}${sel(win.lat, grid.lat)}${sel(win.lon, grid.lon)}` +
     `&.draw=surface&.vars=longitude|latitude|${src.variable}` +
-    `&.colorBar=BlackWhite|C|${ramp.log ? "Log" : "Linear"}|${ramp.min}|${ramp.max}|&.size=256|256`;
-  return `${src.base}.transparentPng?${escapeQuery(q)}`;
+    `&.colorBar=${bar.palette}|C|${bar.log ? "Log" : "Linear"}|${bar.min}|${bar.max}|`
+  );
+}
+
+const pictureQuery = (src: ErddapPictureSource, slot: ServiceSlot, win: ErddapWindow): string => {
+  const { palette, min, max, scale } = src.colorBar;
+  const at = { date: slot.date, time: slot.time ?? src.timeOfDay ?? null };
+  return surfaceQuery(src, src.grid, at, win, { palette, min, max, log: scale === "log" });
+};
+
+/** The picture of `win` in the server's own colours, `size` pixels square. */
+export const erddapPictureUrl = (
+  src: ErddapPictureSource,
+  slot: ServiceSlot,
+  win: ErddapWindow,
+  size: number,
+): string =>
+  `${src.base}.transparentPng?${escapeQuery(`${pictureQuery(src, slot, win)}&.size=${size}|${size}`)}`;
+
+/** ERDDAP's own legend for that picture. It also names the time the server really drew. */
+export function erddapLegendUrl(src: ErddapPictureSource, slot: ServiceSlot): string {
+  const { lat, lon } = src.grid;
+  const win: ErddapWindow = { lat: [lat.min, lat.max], lon: [lon.min, lon.max] };
+  return `${src.base}.png?${escapeQuery(`${pictureQuery(src, slot, win)}&.legend=Only`)}`;
+}
+
+/**
+ * Where a picture that runs exactly over `win` goes in a Web Mercator tile of `size` pixels: its left edge and
+ * width in tile pixels, and for each tile row the picture row (of `srcH`) to draw there, -1 for none.
+ */
+export function mercatorStrips(
+  srcH: number,
+  grid: Grid,
+  win: ErddapWindow,
+  tile: TileCoord,
+  size: number,
+): { x: number; width: number; rows: Int32Array } {
+  const west = tileLon(tile.x, tile.z);
+  const perDegree = size / (tileLon(tile.x + 1, tile.z) - west);
+  const rows = new Int32Array(size);
+  for (let j = 0; j < size; j++) {
+    const up = pixelAt(
+      tileLat(tile.y + (j + 0.5) / size, tile.z),
+      win.lat[0],
+      win.lat[1],
+      grid.lat.step / 2,
+      srcH,
+    );
+    rows[j] = up < 0 ? -1 : srcH - 1 - up; // north is at the top of the picture
+  }
+  return { x: (win.lon[0] - west) * perDegree, width: (win.lon[1] - win.lon[0]) * perDegree, rows };
 }
 
 export function erddapValueUrl(src: ErddapImageSource, slot: ServiceSlot, lon: number, lat: number): string {
@@ -308,6 +369,12 @@ export function parseErddapValue(json: unknown, variable: string): number | null
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
+/** Pixel (of `n`) that holds the coordinate in a picture running over [from, to]; -1 beyond `pad` outside it. */
+const pixelAt = (v: number, from: number, to: number, pad: number, n: number): number =>
+  v < from - pad || v > to + pad
+    ? -1
+    : Math.max(0, Math.min(n - 1, Math.floor(((v - from) / (to - from)) * n)));
+
 /**
  * Turn an ERDDAP picture (equal steps in longitude and latitude, running exactly over `win`) into a Web
  * Mercator tile of `size` pixels, taking the nearest source pixel (colours must not be mixed before they
@@ -323,19 +390,15 @@ export function remapToMercator(
   size = 256,
 ): Uint32Array {
   const out = new Uint32Array(size * size);
-  const index = (v: number, from: number, to: number, pad: number, n: number) =>
-    v < from - pad || v > to + pad
-      ? -1
-      : Math.max(0, Math.min(n - 1, Math.floor(((v - from) / (to - from)) * n)));
   const cols = new Int32Array(size);
   for (let i = 0; i < size; i++) {
     let lon = tileLon(tile.x + (i + 0.5) / size, tile.z);
     if (grid.lon.max > 180 && lon < 0) lon += 360;
-    cols[i] = index(lon, win.lon[0], win.lon[1], grid.lon.step / 2, srcW);
+    cols[i] = pixelAt(lon, win.lon[0], win.lon[1], grid.lon.step / 2, srcW);
   }
   for (let j = 0; j < size; j++) {
     const lat = tileLat(tile.y + (j + 0.5) / size, tile.z);
-    const up = index(lat, win.lat[0], win.lat[1], grid.lat.step / 2, srcH);
+    const up = pixelAt(lat, win.lat[0], win.lat[1], grid.lat.step / 2, srcH);
     if (up < 0) continue;
     const row = (srcH - 1 - up) * srcW; // north is at the top of the picture
     for (let i = 0; i < size; i++) {

@@ -11,3 +11,4 @@ import "./snapshotPoints";
 import "./gibsWmts";
 import "./cmemsWmts";
 import "./erddapImage";
+import "./erddapPicture";

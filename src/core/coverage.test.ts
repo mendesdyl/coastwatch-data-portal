@@ -74,7 +74,7 @@ describe("layerCoverage", () => {
 
 describe("showsDates", () => {
   const shows = (l: LayerConfig, facts: Parameters<typeof layerCoverage>[1], date: string) =>
-    showsDates(l, layerCoverage(l, facts, date));
+    showsDates(layerCoverage(l, facts, date));
   it("stays out of the way while the selected day has data", () => {
     expect(shows(layer(), { own }, "2026-12-13")).toBe(false);
     expect(shows(layer(), {}, "2026-12-13")).toBe(false);
@@ -83,6 +83,14 @@ describe("showsDates", () => {
     expect(shows(layer(), { own }, "2026-12-14")).toBe(true);
     expect(shows(layer({ status: "ended" }), { own }, "2026-12-13")).toBe(true);
     expect(shows(layer(), { own, down: removed }, "2026-12-13")).toBe(true);
+  });
+  it("stays out of the way for an ended product that a live backup carries on", () => {
+    const live = weekly();
+    delete live.end;
+    const l = layer({ status: "ended", fallbacks: [live] });
+    const facts = { own, sources: { [TCHP]: { start: "1993-01-04", end: "2026-12-20" } } };
+    expect(shows(l, facts, "2026-12-20")).toBe(false);
+    expect(shows(l, facts, "2026-12-22")).toBe(true);
   });
   it("shows when only a backup that stopped is left, even on a day it has", () => {
     expect(shows(layer({ fallbacks: [weekly()] }), { down: removed }, "2020-01-01")).toBe(true);

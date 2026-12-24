@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import palettesJson from "../../public/config/palettes.json";
 import gridded from "../../public/config/layers/gridded.json";
-import { paletteFor } from "./palettes";
+import { legendDiffers, paletteFor } from "./palettes";
 import type { LayerConfig, LayerSource, PaletteConfig } from "./types";
 
 const thredds = (base: string) => ({ type: "thredds-wms", base }) as unknown as LayerSource;
@@ -28,6 +28,20 @@ describe("paletteFor", () => {
   });
   it("is undefined for an unknown palette", () => {
     expect(paletteFor([alg], "nope", gibs)).toBeUndefined();
+  });
+});
+
+describe("legendDiffers", () => {
+  const map = thredds("https://a.example/wms/x/"); // draws its own version of "alg"
+  it("notices a legend image from a host with other colours", () => {
+    expect(legendDiffers([alg], "alg", map, "https://b.example/legend.nc")).toBe(true);
+    expect(legendDiffers([alg], "alg", thredds("https://b.example/x/"), "https://a.example/l")).toBe(true);
+  });
+  it("trusts the same host, a host with the same colours, and no image at all", () => {
+    expect(legendDiffers([alg], "alg", map, "https://a.example/legend.nc")).toBe(false);
+    expect(legendDiffers([alg], "alg", thredds("https://b.example/x/"), "https://c.example/l")).toBe(false);
+    expect(legendDiffers([alg], "alg", map, undefined)).toBe(false);
+    expect(legendDiffers([alg], "nope", map, "https://b.example/l")).toBe(false);
   });
 });
 

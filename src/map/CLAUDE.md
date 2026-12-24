@@ -74,6 +74,29 @@ Point values are `serviceValue.ts`; requests and parsers are pure in `services/s
 - **Not every ERDDAP shares pixels.** `coastwatch.pfeg.noaa.gov` sent no CORS header (checked 2026-12-24),
   and its `NOAA_DHW` redirects to PacIOOS `dhw_5km`; use the PacIOOS address directly.
 
+## Pictures from servers without CORS (erddap-picture)
+
+`sources/erddapPicture.ts` shows an ERDDAP `.transparentPng` in the server's own colours, for hosts that send no
+`access-control-allow-origin`. Their pixels and `/info` pages cannot be read, so the layer has no palette controls
+or value on click, and the grid (`lat`, `lon`, `descending`) stands in config.
+
+- The picture is fitted to Web Mercator by drawing it row by row on a canvas (`mercatorStrips`). Never read that
+  canvas: it is tainted. Never set `crossOrigin` either.
+- `timeOfDay` must be the time the grids are stamped with: ERDDAP draws the **nearest** time, so noon gives the next
+  day of a set stamped 00:00. It also draws the nearest day when one is missing; its legend names the day shown.
+- `hideWhite` leaves out the white these palettes give to "nothing here", with an SVG filter on the layer's own
+  canvas (`hideWhite.ts`), which works without reading it. Use a palette that starts white.
+- Loading and error reports for picture sources are shared in `sources/tileReports.ts`.
+
+## THREDDS servers other than CoastWatch's
+
+- A server in other units than the layer: set `source.units` (from `serviceUnits`). The colour range, crop window and
+  value on click are converted, and the legend is drawn here instead of asking the server for one.
+- `time.code: "T"` is one file for every date: the request says noon for a daily product, the hour for an hourly one.
+- ncWMS 2 servers with stock palettes answer 400 to our palette names. Every name must be mapped in `app.json`
+  `hosts.<host>.wmsStyles`; `LIVE=1 node scripts/gen-palette-stops.mjs stock` then samples their colours. A legend image
+  from another host with other colours is replaced by our own scale (`legendDiffers`).
+
 ## Fallback services
 
 A layer with `fallbacks` in config moves on by itself to the next service that covers the date

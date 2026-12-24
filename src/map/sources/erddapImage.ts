@@ -2,7 +2,7 @@
 // colour range. The picture is in equal degrees, so it is remapped to Web Mercator and then repainted.
 // The grid (spacing, extent, latitude order) is read once from the dataset's info page: the picture runs
 // exactly from the first selected grid point to the last, so requests must be aligned to the grid.
-import type { ErddapImageSource } from "../../core/types";
+import type { ErddapImageSource, Grid } from "../../core/types";
 import {
   erddapImageUrl,
   erddapInfoUrl,
@@ -13,7 +13,6 @@ import {
   rampValue,
   remapToMercator,
   toLayerUnits,
-  type Grid,
 } from "../../services/serviceRequests";
 import { registerLayerFactory } from "../registry";
 import { fetchPixels } from "./readPixels";

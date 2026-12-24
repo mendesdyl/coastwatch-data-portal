@@ -129,7 +129,7 @@ export class CwDateTag extends CwElement {
     const { ctx, layer: cfg } = this;
     const date = this.date ?? this.state.date;
     const c = ctx.coverage.of(cfg, date);
-    if (!showsDates(cfg, c))
+    if (!showsDates(c))
       return this.fallbackText ? html`<span class="date-tag">${this.fallbackText}</span>` : nothing;
     const tag = tagText(cfg, c);
     return html`<button
