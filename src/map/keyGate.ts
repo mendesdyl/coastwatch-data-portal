@@ -17,16 +17,17 @@ export interface KeyGateOptions {
   askForKey: (service: ServiceConfig) => void;
 }
 
-/** Status uid of a layer's "needs your own key" message: apart from its loading messages. */
-export const keyStatusUid = (uid: string) => `key:${uid}`;
+/** One "needs your own key" message per service, apart from the layers' loading messages. */
+export const keyStatusUid = (serviceId: string) => `key:${serviceId}`;
 
 export function createKeyGate({ config, store, keys, status, askForKey }: KeyGateOptions) {
   /** Layer uid -> service id, for the layers told that a key is missing. */
   const told = new Map<string, string>();
 
   const forget = (uid: string) => {
+    const serviceId = told.get(uid);
     told.delete(uid);
-    status.clearFor(keyStatusUid(uid));
+    if (serviceId && ![...told.values()].includes(serviceId)) status.clearFor(keyStatusUid(serviceId));
   };
 
   /** True when any service that can draw the layer is `serviceId`. */
@@ -70,7 +71,7 @@ export function createKeyGate({ config, store, keys, status, askForKey }: KeyGat
       status.push({
         level: "info",
         text: `${service.shortName ?? service.name} needs your own key`,
-        uid: keyStatusUid(uid),
+        uid: keyStatusUid(service.id),
         action: { label: "Add key", run: () => askForKey(service) },
       });
     }

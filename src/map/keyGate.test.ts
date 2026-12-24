@@ -101,10 +101,18 @@ describe("key gate", () => {
     expect(store.get().layers[0]?.uid).not.toBe(locked?.uid);
   });
 
-  it("drops the message with its layer", () => {
+  it("shows one message per service, until the last of its layers is gone", () => {
     const { url, status, store } = setup();
+    store.update((s) => ({
+      ...s,
+      layers: [...s.layers, { uid: "c", id: "locked", opacity: 1, visible: true }],
+    }));
     url("locked", "a");
-    store.update((s) => ({ ...s, layers: s.layers.slice(1), selected: null }));
+    url("locked", "c");
+    expect(status.list()).toHaveLength(1);
+    store.update((s) => ({ ...s, layers: s.layers.filter((l) => l.uid !== "a") }));
+    expect(status.list()).toHaveLength(1);
+    store.update((s) => ({ ...s, layers: s.layers.filter((l) => l.uid !== "c") }));
     expect(status.list()).toEqual([]);
   });
 
