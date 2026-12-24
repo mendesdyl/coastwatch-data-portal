@@ -16,6 +16,8 @@ This is not an official NOAA product. It is not affiliated with or endorsed by N
 - Basemaps are from Esri and NASA GIBS.
 - Attribution for every layer is shown in the app. The terms and credits of each provider are in [`DATA-LICENSES.md`](DATA-LICENSES.md).
 
+If a data service ever needs a key, the portal asks you for your own and keeps it in your browser only; you can change or remove it under Help. No service needs one today.
+
 ## Development
 
 ```sh
