@@ -118,10 +118,12 @@
       "cors": false,
       "service": "coastwatch-thredds",
       "outsideRange": true,
-      "frame": true
+      "frame": true,
+      "maxConnections": 6
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,
+      "maxConnections": 6,
       "service": "aoml-thredds",
       "outsideRange": true
     },
@@ -184,6 +186,7 @@
     },
     "coastwatch.pfeg.noaa.gov": {
       "cors": true,
+      "maxConnections": 6,
       "service": "westcoast-erddap"
     },
     "mapservices.weather.noaa.gov": {

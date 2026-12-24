@@ -26,3 +26,25 @@
 - Heavy parsers stay out of the entry bundle: `sources/vectorParse.ts` (KML/KMZ via fflate, GeoJSON) is loaded with `await import()` inside the loaders. `snapshot-vector` and `snapshot-points` availability reads `snapshots/index.json` once (cached by the client); it never sends HEAD requests.
 - **Crop (two layers, two requests per tile).** ncWMS has no crop parameter, so a thredds-wms instance with `inst.crop` (URL `c=lo,hi`, only where `supportsOutsideRange`, see `activeCrop` in `threddsParams.ts`) is drawn as a pair: the _colour_ layer (a `companions` layer in the handle, the normal request on the colour range, its canvas hidden with `visibility:hidden` in its `postrender`) and the _mask_ layer (`handle.layer`, `getCropMaskParams`: COLORSCALERANGE = the crop window, BELOWMINCOLOR/ABOVEMAXCOLOR = transparent). In the mask's `postrender` the colour canvas is drawn onto it with `source-in`, so the original colours remain only where the mask has pixels; `drawImage` of a tainted canvas is allowed, so it works on non-CORS hosts. Each has its own `className` (own canvas). The colour layer stays at opacity 1 and layerSync's opacity lands on the mask only, so opacity is applied once (OL bakes layer opacity into pixels; two opacity-carrying canvases would square it). The mask draws nothing for a frame the colour layer has not drawn. Uncropped, the colour layer is invisible (no requests) and `layer` draws the plain request. Only cropped layers pay the doubled tile requests. A source's `updateParams` only merges: use `setParams` (stale keys set to undefined) when a param must go away. `pnpm test:e2e e2e/palette-crop.spec.ts` has the pixel check.
 - `featureHits.ts` finds vector features under a click for the point popup (via the `uid` layerSync puts on each layer). `symbolStyle` gives outline-only polygons a transparent fill so a click inside them hits. `PointEvent` carries the click `pixel` and view `resolution`.
+
+## Tile priority
+
+The tiles in view load first. What OpenLayers (10.11) does by itself: the queue is ordered by zoom
+resolution (finer first), then distance from the view centre (not the cursor); queued tiles the current
+frame does not want are dropped; with `preload: 0` (our layers) nothing outside the view is requested,
+apart from the target view's tiles during an animation. It never cancels a request already sent.
+
+`tileFocus.ts` adds that. **Every tile factory calls `focusTiles(source, layer, ctx)` after creating its
+layer and calls the returned function on dispose** (after detaching load-event listeners).
+
+- Loads that leave the view are aborted (`img.src = ""`, so it works without CORS) and the tile goes
+  back to IDLE, so it is requested again when wanted. While the view animates, only target tiles load.
+- A cancelled tile fires `tileloaderror`. Loading trackers must check `wasCancelled(tile)` and not count
+  it as a failure.
+- `hosts.<host>.maxConnections` (app.json) keeps at most that many requests open; the rest are held in
+  the app and started nearest-centre first across all layers. Set it only for HTTP/1.1 hosts.
+- A layer at opacity 0 gets an infinite `minZoom` (OL would still request its tiles). Pass
+  `{ follow }` for a companion layer whose visibility is another layer's.
+- Sources OpenLayers reprojects (EPSG:4326 xyz-time) are not cancelled or capped: a ReprojTile would
+  be completed with holes.
+- The rules (`tilePriority.ts`) are pure and unit tested.
