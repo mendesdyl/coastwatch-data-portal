@@ -276,7 +276,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/product.stac.json"
       },
       "start": "1981-10-01",
-      "end": "2026-06-30",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00168",
       "serviceUnits": "K",
       "source": {
@@ -323,7 +322,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/product.stac.json"
       },
       "start": "1997-09-06",
-      "end": "2026-12-15",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00281",
       "serviceUnits": "mg/m³",
       "source": {
@@ -393,7 +391,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/OCEANCOLOUR_GLO_BGC_L3_MY_009_103/product.stac.json"
       },
       "start": "2016-04-25",
-      "end": "2026-12-16",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00280",
       "serviceUnits": "mg/m³",
       "source": {
@@ -440,7 +437,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/product.stac.json"
       },
       "start": "1997-09-04",
-      "end": "2026-12-15",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00281",
       "serviceUnits": "m^-1",
       "source": {
@@ -510,7 +506,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/product.stac.json"
       },
       "start": "1993-01-01",
-      "end": "2024-12-15",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00051",
       "serviceUnits": "PSU",
       "source": {
@@ -626,7 +621,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/SEALEVEL_GLO_PHY_L4_MY_008_047/product.stac.json"
       },
       "start": "1993-01-01",
-      "end": "2026-05-15",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00148",
       "serviceUnits": "m",
       "source": {
@@ -650,7 +644,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/SEALEVEL_GLO_PHY_L4_MY_008_047/product.stac.json"
       },
       "start": "1993-01-01",
-      "end": "2026-05-15",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00148",
       "serviceUnits": "m/s",
       "source": {
@@ -674,7 +667,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/SEALEVEL_GLO_PHY_L4_MY_008_047/product.stac.json"
       },
       "start": "1993-01-01",
-      "end": "2026-05-15",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00148",
       "serviceUnits": "m/s",
       "source": {
@@ -698,7 +690,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/SEALEVEL_GLO_PHY_L4_MY_008_047/product.stac.json"
       },
       "start": "1993-01-01",
-      "end": "2026-05-15",
       "attribution": "E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00148",
       "source": {
         "type": "cmems-wmts",
@@ -768,7 +759,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/WIND_GLO_PHY_L4_MY_012_006/product.stac.json"
       },
       "start": "2007-01-11",
-      "end": "2026-08-21",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00185",
       "serviceUnits": "m/s",
       "source": {
@@ -792,7 +782,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/WIND_GLO_PHY_L4_MY_012_006/product.stac.json"
       },
       "start": "2007-01-11",
-      "end": "2026-08-21",
       "attribution": "E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00185",
       "source": {
         "type": "cmems-wmts",
@@ -1165,7 +1154,6 @@
         "url": "https://stac.marine.copernicus.eu/metadata/GLOBAL_MULTIYEAR_PHY_001_030/product.stac.json"
       },
       "start": "1993-01-01",
-      "end": "2026-11-24",
       "attribution": "Generated using E.U. Copernicus Marine Service Information; https://doi.org/10.48670/moi-00021",
       "serviceUnits": "m",
       "source": {
