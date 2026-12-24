@@ -30,12 +30,6 @@
       "licenseUrl": "https://marine.copernicus.eu/user-corner/service-commitments-and-licence"
     },
     {
-      "id": "westcoast-erddap",
-      "name": "NOAA CoastWatch West Coast Regional Node ERDDAP",
-      "shortName": "West Coast ERDDAP",
-      "url": "https://coastwatch.pfeg.noaa.gov/erddap/index.html"
-    },
-    {
       "id": "pacioos-erddap",
       "name": "PacIOOS ERDDAP (Pacific Islands Ocean Observing System, University of Hawaiʻi)",
       "shortName": "PacIOOS ERDDAP",

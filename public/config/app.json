@@ -217,11 +217,6 @@
       "maxConnections": 6,
       "service": "pacioos-erddap"
     },
-    "coastwatch.pfeg.noaa.gov": {
-      "cors": true,
-      "maxConnections": 6,
-      "service": "westcoast-erddap"
-    },
     "mapservices.weather.noaa.gov": {
       "cors": true
     },
