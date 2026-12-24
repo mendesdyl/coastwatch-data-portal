@@ -38,7 +38,7 @@ Rules:
 - `slots.json` records, for each sub-daily layer, which grid slots of the last `snapshots.slotDays` days have a file (day folders via the shared `ctx.listing` cache, GOES slot folders, or the WMS time dimension). An idle layer (`latest` older than the window) is recorded as empty days without requests.
 - `coverage.json` (`sources/coverage.mjs`, pure parts in `lib/coverage.mjs`) has `down` (layers whose own files are gone or
   whose server answers maps with an error, with the day first seen) and `sources` (first and last date of every other
-  service, by `core/sourceKey.ts`). A layer in `down` without a backup gets the red (i). Maps are only tried for layers
+  service, by `core/sourceKey.ts`; `gaps` = days missing in between, for daily `erddap-picture` sets). A layer in `down` without a backup gets the red (i). Maps are only tried for layers
   that no other service draws and for ended ones, at most three at once per host and within a budget; each run starts
   elsewhere in the list, and what was not reached keeps its last result. An unreachable or busy server marks nothing.
 - `erddap.json` (`sources/erddap.mjs`, pure parts in `lib/erddap.mjs`) asks each ERDDAP server the layer configs link to
