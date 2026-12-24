@@ -119,10 +119,39 @@
       "cors": false,
       "service": "coastwatch-thredds",
       "outsideRange": true,
-      "frame": true
+      "frame": true,
+      "maxConnections": 6,
+      "wmsStyles": {
+        "prefixes": {
+          "boxfill": "default-scalar",
+          "barb": "vector_wind_barbs",
+          "vector": "vector_arrows"
+        },
+        "palettes": {
+          "Rainbow": "x-Rainbow",
+          "rainbow": "x-Rainbow",
+          "ferret": "x-Sst",
+          "sst_36": "x-Sst",
+          "occam": "x-Occam",
+          "occam_pastel-30": "x-Occam",
+          "gmt": "div-RdYlBu-inv",
+          "turtlewatch2": "occam_pastel-30",
+          "cmocean_balance": "CMOCEAN_balance",
+          "cmocean_haline": "CMOCEAN_haline",
+          "cmocean_speed": "CMOCEAN_speed",
+          "cmocean_thermal": "CMOCEAN_thermal",
+          "cmocean_deep": "CMOCEAN_deep",
+          "crw_sst": "CRW_sst",
+          "crw_sstanomaly": "CRW_sstanomaly",
+          "crw_hotspot": "CRW_hotspot",
+          "crw_dhw": "CRW_dhw",
+          "crw_alert": "CRW_alert"
+        }
+      }
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,
+      "maxConnections": 6,
       "service": "aoml-thredds",
       "outsideRange": true
     },
@@ -185,6 +214,7 @@
     },
     "coastwatch.pfeg.noaa.gov": {
       "cors": true,
+      "maxConnections": 6,
       "service": "westcoast-erddap"
     },
     "mapservices.weather.noaa.gov": {
@@ -224,6 +254,10 @@
     {
       "name": "Original portal",
       "url": "https://coastwatch.noaa.gov/cw_html/cwViewer.html"
+    },
+    {
+      "name": "Data licences and credits",
+      "url": "https://github.com/mendesdyl/coastwatch-data-portal/blob/main/DATA-LICENSES.md"
     }
   ]
 }

@@ -3,11 +3,14 @@
 // A date, palette, range or scale change re-points the same source (no layer rebuild).
 import TileLayer from "ol/layer/Tile";
 import type RenderEvent from "ol/render/Event";
+import type { TileSourceEvent } from "ol/source/Tile";
 import TileWMS from "ol/source/TileWMS";
+import type Tile from "ol/Tile";
 import { isCorsHost } from "../../core/config";
 import type { LayerConfig, LayerInstance, AppState, ThreddsWmsSource } from "../../core/types";
 import { registerLegendBuilder, registerLegendCaption } from "../../services/legend";
 import { registerLayerFactory, type LayerContext } from "../registry";
+import { focusTiles, wasCancelled } from "../tileFocus";
 import {
   activeCrop,
   fileName,
@@ -51,7 +54,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
   // Opacity is applied once: the colour layer stays at opacity 1 (its pixels are copied as they are)
   // and `layer` carries the layer's opacity, which OL bakes into the mask's alpha.
   const mainSource = makeSource(
-    crop0 ? getCropMaskParams(c, inst, dated0, crop0) : getMapParams(c, inst, dated0, ctx.app),
+    crop0 ? getCropMaskParams(c, inst, dated0, crop0, ctx.app) : getMapParams(c, inst, dated0, ctx.app),
     url0,
   );
   const colourSource = makeSource(getMapParams(c, inst, dated0, ctx.app), url0);
@@ -94,6 +97,11 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
   colourLayer.on("postrender", onColourPost);
   layer.on("postrender", onMaskPost);
 
+  const unfocus = [
+    focusTiles(mainSource, layer, ctx),
+    focusTiles(colourSource, colourLayer, ctx, { follow: layer }),
+  ];
+
   let currentDate: string = inst.date ?? state.date;
   const trackedSource = () => (cropped ? colourSource : mainSource);
   let tracker = trackLoading(trackedSource(), c, inst.uid, () => currentDate, ctx);
@@ -109,7 +117,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
       const colourParams = getMapParams(c, next, dated, ctx.app);
       for (const s of [mainSource, colourSource]) if (url && url !== s.getUrls()?.[0]) s.setUrl(url);
       setParams(colourSource, colourParams);
-      setParams(mainSource, crop ? getCropMaskParams(c, next, dated, crop) : colourParams);
+      setParams(mainSource, crop ? getCropMaskParams(c, next, dated, crop, ctx.app) : colourParams);
       if ((crop !== null) !== cropped) {
         tracker.dispose();
         cropped = crop !== null;
@@ -121,6 +129,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
     },
     dispose() {
       tracker.dispose();
+      for (const stop of unfocus) stop();
       colourLayer.un("postrender", onColourPost);
       layer.un("postrender", onMaskPost);
       ctx.clearStatus?.(inst.uid);
@@ -149,14 +158,15 @@ function trackLoading(
   date: () => string,
   ctx: LayerContext,
 ): { reset(): void; dispose(): void } {
-  let pending = 0;
+  // The tiles themselves, so that loads from before a reset() do not count against the new ones.
+  const pending = new Set<Tile>();
   let loaded = 0;
   let failed = 0;
   let disposed = false;
   const title = cfg.shortTitle ?? cfg.title;
 
   const settle = () => {
-    if (disposed || pending > 0) return;
+    if (disposed || pending.size > 0) return;
     if (failed > 0 && loaded === 0) {
       const d = date();
       ctx.status({
@@ -170,18 +180,20 @@ function trackLoading(
     }
     loaded = failed = 0;
   };
-  const start = () => {
+  const onStart = ({ tile }: TileSourceEvent) => {
     if (disposed) return;
-    if (pending === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid });
-    pending++;
+    if (pending.size === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid });
+    pending.add(tile);
   };
-  const end = (ok: boolean) => () => {
-    pending = Math.max(0, pending - 1);
-    if (ok) loaded++;
-    else failed++;
-    settle();
-  };
-  const onStart = start;
+  const end =
+    (ok: boolean) =>
+    ({ tile }: TileSourceEvent) => {
+      if (!pending.delete(tile)) return;
+      // A tile cancelled because it left the view says nothing about the data.
+      if (ok) loaded++;
+      else if (!wasCancelled(tile)) failed++;
+      settle();
+    };
   const onEnd = end(true);
   const onErr = end(false);
   source.on("tileloadstart", onStart);
@@ -189,7 +201,8 @@ function trackLoading(
   source.on("tileloaderror", onErr);
   return {
     reset() {
-      pending = loaded = failed = 0;
+      pending.clear();
+      loaded = failed = 0;
     },
     dispose() {
       disposed = true;
@@ -200,7 +213,7 @@ function trackLoading(
   };
 }
 
-registerLegendBuilder("thredds-wms", (cfg, inst, state) => legendUrlFor(cfg, inst, state));
+registerLegendBuilder("thredds-wms", (cfg, inst, state, app) => legendUrlFor(cfg, inst, state, app));
 registerLegendCaption("thredds-wms", (cfg, inst, state) =>
   cfg.source.type === "thredds-wms" ? fileName(cfg.source, inst.date, state) : null,
 );

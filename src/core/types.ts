@@ -25,6 +25,17 @@ export interface BasemapConfig {
   thumbnail?: string;
 }
 
+/**
+ * How a host's WMS spells styles, when it differs from the names in our config and URLs. Applied to
+ * requests only (src/map/sources/threddsParams.ts); palette ids in state and permalinks never change.
+ */
+export interface WmsStyleDialect {
+  /** Style syntax (`boxfill`, `raster`, `barb`, `vector`) to the server's style name. */
+  prefixes?: Record<string, string>;
+  /** Our palette id to the server's palette name; ids not listed are sent as they are. */
+  palettes?: Record<string, string>;
+}
+
 export interface HostPolicy {
   /** True when the host sends Access-Control-Allow-Origin, so images can use crossOrigin="anonymous". */
   cors: boolean;
@@ -38,6 +49,13 @@ export interface HostPolicy {
    * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
    */
   frame?: boolean;
+  /** Missing = the host takes our style and palette names unchanged. */
+  wmsStyles?: WmsStyleDialect;
+  /**
+   * Most tile requests to keep open at once (6 = the browser's limit per HTTP/1.1 host). Further tiles
+   * wait in the app, where the nearest to the view centre goes first. Missing = no limit (HTTP/2 hosts).
+   */
+  maxConnections?: number;
   /** Id in services.json of the service that runs on this host, for layers that don't name one. */
   service?: string;
 }

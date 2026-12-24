@@ -2,11 +2,12 @@
 // Opt-in live smoke test (needs network):  LIVE=1 node scripts/smoke-gridded.mjs   (pnpm smoke:gridded)
 // For every thredds-wms layer, walk back from today in the product's own step (using OUR time engine
 // and OUR GetMap parameter builder, loaded through Vite's SSR loader), request a 512x512 GetMap PNG of
-// the whole Web Mercator world in EPSG:3857 and record the latest date that loads, the HTTP status, and
+// one North Atlantic tile (90 degrees wide) in EPSG:3857 and record the latest date that loads, the HTTP status, and
 // whether the image has any non-transparent pixel (scripts/lib/png-alpha.mjs decodes the PNG alpha).
-// At most 6 requests in flight, 30 s timeout, one retry on network errors / 5xx.
+// At most 4 requests in flight, 30 s timeout, one retry on network errors / 5xx.
 // Layers with `latencyDays` in config start walking back that many days before today (LATENCY_DAYS=n overrides, for probing).
-// Writes reports/gridded-smoke.md.  LIMIT=n limits layers; ONLY=id,id selects some.
+// Writes reports/gridded-smoke.md.  LIMIT=n limits layers; ONLY=id,id selects some (a partial run
+// writes reports/gridded-smoke-partial.md instead).
 if (process.env.LIVE !== "1") {
   console.error("Live check: hits NOAA servers. Re-run with LIVE=1 (pnpm smoke:gridded sets it).");
   process.exit(0);
@@ -28,6 +29,7 @@ const vite = await createServer({
 const { datedPart, getMapParams } = await vite.ssrLoadModule("/src/map/sources/threddsParams.ts");
 const { addDays, addMonths, todayUtc } = await vite.ssrLoadModule("/src/core/dates.ts");
 
+const app = JSON.parse(await readFile(path.join(root, "public/config/app.json"), "utf8"));
 const layers = JSON.parse(
   await readFile(path.join(root, "public/config/layers/gridded.json"), "utf8"),
 ).layers.filter((l) => l.source.type === "thredds-wms");
@@ -37,9 +39,12 @@ const picked = layers
   .slice(0, Number(process.env.LIMIT) || Infinity);
 
 const UA = { "User-Agent": "coastwatch-portal-rebuild gridded smoke" };
-const WORLD = 20037508.342789244;
+// One map-sized tile (the north-west quarter of Web Mercator, 90 degrees wide): whole-world images
+// time out on the server.
+const HALF_WORLD = 20037508.342789244;
+const TILE = [-HALF_WORLD / 2, 0, 0, HALF_WORLD / 2];
 const TIMEOUT = 30_000;
-const MAX_INFLIGHT = 6;
+const MAX_INFLIGHT = 4;
 
 // Concurrency limiter shared by every request.
 let inflight = 0;
@@ -109,13 +114,13 @@ function candidates(layer, rawToday) {
 }
 
 function mapUrl(layer, dated) {
-  const params = getMapParams(layer, { uid: "s", id: layer.id, opacity: 1, visible: true }, dated);
+  const params = getMapParams(layer, { uid: "s", id: layer.id, opacity: 1, visible: true }, dated, app);
   const q = new URLSearchParams({
     SERVICE: "WMS",
     REQUEST: "GetMap",
     ...params,
     CRS: "EPSG:3857",
-    BBOX: `${-WORLD},${-WORLD},${WORLD},${WORLD}`,
+    BBOX: TILE.join(","),
     WIDTH: "512",
     HEIGHT: "512",
   });
@@ -172,7 +177,7 @@ async function probe(layer) {
   return { ...row, result: "fail", httpStatus: failures[0], reason };
 }
 
-// Layers run through a small worker pool; the global limiter also caps in-flight requests at 6.
+// Layers run through a small worker pool; the global limiter also caps in-flight requests at 4.
 const results = new Array(picked.length);
 let next = 0;
 await Promise.all(
@@ -194,7 +199,7 @@ const lagDays = (r) => Math.round((Date.parse(today) - Date.parse(r.date)) / 864
 const md = [
   "# Gridded layers: live smoke check",
   "",
-  `Run ${new Date().toISOString()} by \`node scripts/smoke-gridded.mjs\` (\`pnpm smoke:gridded\`). For each \`thredds-wms\` layer: walk back from ${today} in the product's native step (up to 21 daily steps; 9 weekly; 7 monthly; 4 yearly; 14 days for 10-minute/hourly products, probed at 12:00 UTC) using the time engine, and request a 512x512 GetMap PNG of the whole world in EPSG:3857 with the layer's default palette and range. "Visible" is the fraction of pixels with alpha > 0, decoded from the PNG's IDAT stream (\`scripts/lib/png-alpha.mjs\`); "empty" means a valid PNG with no visible pixel. Concurrency 6, 30 s timeout, one retry.`,
+  `Run ${new Date().toISOString()} by \`node scripts/smoke-gridded.mjs\` (\`pnpm smoke:gridded\`). For each \`thredds-wms\` layer: walk back from ${today} in the product's native step (up to 21 daily steps; 9 weekly; 7 monthly; 4 yearly; 14 days for 10-minute/hourly products, probed at 12:00 UTC) using the time engine, and request a 512x512 GetMap PNG of one North Atlantic tile (90 degrees wide) in EPSG:3857 with the layer's default palette and range. "Visible" is the fraction of pixels with alpha > 0, decoded from the PNG's IDAT stream (\`scripts/lib/png-alpha.mjs\`); "empty" means a valid PNG with no visible pixel. Concurrency 4, 30 s timeout, one retry.`,
   "",
   "## Summary",
   "",
@@ -215,6 +220,9 @@ const md = [
   ),
   "",
 ];
-await mkdir(path.join(root, "reports"), { recursive: true });
-await writeFile(path.join(root, "reports/gridded-smoke.md"), md.join("\n"));
+// A partial run must not replace the full report.
+const partial = only !== undefined || Boolean(process.env.LIMIT);
+const out = path.join(root, "reports", partial ? "gridded-smoke-partial.md" : "gridded-smoke.md");
+await mkdir(path.dirname(out), { recursive: true });
+await writeFile(out, md.join("\n"));
 console.log(md.slice(6, 14).join("\n"));

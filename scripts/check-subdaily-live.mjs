@@ -26,6 +26,7 @@ const vite = await createServer({
   logLevel: "silent",
 });
 const { datedPart, getMapParams } = await vite.ssrLoadModule("/src/map/sources/threddsParams.ts");
+const app = JSON.parse(await readFile(new URL("../public/config/app.json", import.meta.url), "utf8"));
 const { tileUrl } = await vite.ssrLoadModule("/src/map/sources/xyzTimeParams.ts");
 const { parseStep, isSubDaily } = await vite.ssrLoadModule("/src/core/steps.ts");
 const { addMinutes } = await vite.ssrLoadModule("/src/core/dates.ts");
@@ -58,7 +59,7 @@ const listDir = (url) => {
 
 function mapUrl(layer, date, time) {
   const dated = datedPart(layer.source, undefined, { date, time });
-  const params = getMapParams(layer, { uid: "s", id: layer.id, opacity: 1, visible: true }, dated);
+  const params = getMapParams(layer, { uid: "s", id: layer.id, opacity: 1, visible: true }, dated, app);
   const q = new URLSearchParams({
     SERVICE: "WMS",
     REQUEST: "GetMap",

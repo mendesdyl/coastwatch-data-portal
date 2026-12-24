@@ -29,12 +29,15 @@ export function featureInfoUrl(
   const src = cfg.source;
   const d = datedPart(src, inst.date, state);
   if (!d) return null;
+  // ncWMS answers HTTP 500 to GetFeatureInfo on a `u:v-group` vector layer (verified live
+  // 2026-12-24); its `-mag` sibling gives the speed.
+  const layer = src.layer.replace(/-group$/, "-mag");
   const params = new URLSearchParams({
     SERVICE: "WMS",
     VERSION: "1.3.0",
     REQUEST: "GetFeatureInfo",
-    LAYERS: src.layer,
-    QUERY_LAYERS: src.layer,
+    LAYERS: layer,
+    QUERY_LAYERS: layer,
     STYLES: "",
     CRS: "EPSG:4326",
     BBOX: [lat - HALF, lon - HALF, lat + HALF, lon + HALF].map((n) => n.toFixed(5)).join(","),
