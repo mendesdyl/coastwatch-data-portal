@@ -34,6 +34,8 @@ e2e/             Playwright tests
 
 Dependencies point one way: `ui → map → core/time/url/services → core`. `core`, `time` and `url` must never import from `ol`, `lit` or the DOM, so they stay unit-testable in Node.
 
+A data service that needs a key is configured in `services.json`; users supply their own. See "Services that need a key" in `public/config/CLAUDE.md`. Keys never go in the repository, config, URL state or messages.
+
 Each folder with non-obvious rules has its own `CLAUDE.md`. Read it before editing there.
 
 ## Commands
