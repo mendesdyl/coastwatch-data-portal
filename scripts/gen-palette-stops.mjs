@@ -15,6 +15,16 @@ const BASE =
   "?REQUEST=GetLegendGraphic&LAYER=sst_analysis&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
 const STOPS = 16;
 const GENERIC_HOST = new URL(BASE).host;
+const APP = JSON.parse(readFileSync(new URL("../public/config/app.json", import.meta.url), "utf8"));
+
+/** Point a colour-bar URL at our palette `id`, spelled the way the URL's host wants it. */
+function setStyle(u, id) {
+  const dialect = APP.hosts[u.host]?.wmsStyles;
+  const name = dialect?.palettes?.[id] ?? id;
+  u.searchParams.set("PALETTE", name);
+  u.searchParams.set("STYLES", `${dialect?.prefixes?.boxfill ?? "boxfill"}/${name}`);
+  return u.toString();
+}
 
 // A palette name can mean different colours on different ncWMS servers (AOML's `seascapes` is not
 // coastwatch's), so sample each palette from a layer that really uses it: one on the generic
@@ -34,7 +44,7 @@ for (const f of readdirSync(LAYERS_DIR).filter((n) => n.endsWith(".json"))) {
 
 function colourBarUrl(id) {
   const found = sampleLayers.get(id);
-  if (!found) return `${BASE}&PALETTE=${encodeURIComponent(id)}&STYLES=boxfill/${encodeURIComponent(id)}`;
+  if (!found) return setStyle(new URL(BASE), id);
   const u = new URL(found.layer.legend.url);
   const { min, max } = found.layer.style;
   u.searchParams.set("COLORBARONLY", "true");
@@ -42,9 +52,7 @@ function colourBarUrl(id) {
   u.searchParams.set("HEIGHT", "256");
   u.searchParams.set("NUMCOLORBANDS", "250");
   u.searchParams.set("COLORSCALERANGE", `${min},${max}`);
-  u.searchParams.set("PALETTE", id);
-  u.searchParams.set("STYLES", `boxfill/${id}`);
-  return u.toString();
+  return setStyle(u, id);
 }
 
 /** Minimal 8-bit RGBA/RGB PNG decoder (non-interlaced), enough for ncWMS colour bars. */
