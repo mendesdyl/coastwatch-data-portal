@@ -34,6 +34,16 @@ export function parseWmtsTime(xml) {
   return parseTimeDomain([...time.matchAll(/<Value>([^<]*)<\/Value>/g)].map((m) => m[1]).join(","));
 }
 
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Times of one layer in a THREDDS WMS capabilities document: "a,b,c" or "a/b/PT3H". */
+export function parseWmsTime(xml, layer) {
+  const from = xml.search(new RegExp(`<Name>${escapeRegExp(layer)}</Name>`));
+  if (from < 0) return null;
+  const own = xml.slice(from, xml.indexOf("</Layer>", from));
+  return parseTimeDomain(/<Dimension name="time"[^>]*>([^<]*)</.exec(own)?.[1]?.replace(/\s+/g, ""));
+}
+
 export function parseArcgisTime(json) {
   const extent = JSON.parse(json)?.timeInfo?.timeExtent;
   if (!Array.isArray(extent) || !extent.every(Number.isFinite)) return null;
@@ -59,7 +69,13 @@ export function coverageRequest(source) {
       parse: parseWmtsTime,
     };
   }
-  if (source.type === "erddap-image") {
+  if (source.type === "thredds-wms") {
+    return {
+      url: `${sourceKey(source)}?service=WMS&version=1.3.0&request=GetCapabilities`,
+      parse: (xml) => parseWmsTime(xml, source.layer),
+    };
+  }
+  if (source.type === "erddap-image" || source.type === "erddap-picture") {
     const [root, id] = source.base.split("/griddap/");
     return {
       url: `${root}/tabledap/allDatasets.csv?datasetID,minTime,maxTime&datasetID=%22${encodeURIComponent(id)}%22`,

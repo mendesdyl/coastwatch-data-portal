@@ -5,8 +5,8 @@
 //   removed  the server answers "not found" for the product's folder (and answers for other folders)
 //   empty    the folder is there without a single dated file
 //   error    the files are listed, but asking for a map gets a firm refusal on its newest and its first day
-// Drawing a map is slow work for these servers, so it is only tried for layers that no other service can draw;
-// the rest move to a backup in the browser anyway. A slow or overloaded server proves nothing: whatever we could
+// Drawing a map is slow work for these servers, so it is only tried for layers that no other service can draw, and
+// for ended products, whose own dates would otherwise count; the rest move to a backup in the browser anyway. A slow or overloaded server proves nothing: whatever we could
 // not find out leaves the layer unmarked.
 import { catalogUrl, findLatestUnbounded, isAggregation } from "../lib/latest.mjs";
 import { coverageRequest, lastDayOf } from "../lib/coverage.mjs";
@@ -35,7 +35,8 @@ function datedSources(layers) {
   const out = new Map();
   for (const l of layers)
     for (const s of [l.source, ...(l.fallbacks ?? []).map((f) => f.source)]) {
-      const key = s && sourceKey(s);
+      // latest.json has the dates of a layer's own THREDDS file.
+      const key = s && !(s === l.source && s.type === "thredds-wms") && sourceKey(s);
       if (key && s.time && !out.has(key)) out.set(key, s);
     }
   return out;
@@ -79,7 +80,7 @@ async function checkMap(layer, entry, ctx) {
 export async function checkOwn(layer, entry, ctx, listing) {
   const folder = await checkFolder(layer, entry, ctx, listing);
   if (folder && folder !== "listed") return folder;
-  if (layer.fallbacks?.length || !entry) return null;
+  if (!entry || (layer.fallbacks?.length && layer.status !== "ended")) return null;
   return ctx.mapSlot(new URL(layer.source.base).host)(() => {
     if (Date.now() > ctx.mapsUntil) throw new Error("no time left to ask for a map");
     return checkMap(layer, entry, ctx);

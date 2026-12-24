@@ -118,6 +118,35 @@ describe("coverage source: other services' dates", () => {
   });
 });
 
+describe("coverage source: ended products and single files", () => {
+  const file = "https://o/thredds/wms/U/U.nc";
+  const stand = {
+    type: "thredds-wms",
+    base: "https://o/thredds/wms/U/",
+    layer: "D20",
+    time: { code: "T", fileBase: "U.nc", step: "P1D" },
+  };
+  const caps = `<Layer><Name>D20</Name><Dimension name="time">2012-08-27T12:00:00Z,2026-12-23T12:00:00Z</Dimension></Layer>`;
+  const pages = {
+    ...top,
+    ...listed("a"),
+    [`${file}?service=WMS&version=1.3.0&request=GetCapabilities`]: caps,
+    "map:a:2026-12-20": 500,
+    "map:a:2020-01-01": 500,
+  };
+  it("reads the dates of a backup's file, and checks an ended layer's own maps", async () => {
+    const l = mk("a", { status: "ended", fallbacks: [{ source: stand }] });
+    const r = await run([l], { pages, latest: { a: entry } });
+    expect(r.sources).toEqual({ [file]: { start: "2012-08-27", end: "2026-12-23" } });
+    expect(r.down.a).toMatchObject({ state: "error", detail: "HTTP 500" });
+  });
+  it("draws no map for a live layer with a backup", async () => {
+    const r = await run([mk("a", { fallbacks: [{ source: stand }] })], { pages, latest: { a: entry } });
+    expect(r.down).toEqual({});
+    expect(r.asked.filter((u) => u.startsWith("map:"))).toEqual([]);
+  });
+});
+
 describe("inTurn", () => {
   it("starts each run elsewhere, so every layer comes first within a day", () => {
     const list = [..."abcdefgh"];

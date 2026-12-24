@@ -6,6 +6,7 @@ import {
   parseErddapTimes,
   parseGibsDomains,
   parseTimeDomain,
+  parseWmsTime,
   parseWmtsTime,
 } from "./coverage.mjs";
 
@@ -46,6 +47,17 @@ describe("dates a service publishes", () => {
       ),
     ).toEqual({ start: "1985-04-01", end: "2026-12-23" });
   });
+  it("reads the times of one layer of a THREDDS file", () => {
+    const dim = (t) =>
+      `<Dimension name="elevation">-0.5</Dimension><Dimension name="time" units="ISO8601">\n ${t}\n</Dimension>`;
+    const xml = `<Layer><Name>D26</Name></Layer><Layer><Name>D20</Name>${dim(
+      "2012-08-27T12:00:00.000Z,\n2012-08-28T12:00:00.000Z,2026-12-23T12:00:00.000Z",
+    )}</Layer><Layer><Name>u.v</Name>${dim("2026-11-24T00:00:00.000Z/2027-01-09T12:00:00.000Z/PT3H")}</Layer>`;
+    expect(parseWmsTime(xml, "D20")).toEqual({ start: "2012-08-27", end: "2026-12-23" });
+    expect(parseWmsTime(xml, "u.v")).toEqual({ start: "2026-11-24", end: "2027-01-09" });
+    expect(parseWmsTime(xml, "D26")).toBeNull(); // never another layer's times
+    expect(parseWmsTime(xml, "uxv")).toBeNull();
+  });
   it("gives nothing for an answer without dates", () => {
     expect(parseGibsDomains("<html>busy</html>")).toBeNull();
     expect(parseWmtsTime("<Capabilities/>")).toBeNull();
@@ -81,6 +93,10 @@ describe("where to ask", () => {
     expect(
       coverageRequest({ type: "arcgis-image", url: "https://a.example/X/ImageServer/exportImage", time }).url,
     ).toBe("https://a.example/X/ImageServer?f=json");
+    const file = { type: "thredds-wms", base: "https://h/thredds/wms/U/", layer: "D20" };
+    expect(coverageRequest({ ...file, time: { code: "T", fileBase: "U.nc", step: "P1D" } }).url).toBe(
+      "https://h/thredds/wms/U/U.nc?service=WMS&version=1.3.0&request=GetCapabilities",
+    );
   });
   it("asks nothing for a service that publishes no dates", () => {
     expect(
