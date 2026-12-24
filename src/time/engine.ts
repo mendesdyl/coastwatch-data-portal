@@ -279,8 +279,11 @@ export function buildDatedPart(
       return path(dir, tag(sMonth(p, fmt)));
     case "o":
       return path(dir, tag(ecnMonth(p)));
-    case "T":
-      return { path: dir + base, params: { TIME: noon(date) } };
+    case "T": {
+      // One file with every date, a daily grid at noon or, for a sub-daily product, one per slot.
+      const slot = time && t.step?.startsWith("PT") ? `${date}T${time}:00Z` : noon(date);
+      return { path: dir + base, params: { TIME: slot } };
+    }
     case "N":
       return { path: dir + base, params: { TIME: noon(dateFromDoy(p.year, nasaWeekStart(p.doy))) } };
     case "S":
