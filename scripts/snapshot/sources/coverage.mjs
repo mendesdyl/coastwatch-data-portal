@@ -11,12 +11,14 @@
 import { catalogUrl, findLatestUnbounded, isAggregation } from "../lib/latest.mjs";
 import { coverageRequest, lastDayOf } from "../lib/coverage.mjs";
 import { sourceKey } from "../../../src/core/sourceKey.ts";
-import { createLimiter } from "../lib/http.mjs";
+import { createHttp, createLimiter } from "../lib/http.mjs";
 import { dirLister, pool } from "./gridded.mjs";
 
-const WORKERS = 6;
-const MAP_WORKERS = 3; // maps at a time, all servers together
-const MAP_TIMEOUT_MS = 45_000;
+const WORKERS = 24; // createHttp and the map queues hold back per server, so a slow one delays no other
+const MAPS_PER_HOST = 3;
+/** A refusal comes within a second or two; a map can take a minute. Waiting longer would tell us nothing. */
+const MAP_TIMEOUT_MS = 15_000;
+const MAP_BUDGET_MS = 120_000; // per run
 /** Answers of a busy gateway, not of the product. */
 const BUSY = new Set([408, 429, 502, 503, 504]);
 
@@ -55,9 +57,9 @@ async function checkMap(layer, entry, ctx) {
   for (const [date, time] of days) {
     const url = ctx.mapUrl(layer, date, time);
     if (!url) return null;
-    status = await ctx.http.request(url, { timeout: MAP_TIMEOUT_MS }).then(
+    status = await ctx.mapHttp.request(url).then(
       (r) => (r.ok && /^image\//.test(r.headers.get("content-type") ?? "") ? 0 : r.status),
-      // createHttp throws the last status once its retries are used up.
+      // createHttp throws a server error as "HTTP 500".
       (e) => Number(/^HTTP (\d{3})$/.exec(e.message)?.[1] ?? 0),
     );
     if (!status || BUSY.has(status)) return null;
@@ -70,7 +72,10 @@ export async function checkOwn(layer, entry, ctx, listing) {
   const folder = await checkFolder(layer, entry, ctx, listing);
   if (folder && folder !== "listed") return folder;
   if (layer.fallbacks?.length || !entry) return null;
-  return ctx.mapSlot(() => checkMap(layer, entry, ctx));
+  return ctx.mapSlot(new URL(layer.source.base).host)(() => {
+    if (Date.now() > ctx.mapsUntil) throw new Error("no time left to ask for a map");
+    return checkMap(layer, entry, ctx);
+  });
 }
 
 export const coverageSource = {
@@ -88,7 +93,16 @@ export const coverageSource = {
       const keep = (into, from, id) => {
         if (from?.[id]) into[id] = from[id];
       };
-      const checks = { ...ctx, mapSlot: createLimiter(MAP_WORKERS) };
+      const queues = new Map();
+      const checks = {
+        ...ctx,
+        mapSlot: (host) => {
+          if (!queues.has(host)) queues.set(host, createLimiter(MAPS_PER_HOST));
+          return queues.get(host);
+        },
+        mapHttp: ctx.mapHttp ?? createHttp({ retries: 0, timeoutMs: MAP_TIMEOUT_MS }),
+        mapsUntil: Date.now() + MAP_BUDGET_MS,
+      };
       const own = ctx.layers.filter((l) => l.status !== "unavailable" && l.source.time.code !== "f");
       const jobs = [
         ...own.map((layer) => async () => {

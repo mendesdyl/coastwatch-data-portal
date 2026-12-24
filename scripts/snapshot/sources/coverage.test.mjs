@@ -33,7 +33,7 @@ async function run(layers, { pages, latest = {}, prev = {}, expired = false }) {
       ok,
       status: ok ? 200 : p,
       body: ok ? Buffer.from(p) : null,
-      headers: new Headers({ "content-type": p === "png" ? "image/png" : "text/xml" }),
+      headers: new Map([["content-type", p === "png" ? "image/png" : "text/xml"]]),
     };
   };
   let written;
@@ -51,6 +51,7 @@ async function run(layers, { pages, latest = {}, prev = {}, expired = false }) {
         return r.ok ? r.body.toString() : null;
       },
     },
+    mapHttp: { request: async (url) => answer(url) },
     store: { readJson: async (f) => (f === "latest.json" ? { layers: latest } : prev) },
     attempt: async (_f, job) => (written = (await job()).body),
   });
