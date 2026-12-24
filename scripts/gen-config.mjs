@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates public/config/layers/{gridded,swaths}.json from research/catalog/*.raw.json
-// (written by scripts/extract-catalog.mjs), then applies scripts/config-overrides.json.
+// (written by scripts/extract-catalog.mjs), then applies scripts/config-overrides.json
+// and scripts/config-fallbacks.json (stand-in services).
 // Deterministic: same input → byte-identical output, so diffs show real catalog changes.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -358,6 +359,54 @@ export function applyOverrides(layers, overrides) {
   return unknown;
 }
 
+/** Spellings of one unit, as layers (`style.units`) and services write it. */
+const UNIT_NAMES = [
+  ["K", "Kelvin"],
+  ["°C", "degrees Celsius", "deg C"],
+  ["°C-weeks", "degrees Celsius"], // the portal labels degree heating weeks "degrees Celsius"
+  ["PSU", "psu"],
+  ["m", "meters"],
+  ["m/s", "meters"], // the portal labels geostrophic velocities "meters"
+  ["mg/m³", "mg/l", "mg m-3"], // the portal's label; its chlorophyll numbers are mg per cubic metre
+  ["m^-1"],
+];
+
+/** How to turn a service's values into the layer's units: undefined = as they are. Throws if unknown. */
+export function unitsFor(serviceUnits, layerUnits) {
+  if (serviceUnits === layerUnits) return undefined;
+  if (UNIT_NAMES.some((names) => names.includes(serviceUnits) && names.includes(layerUnits)))
+    return undefined;
+  if (serviceUnits === "°C" && ["K", "Kelvin"].includes(layerUnits)) return { offset: 273.15 };
+  if (serviceUnits === "K" && ["°C", "degrees Celsius", "deg C"].includes(layerUnits))
+    return { offset: -273.15 };
+  throw new Error(`no units conversion from "${serviceUnits}" to "${layerUnits}"`);
+}
+
+/**
+ * Add `fallbacks` and `statusNote`s from config-fallbacks.json. `layers` maps a layer id to product
+ * keys (or `{ use, ...overrides }`); `serviceUnits` of a product becomes `source.units`.
+ */
+export function applyFallbacks(layers, { products, layers: chains, notes = {} }) {
+  const byId = new Map(layers.map((l) => [l.id, l]));
+  const unknown = [...Object.keys(chains), ...Object.keys(notes)].filter((id) => !byId.has(id));
+  if (unknown.length) throw new Error(`config-fallbacks.json names unknown ids: ${unknown.join(", ")}`);
+  for (const [id, chain] of Object.entries(chains)) {
+    const layer = byId.get(id);
+    layer.fallbacks = chain.map((entry) => {
+      const { use, ...overrides } = typeof entry === "string" ? { use: entry } : entry;
+      if (!products[use]) throw new Error(`config-fallbacks.json: ${id} uses unknown product ${use}`);
+      const { serviceUnits, ...fallback } = JSON.parse(JSON.stringify(products[use]));
+      Object.assign(fallback, overrides);
+      if (serviceUnits) {
+        const units = unitsFor(serviceUnits, layer.style?.units);
+        if (units) fallback.source.units = units;
+      }
+      return fallback;
+    });
+  }
+  for (const [id, note] of Object.entries(notes)) byId.get(id).statusNote = note;
+}
+
 /** Build both layer files in memory: { "gridded.json": doc, "swaths.json": doc }. */
 export async function generate() {
   const read = async (f) => JSON.parse(await readFile(path.join(root, "research", "catalog", f), "utf8"));
@@ -373,6 +422,10 @@ export async function generate() {
   );
   if (unknown.length)
     throw new Error(`config-overrides.json names unknown ids: ${[...new Set(unknown)].join(", ")}`);
+  applyFallbacks(
+    [...g, ...s],
+    JSON.parse(await readFile(path.join(root, "scripts", "config-fallbacks.json"), "utf8")),
+  );
   const ids = new Set();
   for (const l of [...g, ...s]) {
     if (ids.has(l.id)) throw new Error(`generated id collision: ${l.id}`);

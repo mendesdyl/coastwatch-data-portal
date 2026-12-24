@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  applyFallbacks,
   applyOverrides,
   creditFor,
   generate,
@@ -14,6 +15,7 @@ import {
   serialize,
   statusOf,
   stepFor,
+  unitsFor,
 } from "./gen-config.mjs";
 import { validate } from "./validate-config.mjs";
 
@@ -116,5 +118,58 @@ describe("stepFor", () => {
   it("treats t/h products whose file has no hour as daily (LEO L3S composites at a fixed 12:00)", () => {
     expect(stepFor("t", "YYYYMMDD")).toBe("P1D");
     expect(stepFor("h", "")).toBe("P1D");
+  });
+});
+
+describe("fallbacks", async () => {
+  const data = JSON.parse(await readFile(path.join(root, "scripts", "config-fallbacks.json"), "utf8"));
+  const layers = (await generate())["gridded.json"].layers;
+  const withFallbacks = layers.filter((l) => l.fallbacks);
+  const keys = (chain) => chain.map((e) => (typeof e === "string" ? e : e.use));
+
+  it("uses every product and only products that exist", () => {
+    const used = new Set(Object.values(data.layers).flatMap(keys));
+    expect([...used].sort()).toEqual(Object.keys(data.products).sort());
+  });
+  it("names only existing layers", () => {
+    expect(withFallbacks.map((l) => l.id).sort()).toEqual(Object.keys(data.layers).sort());
+    expect(() => applyFallbacks([], { products: {}, layers: { nope: [] } })).toThrow(/unknown ids/);
+  });
+  it("converts units where the service and the layer differ", () => {
+    expect(unitsFor("°C", "Kelvin")).toEqual({ offset: 273.15 });
+    expect(unitsFor("K", "deg C")).toEqual({ offset: -273.15 });
+    expect(unitsFor("m", "meters")).toBeUndefined();
+    expect(() => unitsFor("cm", "meters")).toThrow();
+    for (const layer of withFallbacks) {
+      for (const f of layer.fallbacks) {
+        const repainted =
+          ["gibs-wmts", "erddap-image"].includes(f.source.type) ||
+          (f.source.type === "cmems-wmts" && !f.source.vector);
+        if (!repainted) continue;
+        const ostia = f.source.type === "cmems-wmts" && /analysed_sst$/.test(f.source.layer);
+        const fromKelvin = ostia && layer.style.units !== "Kelvin";
+        const toKelvin = !ostia && layer.style.units === "Kelvin";
+        const offset = toKelvin ? 273.15 : fromKelvin ? -273.15 : undefined;
+        expect(f.source.units?.offset, layer.id).toBe(offset);
+      }
+    }
+  });
+  it("puts GIBS before other services", () => {
+    for (const l of withFallbacks) {
+      const gibs = l.fallbacks.map((f) => f.service === "nasa-gibs");
+      expect(gibs, l.id).toEqual([...gibs].sort((a, b) => b - a));
+    }
+  });
+  it("credits every Copernicus Marine fallback with its DOI", () => {
+    for (const l of withFallbacks) {
+      for (const f of l.fallbacks.filter((x) => x.service === "copernicus-marine")) {
+        const lead = f.source.vector ? "" : "Generated using ";
+        expect(f.attribution, l.id).toMatch(
+          new RegExp(
+            `^${lead}E\\.U\\. Copernicus Marine Service Information; https://doi\\.org/10\\.\\d+/\\S+$`,
+          ),
+        );
+      }
+    }
   });
 });
