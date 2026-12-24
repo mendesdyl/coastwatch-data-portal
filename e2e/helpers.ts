@@ -67,11 +67,25 @@ async function closeStandIns(page: Page): Promise<void> {
     );
 }
 
+/**
+ * Answer coverage.json (which sources are gone, other services' dates) with `body`, empty by default, so no
+ * test depends on what the last snapshot run found. Routed on the page when a test calls it, which wins.
+ */
+export async function mockCoverage(
+  on: Page | ReturnType<Page["context"]>,
+  body: { down?: Record<string, unknown>; sources?: Record<string, unknown> } = {},
+): Promise<void> {
+  await on.route("**/snapshots/coverage.json", (route) =>
+    route.fulfill({ json: { generated: "2026-12-14T09:00:00Z", down: {}, sources: {}, ...body } }),
+  );
+}
+
 /** Open the app and wait until the shell is mounted and the map has rendered once. */
 export async function openApp(page: Page, query = ""): Promise<void> {
   await mockThredds(page);
   await mockImagery(page);
   await closeStandIns(page);
+  await mockCoverage(page.context());
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`/${query}`);
