@@ -31,9 +31,15 @@ registerLayerFactory("arcgis-image", (cfg: LayerConfig, inst, state, ctx) => {
     attributions: cfg.attribution,
   });
   const layer = new ImageLayer({ source });
-  const onStart = () => ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
-  const onEnd = () => ctx.clearStatus?.(inst.uid);
-  const onErr = () => ctx.status({ level: "error", text: `${title}: could not load image`, uid: inst.uid });
+  const onStart = () => {
+    ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+    ctx.health?.(inst.uid, "request");
+  };
+  const onEnd = () => (ctx.health?.(inst.uid, "ok"), ctx.clearStatus?.(inst.uid));
+  const onErr = () => {
+    ctx.health?.(inst.uid, "fail");
+    ctx.status({ level: "error", text: `${title}: could not load image`, uid: inst.uid });
+  };
   source.on("imageloadstart", onStart);
   source.on("imageloadend", onEnd);
   source.on("imageloaderror", onErr);

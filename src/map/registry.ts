@@ -5,6 +5,8 @@ import type { AppConfig, AppState, LayerConfig, LayerInstance, LayerSource } fro
 import type { ActiveSources } from "../services/activeSources";
 import type { SnapshotClient } from "../services/snapshots";
 
+export type TileHealth = "request" | "ok" | "fail";
+
 export interface LayerContext {
   app: AppConfig;
   /** Report load progress and errors to the status bar. */
@@ -12,10 +14,11 @@ export interface LayerContext {
   /** Remove the layer's busy/info messages once it has finished loading. */
   clearStatus?: (uid: string) => void;
   /**
-   * A tile or image of layer `uid` arrived ("ok") or failed ("fail"). Tiles cancelled on purpose are not
-   * reported. Decides when to move to the layer's next service.
+   * A tile or image of layer `uid` was asked for ("request"), arrived ("ok") or failed ("fail"). Tiles
+   * cancelled on purpose are not reported as failed. Decides when to move to the layer's next service;
+   * `clearStatus` also tells it that nothing is pending.
    */
-  health?: (uid: string, result: "ok" | "fail") => void;
+  health?: (uid: string, result: TileHealth) => void;
   /** Which service draws each layer; written by layerSync, read by the UI. */
   active?: ActiveSources;
   /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
