@@ -36,8 +36,8 @@ export class CwHelpPanel extends CwElement {
       <section>
         <h3>About</h3>
         <p>
-          An open-source, static rebuild of the NOAA CoastWatch Data Portal. Data come straight from NOAA
-          services; nothing you add here leaves your browser.
+          An open-source, static rebuild of the NOAA CoastWatch Data Portal. Data come straight from NOAA and
+          the other services credited on the map; nothing you add here leaves your browser.
         </p>
         <ul>
           ${app.links.map((l) => html`<li><a href=${l.url} target="_blank" rel="noopener">${l.name}</a></li>`)}

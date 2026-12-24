@@ -50,6 +50,8 @@ export async function fetchServiceValue(
   lon: number,
   lat: number,
   signal: AbortSignal,
+  /** Adds the user's key to a request URL, for a service that needs one. */
+  keyed: (url: string) => string = (u) => u,
 ): Promise<ServiceValue> {
   const src = cfg.source;
   if (!isCorsHost(app, "base" in src ? src.base : src.url)) throw new Error("host does not share values");
@@ -59,8 +61,8 @@ export async function fetchServiceValue(
     if (src.type === "gibs-wmts") {
       const at = tileAt(lon, lat, src.maxZoom);
       const [map, img] = await Promise.all([
-        loadColormap(src.colormap),
-        fetchPixels(gibsTileUrl(src, slot, at), signal),
+        loadColormap(keyed(src.colormap)),
+        fetchPixels(keyed(gibsTileUrl(src, slot, at)), signal),
       ]);
       const k = (at.j * img.width + at.i) * 4;
       const d = img.data;
@@ -69,7 +71,7 @@ export async function fetchServiceValue(
       return { value: layerValue(c.value), interval: [layerValue(c.lo), layerValue(c.hi)] };
     }
     const json = async (url: string): Promise<unknown> => {
-      const res = await fetch(url, { signal });
+      const res = await fetch(keyed(url), { signal });
       if (!res.ok) throw new HttpError(res.status, "");
       return res.json();
     };

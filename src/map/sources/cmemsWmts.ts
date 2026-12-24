@@ -1,8 +1,10 @@
 // "cmems-wmts": Copernicus Marine WMTS. Scalar fields are asked for in a colour map over the layer's colour
 // range (see rampRange), inverted with the service's own legend and repainted. `vector: true` shows the
 // service's arrows as they are.
+import type ImageTile from "ol/ImageTile";
 import TileLayer from "ol/layer/Tile";
 import XYZ from "ol/source/XYZ";
+import TileState from "ol/TileState";
 import { isCorsHost } from "../../core/config";
 import type { CmemsWmtsSource } from "../../core/types";
 import {
@@ -19,16 +21,16 @@ import {
 import { registerLayerFactory, type LayerContext, type LayerHandle } from "../registry";
 import { focusTiles, wasCancelled } from "../tileFocus";
 import { fetchPixels, HttpError } from "./readPixels";
-import { repaintedLayer } from "./repaintedTiles";
+import { repaintedLayer, type Keyed } from "./repaintedTiles";
 import { effectiveStyle } from "./threddsParams";
 import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
 
 const legends = new Map<string, Promise<Map<number, number>>>();
-function loadLegend(src: CmemsWmtsSource): Promise<Map<number, number>> {
+function loadLegend(src: CmemsWmtsSource, keyed: Keyed): Promise<Map<number, number>> {
   // One colour map, one legend, whatever the layer.
   let p = legends.get(src.url);
   if (!p) {
-    p = fetch(cmemsLegendUrl(src)).then(async (res) => {
+    p = fetch(keyed(cmemsLegendUrl(src))).then(async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return parseCmemsLegend(await res.text());
     });
@@ -47,8 +49,8 @@ registerLayerFactory("cmems-wmts", (cfg, inst, state, ctx) => {
   return repaintedLayer(cfg, inst, state, ctx, {
     maxZoom: src.maxZoom,
     hostUrl: src.url,
-    async request(tile, slot, style) {
-      const lut = await loadLegend(src);
+    async request(tile, slot, style, keyed) {
+      const lut = await loadLegend(src, keyed);
       const build = () => {
         const ramp = rampRange(style.range, linearOnly.has(src.layer) ? "linear" : style.scale, src.units);
         return { ramp, url: cmemsUrl(src, slot, tile, cmemsStyle(src, ramp)) };
@@ -63,13 +65,13 @@ registerLayerFactory("cmems-wmts", (cfg, inst, state, ctx) => {
         },
         async load(signal) {
           try {
-            return (await fetchPixels(first.url, signal)).data;
+            return (await fetchPixels(keyed(first.url), signal)).data;
           } catch (e) {
             if (!(first.ramp.log && e instanceof HttpError && /log scale/i.test(e.body))) throw e;
             linearOnly.add(src.layer);
             const again = build();
             ramp = again.ramp;
-            return (await fetchPixels(again.url, signal)).data;
+            return (await fetchPixels(keyed(again.url), signal)).data;
           }
         },
       };
@@ -91,6 +93,12 @@ function arrows(cfg: LayerConfig, inst: LayerInstance, state: AppState, ctx: Lay
   const source = new XYZ({
     tileUrlFunction: urlFn(),
     maxZoom: src.maxZoom,
+    // A missing service key sends nothing.
+    tileLoadFunction: (tile, url) => {
+      const withKey = ctx.withKey ? ctx.withKey(cfg, url, inst.uid) : url;
+      if (withKey === undefined) tile.setState(TileState.ERROR);
+      else ((tile as ImageTile).getImage() as HTMLImageElement).src = withKey;
+    },
     crossOrigin: isCorsHost(ctx.app, src.url) ? "anonymous" : undefined,
     attributions: cfg.attribution,
     transition: 0,

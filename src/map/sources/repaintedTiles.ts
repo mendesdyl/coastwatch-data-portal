@@ -32,12 +32,22 @@ export interface RepaintedSpec {
   /** Any URL on the host the tiles come from (CORS check and connection limit). */
   hostUrl: string;
   /** Whatever must be known before a tile can be asked for (colour map, grid), then the tile's request. */
-  request(
-    tile: TileCoord,
-    slot: ServiceSlot,
-    style: ThreddsStyle,
-    signal: AbortSignal,
-  ): Promise<TileRequest | null>;
+  request(tile: TileCoord, slot: ServiceSlot, style: ThreddsStyle, keyed: Keyed): Promise<TileRequest | null>;
+}
+
+/** A request URL with the user's key added; throws NoKey when the service needs one that is missing. */
+export type Keyed = (url: string) => string;
+
+/** The key gate has already told the user and reported the failure: the tile just stays empty. */
+class NoKey extends Error {}
+
+export function keyedBy(ctx: LayerContext, cfg: LayerConfig, uid: string): Keyed {
+  return (url) => {
+    if (!ctx.withKey) return url;
+    const out = ctx.withKey(cfg, url, uid);
+    if (out === undefined) throw new NoKey();
+    return out;
+  };
 }
 
 const SIZE = 256;
@@ -117,6 +127,8 @@ export function repaintedLayer(
     tc ? `${spec.hostUrl.split(/[?#{]/)[0]}#${tc.join("/")}` : undefined;
 
   const aborts = new Set<AbortController>();
+  const keyed = keyedBy(ctx, cfg, inst.uid);
+  const keyless = new WeakSet<Tile>();
   const load = async (tile: ImageTile) => {
     const [z, x, y] = tile.getTileCoord() as [number, number, number];
     const image = tile.getImage() as HTMLImageElement;
@@ -130,7 +142,7 @@ export function repaintedLayer(
     const [s, st, p] = [slot, style, paint];
     try {
       if (!cors) throw new Error("host does not allow reading pixels");
-      const req = await spec.request({ z, x, y }, s, st, abort.signal);
+      const req = await spec.request({ z, x, y }, s, st, keyed);
       let data: Uint8ClampedArray<ArrayBuffer>;
       if (req) {
         data = new Uint8ClampedArray(await rawPixels(req, abort.signal));
@@ -138,7 +150,8 @@ export function repaintedLayer(
       } else data = new Uint8ClampedArray(SIZE * SIZE * 4); // outside the dataset
       if (abort.signal.aborted) return;
       await toImage(image, data, abort.signal);
-    } catch {
+    } catch (e) {
+      if (e instanceof NoKey) keyless.add(tile);
       if (!abort.signal.aborted) tile.setState(TileState.ERROR);
     } finally {
       tile.removeEventListener("change", onChange);
@@ -172,7 +185,7 @@ export function repaintedLayer(
     (ok: boolean) =>
     ({ tile }: TileSourceEvent) => {
       if (!pending.delete(tile)) return;
-      if (!wasCancelled(tile)) {
+      if (!wasCancelled(tile) && !keyless.has(tile)) {
         ctx.health?.(inst.uid, ok ? "ok" : "fail");
         if (ok) loaded++;
         else failed++;

@@ -12,13 +12,13 @@ registerLayerFactory("gibs-wmts", (cfg, inst, state, ctx) => {
   return repaintedLayer(cfg, inst, state, ctx, {
     maxZoom: src.maxZoom,
     hostUrl: src.url,
-    async request(tile, slot) {
-      const map = await loadColormap(src.colormap);
+    async request(tile, slot, _style, keyed) {
+      const map = await loadColormap(keyed(src.colormap));
       const url = gibsTileUrl(src, slot, tile);
       return {
         url,
         decode: (r, g, b) => toLayerUnits(map.classOf(r, g, b)?.value ?? NaN, src.units),
-        load: async (signal) => (await fetchPixels(url, signal)).data,
+        load: async (signal) => (await fetchPixels(keyed(url), signal)).data,
       };
     },
   });

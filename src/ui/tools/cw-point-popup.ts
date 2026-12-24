@@ -28,6 +28,7 @@ import { pointQuery, type PointEvent, type PointQuery } from "../../map/pointQue
 import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } from "../../map/pointValue";
 import { fetchServiceValue, isServiceDrawn } from "../../map/serviceValue";
 import { serviceOf } from "../../core/sourceChain";
+import { applyKey } from "../../services/serviceKeys";
 import { fetchLive } from "../../services/featureLive";
 import {
   arcgisQueryUrl,
@@ -446,7 +447,12 @@ export class CwPointPopup extends CwElement {
   ): Promise<Partial<Row>> {
     if (isServiceDrawn(cfg)) {
       try {
-        const v = await fetchServiceValue(this.ctx.config.app, cfg, inst, state, lon, lat, signal);
+        const service = serviceOf(this.ctx.config, cfg);
+        const key = service?.key ? this.ctx.keys.get(service.id) : null;
+        if (service?.key && !key) return { state: "none" };
+        const v = await fetchServiceValue(this.ctx.config.app, cfg, inst, state, lon, lat, signal, (url) =>
+          applyKey(url, service, key),
+        );
         if (v.value === null) return { state: "nodata" };
         if (!v.interval) return { state: "value", text: formatValue(v.value) };
         // One more digit than a value, or a narrow class in kelvin would read as a point.

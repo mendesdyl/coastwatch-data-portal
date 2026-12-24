@@ -19,7 +19,7 @@
       "name": "NASA GIBS (Global Imagery Browse Services)",
       "shortName": "NASA GIBS",
       "url": "https://nasa-gibs.github.io/gibs-api-docs/",
-      "attribution": "Imagery from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)"
+      "attribution": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)"
     },
     {
       "id": "copernicus-marine",
@@ -34,6 +34,12 @@
       "name": "NOAA CoastWatch West Coast Regional Node ERDDAP",
       "shortName": "West Coast ERDDAP",
       "url": "https://coastwatch.pfeg.noaa.gov/erddap/index.html"
+    },
+    {
+      "id": "pacioos-erddap",
+      "name": "PacIOOS ERDDAP (Pacific Islands Ocean Observing System, University of Hawaiʻi)",
+      "shortName": "PacIOOS ERDDAP",
+      "url": "https://pae-paha.pacioos.hawaii.edu/erddap/index.html"
     },
     {
       "id": "nnvl",

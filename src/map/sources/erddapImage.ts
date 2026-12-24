@@ -16,16 +16,16 @@ import {
 } from "../../services/serviceRequests";
 import { registerLayerFactory } from "../registry";
 import { fetchPixels } from "./readPixels";
-import { repaintedLayer } from "./repaintedTiles";
+import { repaintedLayer, type Keyed } from "./repaintedTiles";
 
 /** OpenLayers enlarges tiles past this zoom (tile pixel about 600 m at the equator). */
 const MAX_ZOOM = 8;
 
 const grids = new Map<string, Promise<Grid>>();
-function loadGrid(base: string): Promise<Grid> {
+function loadGrid(base: string, keyed: Keyed): Promise<Grid> {
   let p = grids.get(base);
   if (!p) {
-    p = fetch(erddapInfoUrl(base)).then(async (res) => {
+    p = fetch(keyed(erddapInfoUrl(base))).then(async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return parseErddapInfo(await res.json());
     });
@@ -40,8 +40,8 @@ registerLayerFactory("erddap-image", (cfg, inst, state, ctx) => {
   return repaintedLayer(cfg, inst, state, ctx, {
     maxZoom: MAX_ZOOM,
     hostUrl: src.base,
-    async request(tile, slot, style) {
-      const grid = await loadGrid(src.base);
+    async request(tile, slot, style, keyed) {
+      const grid = await loadGrid(src.base, keyed);
       const win = erddapWindow(grid, tile);
       if (!win) return null;
       const ramp = rampRange(style.range, style.scale, src.units);
@@ -51,7 +51,7 @@ registerLayerFactory("erddap-image", (cfg, inst, state, ctx) => {
         // Grey: the red channel is the ramp step.
         decode: (r) => toLayerUnits(rampValue(r, ramp), src.units),
         async load(signal) {
-          const img = await fetchPixels(url, signal);
+          const img = await fetchPixels(keyed(url), signal);
           const words = new Uint32Array(img.data.buffer);
           const out = remapToMercator(words, img.width, img.height, grid, win, tile);
           return new Uint8ClampedArray(out.buffer as ArrayBuffer);
