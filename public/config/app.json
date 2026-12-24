@@ -184,6 +184,10 @@
     "stac.marine.copernicus.eu": {
       "cors": true
     },
+    "pae-paha.pacioos.hawaii.edu": {
+      "cors": true,
+      "maxConnections": 6
+    },
     "coastwatch.pfeg.noaa.gov": {
       "cors": true,
       "maxConnections": 6,
