@@ -59,7 +59,9 @@ A layer with `fallbacks` in config moves on by itself to the next service that c
   `ctx.active.cfgFor(cfg, inst)` before branching on `source`, and re-render with `watchesSources()`.
 - It moves on when `app.json fallback.failures` tiles fail with none loaded, when everything asked for
   was refused (or a `noData` or error message arrives first), after `fallback.timeoutMs` of silence
-  while visible with tiles pending, or when the factory throws.
+  while visible with tiles pending, or when the factory throws. Silence is counted from the last answer
+  or new request, and a service that has sent one tile is never timed out (THREDDS draws tiles one
+  after another: 20 fresh ones take up to 20 s, the first 4 to 10 s).
 - **Every raster factory reports `ctx.health(uid, "request" | "ok" | "fail")`** and calls
   `ctx.clearStatus(uid)` once nothing is pending (that stops the clock). Never report a tile for which
   `wasCancelled(tile)` is true as "fail".

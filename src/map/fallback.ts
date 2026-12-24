@@ -225,6 +225,11 @@ export class ChainRun {
     if (this.status === "failed") return;
     this.fail++;
     if (this.ok === 0 && this.fail >= (this.o.policy?.failures ?? DEFAULT_FAILURES)) this.moveOn();
+    else {
+      // An answer is progress: the silence is counted from here.
+      this.disarm();
+      this.arm();
+    }
   }
 
   private onIdle(): void {

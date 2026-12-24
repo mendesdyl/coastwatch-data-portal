@@ -101,6 +101,20 @@ describe("ChainRun", () => {
     expect(t.chain.index).toBe(1);
   });
 
+  it("counts silence from the last answer, so a slow service that draws tile by tile stays", () => {
+    const t = run();
+    t.now().status(BUSY);
+    for (let i = 0; i < 20; i++) t.now().health("request");
+    vi.advanceTimersByTime(800);
+    t.now().health("fail");
+    vi.advanceTimersByTime(800); // 1.6 s after asking, but 0.8 s after the last answer
+    for (let i = 0; i < 19; i++) {
+      t.now().health("ok");
+      vi.advanceTimersByTime(900);
+    }
+    expect(t.chain).toMatchObject({ index: 0, status: "ok" });
+  });
+
   it("does not time out while nothing is pending, or while hidden", () => {
     const t = run();
     t.now().status(BUSY);

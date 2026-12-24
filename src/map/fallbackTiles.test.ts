@@ -1,4 +1,5 @@
 // The real tile trackers feeding a ChainRun: tiles cancelled for leaving the view are not failures.
+import type ImageSource from "ol/source/Image";
 import type TileSource from "ol/source/Tile";
 import type Tile from "ol/Tile";
 import { describe, expect, it, vi } from "vitest";
@@ -44,6 +45,41 @@ describe.each([thredds, xyz])("cancelled tiles ($source.type)", (cfg) => {
     expect(health.mock.calls.map((c) => c[1])).toEqual(["request", "request", "request", "request"]);
     expect(clearStatus).toHaveBeenCalledWith("u");
     expect(status.mock.calls.every((c) => c[0].level === "busy")).toBe(true);
+    h.dispose?.();
+  });
+});
+
+describe("a keyed image layer without its key", () => {
+  it("does not count the blank stand-in image as an answer", () => {
+    const health = vi.fn();
+    const cfg = {
+      id: "i",
+      title: "I",
+      source: { type: "arcgis-image", url: "https://i.test/ImageServer/exportImage", params: {} },
+    } as unknown as LayerConfig;
+    const ctx = {
+      app: app as unknown as AppConfig,
+      status: vi.fn(),
+      clearStatus: vi.fn(),
+      health,
+      withKey: () => undefined,
+    } as unknown as LayerContext;
+    const inst: LayerInstance = { uid: "u", id: "i", opacity: 1, visible: true };
+    const h = getLayerFactory("arcgis-image")!(
+      cfg,
+      inst,
+      { date: "2026-12-01", time: null } as AppState,
+      ctx,
+    );
+    const source = (h.layer as unknown as { getSource(): ImageSource }).getSource();
+    const load = (
+      source as unknown as { getImageLoadFunction(): (i: unknown, url: string) => void }
+    ).getImageLoadFunction();
+    const img = { src: "" };
+    load({ getImage: () => img }, "https://i.test/x");
+    expect(img.src).toMatch(/^data:/);
+    source.dispatchEvent({ type: "imageloadend" } as never);
+    expect(health).not.toHaveBeenCalledWith("u", "ok");
     h.dispose?.();
   });
 });
