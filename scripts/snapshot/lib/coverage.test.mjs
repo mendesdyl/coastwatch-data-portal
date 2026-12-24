@@ -6,6 +6,7 @@ import {
   parseErddapTimes,
   parseGibsDomains,
   parseTimeDomain,
+  parseErddapDays,
   parseWmsTime,
   parseWmtsTime,
 } from "./coverage.mjs";
@@ -58,6 +59,19 @@ describe("dates a service publishes", () => {
     expect(parseWmsTime(xml, "D26")).toBeNull(); // never another layer's times
     expect(parseWmsTime(xml, "uxv")).toBeNull();
   });
+  it("lists the days a daily ERDDAP grid misses", () => {
+    const csv = (days) => ["time (UTC)", ...days.map((d) => `${d}T00:00:00Z`), ""].join("\n");
+    expect(parseErddapDays(csv(["2024-02-27", "2024-02-28", "2024-03-01", "2024-03-05"]))).toEqual({
+      start: "2024-02-27",
+      end: "2024-03-05",
+      gaps: ["2024-02-29", "2024-03-02/2024-03-04"],
+    });
+    expect(parseErddapDays(csv(["2024-02-28", "2024-02-29"]))).toEqual({
+      start: "2024-02-28",
+      end: "2024-02-29",
+    });
+    expect(parseErddapDays("time (UTC)\n")).toBeNull();
+  });
   it("gives nothing for an answer without dates", () => {
     expect(parseGibsDomains("<html>busy</html>")).toBeNull();
     expect(parseWmtsTime("<Capabilities/>")).toBeNull();
@@ -93,6 +107,11 @@ describe("where to ask", () => {
     expect(
       coverageRequest({ type: "arcgis-image", url: "https://a.example/X/ImageServer/exportImage", time }).url,
     ).toBe("https://a.example/X/ImageServer?f=json");
+    const picture = { type: "erddap-picture", base: "https://e.example/erddap/griddap/eddies" };
+    expect(coverageRequest({ ...picture, time }).url).toBe(
+      "https://e.example/erddap/griddap/eddies.csvp?time",
+    );
+    expect(coverageRequest({ ...picture, time: { code: "d", step: "PT1H" } }).url).toContain("allDatasets");
     const file = { type: "thredds-wms", base: "https://h/thredds/wms/U/", layer: "D20" };
     expect(coverageRequest({ ...file, time: { code: "T", fileBase: "U.nc", step: "P1D" } }).url).toBe(
       "https://h/thredds/wms/U/U.nc?service=WMS&version=1.3.0&request=GetCapabilities",

@@ -60,6 +60,18 @@ export function parseErddapTimes(csv) {
   return start && end ? { start, end } : null;
 }
 
+/** `<dataset>.csvp?time` of a daily grid: first and last day, and the days missing in between. */
+export function parseErddapDays(csv) {
+  const days = [...new Set(csv.split(/\r?\n/).map(day).filter(Boolean))].sort();
+  if (!days.length) return null;
+  const gaps = [];
+  days.forEach((d, i) => {
+    const [a, b] = [i ? addDays(days[i - 1], 1) : d, addDays(d, -1)];
+    if (a <= b) gaps.push(a === b ? a : `${a}/${b}`);
+  });
+  return { start: days[0], end: days.at(-1), ...(gaps.length ? { gaps } : {}) };
+}
+
 /** What to ask for a source's dates and how to read the answer; null when its service publishes none. */
 export function coverageRequest(source) {
   if (!sourceKey(source)) return null;
@@ -75,6 +87,9 @@ export function coverageRequest(source) {
       parse: (xml) => parseWmsTime(xml, source.layer),
     };
   }
+  // ERDDAP draws the nearest day when one is missing, so a picture we cannot read needs the list of days.
+  if (source.type === "erddap-picture" && source.time.step === "P1D")
+    return { url: `${source.base}.csvp?time`, parse: parseErddapDays };
   if (source.type === "erddap-image" || source.type === "erddap-picture") {
     const [root, id] = source.base.split("/griddap/");
     return {

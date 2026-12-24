@@ -6,8 +6,8 @@
 //   empty    the folder is there without a single dated file
 //   error    the files are listed, but asking for a map gets a firm refusal on its newest and its first day
 // Drawing a map is slow work for these servers, so it is only tried for layers that no other service can draw, and
-// for ended products, whose own dates would otherwise count; the rest move to a backup in the browser anyway. A slow or overloaded server proves nothing: whatever we could
-// not find out leaves the layer unmarked.
+// for ended products, whose own dates would otherwise count; the rest move to a backup in the browser anyway. A
+// slow or overloaded server proves nothing: whatever we could not find out leaves the layer unmarked.
 import { catalogUrl, findLatestUnbounded, isAggregation } from "../lib/latest.mjs";
 import { coverageRequest, lastDayOf } from "../lib/coverage.mjs";
 import { sourceKey } from "../../../src/core/sourceKey.ts";
@@ -131,7 +131,7 @@ export const coverageSource = {
           const text = await ctx.http.text(url);
           const span = text ? parse(text) : null;
           if (!span) throw new Error("no dates in the answer");
-          sources[key] = { start: span.start, end: lastDayOf(span.end, source.time.step) };
+          sources[key] = { ...span, end: lastDayOf(span.end, source.time.step) };
         }),
       ];
       const names = [
