@@ -5,7 +5,9 @@ import type { LayerConfig, LayerInstance } from "../core/types";
 import type { AppContext } from "./context";
 import { icon } from "./icons";
 import { layerButtons } from "./layerTools";
-import { hasPaletteEditor, openPaletteEditor } from "./tools/paletteEditor";
+import { serviceOf } from "../core/sourceChain";
+import { openPaletteEditor } from "./tools/paletteEditor";
+import { canStyle } from "./tools/styleLogic";
 
 export interface LayerToolsOptions {
   /** Tool ids to leave out, e.g. "info" where the row already has its own (i) button. */
@@ -19,7 +21,7 @@ export function renderLayerTools(
   opts: LayerToolsOptions = {},
 ): TemplateResult | typeof nothing {
   const buttons = layerButtons(cfg).filter((b) => !opts.omit?.includes(b.id));
-  const edit = hasPaletteEditor(cfg);
+  const edit = canStyle(cfg, ctx.active.cfgFor(cfg, inst));
   if (!buttons.length && !edit) return nothing;
   return html`<div class="layer-tools">
     ${
@@ -52,6 +54,22 @@ export function renderLayerTools(
   </div>`;
 }
 
+/** "via NASA GIBS" on a layer that a stand-in service is drawing; nothing otherwise. */
+export function renderViaBadge(
+  ctx: AppContext,
+  inst: LayerInstance,
+  cfg: LayerConfig,
+): TemplateResult | typeof nothing {
+  const drawn = ctx.active.cfgFor(cfg, inst);
+  if (drawn === cfg) return nothing;
+  const name = serviceOf(ctx.config, drawn)?.shortName ?? "another service";
+  const usual = serviceOf(ctx.config, cfg)?.shortName ?? "the usual server";
+  const why = `: ${usual} is not answering`;
+  return html`<span class="via" title=${`Drawn by ${name}${why}`}
+    >via ${name}<span class="visually-hidden">${why}</span></span
+  >`;
+}
+
 /** Styles for `.layer-tools`; add to the stylesheet list of any component that renders the row. */
 export const layerToolsStyles = css`
   .layer-tools {
@@ -59,5 +77,15 @@ export const layerToolsStyles = css`
     flex-wrap: wrap;
     gap: 2px;
     padding: 2px 4px 0;
+  }
+  .via {
+    display: inline-block;
+    justify-self: start;
+    padding: 0 6px;
+    border: 1px solid var(--cw-border);
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--cw-fg-muted);
   }
 `;

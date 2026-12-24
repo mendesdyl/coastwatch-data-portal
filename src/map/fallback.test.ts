@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { LayerConfig } from "../core/types";
+import { ChainRun, createFallbackMemory, PRIMARY_RETRY_MS, type Report } from "./fallback";
+
+const fb = (start?: string) => ({ service: "s", product: "p", source: {}, ...(start ? { start } : {}) });
+const cfg = (...fallbacks: object[]) => ({ id: "a", source: {}, fallbacks }) as unknown as LayerConfig;
+const BUSY = { level: "busy" as const, text: "Loading", uid: "u" };
+const NO_DATA = { level: "error" as const, text: "No data", uid: "u", noData: { layerId: "a", date: "d" } };
+
+function run(c = cfg(fb(), fb()), opts: { visible?: boolean; throws?: number[] } = {}) {
+  const memory = createFallbackMemory();
+  const reports: Report[] = [];
+  const hooks = {
+    draw: vi.fn((index: number, report: Report) => {
+      if (opts.throws?.includes(index)) throw new Error("boom");
+      reports.push(report);
+    }),
+    state: vi.fn(),
+    switched: vi.fn(),
+    exhausted: vi.fn(),
+    cleared: vi.fn(),
+  };
+  const chain = new ChainRun({
+    cfg: c,
+    memory,
+    date: "2026-01-01",
+    visible: opts.visible ?? true,
+    policy: { failures: 3, timeoutMs: 1000 },
+    hooks,
+  });
+  chain.start();
+  const now = () => reports.at(-1)!;
+  const failThrice = () => {
+    const r = now();
+    for (let i = 0; i < 3; i++) r.health("fail");
+  };
+  return { chain, memory, hooks, reports, now, failThrice };
+}
+
+describe("ChainRun", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("moves on after enough failures with nothing loaded, and announces once it answers", () => {
+    const t = run();
+    t.now().health("fail");
+    t.now().health("fail");
+    expect(t.chain.index).toBe(0);
+    t.now().health("fail");
+    expect(t.chain.index).toBe(1);
+    expect(t.hooks.switched).not.toHaveBeenCalled();
+    t.now().health("ok");
+    expect(t.hooks.switched).toHaveBeenCalledExactlyOnceWith(1);
+    expect(t.chain.status).toBe("ok");
+  });
+
+  it("stays when something loaded", () => {
+    const t = run();
+    t.now().health("ok");
+    for (let i = 0; i < 9; i++) t.now().health("fail");
+    expect(t.chain.index).toBe(0);
+  });
+
+  it("moves on for a no-data message and withholds it until the chain is exhausted", () => {
+    const t = run();
+    expect(t.now().status(NO_DATA)).toBe(false);
+    expect(t.now().status(NO_DATA)).toBe(false);
+    expect(t.chain.index).toBe(2);
+    expect(t.hooks.exhausted).not.toHaveBeenCalled();
+    t.now().status(NO_DATA);
+    expect(t.chain).toMatchObject({ index: 0, status: "failed" });
+    expect(t.hooks.exhausted).toHaveBeenCalledExactlyOnceWith(NO_DATA, null);
+    expect(t.hooks.draw).toHaveBeenLastCalledWith(0, expect.anything());
+    // The layer's own source can still recover.
+    expect(t.now().status(BUSY)).toBe(false);
+    t.now().health("ok");
+    expect(t.chain.status).toBe("ok");
+    expect(t.hooks.cleared).toHaveBeenCalled();
+  });
+
+  it("skips services that do not cover the date", () => {
+    const t = run(cfg(fb("2030-01-01"), fb()));
+    t.failThrice();
+    expect(t.chain.index).toBe(2);
+  });
+
+  it("moves past a service that cannot be built", () => {
+    const t = run(cfg(fb(), fb()), { throws: [1] });
+    t.failThrice();
+    expect(t.chain.index).toBe(2);
+  });
+
+  it("moves on after silence, restarting the clock for each new tile", () => {
+    const t = run();
+    t.now().status(BUSY);
+    vi.advanceTimersByTime(800);
+    t.now().health("request");
+    vi.advanceTimersByTime(800);
+    expect(t.chain.index).toBe(0);
+    vi.advanceTimersByTime(200);
+    expect(t.chain.index).toBe(1);
+  });
+
+  it("counts silence from the last answer, so a slow service that draws tile by tile stays", () => {
+    const t = run();
+    t.now().status(BUSY);
+    for (let i = 0; i < 20; i++) t.now().health("request");
+    vi.advanceTimersByTime(800);
+    t.now().health("fail");
+    vi.advanceTimersByTime(800); // 1.6 s after asking, but 0.8 s after the last answer
+    for (let i = 0; i < 19; i++) {
+      t.now().health("ok");
+      vi.advanceTimersByTime(900);
+    }
+    expect(t.chain).toMatchObject({ index: 0, status: "ok" });
+  });
+
+  it("does not time out while nothing is pending, or while hidden", () => {
+    const t = run();
+    t.now().status(BUSY);
+    t.now().idle(); // every tile was cancelled
+    vi.advanceTimersByTime(5000);
+    expect(t.chain.index).toBe(0);
+    t.chain.setVisible(false);
+    t.now().status(BUSY);
+    vi.advanceTimersByTime(5000);
+    expect(t.chain.index).toBe(0);
+    t.chain.setVisible(true);
+    vi.advanceTimersByTime(1000);
+    expect(t.chain.index).toBe(1);
+  });
+
+  it("moves on when everything asked for was refused, even below the threshold", () => {
+    const t = run();
+    t.now().health("fail");
+    t.now().idle();
+    expect(t.chain.index).toBe(1);
+  });
+
+  it("ignores late reports from a replaced handle", () => {
+    const t = run();
+    const old = t.now();
+    t.failThrice();
+    old.health("ok");
+    old.health("fail");
+    expect(old.status(NO_DATA)).toBe(false);
+    expect(t.chain).toMatchObject({ index: 1, status: "trying" });
+    t.chain.dispose();
+    t.now().health("fail");
+  });
+
+  it("keeps its position on a style change and starts again on a date change", () => {
+    const t = run();
+    t.failThrice();
+    t.chain.restyle();
+    expect(t.chain.index).toBe(1);
+    expect(t.chain.changeDate("2026-01-02")).toBe(true);
+    expect(t.chain.index).toBe(0);
+    expect(t.chain.changeDate("2026-01-03")).toBe(false);
+  });
+
+  it("starts at the service that worked after two bad dates, and retries its own source later", () => {
+    const t = run();
+    t.failThrice();
+    t.now().health("ok");
+    t.chain.changeDate("2026-01-02");
+    t.failThrice();
+    t.now().health("ok");
+    expect(t.chain.changeDate("2026-01-03")).toBe(false);
+    expect(t.chain.index).toBe(1);
+    expect(t.hooks.switched).toHaveBeenCalledOnce();
+    // From there, the layer's own source is still asked before giving up.
+    t.now().status(NO_DATA);
+    expect(t.chain.index).toBe(2);
+    t.now().status(NO_DATA);
+    expect(t.chain.index).toBe(0);
+    expect(t.hooks.exhausted).not.toHaveBeenCalled();
+    t.now().health("ok"); // success at its own source clears the memory
+    t.chain.changeDate("2026-01-04");
+    expect(t.chain.index).toBe(0);
+  });
+
+  it("retries its own source after a while, and when added again", () => {
+    let now = 0;
+    const m = createFallbackMemory(() => now);
+    const c = cfg(fb());
+    m.primaryFailed("a", "2026-01-01");
+    m.worked("a", 1);
+    expect(m.startIndex(c, "2026-01-02", false)).toBe(0);
+    m.primaryFailed("a", "2026-01-02");
+    expect(m.startIndex(c, "2026-01-03", false)).toBe(1);
+    expect(m.startIndex(c, "2026-01-03", true)).toBe(0);
+    now = PRIMARY_RETRY_MS;
+    expect(m.startIndex(c, "2026-01-03", false)).toBe(0);
+  });
+});

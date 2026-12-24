@@ -2,8 +2,9 @@
 // in draw order. One truncated line; click or tap expands it (the full text is also the tooltip).
 import { html, css } from "lit";
 import { CwElement } from "./base";
-import { formatSource, sourceCredits } from "../core/credits";
-import type { AppState } from "../core/types";
+import { formatSource, linkParts, sourceCredits } from "../core/credits";
+import { fallbackAt, serviceOf } from "../core/sourceChain";
+import type { AppState, LayerConfig, LayerInstance } from "../core/types";
 import { userDataTools } from "../map/userData";
 
 export class CwAttribution extends CwElement {
@@ -19,6 +20,18 @@ export class CwAttribution extends CwElement {
     return next.basemap !== prev.basemap || next.layers !== prev.layers;
   }
 
+  protected override watchesSources(): boolean {
+    return true;
+  }
+
+  /** The credit of the service that is drawing the layer now. */
+  private creditFor = (cfg: LayerConfig, inst: LayerInstance): string | undefined => {
+    const { config, active } = this.ctx;
+    const drawn = active.cfgFor(cfg, inst);
+    const own = drawn === cfg ? cfg.attribution : fallbackAt(cfg, active.get(inst.uid).index)?.attribution;
+    return own ?? serviceOf(config, drawn)?.attribution ?? cfg.attribution;
+  };
+
   private offUser: (() => void) | null = null;
   protected override updated(): void {
     if (this.ctx && !this.offUser)
@@ -31,12 +44,20 @@ export class CwAttribution extends CwElement {
   }
 
   override render() {
-    const credits = sourceCredits(this.ctx.config, this.state);
+    const credits = sourceCredits(this.ctx.config, this.state, this.creditFor);
     // The user's own data is credited by its title (the file name) so a screenshot says where it came from.
     const mine = (userDataTools(this.ctx.map)?.data.store.get().layers ?? []).filter((l) => l.visible);
     if (mine.length) credits.push(`My data: ${mine.map((l) => l.title).join(", ")}`);
     const text = formatSource(credits);
     if (!text) return html``;
+    const parts = linkParts(text);
+    // Links cannot sit inside a button, and a required one must not be cut off: show the whole line.
+    if (parts.some((p) => p.href))
+      return html`<div class="line open">
+        ${parts.map((p) =>
+          p.href ? html`<a href=${p.href} target="_blank" rel="noopener noreferrer">${p.text}</a>` : p.text,
+        )}
+      </div>`;
     return html`<button
       class=${this.expanded ? "line open" : "line"}
       aria-expanded=${this.expanded}
@@ -83,6 +104,10 @@ export class CwAttribution extends CwElement {
         padding-block: 3px;
         min-block-size: var(--cw-attr-h);
         max-inline-size: min(100%, 44em);
+      }
+      .line a {
+        color: inherit;
+        overflow-wrap: anywhere;
       }
       .line:focus-visible {
         outline-offset: -2px;

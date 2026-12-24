@@ -9,7 +9,7 @@ import { formatRange, layerRange, rangeLabel } from "../../core/layerRange";
 import type { LatestSnapshot } from "../../services/snapshots";
 import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
-import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
+import { layerToolsStyles, renderLayerTools, renderViaBadge } from "../layerCardTools";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
 import { dateTagStyles } from "../dateTag";
@@ -88,6 +88,10 @@ export class CwLayersPanel extends CwElement {
     return n.layers !== p.layers;
   }
 
+  protected override watchesSources(): boolean {
+    return true;
+  }
+
   focusFirst(): void {
     // On touch screens focusing the search box pops up the keyboard over the list: leave focus on
     // the button that opened the panel there.
@@ -146,6 +150,7 @@ export class CwLayersPanel extends CwElement {
           : nothing
       }
       ${cfg.status === "ended" ? this.rangeTag(cfg, disabled ? undefined : toggle) : nothing}
+      ${inst ? renderViaBadge(this.ctx, inst, cfg) : nothing}
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
       ${
         // The row's own (i) button already opens the layer description, so the tool row leaves it out.
@@ -384,6 +389,10 @@ export class CwLayersPanel extends CwElement {
       .row cw-palette-bar,
       .row .layer-tools {
         grid-column: 1 / -1;
+      }
+      .row .via {
+        grid-column: 1 / -1;
+        margin-inline-start: 26px;
       }
       .row .layer-tools {
         padding-block-end: 4px;

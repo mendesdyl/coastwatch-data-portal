@@ -70,3 +70,27 @@ Point values are `serviceValue.ts`; requests and parsers are pure in `services/s
   requests are aligned to the grid read from `/info/<id>/index.json`, then remapped to Web Mercator.
 - **Not every ERDDAP shares pixels.** `coastwatch.pfeg.noaa.gov` sent no CORS header (checked 2026-12-24),
   and its `NOAA_DHW` redirects to PacIOOS `dhw_5km`; use the PacIOOS address directly.
+
+## Fallback services
+
+A layer with `fallbacks` in config moves on by itself to the next service that covers the date
+(`core/sourceChain.ts`); a layer without them behaves as before.
+
+- `fallback.ts` (`ChainRun`, pure) decides; `layerSync.ts` swaps the handle, keeping uid, opacity,
+  visibility and order; `services/activeSources.ts` records which service is drawing. UI code must read
+  `ctx.active.cfgFor(cfg, inst)` before branching on `source`, and re-render with `watchesSources()`.
+- It moves on when `app.json fallback.failures` tiles fail with none loaded, when everything asked for
+  was refused (or a `noData` or error message arrives first), after `fallback.timeoutMs` of silence
+  while visible with tiles pending, or when the factory throws. Silence is counted from the last answer
+  or new request, and a service that has sent one tile is never timed out (THREDDS draws tiles one
+  after another: 20 fresh ones take up to 20 s, the first 4 to 10 s).
+- **Every raster factory reports `ctx.health(uid, "request" | "ok" | "fail")`** and calls
+  `ctx.clearStatus(uid)` once nothing is pending (that stops the clock). Never report a tile for which
+  `wasCancelled(tile)` is true as "fail".
+- A handle sees a wrapped context: reports from a replaced handle are dropped, and its `noData` message
+  reaches the user only when the whole chain has failed. Then the layer is drawn from its own source
+  again, so it can recover.
+- A new date or time starts at the layer's own source; a palette, range, crop or opacity change does
+  not. After its own source has failed on two dates the run starts at the service that last worked,
+  asking the own source again after 5 minutes or when the layer is added again (memory is per layer id,
+  per session).

@@ -9,7 +9,15 @@ import { live } from "lit/directives/live.js";
 import { CwElement } from "../base";
 import { updateLayer } from "../../core/actions";
 import { resolveWindow } from "../../core/ui";
-import type { AppState, LayerConfig, LayerInstance, OutsideMode, ScaleType } from "../../core/types";
+import type {
+  AppState,
+  LayerConfig,
+  LayerInstance,
+  OutsideMode,
+  PaletteConfig,
+  ScaleType,
+} from "../../core/types";
+import { serviceOf } from "../../core/sourceChain";
 import { effectiveOutside } from "../../core/outsideRange";
 import { clampCrop, toCropMode, toStretchMode } from "../../core/crop";
 import { activeCrop, effectiveStyle, supportsOutsideRange } from "../../map/sources/threddsParams";
@@ -32,6 +40,8 @@ import {
   type Which,
 } from "./paletteWindow";
 import {
+  bandsFor,
+  canStyle,
   checkManualCrop,
   checkManualRange,
   kelvinRange,
@@ -116,6 +126,15 @@ export class CwPaletteWindow extends CwElement {
     if (n.layers === p.layers) return false;
     if (!n.layers.some((l) => l.uid === this.uid)) queueMicrotask(() => this.close());
     return true;
+  }
+
+  protected override watchesSources(): boolean {
+    return true;
+  }
+
+  /** The layer as the service now drawing it sees it: decides which controls can work. */
+  private get drawn(): LayerConfig {
+    return this.ctx.active.cfgFor(this.cfg, { uid: this.uid });
   }
 
   protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
@@ -221,8 +240,8 @@ export class CwPaletteWindow extends CwElement {
     const inst = this.instance();
     if (!inst) return null;
     const st = effectiveStyle(this.cfg, inst);
-    const canCrop = supportsOutsideRange(this.cfg, this.ctx.config.app);
-    const crop = activeCrop(this.cfg, inst, this.ctx.config.app);
+    const canCrop = supportsOutsideRange(this.drawn, this.ctx.config.app);
+    const crop = activeCrop(this.drawn, inst, this.ctx.config.app);
     const cropMode = canCrop && (this.cropChoice ?? crop !== null);
     // In crop mode the handles edit the crop window on a track that is the (fixed) colour range.
     if (cropMode)
@@ -390,7 +409,7 @@ export class CwPaletteWindow extends CwElement {
 
   /** "Below minimum" / "Above maximum": what the server draws outside the colour range (hosts that support it). */
   protected renderOutsideRange(inst: LayerInstance): unknown {
-    if (!supportsOutsideRange(this.cfg, this.ctx.config.app)) return nothing;
+    if (!supportsOutsideRange(this.drawn, this.ctx.config.app)) return nothing;
     if (this.geometry()?.cropMode)
       return html`<p class="muted crop-note">Values outside the crop are not drawn.</p>`;
     const cur = effectiveOutside(this.cfg, inst);
@@ -422,7 +441,7 @@ export class CwPaletteWindow extends CwElement {
 
   /** Small cap beside an end of the bar showing what is drawn outside the range there. */
   private renderCap(side: "below" | "above", inst: LayerInstance, colors: string[]) {
-    if (!supportsOutsideRange(this.cfg, this.ctx.config.app) || this.geometry()?.cropMode) return nothing;
+    if (!supportsOutsideRange(this.drawn, this.ctx.config.app) || this.geometry()?.cropMode) return nothing;
     const mode = effectiveOutside(this.cfg, inst)[side];
     const end = (side === "below" ? colors[0] : colors[colors.length - 1]) ?? "#000000";
     const cls = mode === "transparent" ? "cap checker" : "cap";
@@ -439,15 +458,12 @@ export class CwPaletteWindow extends CwElement {
     const units = this.cfg.style?.units;
     const crop = g.cropMode;
     const palette = this.ctx.config.palettes.find((p) => p.id === st.palette);
-    const bands = Number(
-      this.cfg.source.type === "thredds-wms" ? this.cfg.source.params?.["NUMCOLORBANDS"] : NaN,
-    );
     const input = {
       palette,
       scale: st.scale,
       units,
       glossary: this.ctx.config.units,
-      bands: Number.isFinite(bands) ? bands : undefined,
+      bands: bandsFor(this.cfg),
     };
     const mid = buildPaletteBar({ ...input, range: crop ? st.range : range, crop: crop ? range : undefined });
     const axis = buildPaletteBar({ ...input, range: trackRange(b, st.scale) });
@@ -566,95 +582,115 @@ export class CwPaletteWindow extends CwElement {
         this.close();
       }}
     >
-      <div class="body" @keydown=${(e: KeyboardEvent) => this.onBodyKey(e)}>
+      ${canStyle(this.cfg, this.drawn) ? this.renderControls(g, inst, st.palette, choices, range, units, k, st.scale) : this.renderCannot()}
+    </cw-float-window>`;
+  }
+
+  private renderCannot() {
+    const name = serviceOf(this.ctx.config, this.drawn)?.shortName ?? "another service";
+    return html`<p class="muted cannot">
+      ${name} is drawing this layer with its own colours, so the palette and range can't be changed now.
+    </p>`;
+  }
+
+  private renderControls(
+    g: NonNullable<ReturnType<CwPaletteWindow["geometry"]>>,
+    inst: LayerInstance,
+    palette: string,
+    choices: ReturnType<typeof paletteChoices<PaletteConfig>>,
+    range: Range,
+    units: string | undefined,
+    k: ReturnType<typeof kelvinRange>,
+    scale: ScaleType,
+  ) {
+    return html`<div class="body" @keydown=${(e: KeyboardEvent) => this.onBodyKey(e)}>
+      ${
+        inst.date
+          ? html`<p class="study muted">Study copy pinned to <span class="badge">${inst.date}</span></p>`
+          : nothing
+      }
+      ${this.renderBar(g)}
+      <fieldset class="palettes">
+        <legend>Palette</legend>
+        <div class="grid">
+          ${choices.map(
+            (p) =>
+              html`<button
+                type="button"
+                class="palette-btn"
+                data-palette=${p.id}
+                aria-pressed=${p.id === palette}
+                @click=${() => this.patch({ palette: p.id })}
+              >
+                <span
+                  class="swatch"
+                  aria-hidden="true"
+                  style=${`background:linear-gradient(90deg,${(p.stops && p.stops.length >= 2 ? p.stops : p.swatch).join(",")})`}
+                ></span>
+                <span>${p.title}</span>
+              </button>`,
+          )}
+        </div>
+      </fieldset>
+      <fieldset class="manual">
+        <legend>
+          Data
+          range${units ? html` <span class="muted">(${renderUnits(this.ctx.config, units, { focusable: true })})</span>` : nothing}
+        </legend>
+        <div class="row">
+          <label
+            >Min
+            <input
+              data-field="min"
+              type="text"
+              inputmode="decimal"
+              .value=${live(fmt(range[0]))}
+              @change=${() => this.onManual()}
+            />
+          </label>
+          <label
+            >Max
+            <input
+              data-field="max"
+              type="text"
+              inputmode="decimal"
+              .value=${live(fmt(range[1]))}
+              @change=${() => this.onManual()}
+            />
+          </label>
+        </div>
         ${
-          inst.date
-            ? html`<p class="study muted">Study copy pinned to <span class="badge">${inst.date}</span></p>`
+          k
+            ? html`<dl class="conv" aria-label="Range in other temperature units">
+                <dt>Celsius</dt>
+                <dd>${k.c}</dd>
+                <dt>Fahrenheit</dt>
+                <dd>${k.f}</dd>
+              </dl>`
             : nothing
         }
-        ${this.renderBar(g)}
-        <fieldset class="palettes">
-          <legend>Palette</legend>
-          <div class="grid">
-            ${choices.map(
-              (p) =>
-                html`<button
-                  type="button"
-                  class="palette-btn"
-                  data-palette=${p.id}
-                  aria-pressed=${p.id === st.palette}
-                  @click=${() => this.patch({ palette: p.id })}
-                >
-                  <span
-                    class="swatch"
-                    aria-hidden="true"
-                    style=${`background:linear-gradient(90deg,${(p.stops && p.stops.length >= 2 ? p.stops : p.swatch).join(",")})`}
-                  ></span>
-                  <span>${p.title}</span>
-                </button>`,
-            )}
-          </div>
-        </fieldset>
-        <fieldset class="manual">
-          <legend>
-            Data
-            range${units ? html` <span class="muted">(${renderUnits(this.ctx.config, units, { focusable: true })})</span>` : nothing}
-          </legend>
-          <div class="row">
-            <label
-              >Min
-              <input
-                data-field="min"
-                type="text"
-                inputmode="decimal"
-                .value=${live(fmt(range[0]))}
-                @change=${() => this.onManual()}
+      </fieldset>
+      <p class="err" role="alert">${this.error}</p>
+      <fieldset class="scale">
+        <legend>Scale</legend>
+        ${(["linear", "log"] as const).map(
+          (s) =>
+            html`<label class="radio"
+              ><input
+                type="radio"
+                name="scale"
+                .checked=${live(scale === s)}
+                @change=${() => this.onScale(s)}
               />
-            </label>
-            <label
-              >Max
-              <input
-                data-field="max"
-                type="text"
-                inputmode="decimal"
-                .value=${live(fmt(range[1]))}
-                @change=${() => this.onManual()}
-              />
-            </label>
-          </div>
-          ${
-            k
-              ? html`<dl class="conv" aria-label="Range in other temperature units">
-                  <dt>Celsius</dt>
-                  <dd>${k.c}</dd>
-                  <dt>Fahrenheit</dt>
-                  <dd>${k.f}</dd>
-                </dl>`
-              : nothing
-          }
-        </fieldset>
-        <p class="err" role="alert">${this.error}</p>
-        <fieldset class="scale">
-          <legend>Scale</legend>
-          ${(["linear", "log"] as const).map(
-            (s) =>
-              html`<label class="radio"
-                ><input
-                  type="radio"
-                  name="scale"
-                  .checked=${live(st.scale === s)}
-                  @change=${() => this.onScale(s)}
-                />
-                ${s === "linear" ? "Linear" : "Logarithmic"}</label
-              >`,
-          )}
-        </fieldset>
-        ${this.renderCropChoice(g.canCrop, g.cropMode)} ${this.renderOutsideRange(inst)}
-        <div class="actions">
-          <button type="button" class="btn" data-act="reset" @click=${() => this.onReset()}>Reset</button>
-        </div>
+              ${s === "linear" ? "Linear" : "Logarithmic"}</label
+            >`,
+        )}
+      </fieldset>
+      ${this.renderCropChoice(g.canCrop, g.cropMode)} ${this.renderOutsideRange(inst)}
+      <div class="actions">
+        <button type="button" class="btn" data-act="reset" @click=${() => this.onReset()}>Reset</button>
       </div>
-    </cw-float-window>`;
+    </div>`;
   }
 
   static override styles = [
@@ -874,6 +910,10 @@ export class CwPaletteWindow extends CwElement {
         align-items: center;
         gap: 6px;
         min-block-size: 28px;
+      }
+      .cannot {
+        margin: 0;
+        padding: 12px;
       }
       .err {
         color: var(--cw-error);

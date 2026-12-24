@@ -13,7 +13,7 @@ import { isCorsHost } from "../../core/config";
 import type { LayerConfig, XyzTimeSource } from "../../core/types";
 import { gridResolutions } from "../../time/template";
 import { registerLayerFactory } from "../registry";
-import { focusTiles } from "../tileFocus";
+import { focusTiles, wasCancelled } from "../tileFocus";
 import { slotFor, tileUrl, type Slot } from "./xyzTimeParams";
 
 registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
@@ -47,18 +47,28 @@ registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
   const layer = new TileLayer({ source });
 
   // Busy while tiles load; failures are expected (sparse grid) and are not reported.
-  // Cancelled loads (tileFocus) arrive as errors and need no special case, as errors are not reported.
+  // Health only matters to a layer with fallbacks. Cancelled loads (tileFocus) arrive as errors too and
+  // say nothing about the data.
   const pending = new Set<Tile>();
   const onStart = ({ tile }: TileSourceEvent) => {
     if (pending.size === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
     pending.add(tile);
+    ctx.health?.(inst.uid, "request");
   };
   const onEnd = ({ tile }: TileSourceEvent) => {
     if (pending.delete(tile) && pending.size === 0) ctx.clearStatus?.(inst.uid);
   };
   source.on("tileloadstart", onStart);
-  source.on("tileloadend", onEnd);
-  source.on("tileloaderror", onEnd);
+  const onLoad = (e: TileSourceEvent) => {
+    if (pending.has(e.tile)) ctx.health?.(inst.uid, "ok");
+    onEnd(e);
+  };
+  const onError = (e: TileSourceEvent) => {
+    if (pending.has(e.tile) && !wasCancelled(e.tile)) ctx.health?.(inst.uid, "fail");
+    onEnd(e);
+  };
+  source.on("tileloadend", onLoad);
+  source.on("tileloaderror", onError);
   const unfocus = focusTiles(source, layer, ctx);
 
   return {
@@ -72,8 +82,8 @@ registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
     },
     dispose() {
       source.un("tileloadstart", onStart);
-      source.un("tileloadend", onEnd);
-      source.un("tileloaderror", onEnd);
+      source.un("tileloadend", onLoad);
+      source.un("tileloaderror", onError);
       unfocus();
       ctx.clearStatus?.(inst.uid);
       source.dispose();

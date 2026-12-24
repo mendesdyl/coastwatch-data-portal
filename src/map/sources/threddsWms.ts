@@ -184,6 +184,7 @@ function trackLoading(
     if (disposed) return;
     if (pending.size === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid });
     pending.add(tile);
+    ctx.health?.(uid, "request");
   };
   const end =
     (ok: boolean) =>
@@ -192,6 +193,7 @@ function trackLoading(
       // A tile cancelled because it left the view says nothing about the data.
       if (ok) loaded++;
       else if (!wasCancelled(tile)) failed++;
+      if (ok || !wasCancelled(tile)) ctx.health?.(uid, ok ? "ok" : "fail");
       settle();
     };
   const onEnd = end(true);

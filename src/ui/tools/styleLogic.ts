@@ -1,6 +1,7 @@
 // Pure logic behind the palette window (no Lit, no DOM): slider ⇄ value mapping for linear and log
 // scales, validation of manually typed ranges, and Kelvin display values.
 import { kelvinTo } from "../../core/format";
+import { isRepainted } from "../../core/sourceChain";
 import type { LayerConfig, LayerInstance, ScaleType } from "../../core/types";
 
 /** Resolution of the range sliders. */
@@ -115,4 +116,19 @@ export function paletteChoices<T extends { id: string; featured?: boolean }>(all
 /** Patch that returns an instance to the layer's configured style. */
 export function resetPatch(): Partial<LayerInstance> {
   return { palette: undefined, range: undefined, scale: undefined, outside: undefined, crop: undefined };
+}
+
+/**
+ * True when palette, range and crop edits show on the map. `cfg` is the layer's own config, `drawn` the
+ * config of the service in use: a stand-in only takes them when it is a WMS or is repainted here.
+ */
+export function canStyle(cfg: LayerConfig, drawn: LayerConfig = cfg): boolean {
+  if (!cfg.style) return false;
+  return drawn === cfg || drawn.source.type === "thredds-wms" || isRepainted(drawn.source);
+}
+
+/** Colour bands of the layer. Pass the layer's own config: a stand-in service keeps the same bands. */
+export function bandsFor(cfg: LayerConfig): number | undefined {
+  const n = cfg.source.type === "thredds-wms" ? Number(cfg.source.params?.["NUMCOLORBANDS"]) : NaN;
+  return Number.isFinite(n) ? n : undefined;
 }
