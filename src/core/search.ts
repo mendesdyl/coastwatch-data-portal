@@ -34,7 +34,16 @@ export function searchLayers(
   for (const l of layers) {
     const title = normalize(`${l.title} ${l.shortTitle ?? ""}`);
     const rest = normalize(
-      [l.id, l.legacyId, l.group, ...(groups.get(l.id) ?? []), l.description, l.data?.erddapId]
+      [
+        l.id,
+        l.legacyId,
+        l.group,
+        ...(groups.get(l.id) ?? []),
+        l.description,
+        l.data?.erddapId,
+        l.version && `v${l.version}`,
+        l.dataType,
+      ]
         .filter(Boolean)
         .join(" "),
     );
