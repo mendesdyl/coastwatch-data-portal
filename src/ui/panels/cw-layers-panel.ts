@@ -134,8 +134,8 @@ export class CwLayersPanel extends CwElement {
           ? html`<button
               type="button"
               class="icon-btn info"
-              aria-label=${`About ${cfg.title}`}
-              title=${`About ${cfg.title}`}
+              aria-label=${`Layer description: ${cfg.title}`}
+              title="Layer description"
               @click=${(e: Event) => {
                 e.stopPropagation();
                 openInfo(this.ctx, cfg);
@@ -148,7 +148,7 @@ export class CwLayersPanel extends CwElement {
       ${cfg.status === "ended" ? this.rangeTag(cfg, disabled ? undefined : toggle) : nothing}
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
       ${
-        // The row's own (i) button already opens the product info, so the tool row leaves it out.
+        // The row's own (i) button already opens the layer description, so the tool row leaves it out.
         inst ? renderLayerTools(this.ctx, inst, cfg, { omit: hasInfo(cfg) ? ["info"] : [] }) : nothing
       }
     </li>`;

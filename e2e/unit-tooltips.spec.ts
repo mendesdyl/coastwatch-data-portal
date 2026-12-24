@@ -118,7 +118,7 @@ test.describe("unit tooltips", () => {
     await expect(win.getByRole("group", { name: /Data range/ })).toBeVisible();
   });
 
-  test("the product info panel: the Units value has the underline, tooltip and a full name for screen readers", async ({
+  test("the layer description panel: the Units value has the underline, tooltip and a full name for screen readers", async ({
     page,
   }, info) => {
     await page.route("**/cw/sites/default/files/**", (r) =>
@@ -129,7 +129,7 @@ test.describe("unit tooltips", () => {
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
     await page
       .locator("cw-active-section")
-      .getByRole("button", { name: /^Product info:/ })
+      .getByRole("button", { name: /^Layer description:/ })
       .click();
     const dialog = page.getByRole("dialog", { name: /Blended 5km Night/ });
     await expect(dialog).toBeVisible();

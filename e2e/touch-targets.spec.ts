@@ -21,7 +21,7 @@ test.describe("target sizes", () => {
     expect((await state(page)).layers.length).toBe(1);
     await row.click({ position: { x: box.width * 0.6, y: box.height / 2 } });
     expect((await state(page)).layers.length).toBe(0);
-    await row.getByRole("button", { name: /^About / }).click();
+    await row.getByRole("button", { name: /^Layer description:/ }).click();
     expect((await state(page)).layers.length).toBe(0);
   });
 

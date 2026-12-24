@@ -84,7 +84,7 @@ test.describe("info dialog", () => {
     );
     await openApp(page, `?l=${ID}`);
     const panel = await openActive(page);
-    const trigger = panel.getByRole("button", { name: `Product info: ${TITLE}` });
+    const trigger = panel.getByRole("button", { name: `Layer description: ${TITLE}` });
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: TITLE });
     await expect(dialog).toBeVisible();
