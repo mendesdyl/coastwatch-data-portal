@@ -50,10 +50,28 @@ export async function mockImagery(page: Page): Promise<string[]> {
   return urls;
 }
 
+/** The services that stand in for a layer whose own source fails (`fallbacks` in the layer config). */
+const STAND_INS =
+  /^https:\/\/([\w.-]+\.)?(marine\.copernicus\.eu|gibs\.earthdata\.nasa\.gov|pae-paha\.pacioos\.hawaii\.edu|gis\.nnvl\.noaa\.gov)\//;
+
+/**
+ * No stand-in service has the day asked for (Copernicus really answers 400), so a layer that fails on its
+ * own source ends up without data and no test reaches these servers. Routed on the context: a test's own
+ * `page.route` wins, whichever comes first.
+ */
+async function closeStandIns(page: Page): Promise<void> {
+  await page
+    .context()
+    .route(STAND_INS, (route) =>
+      route.fulfill({ status: 400, headers: { "access-control-allow-origin": "*" }, body: "" }),
+    );
+}
+
 /** Open the app and wait until the shell is mounted and the map has rendered once. */
 export async function openApp(page: Page, query = ""): Promise<void> {
   await mockThredds(page);
   await mockImagery(page);
+  await closeStandIns(page);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`/${query}`);
