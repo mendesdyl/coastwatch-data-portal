@@ -2466,6 +2466,9 @@
         "units": "mg/l"
       },
       "attribution": "NOAA STAR Ocean Color Team (VIIRS)",
+      "legend": {
+        "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
+      },
       "data": {
         "erddapId": "noaacwNPPVIIRSchlaWeekly",
         "erddapSubset": "https://coastwatch.noaa.gov/erddap/griddap/noaacwNPPVIIRSchlaWeekly.nc?chlor_a%5B(SSSST12%3a00%3a00Z)%3a1%3a(EEEET12%3a00%3a00Z)%5D%5B(0.0)%3a1%3a(0.0)%5D%5B(UPPERLAT)%3a1%3a(LOWERLAT)%5D%5B(WESTLON)%3a1%3a(EASTLON)%5D",

@@ -31,7 +31,11 @@
     "doc300OLCILISd": { "legend": null },
     "spm300OLCILISd": { "legend": null },
     "cdom300OLCILISd": { "legend": null },
-    "chlNPPVIIRSx": { "legend": null },
+    "chlNPPVIIRSx": {
+      "legend": {
+        "url": "https://coastwatch.noaa.gov/thredds/wms/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/V2012004_D1_WW00_chlora.nc?REQUEST=GetLegendGraphic&LAYER=chlor_a&LOGSCALE=true&TRANSPARENT=true&LEGEND_OPTIONS=fontColor:0x000000"
+      }
+    },
     "chln21VIIRSp": {
       "statusNote": "No files on the server: the 2025 and 2026 folders of chloraVIIRSn21GlobalDailyWW00 are empty (verified 2026-12-24).",
       "data": { "erddapId": null, "erddapSubset": null, "timeseries": null }
