@@ -226,6 +226,10 @@
     {
       "name": "Original portal",
       "url": "https://coastwatch.noaa.gov/cw_html/cwViewer.html"
+    },
+    {
+      "name": "Data licences and credits",
+      "url": "https://github.com/mendesdyl/coastwatch-data-portal/blob/main/DATA-LICENSES.md"
     }
   ]
 }
