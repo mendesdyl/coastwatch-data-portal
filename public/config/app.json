@@ -117,7 +117,34 @@
     "coastwatch.noaa.gov": {
       "cors": false,
       "outsideRange": true,
-      "frame": true
+      "frame": true,
+      "wmsStyles": {
+        "prefixes": {
+          "boxfill": "default-scalar",
+          "barb": "vector_wind_barbs",
+          "vector": "vector_arrows"
+        },
+        "palettes": {
+          "Rainbow": "x-Rainbow",
+          "rainbow": "x-Rainbow",
+          "ferret": "x-Sst",
+          "sst_36": "x-Sst",
+          "occam": "x-Occam",
+          "occam_pastel-30": "x-Occam",
+          "gmt": "div-RdYlBu-inv",
+          "turtlewatch2": "occam_pastel-30",
+          "cmocean_balance": "CMOCEAN_balance",
+          "cmocean_haline": "CMOCEAN_haline",
+          "cmocean_speed": "CMOCEAN_speed",
+          "cmocean_thermal": "CMOCEAN_thermal",
+          "cmocean_deep": "CMOCEAN_deep",
+          "crw_sst": "CRW_sst",
+          "crw_sstanomaly": "CRW_sstanomaly",
+          "crw_hotspot": "CRW_hotspot",
+          "crw_dhw": "CRW_dhw",
+          "crw_alert": "CRW_alert"
+        }
+      }
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,

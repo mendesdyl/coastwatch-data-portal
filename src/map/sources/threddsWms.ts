@@ -51,7 +51,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
   // Opacity is applied once: the colour layer stays at opacity 1 (its pixels are copied as they are)
   // and `layer` carries the layer's opacity, which OL bakes into the mask's alpha.
   const mainSource = makeSource(
-    crop0 ? getCropMaskParams(c, inst, dated0, crop0) : getMapParams(c, inst, dated0, ctx.app),
+    crop0 ? getCropMaskParams(c, inst, dated0, crop0, ctx.app) : getMapParams(c, inst, dated0, ctx.app),
     url0,
   );
   const colourSource = makeSource(getMapParams(c, inst, dated0, ctx.app), url0);
@@ -109,7 +109,7 @@ registerLayerFactory("thredds-wms", (cfg, inst, state, ctx) => {
       const colourParams = getMapParams(c, next, dated, ctx.app);
       for (const s of [mainSource, colourSource]) if (url && url !== s.getUrls()?.[0]) s.setUrl(url);
       setParams(colourSource, colourParams);
-      setParams(mainSource, crop ? getCropMaskParams(c, next, dated, crop) : colourParams);
+      setParams(mainSource, crop ? getCropMaskParams(c, next, dated, crop, ctx.app) : colourParams);
       if ((crop !== null) !== cropped) {
         tracker.dispose();
         cropped = crop !== null;
@@ -200,7 +200,7 @@ function trackLoading(
   };
 }
 
-registerLegendBuilder("thredds-wms", (cfg, inst, state) => legendUrlFor(cfg, inst, state));
+registerLegendBuilder("thredds-wms", (cfg, inst, state, app) => legendUrlFor(cfg, inst, state, app));
 registerLegendCaption("thredds-wms", (cfg, inst, state) =>
   cfg.source.type === "thredds-wms" ? fileName(cfg.source, inst.date, state) : null,
 );
