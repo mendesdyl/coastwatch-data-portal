@@ -1,6 +1,7 @@
 // Pure helpers for THREDDS ncWMS requests (no OpenLayers): GetMap parameters, the dated URL and the
 // GetLegendGraphic URL. Verified against coastwatch.noaa.gov: GetMap accepts CRS=EPSG:3857 and
-// STYLES=<syntax>/<palette>, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE; GetLegendGraphic accepts
+// STYLES=<style>/<palette> (spelled per host, see
+// app.json `wmsStyles`), COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE; GetLegendGraphic accepts
 // PALETTE, STYLES, COLORSCALERANGE, NUMCOLORBANDS, LOGSCALE on top of the config's legend URL.
 import { isRepainted } from "../../core/sourceChain";
 import type {
@@ -12,6 +13,7 @@ import type {
   LayerInstance,
   ScaleType,
   ThreddsWmsSource,
+  WmsStyleDialect,
 } from "../../core/types";
 import { clampCrop, type Crop } from "../../core/crop";
 import { effectiveOutside, SERVER_OUTSIDE, sameOutside } from "../../core/outsideRange";
@@ -52,9 +54,32 @@ export function datedPart(
   return buildDatedPart(src.time, instDate ?? state.date, time);
 }
 
-/** `STYLES` value: boxfill/raster/barb/vector + palette. */
-export function stylesParam(src: ThreddsWmsSource, palette: string): string {
-  return `${src.styleSyntax}/${palette}`;
+/**
+ * The names the host of `url` uses for a style syntax and one of our palette ids (app.json
+ * `hosts.<host>.wmsStyles`). A host without the field, or an id it does not list, passes through.
+ */
+export function wmsStyleNames(
+  url: string,
+  syntax: ThreddsWmsSource["styleSyntax"],
+  palette: string,
+  app: Pick<AppConfig, "hosts">,
+): { style: string; palette: string } {
+  let dialect: WmsStyleDialect | undefined;
+  try {
+    dialect = app.hosts[new URL(url).host]?.wmsStyles;
+  } catch {
+    dialect = undefined;
+  }
+  return {
+    style: dialect?.prefixes?.[syntax] ?? syntax,
+    palette: dialect?.palettes?.[palette] ?? palette,
+  };
+}
+
+/** `STYLES` value: the host's style name + palette name. */
+export function stylesParam(src: ThreddsWmsSource, palette: string, app: Pick<AppConfig, "hosts">): string {
+  const n = wmsStyleNames(src.base, src.styleSyntax, palette, app);
+  return `${n.style}/${n.palette}`;
 }
 
 const fmt = (n: number): string => String(Number(n.toPrecision(8)));
@@ -74,12 +99,12 @@ export function supportsOutsideRange(cfg: LayerConfig, app: Pick<AppConfig, "hos
   }
 }
 
-/** Everything TileWMS needs except the URL, in WMS 1.3.0. Pass `app` so host-gated params can be sent. */
+/** Everything TileWMS needs except the URL, in WMS 1.3.0, in the style names of the layer's host. */
 export function getMapParams(
   cfg: LayerConfig & { source: ThreddsWmsSource },
   inst: LayerInstance,
   dated: DatedPart | null,
-  app?: Pick<AppConfig, "hosts">,
+  app: Pick<AppConfig, "hosts">,
 ): Record<string, string> {
   const src = cfg.source;
   const st = effectiveStyle(cfg, inst);
@@ -87,7 +112,7 @@ export function getMapParams(
     ...src.params,
     LAYERS: src.layer,
     VERSION: "1.3.0",
-    STYLES: stylesParam(src, st.palette),
+    STYLES: stylesParam(src, st.palette, app),
     COLORSCALERANGE: `${fmt(st.range[0])},${fmt(st.range[1])}`,
     ...(dated?.params ?? {}),
   };
@@ -99,7 +124,7 @@ export function getMapParams(
   delete params["BELOWMINCOLOR"];
   delete params["ABOVEMAXCOLOR"];
   const outside = effectiveOutside(cfg, inst);
-  if (app && supportsOutsideRange(cfg, app) && !sameOutside(outside, SERVER_OUTSIDE)) {
+  if (supportsOutsideRange(cfg, app) && !sameOutside(outside, SERVER_OUTSIDE)) {
     if (outside.below !== "default") params["BELOWMINCOLOR"] = outside.below;
     if (outside.above !== "default") params["ABOVEMAXCOLOR"] = outside.above;
   }
@@ -131,8 +156,9 @@ export function getCropMaskParams(
   inst: LayerInstance,
   dated: DatedPart | null,
   crop: Crop,
+  app: Pick<AppConfig, "hosts">,
 ): Record<string, string> {
-  const params = getMapParams(cfg, inst, dated);
+  const params = getMapParams(cfg, inst, dated, app);
   params["COLORSCALERANGE"] = `${fmt(crop[0])},${fmt(crop[1])}`;
   params["BELOWMINCOLOR"] = "transparent";
   params["ABOVEMAXCOLOR"] = "transparent";
@@ -171,6 +197,7 @@ export function legendUrlFor(
   cfg: LayerConfig,
   inst: LayerInstance,
   state: Pick<AppState, "date" | "time">,
+  app: Pick<AppConfig, "hosts">,
 ): string | null {
   if (!isThredds(cfg)) return cfg.legend?.url ?? null;
   const src = cfg.source;
@@ -192,8 +219,11 @@ export function legendUrlFor(
   q.delete("LEGEND_OPTIONS");
   q.set("BGCOLOR", LEGEND_BGCOLOR);
   q.set("COLORSCALERANGE", `${fmt(st.range[0])},${fmt(st.range[1])}`);
-  q.set("PALETTE", st.palette);
-  q.set("STYLES", `${src.styleSyntax === "raster" ? "raster" : "boxfill"}/${st.palette}`);
+  // The colour bar is always a scalar one, whatever the layer draws; the legend file's host names it.
+  const syntax = src.styleSyntax === "raster" ? "raster" : "boxfill";
+  const names = wmsStyleNames(url.toString(), syntax, st.palette, app);
+  q.set("PALETTE", names.palette);
+  q.set("STYLES", `${names.style}/${names.palette}`);
   if (src.params["NUMCOLORBANDS"]) q.set("NUMCOLORBANDS", src.params["NUMCOLORBANDS"]);
   if (st.scale === "log") q.set("LOGSCALE", "true");
   else q.delete("LOGSCALE");

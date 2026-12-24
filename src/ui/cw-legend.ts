@@ -210,7 +210,7 @@ export class CwLegend extends CwElement {
                 const crop = open ? activeCrop(drawn, inst, this.ctx.config.app) : null;
                 const repainted = open && canStyle(cfg, drawn) && isRepainted(drawn.source);
                 const own = crop !== null || repainted;
-                const url = open && !own ? legendUrl(drawn, inst, s) : null;
+                const url = open && !own ? legendUrl(drawn, inst, s, this.ctx.config.app) : null;
                 const file = open ? legendCaption(drawn, inst, s) : null;
                 // A stand-in that draws its own colours has no scale we can show.
                 const noScale = open && !own && !url && drawn !== cfg;

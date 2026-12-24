@@ -20,13 +20,23 @@ export function imageParams(src: ArcGisImageSource, inst: LayerInstance, state: 
   return params;
 }
 
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 registerLayerFactory("arcgis-image", (cfg: LayerConfig, inst, state, ctx) => {
   const src = cfg.source as ArcGisImageSource;
   const title = cfg.shortTitle ?? cfg.title;
+  /** The last image was the blank one, which is not an answer from the service. */
+  let blocked = false;
   const source = new ImageArcGISRest({
     url: serviceRoot(src.url),
     params: imageParams(src, inst, state),
     ratio: 1,
+    // A missing service key loads a blank inline pixel instead: no request leaves the browser.
+    imageLoadFunction: (image, url) => {
+      const keyed = ctx.withKey ? ctx.withKey(cfg, url, inst.uid) : url;
+      blocked = keyed === undefined;
+      (image.getImage() as HTMLImageElement).src = keyed ?? BLANK;
+    },
     crossOrigin: isCorsHost(ctx.app, src.url) ? "anonymous" : undefined,
     attributions: cfg.attribution,
   });
@@ -35,7 +45,10 @@ registerLayerFactory("arcgis-image", (cfg: LayerConfig, inst, state, ctx) => {
     ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
     ctx.health?.(inst.uid, "request");
   };
-  const onEnd = () => (ctx.health?.(inst.uid, "ok"), ctx.clearStatus?.(inst.uid));
+  const onEnd = () => {
+    if (!blocked) ctx.health?.(inst.uid, "ok");
+    ctx.clearStatus?.(inst.uid);
+  };
   const onErr = () => {
     ctx.health?.(inst.uid, "fail");
     ctx.status({ level: "error", text: `${title}: could not load image`, uid: inst.uid });

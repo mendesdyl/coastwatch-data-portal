@@ -40,3 +40,42 @@ Everything the app shows is defined here; `src/` has no layer ids.
 - `userdata.json` (schema `userdata.schema.json`, named by `app.json` `userDataFile`): My data limits, the 30 marker icons (24x24 SVG path data, optional `anchor`) and colours. `modules.userData` turns the panel off.
 - `tour.json` (schema `tour.schema.json`, `app.json` `tourFile`) and `notices.json` (schema `notices.schema.json`, `noticesFile`): see `src/ui/CLAUDE.md`. A tour step's `target` is a path of CSS selectors, each inside the shadow root of the previous match (`fallback` lists other paths); a step whose target is missing or hidden is skipped. `notices.json` ships empty; `start`/`end` are ISO dates (whole UTC days, `end` inclusive), critical notices are also listed in Help.
 - **Feature popups (`popup` on a layer, `app.json` `ui.featurePopup`).** `kml` and `snapshot-vector` layers show `{name}`/`{@id}` and their sanitised description with no config; other families show nothing until `popup` is set; `popup: false` turns a layer off. Keys: `title` (templates, first non-blank wins), `fields` (`format`, `units`, `split`), `description` (`html`|`fields`|`text`|false), `hide`, `links` (a template that is a single `{field}` is used unencoded), `linksField`, `skip`, `query` (arcgis-mapserver: `layer`, `tolerancePx`, `maxRecords`), `live` (`usgs-iv`|`coops-latest`). Services read by `query`/`live` need their host in `hosts` with `cors: true` (checked for `Access-Control-Allow-Origin`). Swath and EEZ popups are set in `scripts/config-overrides.json` (merged into the generated files).
+
+## Services that need a key
+
+Some data services may one day answer only requests that carry a key. Each visitor uses **their own**: they paste it once, it stays in their browser, and it is never part of the repository, the build, the URL or a snapshot. As of 2026-12-24 NASA GIBS, Copernicus Marine WMTS, West Coast ERDDAP, NNVL and CoastWatch THREDDS answered without a key, so no service in config has one and no key interface shows.
+
+**Never put a key in config, in a source URL or in the repository.** Adding a key requirement is JSON only:
+
+1. `services.json`: add `key` to the service.
+
+   ```json
+   {
+     "id": "example-data",
+     "name": "Example Data Service",
+     "shortName": "Example Data",
+     "url": "https://data.example.org/",
+     "key": {
+       "label": "API key",
+       "help": "Free after registering. The key arrives by email.",
+       "helpUrl": "https://data.example.org/register",
+       "in": "query",
+       "name": "api_key",
+       "hosts": ["tiles.example.org"],
+       "pattern": "^[A-Za-z0-9]{32}$"
+     }
+   }
+   ```
+
+   - `in: "query"` adds `name=<key>` to the request. `in: "token"` replaces `{key}` where you wrote it in a source URL (for example `https://tiles.example.org/{key}/{z}/{y}/{x}.png`); `name` is not needed.
+   - `hosts`: the only hosts that receive the key, over https only. List hosts exactly (no scheme or path; add `:port` only if it is not 443). A request to any other host goes without it, so a relay never gets it.
+   - `pattern` (optional): anchored regular expression that catches paste mistakes.
+
+2. `app.json` → `hosts`: add each host, with `cors: true` only after checking the header, and `"service": "example-data"` so its layers are tied to the service (or set `"service"` on the layer or fallback).
+3. `pnpm validate:config`.
+
+**What the user sees.** A layer of that service requests nothing until a key is saved: a message says "<service> needs your own key" with an **Add key** button, and the layer counts as unavailable so that a fallback service can take over. The dialog links to `helpUrl`, shows `help`, and says where the key is kept and which hosts get it. Saving reloads the service's layers. Help gains a **Service keys** section to change or remove it (only the last 4 characters are shown).
+
+**Limits, to tell users and to weigh before adopting a keyed service.** A query-string key is visible to the service (and its logs) and in the browser's own network log and console errors. localStorage is not encrypted: anyone using the same browser profile, and any script running on the site's origin, can read it. If storage is blocked or full, the key lasts until the tab is closed.
+
+**Code.** `src/services/serviceKeys.ts` (storage, `applyKey`, redaction), `src/map/keyGate.ts`, `src/ui/tools/cw-key-dialog.ts`. A source factory passes every final request URL through `ctx.withKey` as a method (`ctx.withKey ? ctx.withKey(cfg, url, inst.uid) : url`; `undefined` means request nothing). Today `xyz-time` and `arcgis-image` do; **check that the source type you need does**, and do not use the keyed URL for anything shown, copied or saved. Legend images, point values and data download links do not add keys.

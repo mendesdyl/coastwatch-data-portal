@@ -8,6 +8,7 @@ import type { ActiveSources } from "../services/activeSources";
 import type { SnapshotClient } from "../services/snapshots";
 import type { LatestDates } from "../services/latestDates";
 import type { SlotIndex } from "../services/slots";
+import type { ServiceKeys } from "../services/serviceKeys";
 
 export interface AppContext {
   config: Config;
@@ -20,6 +21,8 @@ export interface AppContext {
   active: ActiveSources;
   /** Available sub-daily slots per layer and day (snapshot); `noSlots` when unknown. */
   slots: SlotIndex;
+  /** The user's own keys for services that need one. Never part of the URL state. */
+  keys: ServiceKeys;
 }
 
 export type { StatusMessage };

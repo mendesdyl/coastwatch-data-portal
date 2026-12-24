@@ -4,14 +4,30 @@ import { html, css } from "lit";
 import { CwElement } from "../base";
 import { criticalNotices, safeLinks } from "../../core/notices";
 import { startTour } from "../../services/tourState";
+import { maskKey } from "../../services/serviceKeys";
 
 export class CwHelpExtras extends CwElement {
+  private offKeys: (() => void) | null = null;
+
   protected override watches(): boolean {
     return false;
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.offKeys = this.ctx?.keys.subscribe(() => this.requestUpdate()) ?? null;
+    this.requestUpdate(); // a key may have changed while the panel was closed
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.offKeys?.();
+    this.offKeys = null;
+  }
+
   override render() {
     const cfg = this.ctx.config;
+    const keyed = [...(cfg.services?.values() ?? [])].filter((s) => s.key);
     const critical = criticalNotices(cfg.notices?.notices ?? [], new Date());
     return html`
       ${
@@ -20,6 +36,35 @@ export class CwHelpExtras extends CwElement {
               <h3>Tour</h3>
               <p>A short walk through the buttons, layers, date bar and legend.</p>
               <button class="btn primary" @click=${() => startTour()}>Take the tour</button>
+            </section>`
+          : ""
+      }
+      ${
+        keyed.length
+          ? html`<section class="keys">
+              <h3>Service keys</h3>
+              <p>
+                Some services need your own key. It is saved only in this browser and sent only to that
+                service.
+              </p>
+              <ul>
+                ${keyed.map((s) => {
+                  const key = this.ctx.keys.get(s.id);
+                  const name = s.shortName ?? s.name;
+                  const action = key ? "Change key" : "Add key";
+                  return html`<li>
+                    <span>${name}: ${key ? `key saved (${maskKey(key)})` : "no key saved"}</span>
+                    <button
+                      class="btn"
+                      aria-label=${`${action} for ${name}`}
+                      @click=${async () =>
+                        (await import("../tools/cw-key-dialog")).openKeyDialog(this.ctx.keys, s)}
+                    >
+                      ${action}
+                    </button>
+                  </li>`;
+                })}
+              </ul>
             </section>`
           : ""
       }
@@ -68,6 +113,17 @@ export class CwHelpExtras extends CwElement {
       }
       a {
         color: var(--cw-accent);
+      }
+      .keys li {
+        margin-block-end: 8px;
+      }
+      .keys li span {
+        display: block;
+      }
+      @media (pointer: coarse), (max-width: 640px) {
+        .keys .btn {
+          min-block-size: 44px;
+        }
       }
     `,
   ];

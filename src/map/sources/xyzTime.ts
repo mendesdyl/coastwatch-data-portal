@@ -30,8 +30,9 @@ registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
     : undefined;
 
   let slot: Slot = slotFor(src, inst, state);
+  const keyed = (u: string) => (ctx.withKey ? ctx.withKey(cfg, u, inst.uid) : u);
   const urlFn = (s: Slot) => (tc: number[] | null) =>
-    tc ? tileUrl(src, s, [tc[0] as number, tc[1] as number, tc[2] as number]) : undefined;
+    tc ? keyed(tileUrl(src, s, [tc[0] as number, tc[1] as number, tc[2] as number])) : undefined;
 
   const source = new XYZ({
     projection: getProjection(src.projection) ?? src.projection,

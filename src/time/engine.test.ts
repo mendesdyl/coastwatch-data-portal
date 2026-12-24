@@ -191,6 +191,10 @@ describe("matches the original portal everywhere else", () => {
       if (JSON.stringify(ours) === JSON.stringify(theirs)) continue;
       // Layers whose time block was removed in config overrides (static reference layers).
       if (!t && legacyId === "xnoaaEEZz") continue;
+      // Config correction, not an engine difference: the nLw 410 weekly/monthly files on the server
+      // have no `_edgemask` (verified live 2026-12-24; scripts/config-overrides.json).
+      if (/^nlw410VIIRS[wm]$/.test(legacyId) && theirs?.toString().replace("_edgemask", "") === ours)
+        continue;
       const why = t ? knownPortalBug(t.code, date) : null;
       if (why) explained[why] = (explained[why] ?? 0) + 1;
       else unexplained.push(`${legacyId} ${date}: ours ${ours} vs portal ${JSON.stringify(theirs)}`);

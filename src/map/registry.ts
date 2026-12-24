@@ -19,6 +19,12 @@ export interface LayerContext {
    * `clearStatus` also tells it that nothing is pending.
    */
   health?: (uid: string, result: TileHealth) => void;
+  /**
+   * The URL to request for a layer: with the user's key when its service needs one (only to that service's
+   * https hosts, see services/serviceKeys.ts). Undefined: the key is missing, so request nothing. Factories
+   * call it on their final URLs as a method: `ctx.withKey ? ctx.withKey(cfg, url, inst.uid) : url`.
+   */
+  withKey?: (cfg: LayerConfig, url: string, uid: string) => string | undefined;
   /** Which service draws each layer; written by layerSync, read by the UI. */
   active?: ActiveSources;
   /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
