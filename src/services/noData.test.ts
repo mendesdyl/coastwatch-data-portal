@@ -129,6 +129,34 @@ describe("noDataNotices", () => {
   });
 });
 
+describe("a layer with a backup service that has ended", () => {
+  const backed = {
+    layers: new Map([
+      [
+        "lag",
+        { id: "lag", title: "Lagging layer", fallbacks: [{ end: "2025-03-01" }, { end: "2026-09-06" }] },
+      ],
+    ]),
+  } as unknown as Config;
+  const jumpFrom = (date: string) => {
+    const s = { ...withLayers("lag"), date };
+    const e = entry({ uid: s.layers[0]!.uid, noData: { layerId: "lag", date } });
+    return noDataNotices([e], s, backed, latest)[0]!.jump?.date ?? null;
+  };
+
+  it("jumps to the backup's last day when the own source failed on a day it should have", () => {
+    expect(jumpFrom("2026-12-09")).toBe("2026-09-06");
+    expect(jumpFrom("2026-12-10")).toBe("2026-09-06"); // its latest day itself
+  });
+  it("still jumps to the own source's last day from a later date", () => {
+    expect(jumpFrom("2026-12-12")).toBe("2026-12-10");
+  });
+  it("never offers a day at or after the one that failed", () => {
+    expect(jumpFrom("2026-09-06")).toBe("2025-03-01");
+    expect(jumpFrom("2025-01-01")).toBe("2026-12-10"); // no earlier backup day: as before
+  });
+});
+
 describe("anchorOffset", () => {
   it("is the distance from the viewport bottom to the bar's top", () => {
     expect(anchorOffset(800, { top: 730.4, height: 52 })).toBe(70);

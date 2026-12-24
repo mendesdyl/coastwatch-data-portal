@@ -38,6 +38,15 @@ export function lastDayOf(config: Config, latest: LatestDates, layerId: string):
   return end && ISO_DAY.test(end) ? { date: end, time: null, label: formatDay(end) } : null;
 }
 
+/** The last day, before `date`, that a backup service with an end date still covers. */
+function backupDayBefore(config: Config, layerId: string, date: IsoDate): JumpTarget | null {
+  const ends = (config.layers.get(layerId)?.fallbacks ?? []).flatMap((f) =>
+    f.end && f.end < date ? [f.end] : [],
+  );
+  const end = ends.sort().at(-1);
+  return end ? { date: end, time: null, label: formatDay(end) } : null;
+}
+
 /** The notices for the status entries that carry `noData`, newest last, one per layer instance. */
 export function noDataNotices(
   entries: readonly StatusEntry[],
@@ -62,6 +71,10 @@ export function noDataNotices(
     const title = config.layers.get(nd.layerId)?.title ?? nd.layerId;
     let jump = inst?.date ? null : lastDayOf(config, latest, nd.layerId);
     if (jump && jump.date === nd.date && (jump.time ?? null) === (nd.time ?? null)) jump = null;
+    // Not a gap after the last day: the own source failed on a day it lists, so its last day may well fail
+    // too. A day that a backup covers is the safer offer.
+    if (!inst.date && (!jump || jump.date > nd.date))
+      jump = backupDayBefore(config, nd.layerId, nd.date) ?? jump;
     out.push({
       key,
       statusId: e.id,
