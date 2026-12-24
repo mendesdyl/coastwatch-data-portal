@@ -1,12 +1,21 @@
 // Layer factories, keyed by config `source.type`. Each milestone that adds a layer family registers
 // a factory here (see src/map/CLAUDE.md). The map code never branches on layer ids.
 import type BaseLayer from "ol/layer/Base";
-import type { AppConfig, AppState, LayerConfig, LayerInstance, LayerSource } from "../core/types";
+import type {
+  AppConfig,
+  AppState,
+  LayerConfig,
+  LayerInstance,
+  LayerSource,
+  PaletteConfig,
+} from "../core/types";
 import type { ActiveSources } from "../services/activeSources";
 import type { SnapshotClient } from "../services/snapshots";
 
 export interface LayerContext {
   app: AppConfig;
+  /** config.palettes, for the sources that paint their own pixels. */
+  palettes?: readonly PaletteConfig[];
   /** Report load progress and errors to the status bar. */
   status: (msg: StatusMessage) => void;
   /** Remove the layer's busy/info messages once it has finished loading. */

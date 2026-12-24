@@ -214,6 +214,7 @@
     },
     "pae-paha.pacioos.hawaii.edu": {
       "cors": true,
+      "maxConnections": 6,
       "service": "pacioos-erddap"
     },
     "coastwatch.pfeg.noaa.gov": {

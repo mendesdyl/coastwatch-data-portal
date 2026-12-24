@@ -8,3 +8,6 @@ import "./snapshotVector";
 import "./xyzTime";
 import "./arcgisImage";
 import "./snapshotPoints";
+import "./gibsWmts";
+import "./cmemsWmts";
+import "./erddapImage";
