@@ -38,6 +38,10 @@ describe("layerRange", () => {
       ).end,
     ).toBe("2026-03-01");
   });
+  it("reads 'up to' in a note, but not the day it was checked", () => {
+    const note = "GIBS has tiles up to 2026-11-02 only. Repointed on 2026-12-15 (checked 2026-12-24).";
+    expect(layerRange(L("X", note)).end).toBe("2026-11-02");
+  });
   it("falls back to the title", () => {
     expect(layerRange(L("Blended 5km Night (2002-2016)"))).toEqual({ start: "2002", end: "2016" });
     expect(layerRange(L("Metop-A ASCAT (ascending,Daily,Ended 20211115)")).end).toBe("2021-11-15");

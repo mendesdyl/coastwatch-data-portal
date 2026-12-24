@@ -2,7 +2,7 @@
 //
 // Sources, best first, for each end of the range:
 //   1. public/snapshots/latest.json (`latest`, and `start` when the snapshot writer knows it);
-//   2. the layer's `statusNote` ("last file 2016-12-31", "stops at 2024-01-18", "No data after ...");
+//   2. the layer's `statusNote` ("last file 2016-12-31", "stops at 2024-01-18", "up to 2026-11-02", "No data after ...");
 //   3. the layer's title ("(2002-2016)", "Ended 20211115", "Ended 2022", "stops 18-Jan-2024").
 // The `Verified`/`checked` dates in a note are when someone looked, not data dates, so they are ignored.
 import type { LayerConfig } from "./types";
@@ -31,7 +31,7 @@ function endFromNote(note: string | undefined): string | null {
   const patterns = [
     new RegExp(String.raw`last found\s+${ISO}`, "i"),
     new RegExp(String.raw`last (?:daily |monthly )?file(?: starts)?(?: is)?\s+${ISO}`, "i"),
-    new RegExp(String.raw`(?:stops at|data end|ends?|no data after|exists after|after)\s+${ISO}`, "i"),
+    new RegExp(String.raw`(?:stops at|data end|ends?|no data after|exists after|after|up to)\s+${ISO}`, "i"),
   ];
   for (const re of patterns) {
     const m = re.exec(text);
