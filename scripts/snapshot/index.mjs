@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Snapshot writer (pnpm snapshot): fetches what the browser can't (no CORS) and writes public/snapshots/.
 // Every source is independent: a failure is logged, recorded in index.json and the previous file is kept.
-//   --only=latest,slots,sectors,ndbc,epa,sdd,series,nhc,fire,erddap   run some sources
+//   --only=latest,coverage,slots,sectors,ndbc,epa,sdd,series,nhc,fire,erddap   run some sources
 //   --budget=<seconds>                             stop starting new requests after this long (default 1200)
 //   --layers=<n>                                   only the first n gridded layers (quick local runs)
 //   --sector-days=<n>                              dates kept per sector file (default 14)
@@ -9,8 +9,10 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createHttp } from "./lib/http.mjs";
+import { mapUrlBuilder } from "./lib/mapUrl.mjs";
 import { createStore } from "./lib/store.mjs";
 import { dirLister, latestSource, sectorsSource } from "./sources/gridded.mjs";
+import { coverageSource } from "./sources/coverage.mjs";
 import { slotsSource } from "./sources/slots.mjs";
 import { epaSource, sddSource, seriesSource } from "./sources/points.mjs";
 import { fireSource, ndbcSource, nhcSource } from "./sources/hazards.mjs";
@@ -25,6 +27,7 @@ const args = Object.fromEntries(
 );
 const sources = [
   latestSource,
+  coverageSource,
   slotsSource,
   sectorsSource,
   ndbcSource,
@@ -80,6 +83,8 @@ const ctx = {
   /** Every layer of every public/config/layers file (the ERDDAP links). */
   configLayers,
   erddapBase: appConfig.erddapBase,
+  /** (layer, date, time) → address of a small map in the app's own style, or null. */
+  mapUrl: await mapUrlBuilder(root, appConfig),
   today: now.slice(0, 10),
   sectorDays: Number(args["sector-days"] ?? 14),
   slotDays: Number(args["slot-days"] ?? appConfig.snapshots?.slotDays ?? 10),

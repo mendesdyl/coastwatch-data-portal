@@ -1,0 +1,67 @@
+// First and last day each service has for a data set, read from what the service itself publishes.
+// Pure: addresses to ask and parsers for the answers; no network, no file access.
+import { addDays, addMonths } from "../../../src/core/dates.ts";
+import { gibsLayer, sourceKey } from "../../../src/core/sourceKey.ts";
+
+const DAY = /^\d{4}-\d{2}-\d{2}/;
+const day = (s) => DAY.exec(s ?? "")?.[0] ?? null;
+
+/** A monthly or yearly file dated on the 1st covers its whole month or year. */
+export function lastDayOf(date, step) {
+  if (step === "P1M") return addDays(addMonths(`${date.slice(0, 7)}-01`, 1), -1);
+  if (step === "P1Y") return `${date.slice(0, 4)}-12-31`;
+  return date;
+}
+
+/** "a/b/P1D,c/d/P1D" or "a,b,c" → first and last day; null when it holds no dates. */
+export function parseTimeDomain(text) {
+  const parts = (text ?? "").trim().split(",").filter(Boolean);
+  const start = day(parts[0]);
+  const last = parts.at(-1)?.split("/") ?? [];
+  const end = day(last.length > 1 ? last[1] : last[0]);
+  return start && end ? { start, end } : null;
+}
+
+export const parseGibsDomains = (xml) =>
+  parseTimeDomain(/<ows:Identifier>time<\/ows:Identifier>\s*<Domain>([^<]*)</.exec(xml)?.[1]);
+
+/** Copernicus Marine lists every variable of the data set with the same time axis: the first will do. */
+export const parseWmtsTime = (xml) =>
+  parseTimeDomain(/<ows:Identifier>time<\/ows:Identifier>[\s\S]*?<Value>([^<]*)<\/Value>/.exec(xml)?.[1]);
+
+export function parseArcgisTime(json) {
+  const extent = JSON.parse(json)?.timeInfo?.timeExtent;
+  if (!Array.isArray(extent) || !extent.every(Number.isFinite)) return null;
+  const [start, end] = extent.map((ms) => new Date(ms).toISOString().slice(0, 10));
+  return start && end ? { start, end } : null;
+}
+
+/** `datasetID,minTime,maxTime` table with one data row. */
+export function parseErddapTimes(csv) {
+  const [head, , row] = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
+  if (head?.trim() !== "datasetID,minTime,maxTime") return null;
+  const [, min, max] = (row ?? "").split(",");
+  const [start, end] = [day(min), day(max)];
+  return start && end ? { start, end } : null;
+}
+
+/** What to ask for a source's dates and how to read the answer; null when its service publishes none. */
+export function coverageRequest(source) {
+  if (!sourceKey(source)) return null;
+  if (source.type === "cmems-wmts") {
+    return {
+      url: `${source.url}/${sourceKey(source)}?service=WMTS&request=GetCapabilities`,
+      parse: parseWmtsTime,
+    };
+  }
+  if (source.type === "erddap-image") {
+    const [root, id] = source.base.split("/griddap/");
+    return {
+      url: `${root}/tabledap/allDatasets.csv?datasetID,minTime,maxTime&datasetID=%22${encodeURIComponent(id)}%22`,
+      parse: parseErddapTimes,
+    };
+  }
+  if (source.type === "arcgis-image") return { url: `${sourceKey(source)}?f=json`, parse: parseArcgisTime };
+  const g = gibsLayer(source.url);
+  return { url: `${g.root}/1.0.0/${g.id}/default/${g.grid}/all/all.xml`, parse: parseGibsDomains };
+}
