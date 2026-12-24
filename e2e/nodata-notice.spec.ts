@@ -5,8 +5,8 @@ import { openApp, state } from "./helpers";
 // Fixed clock: today is 2026-12-14.
 const SLA = "sla";
 const SLA_TITLE = "Sea Level Anomaly (NRT)";
-const LAG = "ghrsst-blended-ospo";
-const LAG_TITLE = "Blended 5km Night (2016-present)";
+const LAG = "nlw410-viirs-d"; // has no backup service
+const LAG_TITLE = "S-NPP VIIRS nLw 410 4km (SCI, daily)";
 
 const mockLatest = (page: Page) =>
   page.route("**/snapshots/latest.json", (route) =>
@@ -19,11 +19,13 @@ const mockLatest = (page: Page) =>
     }),
   );
 
-/** THREDDS tiles for 10 Dec or later fail from now on (registered after openApp's fixture route, which answers the rest). */
+/** THREDDS tiles of SLA for 10 Dec or later, and of LAG for 9 Dec (day 343) or later, fail from now on (registered after openApp's fixture route, which answers the rest). */
 const failTiles = (page: Page) =>
   page.route("**/coastwatch.noaa.gov/thredds/wms/**", (route) => {
     const u = route.request().url();
-    return /_sla_2026121\d/.test(u) ? route.fulfill({ status: 404, body: "" }) : route.fallback();
+    return /_sla_2026121\d|\/nLw410.*2026(34[3-9]|35\d)/.test(u)
+      ? route.fulfill({ status: 404, body: "" })
+      : route.fallback();
   });
 
 const notice = (page: Page) => page.locator("cw-nodata-notice");
@@ -96,13 +98,13 @@ test.describe("no-data notice", () => {
   test("turning on a layer whose newest data is older shows the same notice, once", async ({ page }) => {
     await mockLatest(page);
     await openApp(page, `?d=2026-12-12&l=${SLA}`);
+    await failTiles(page);
     const rail = page.getByRole("button", { name: "Layers", exact: true });
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
     const panel = page.locator("cw-layers-panel");
-    await panel.getByRole("searchbox").fill("blended night 2016-present");
+    await panel.getByRole("searchbox").fill("nLw 410 4km daily");
     await panel.getByRole("button", { name: `Show ${LAG_TITLE} on map`, exact: true }).click();
     await expect(notice(page).getByRole("status")).toContainText(`${LAG_TITLE} has no data for 12 Dec 2026.`);
-    await failTiles(page);
     await expect(notice(page).locator(".notice", { hasText: LAG_TITLE })).toHaveCount(1);
     await expect(page.locator("cw-status")).not.toContainText("has no data");
     await notice(page)
