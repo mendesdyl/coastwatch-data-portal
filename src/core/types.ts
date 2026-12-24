@@ -528,8 +528,15 @@ export interface ErddapPictureSource {
   grid: Grid;
   /** Time of day the daily grids are stamped with, "HH:MM" UTC (default 12:00). ERDDAP takes the nearest. */
   timeOfDay?: IsoTime;
-  /** An ERDDAP palette name and the range in the server's units. */
-  colorBar: { palette: string; min: number; max: number; scale: ScaleType };
+  /** An ERDDAP palette name with its colours (low to high, for the legend), and the range in the server's units. */
+  colorBar: {
+    palette: string;
+    stops: string[];
+    min: number;
+    max: number;
+    scale: ScaleType;
+    units?: string;
+  };
   /** The picture paints "nothing here" white: leave that out, so the map shows through. */
   hideWhite?: boolean;
   time: TimeTemplate;

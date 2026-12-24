@@ -1633,7 +1633,7 @@
     "erddap-goes18": {
       "service": "coastwatch-westcoast-erddap",
       "product": "ACSPO GOES-18 ABI L3C sea surface temperature",
-      "differs": "The same NOAA ACSPO product, served by the CoastWatch West Coast Node. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "The same NOAA ACSPO product, served by the CoastWatch West Coast Node. It is drawn in the server's own colours, so this layer's palette and range do not apply. If an hour is missing, the server draws the nearest one.",
       "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/goes_west.html",
       "attribution": "These data were provided by Group for High Resolution Sea Surface Temperature (GHRSST) and the National Oceanic and Atmospheric Administration (NOAA)",
       "version": "2.90",
@@ -1658,9 +1658,28 @@
         },
         "colorBar": {
           "palette": "Rainbow",
+          "stops": [
+            "#800080",
+            "#c100c1",
+            "#be00ec",
+            "#6600ff",
+            "#2540ff",
+            "#0097ee",
+            "#00f5ce",
+            "#00ff4a",
+            "#3cff00",
+            "#cbff00",
+            "#ead800",
+            "#ffa200",
+            "#ff6100",
+            "#ee2100",
+            "#c60000",
+            "#830000"
+          ],
           "min": 0,
           "max": 37.35,
-          "scale": "linear"
+          "scale": "linear",
+          "units": "degrees C"
         },
         "time": {
           "code": "d",
@@ -1672,7 +1691,7 @@
     "polarwatch-cdom-lis": {
       "service": "polarwatch-erddap",
       "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: aCDOM(300)",
-      "differs": "NOAA's archive of the same daily product, in 1/m, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "NOAA's archive of the same daily product, in 1/m, ending 2025-02-28. It is drawn in the server's own colours, so this layer's palette and range do not apply.",
       "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
       "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
       "start": "2017-01-01",
@@ -1697,9 +1716,28 @@
         "timeOfDay": "00:00",
         "colorBar": {
           "palette": "Rainbow",
+          "stops": [
+            "#800080",
+            "#c100c1",
+            "#be00ec",
+            "#6600ff",
+            "#2540ff",
+            "#0097ee",
+            "#00f5ce",
+            "#00ff4a",
+            "#3cff00",
+            "#cbff00",
+            "#ead800",
+            "#ffa200",
+            "#ff6100",
+            "#ee2100",
+            "#c60000",
+            "#830000"
+          ],
           "min": 0.1,
           "max": 25,
-          "scale": "log"
+          "scale": "log",
+          "units": "m-1"
         },
         "time": {
           "code": "d",
@@ -1710,7 +1748,7 @@
     "polarwatch-spm-lis": {
       "service": "polarwatch-erddap",
       "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: suspended particulate matter",
-      "differs": "NOAA's archive of the same daily product, in mg/L, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "NOAA's archive of the same daily product, in mg/L, ending 2025-02-28. It is drawn in the server's own colours, so this layer's palette and range do not apply.",
       "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
       "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
       "start": "2017-01-01",
@@ -1735,9 +1773,28 @@
         "timeOfDay": "00:00",
         "colorBar": {
           "palette": "Rainbow",
+          "stops": [
+            "#800080",
+            "#c100c1",
+            "#be00ec",
+            "#6600ff",
+            "#2540ff",
+            "#0097ee",
+            "#00f5ce",
+            "#00ff4a",
+            "#3cff00",
+            "#cbff00",
+            "#ead800",
+            "#ffa200",
+            "#ff6100",
+            "#ee2100",
+            "#c60000",
+            "#830000"
+          ],
           "min": 1,
           "max": 20,
-          "scale": "log"
+          "scale": "log",
+          "units": "mg/l"
         },
         "time": {
           "code": "d",
@@ -1748,7 +1805,7 @@
     "polarwatch-doc-lis": {
       "service": "polarwatch-erddap",
       "product": "Sentinel-3 OLCI Long Island Sound 300 m, provisional: dissolved organic carbon",
-      "differs": "NOAA's archive of the same daily product, in µmol/L, ending 2025-02-28. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "NOAA's archive of the same daily product, in µmol/L, ending 2025-02-28. It is drawn in the server's own colours, so this layer's palette and range do not apply.",
       "url": "https://polarwatch.noaa.gov/erddap/griddap/noaacwappsS3ABcolorLISDaily.html",
       "attribution": "Contains modified Copernicus Sentinel data; NOAA NESDIS CoastWatch",
       "start": "2017-01-01",
@@ -1773,9 +1830,28 @@
         "timeOfDay": "00:00",
         "colorBar": {
           "palette": "Rainbow",
+          "stops": [
+            "#800080",
+            "#c100c1",
+            "#be00ec",
+            "#6600ff",
+            "#2540ff",
+            "#0097ee",
+            "#00f5ce",
+            "#00ff4a",
+            "#3cff00",
+            "#cbff00",
+            "#ead800",
+            "#ffa200",
+            "#ff6100",
+            "#ee2100",
+            "#c60000",
+            "#830000"
+          ],
           "min": 50,
           "max": 1500,
-          "scale": "log"
+          "scale": "log",
+          "units": "µmol/L"
         },
         "time": {
           "code": "d",
@@ -1786,7 +1862,7 @@
     "erddap-acyclonic-eddy": {
       "service": "coastwatch-erddap",
       "product": "MUNSTER eddy tracking: anticyclonic eddy labels",
-      "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. It is drawn in the server's own colours, so this layer's palette and range do not apply.",
       "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily.html",
       "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
       "start": "2020-05-05",
@@ -1809,6 +1885,24 @@
         "timeOfDay": "00:00",
         "colorBar": {
           "palette": "WhiteRedBlack",
+          "stops": [
+            "#ffffff",
+            "#ffeeee",
+            "#ffdddd",
+            "#ffcccc",
+            "#ffabab",
+            "#ff8080",
+            "#ff5050",
+            "#ff1b1b",
+            "#f70000",
+            "#e50000",
+            "#d50000",
+            "#bc0000",
+            "#9c0000",
+            "#680000",
+            "#350000",
+            "#020000"
+          ],
           "min": 0,
           "max": 5000,
           "scale": "linear"
@@ -1823,7 +1917,7 @@
     "erddap-cyclonic-eddy": {
       "service": "coastwatch-erddap",
       "product": "MUNSTER eddy tracking: cyclonic eddy labels",
-      "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "The same product from CoastWatch's ERDDAP. Each eddy has its own number, shown as a shade of red. It is drawn in the server's own colours, so this layer's palette and range do not apply.",
       "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymunsterdaily.html",
       "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
       "start": "2020-05-05",
@@ -1846,6 +1940,24 @@
         "timeOfDay": "00:00",
         "colorBar": {
           "palette": "WhiteRedBlack",
+          "stops": [
+            "#ffffff",
+            "#ffeeee",
+            "#ffdddd",
+            "#ffcccc",
+            "#ffabab",
+            "#ff8080",
+            "#ff5050",
+            "#ff1b1b",
+            "#f70000",
+            "#e50000",
+            "#d50000",
+            "#bc0000",
+            "#9c0000",
+            "#680000",
+            "#350000",
+            "#020000"
+          ],
           "min": 0,
           "max": 5000,
           "scale": "linear"
@@ -1860,7 +1972,7 @@
     "erddap-mesi": {
       "service": "coastwatch-erddap",
       "product": "Multiparameter Eddy Significance Index (experimental)",
-      "differs": "The same product from CoastWatch's ERDDAP. ERDDAP draws the nearest day when the chosen one is missing; its legend names the day shown. It is drawn in the server's own colours, so this layer's palette, range and value readout do not apply.",
+      "differs": "The same product from CoastWatch's ERDDAP. It is drawn in the server's own colours, so this layer's palette and range do not apply.",
       "url": "https://coastwatch.noaa.gov/erddap/griddap/noaacweddymesidaily.html",
       "attribution": "NOAA NESDIS STAR; Sentinel data courtesy of Copernicus Program; generated using AVISO+ Products",
       "start": "2020-05-06",
@@ -1883,6 +1995,24 @@
         "timeOfDay": "00:00",
         "colorBar": {
           "palette": "BlueWhiteRed",
+          "stops": [
+            "#000080",
+            "#0000b1",
+            "#000fdb",
+            "#0033ff",
+            "#0093ff",
+            "#20dbff",
+            "#5ffbff",
+            "#c6ffff",
+            "#ffffd1",
+            "#ffff66",
+            "#ffdf27",
+            "#ff9d00",
+            "#ff3d00",
+            "#de1200",
+            "#b50000",
+            "#820000"
+          ],
           "min": -5,
           "max": 5,
           "scale": "linear"

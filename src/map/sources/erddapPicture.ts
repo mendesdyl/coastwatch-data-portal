@@ -7,9 +7,7 @@ import TileLayer from "ol/layer/Tile";
 import XYZ from "ol/source/XYZ";
 import TileState from "ol/TileState";
 import type { ErddapPictureSource } from "../../core/types";
-import { registerLegendBuilder } from "../../services/legend";
 import {
-  erddapLegendUrl,
   erddapPictureUrl,
   erddapWindow,
   mercatorStrips,
@@ -101,9 +99,4 @@ registerLayerFactory("erddap-picture", (cfg, inst, state, ctx) => {
       source.dispose();
     },
   };
-});
-
-registerLegendBuilder("erddap-picture", (cfg, inst, state) => {
-  const src = cfg.source as ErddapPictureSource;
-  return erddapLegendUrl(src, serviceSlot(src.time, inst, state));
 });

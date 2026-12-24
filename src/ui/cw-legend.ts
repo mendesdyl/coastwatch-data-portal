@@ -221,7 +221,8 @@ export class CwLegend extends CwElement {
                       drawn.source,
                       drawn.legend?.url,
                     ));
-                const own = crop !== null || repainted || misleading;
+                const picture = open && drawn.source.type === "erddap-picture";
+                const own = crop !== null || repainted || misleading || picture;
                 const url = open && !own ? legendUrl(drawn, inst, s, this.ctx.config.app) : null;
                 const file = open ? legendCaption(drawn, inst, s) : null;
                 // A stand-in that draws its own colours has no scale we can show.
@@ -321,16 +322,21 @@ export class CwLegend extends CwElement {
 
   /** Our own colour bar (cropped to `crop` if set), in place of the server's legend image. */
   private ownScale(cfg: LayerConfig, inst: LayerInstance, crop: [number, number] | null) {
+    const { source } = this.ctx.active.cfgFor(cfg, inst);
     const st = effectiveStyle(cfg, inst);
-    const units = cfg.style?.units;
+    // A picture-only server has colours, range and units of its own.
+    const bar = source.type === "erddap-picture" ? source.colorBar : null;
+    const units = bar ? bar.units : cfg.style?.units;
     const m = buildPaletteBar({
-      palette: paletteFor(this.ctx.config.palettes, st.palette, this.ctx.active.cfgFor(cfg, inst).source),
-      range: st.range,
+      palette: bar
+        ? { id: bar.palette, title: bar.palette, swatch: bar.stops, stops: bar.stops }
+        : paletteFor(this.ctx.config.palettes, st.palette, source),
+      range: bar ? [bar.min, bar.max] : st.range,
       crop,
-      scale: st.scale,
-      units,
+      scale: bar?.scale ?? st.scale,
+      ...(units ? { units } : {}),
       glossary: this.ctx.config.units,
-      bands: bandsFor(cfg),
+      ...(bar ? {} : { bands: bandsFor(cfg) }),
     });
     if (!m) return nothing;
     return html`<figure class=${crop ? "crop" : "own"}>

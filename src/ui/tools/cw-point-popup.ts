@@ -29,7 +29,7 @@ import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } f
 import { fetchServiceValue, isServiceDrawn } from "../../map/serviceValue";
 import { serviceOf } from "../../core/sourceChain";
 import { applyKey } from "../../services/serviceKeys";
-import { toLayerUnits } from "../../services/serviceRequests";
+import { erddapPointUrl, serviceSlot, toLayerUnits } from "../../services/serviceRequests";
 import { fetchLive } from "../../services/featureLive";
 import {
   arcgisQueryUrl,
@@ -236,7 +236,11 @@ export class CwPointPopup extends CwElement {
       const own = config.layers.get(inst.id);
       // As drawn now: a layer may have moved to a replacement service.
       const cfg = own && this.ctx.active.cfgFor(own, inst);
-      return inst.visible && cfg && (isGridded(cfg) || isServiceDrawn(cfg)) ? [{ inst, cfg }] : [];
+      return inst.visible &&
+        cfg &&
+        (isGridded(cfg) || isServiceDrawn(cfg) || cfg.source.type === "erddap-picture")
+        ? [{ inst, cfg }]
+        : [];
     });
     // Feature layers: those with features on the map are read now; `popup.query` layers ask their service.
     const featureLayers = top.flatMap((inst) => {
@@ -298,6 +302,23 @@ export class CwPointPopup extends CwElement {
             state: "loading",
           } satisfies Row;
         }
+        if (cfg.source.type === "erddap-picture") {
+          // Its answers cannot be read: ERDDAP's own table, framed where the host allows it, else a link.
+          const link = erddapPointUrl(cfg.source, serviceSlot(cfg.source.time, inst, state), lon, lat);
+          const framed = !!link && frames < maxFrames && isFrameHost(config.app, link);
+          if (framed) frames++;
+          return {
+            uid: inst.uid,
+            order: orderOf(inst.uid),
+            title: cfg.shortTitle ?? cfg.title,
+            date,
+            units: cfg.source.colorBar.units ?? "",
+            link,
+            from: serviceName(config, cfg),
+            ...(framed ? { framed } : {}),
+            state: link ? "link" : "nodata",
+          } satisfies Row;
+        }
         const newest = pointErddapLag(cfg, date, erddap) ?? undefined;
         const link = pointErddapUrl(cfg, newest ?? date, lon, lat);
         // No relay: show ERDDAP's table itself when the host may be framed and ERDDAP has the date.
@@ -339,7 +360,7 @@ export class CwPointPopup extends CwElement {
       this.enrich(c.uid, c.card, abort.signal);
     }
     const values = layers.map(async ({ inst, cfg }) => {
-      if (!relay && !isServiceDrawn(cfg)) return;
+      if (!isServiceDrawn(cfg) && !(relay && isGridded(cfg))) return;
       const patch = await this.fetchValue(cfg, inst, state, lon, lat, abort.signal);
       if (abort.signal.aborted) return;
       this.rows = this.rows.map((r) => (r.uid === inst.uid ? { ...r, ...patch } : r));

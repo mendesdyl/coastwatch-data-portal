@@ -155,7 +155,7 @@ describe("ERDDAP pictures in the server's own colours", () => {
       lon: { min: -179.875, max: 179.875, step: 0.25 },
     },
     timeOfDay: "00:00",
-    colorBar: { palette: "WhiteRedBlack", min: 0, max: 5000, scale: "linear" },
+    colorBar: { palette: "WhiteRedBlack", stops: ["#ffffff", "#020000"], min: 0, max: 5000, scale: "linear" },
     time,
   };
   const tile = { z: 3, x: 2, y: 3 };
@@ -169,10 +169,17 @@ describe("ERDDAP pictures in the server's own colours", () => {
   });
   it("uses the slot of an hourly product", () => {
     const at = { date: "2026-12-20", time: "16:00" };
-    expect(decodeURIComponent(r.erddapLegendUrl(src, at))).toBe(
-      "https://e.example/erddap/griddap/eddies.png?label[(2026-12-20T16:00:00Z)]" +
-        "[(-59.875):(59.875)][(-179.875):(179.875)]&.draw=surface&.vars=longitude|latitude|label" +
-        "&.colorBar=WhiteRedBlack|C|Linear|0|5000|&.legend=Only",
+    const url = r.erddapPictureUrl(src, at, r.erddapWindow(src.grid, tile)!, 512);
+    expect(decodeURIComponent(url)).toContain("label[(2026-12-20T16:00:00Z)]");
+  });
+  it("asks for the value at a point, and for none outside the grid", () => {
+    expect(decodeURIComponent(r.erddapPointUrl(src, slot, 305, 33.123456)!)).toBe(
+      "https://e.example/erddap/griddap/eddies.htmlTable?label[(2026-12-20T00:00:00Z)][(33.1235)][(-55)]",
+    );
+    expect(r.erddapPointUrl(src, slot, -55, 61)).toBeNull();
+    // Within the outermost cell but past its centre, which ERDDAP would refuse.
+    expect(decodeURIComponent(r.erddapPointUrl(src, slot, -179.99, 59.95)!)).toContain(
+      "[(59.875)][(-179.875)]",
     );
   });
   it("places the picture in the tile: same rows as the repainted sources, a little wider than the tile", () => {

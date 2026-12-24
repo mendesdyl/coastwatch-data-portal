@@ -304,10 +304,15 @@ function surfaceQuery(
   );
 }
 
+/** The time the grids of a daily product are stamped with. */
+const stamp = (src: ErddapPictureSource, slot: ServiceSlot): ServiceSlot => ({
+  date: slot.date,
+  time: slot.time ?? src.timeOfDay ?? null,
+});
+
 const pictureQuery = (src: ErddapPictureSource, slot: ServiceSlot, win: ErddapWindow): string => {
   const { palette, min, max, scale } = src.colorBar;
-  const at = { date: slot.date, time: slot.time ?? src.timeOfDay ?? null };
-  return surfaceQuery(src, src.grid, at, win, { palette, min, max, log: scale === "log" });
+  return surfaceQuery(src, src.grid, stamp(src, slot), win, { palette, min, max, log: scale === "log" });
 };
 
 /** The picture of `win` in the server's own colours, `size` pixels square. */
@@ -319,11 +324,20 @@ export const erddapPictureUrl = (
 ): string =>
   `${src.base}.transparentPng?${escapeQuery(`${pictureQuery(src, slot, win)}&.size=${size}|${size}`)}`;
 
-/** ERDDAP's own legend for that picture. It also names the time the server really drew. */
-export function erddapLegendUrl(src: ErddapPictureSource, slot: ServiceSlot): string {
-  const { lat, lon } = src.grid;
-  const win: ErddapWindow = { lat: [lat.min, lat.max], lon: [lon.min, lon.max] };
-  return `${src.base}.png?${escapeQuery(`${pictureQuery(src, slot, win)}&.legend=Only`)}`;
+/** ERDDAP's table with the value nearest to a point, or null outside the grid. */
+export function erddapPointUrl(
+  src: ErddapPictureSource,
+  slot: ServiceSlot,
+  lon: number,
+  lat: number,
+): string | null {
+  const x = ((((lon + 180) % 360) + 360) % 360) - 180;
+  const inside = (v: number, a: GridAxis) => v >= a.min - a.step / 2 && v <= a.max + a.step / 2;
+  if (!inside(x, src.grid.lon) || !inside(lat, src.grid.lat)) return null;
+  // ERDDAP refuses a point past the outermost cell centre, even within that cell.
+  const at = (v: number, a: GridAxis) => `[(${Number(Math.min(a.max, Math.max(a.min, v)).toFixed(4))})]`;
+  const time = erddapTime(stamp(src, slot));
+  return `${src.base}.htmlTable?${escapeQuery(`${src.variable}[(${time})]${src.extraDims ?? ""}${at(lat, src.grid.lat)}${at(x, src.grid.lon)}`)}`;
 }
 
 /**

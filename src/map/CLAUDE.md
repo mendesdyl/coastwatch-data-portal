@@ -77,13 +77,18 @@ Point values are `serviceValue.ts`; requests and parsers are pure in `services/s
 ## Pictures from servers without CORS (erddap-picture)
 
 `sources/erddapPicture.ts` shows an ERDDAP `.transparentPng` in the server's own colours, for hosts that send no
-`access-control-allow-origin`. Their pixels and `/info` pages cannot be read, so the layer has no palette controls
-or value on click, and the grid (`lat`, `lon`, `descending`) stands in config.
+`access-control-allow-origin`. Their pixels and `/info` pages cannot be read, so the layer has no palette controls,
+and the grid (`lat`, `lon`, `descending`) stands in config.
 
 - The picture is fitted to Web Mercator by drawing it row by row on a canvas (`mercatorStrips`). Never read that
   canvas: it is tainted. Never set `crossOrigin` either.
 - `timeOfDay` must be the time the grids are stamped with: ERDDAP draws the **nearest** time, so noon gives the next
-  day of a set stamped 00:00. It also draws the nearest day when one is missing; its legend names the day shown.
+  day of a set stamped 00:00.
+- For the same reason a missing day would show another day's data. `coverage.json` lists the days a daily set misses
+  (`gaps`); `ChainRun` skips the service on those (`ctx.lacks`) and the layer says it has no data. An hourly set
+  has no such list.
+- The legend is ours, from `colorBar` (ERDDAP's own is too wide); `stops` were sampled from ERDDAP's legend. A click shows
+  ERDDAP's table for the point (`erddapPointUrl`), framed only for hosts with `frame: true`.
 - `hideWhite` leaves out the white these palettes give to "nothing here", with an SVG filter on the layer's own
   canvas (`hideWhite.ts`), which works without reading it. Use a palette that starts white.
 - Loading and error reports for picture sources are shared in `sources/tileReports.ts`.

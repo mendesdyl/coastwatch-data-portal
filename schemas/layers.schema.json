@@ -242,9 +242,15 @@
               "colorBar": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["palette", "min", "max", "scale"],
+                "required": ["palette", "stops", "min", "max", "scale"],
                 "properties": {
                   "palette": { "type": "string", "pattern": "^[A-Za-z0-9_]+$" },
+                  "stops": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+                  },
+                  "units": { "type": "string", "minLength": 1 },
                   "min": { "type": "number" },
                   "max": { "type": "number" },
                   "scale": { "enum": ["linear", "log"] }
