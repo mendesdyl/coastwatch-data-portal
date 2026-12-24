@@ -117,7 +117,8 @@
     "coastwatch.noaa.gov": {
       "cors": false,
       "outsideRange": true,
-      "frame": true
+      "frame": true,
+      "maxConnections": 6
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,

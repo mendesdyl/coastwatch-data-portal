@@ -139,6 +139,11 @@
           "outsideRange": {
             "type": "boolean"
           },
+          "maxConnections": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Most tile requests open at once for this host; further tiles wait in the app, nearest the view centre first. Omit for HTTP/2 hosts."
+          },
           "frame": {
             "type": "boolean",
             "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .htmlTable page (cropped) only for these hosts."
