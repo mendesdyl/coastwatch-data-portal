@@ -111,8 +111,6 @@ export interface ServiceRows {
   via: ServiceRef;
   /** Set when a replacement draws the layer. */
   fallback?: { product: string; url?: string; differs?: string; usual: string };
-  /** The services tried after this one, in order. */
-  next: (ServiceRef & { product: string })[];
   credit?: string;
   licenceUrl?: string;
 }
@@ -163,9 +161,6 @@ export function serviceRows(config: Services, cfg: LayerConfig, index: number): 
           },
         }
       : {}),
-    next: (cfg.fallbacks ?? [])
-      .slice(f ? index : 0)
-      .map((x) => ({ ...refOf(config, x.source, x.service), product: x.product })),
     ...(credit ? { credit } : {}),
     ...(service?.licenseUrl ? { licenceUrl: service.licenseUrl } : {}),
   };

@@ -111,17 +111,15 @@ const config = { app, services } as Pick<Config, "app" | "services">;
 
 describe("service rows", () => {
   const withSpare = { ...cfg, fallbacks: [spare] };
-  it("names the layer's own service and what comes next", () => {
+  it("names the layer's own service", () => {
     const r = serviceRows(config, withSpare, 0);
     expect(r.via).toEqual({ name: "Own server", url: "https://own.test/" });
     expect(r.fallback).toBeUndefined();
-    expect(r.next).toEqual([{ name: "Other service", url: "https://other.test/", product: "Spare product" }]);
   });
   it("describes the replacement in use, with credit and licence", () => {
     const r = serviceRows(config, withSpare, 1);
     expect(r.via.name).toBe("Other service");
     expect(r.fallback).toEqual({ product: "Spare product", differs: "Coarser.", usual: "Own server" });
-    expect(r.next).toEqual([]);
     expect(r.credit).toContain("Other (");
     expect(r.licenceUrl).toBe("https://other.test/licence");
     expect(

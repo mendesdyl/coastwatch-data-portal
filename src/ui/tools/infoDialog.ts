@@ -1,15 +1,18 @@
-// Layer description (ⓘ): a modal <dialog> with the service that draws the layer now, that service's own
-// words about a replacement product, coverage, facts and links. Rows come from infoFields.ts; everything is
+// Layer description (ⓘ): a modal <dialog> with, when no service has the layer, why; the service that draws the
+// layer now, every service with its dates, a replacement's own words, coverage, facts and links. Rows come from infoFields.ts; everything is
 // from config, except the description and ERDDAP's framed table.
 // The native dialog gives the focus trap (everything else is inert), Esc to close and focus return.
 // The sample image is shown without `crossOrigin`: it is only displayed, never read back.
 import { LitElement, css, html, nothing } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { fallbackAt } from "../../core/sourceChain";
-import type { LayerConfig, LayerFallback } from "../../core/types";
+import type { IsoDate, LayerConfig, LayerFallback, LayerInstance } from "../../core/types";
 import { resolveCoverageFrame } from "../../core/ui";
-import { formatLatest } from "../../services/latestDates";
+import type { LayerCoverage } from "../../core/coverage";
+import { serviceLines, whyNoData } from "../../services/coverageText";
+import { formatDay, formatLatest } from "../../services/latestDates";
 import { loadDescription, type ParsedDescription } from "../../services/serviceDescription";
+import { contactLink } from "../contactLink";
 import type { AppContext } from "../context";
 import { icon } from "../icons";
 import { registerLayerButton } from "../layerTools";
@@ -40,12 +43,15 @@ export class CwInfoDialog extends LitElement {
     about: { state: true },
     extent: { state: true },
     noImage: { state: true },
+    explain: { attribute: false },
   };
   declare cfg: LayerConfig;
   declare ctx: AppContext;
   /** The layer's instance on the map; absent = the first one with this layer's id, if any. */
   declare uid: string | undefined;
   declare noImage: boolean;
+  /** Opened to answer "why is there no data": start at that part and mark it. */
+  declare explain: boolean;
   /** The service's description of the product in use: absent when it has none. */
   declare about:
     { url: string; state: "loading" | "error" } | { url: string; data: ParsedDescription } | null;
@@ -60,6 +66,7 @@ export class CwInfoDialog extends LitElement {
     this.about = null;
     this.extent = undefined;
     this.uid = undefined;
+    this.explain = false;
   }
 
   override connectedCallback(): void {
@@ -88,9 +95,13 @@ export class CwInfoDialog extends LitElement {
 
   /** Chain position of the service in use; a layer that is not on the map starts with its own. */
   private index(): number {
-    const layers = this.ctx.store.get().layers;
-    const inst = layers.find((l) => l.uid === this.uid) ?? layers.find((l) => l.id === this.cfg.id);
+    const inst = this.instance();
     return inst ? this.ctx.active.get(inst.uid).index : 0;
+  }
+
+  private instance(): LayerInstance | undefined {
+    const layers = this.ctx.store.get().layers;
+    return layers.find((l) => l.uid === this.uid) ?? layers.find((l) => l.id === this.cfg.id);
   }
 
   private fallback(): LayerFallback | null {
@@ -122,7 +133,8 @@ export class CwInfoDialog extends LitElement {
     await this.updateComplete;
     const d = this.renderRoot.querySelector("dialog");
     if (d && !d.open) d.showModal();
-    this.renderRoot.querySelector<HTMLElement>("[data-close]")?.focus();
+    const part = this.explain ? this.renderRoot.querySelector<HTMLElement>("[data-explain]") : null;
+    (part ?? this.renderRoot.querySelector<HTMLElement>("[data-close]"))?.focus();
   }
 
   private close = () => {
@@ -133,6 +145,10 @@ export class CwInfoDialog extends LitElement {
     const lt = this.ctx.latest.latestFor(this.cfg.id);
     const index = this.index();
     const fallback = fallbackAt(this.cfg, index);
+    const inst = this.instance();
+    const date = inst?.date ?? this.ctx.store.get().date;
+    const dates = this.ctx.coverage.of(this.cfg, date);
+    const none = dates.none && !(inst && this.ctx.active.get(inst.uid).status === "ok");
     const c = infoContent(this.cfg, lt ? formatLatest(lt) : undefined, fallback);
     const described = this.about && "data" in this.about ? this.about.data : undefined;
     const coverage = fallback
@@ -171,6 +187,7 @@ export class CwInfoDialog extends LitElement {
         </button>
       </header>
       <div id="info-body" class="body">
+        ${none ? this.renderWhy(dates, date) : nothing}
         ${
           c.sampleImage && !this.noImage
             ? html`<img
@@ -182,9 +199,10 @@ export class CwInfoDialog extends LitElement {
               />`
             : nothing
         }
-        ${c.description ? html`<p class="desc">${c.description}</p>` : nothing} ${this.renderService(index)}
-        ${this.renderFacts([...c.facts, ...coverage])} ${this.renderCoverage(c, coverage, Boolean(fallback))}
-        ${this.renderAbout()}
+        ${c.description ? html`<p class="desc">${c.description}</p>` : nothing}
+        ${none ? nothing : this.renderService(index)} ${this.renderDates(dates, date, none)}
+        ${this.renderFacts([...c.facts.filter((f) => !none || f.label !== "Status"), ...coverage])}
+        ${this.renderCoverage(c, coverage, Boolean(fallback))} ${this.renderAbout()}
         ${
           c.links.length
             ? html`<h3>Links</h3>
@@ -202,6 +220,52 @@ export class CwInfoDialog extends LitElement {
         }
       </div>
     </dialog>`;
+  }
+
+  /** Why the icon is red: no service has any data for this layer. */
+  private renderWhy(c: LayerCoverage, date: IsoDate) {
+    return html`<section
+      class=${this.explain ? "why marked" : "why"}
+      data-role="no-data"
+      data-explain
+      tabindex="-1"
+      aria-labelledby="why-title"
+    >
+      <h3 id="why-title">${icon("info")} No data available</h3>
+      ${whyNoData(this.ctx.config, this.cfg, c).map((p) => html`<p>${p}</p>`)}
+      ${this.cfg.statusNote ? html`<p>Notes: ${this.cfg.statusNote}</p>` : nothing}
+      ${contactLink(this.ctx, this.cfg, date)}
+    </section>`;
+  }
+
+  /** Every service that can draw the layer, in the order they are tried, with the dates each one has. */
+  private renderDates(c: LayerCoverage, date: IsoDate, none: boolean) {
+    const lines = serviceLines(this.ctx.config, this.cfg, c, date);
+    if (none || (lines.length < 2 && !c.range.start && !c.range.end)) return nothing;
+    const inUse = this.instance() ? this.index() : -1;
+    return html`<section
+      class=${this.explain ? "marked" : ""}
+      data-role="dates"
+      data-explain
+      tabindex="-1"
+      aria-labelledby="dates-title"
+    >
+      <h3 id="dates-title">Services and dates</h3>
+      <ol class="services">
+        ${lines.map(
+          (l) =>
+            html`<li class=${l.down ? "down" : ""}>
+              <b>${l.name}</b
+              >${l.index === inUse && !l.down ? " (in use)" : ""}${l.product ? `: ${l.product}` : ""}
+              <span class="dates"
+                >${l.dates}${l.down || l.covers ? "" : `. No data for ${formatDay(date)}`}</span
+              >
+            </li>`,
+        )}
+      </ol>
+      ${lines.length > 1 ? html`<p class="note">Tried in this order until one can draw the selected day.</p>` : nothing}
+      ${c.covered && !c.spans[0]?.down ? nothing : contactLink(this.ctx, this.cfg, date)}
+    </section>`;
   }
 
   private renderService(index: number) {
@@ -239,17 +303,7 @@ export class CwInfoDialog extends LitElement {
       </dl>
       <p class="note" role="status">
         ${f ? `The layer's usual service (${f.usual}) could not draw this date.` : nothing}
-      </p>
-      ${
-        s.next.length
-          ? html`<details>
-              <summary>If this service stops answering</summary>
-              <ol>
-                ${s.next.map((n) => html`<li>${serviceLink(n)}: ${n.product}</li>`)}
-              </ol>
-            </details>`
-          : nothing
-      }`;
+      </p> `;
   }
 
   private renderFacts(facts: InfoContent["facts"]) {
@@ -393,14 +447,55 @@ export class CwInfoDialog extends LitElement {
       .note {
         font-size: 12px;
       }
-      details {
-        margin-block-end: 8px;
+      section {
+        margin-block-end: 12px;
       }
-      summary {
-        cursor: pointer;
+      section p {
+        margin: 0 0 6px;
       }
-      summary:focus-visible {
+      section:focus {
+        outline: none;
+      }
+      section:focus-visible {
         outline: 2px solid var(--cw-accent);
+        outline-offset: 2px;
+      }
+      .why,
+      .marked {
+        padding: 8px 12px;
+        border-inline-start: 4px solid var(--cw-border);
+        border-radius: 4px;
+      }
+      .why {
+        border-color: var(--cw-error);
+      }
+      .marked {
+        background: var(--cw-accent-bg);
+      }
+      .why.marked {
+        background: var(--cw-error-bg);
+      }
+      section h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-block-start: 0;
+      }
+      .why h3 svg.icon {
+        inline-size: 18px;
+        block-size: 18px;
+        color: var(--cw-error);
+      }
+      .services {
+        margin: 0 0 6px;
+        padding-inline-start: 20px;
+        display: grid;
+        gap: 6px;
+      }
+      .services .dates {
+        display: block;
+        color: var(--cw-fg-muted);
+        font-variant-numeric: tabular-nums;
       }
       [role="status"]:empty {
         margin: 0;
@@ -435,12 +530,18 @@ export class CwInfoDialog extends LitElement {
 customElements.define("cw-info-dialog", CwInfoDialog);
 
 /** Open the layer description for a layer. Exposed for tests and other tools. */
-export function openInfo(ctx: AppContext, cfg: LayerConfig, uid?: string): void {
+export function openInfo(
+  ctx: AppContext,
+  cfg: LayerConfig,
+  uid?: string,
+  { explain = false }: { explain?: boolean } = {},
+): void {
   document.querySelector("cw-info-dialog")?.remove();
   const el = document.createElement("cw-info-dialog") as CwInfoDialog;
   el.ctx = ctx;
   el.cfg = cfg;
   el.uid = uid;
+  el.explain = explain;
   document.body.append(el);
   void el.show();
 }

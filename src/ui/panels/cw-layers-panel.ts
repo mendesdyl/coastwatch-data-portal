@@ -5,14 +5,14 @@ import type { AppState, LayerConfig, LayerInstance, LayerTreeNode } from "../../
 import { toggleLayer } from "../../core/actions";
 import { ancestorsOf } from "../../core/layerTree";
 import { groupTitles, searchLayers } from "../../core/search";
-import { formatRange, layerRange, rangeLabel } from "../../core/layerRange";
-import type { LatestSnapshot } from "../../services/snapshots";
+import { layerVia } from "../../core/sourceChain";
 import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
 import { layerToolsStyles, renderLayerTools, renderViaBadge } from "../layerCardTools";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
-import { dateTagStyles } from "../dateTag";
+import { renderVersionTag, versionTagStyles } from "../versionTag";
+import "../cw-date-tag";
 import "../tools/cw-palette-bar";
 import "./cw-active-section";
 
@@ -21,13 +21,10 @@ export class CwLayersPanel extends CwElement {
     ...CwElement.properties,
     query: { state: true },
     unavailable: { state: true },
-    latest: { state: true },
   };
   declare query: string;
   /** layer id → reason, from runtime availability checks (e.g. a missing snapshot). */
   declare unavailable: Map<string, string>;
-  /** Snapshot of each layer's latest (and, when known, first) date; feeds the range tag of ended layers. */
-  declare latest: LatestSnapshot["layers"] | null;
   private groups: Map<string, string[]> | null = null;
   private checked = false;
   /** Tree nodes opened for the layers active when the panel first rendered; fixed for this instance. */
@@ -38,7 +35,6 @@ export class CwLayersPanel extends CwElement {
     super();
     this.query = "";
     this.unavailable = new Map();
-    this.latest = null;
   }
 
   /** Ask each family that can know (snapshots) whether its layers can be shown right now. */
@@ -48,9 +44,6 @@ export class CwLayersPanel extends CwElement {
     this.checked = true;
     const { config, snapshots } = this.ctx;
     const env = { app: config.app, snapshots };
-    void this.ctx.snapshots.latest().then((l) => {
-      if (l?.layers) this.latest = l.layers;
-    });
     const todo = [...config.layers.values()].filter(
       (l) => l.status !== "unavailable" && hasAvailabilityCheck(l),
     );
@@ -110,8 +103,14 @@ export class CwLayersPanel extends CwElement {
     const on = inst !== undefined;
     const reason = this.unavailable.get(cfg.id);
     const disabled = cfg.status === "unavailable" || (reason !== undefined && !on);
-    const toggle = () =>
+    const source = inst ? this.ctx.active.get(inst.uid) : null;
+    // Gone everywhere, unless a service draws it after all (the last check can be a few hours old).
+    const noData = this.ctx.coverage.of(cfg, this.state.date).none && source?.status !== "ok";
+    const toggle = () => {
       this.ctx.store.update((s) => toggleLayer(s, (i) => this.ctx.config.layers.get(i), cfg.id));
+      // Nothing will appear on the map: say why at once.
+      if (!on && noData) openInfo(this.ctx, cfg, undefined, { explain: true });
+    };
     return html`<li class=${on ? "row on" : "row"}>
       <button
         type="button"
@@ -137,35 +136,29 @@ export class CwLayersPanel extends CwElement {
         hasInfo(cfg)
           ? html`<button
               type="button"
-              class="icon-btn info"
-              aria-label=${`Layer description: ${cfg.title}`}
-              title="Layer description"
+              class=${noData ? "icon-btn info no-data" : "icon-btn info"}
+              aria-label=${`Layer description: ${cfg.title}${noData ? " (no data available)" : ""}`}
+              title=${noData ? "No data available: see why in the layer description" : "Layer description"}
               @click=${(e: Event) => {
                 e.stopPropagation();
-                openInfo(this.ctx, cfg);
+                openInfo(this.ctx, cfg, inst?.uid, { explain: noData });
               }}
             >
               ${icon("info")}
             </button>`
           : nothing
       }
-      ${cfg.status === "ended" ? this.rangeTag(cfg, disabled ? undefined : toggle) : nothing}
-      ${inst ? renderViaBadge(this.ctx, inst, cfg) : nothing}
+      <div class="meta">
+        ${renderVersionTag(layerVia(cfg, source?.index ?? 0))}
+        <cw-date-tag .ctx=${this.ctx} .layer=${cfg}></cw-date-tag>
+        ${inst ? renderViaBadge(this.ctx, inst, cfg) : nothing}
+      </div>
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
       ${
         // The row's own (i) button already opens the layer description, so the tool row leaves it out.
         inst ? renderLayerTools(this.ctx, inst, cfg, { omit: hasInfo(cfg) ? ["info"] : [] }) : nothing
       }
     </li>`;
-  }
-
-  /** "2012-01-02 – 2026-11-20" under the name of an ended layer; the screen reader hears that it ended. */
-  private rangeTag(cfg: LayerConfig, toggle?: () => void): TemplateResult {
-    const r = layerRange(cfg, this.latest?.[cfg.id]);
-    return html`<span class="range" @click=${toggle}
-      ><span class="date-tag" aria-hidden="true">${formatRange(r)}</span
-      ><span class="visually-hidden">${rangeLabel(r)}</span></span
-    >`;
   }
 
   private node(n: LayerTreeNode, insts: Map<string, LayerInstance>, depth: number): TemplateResult {
@@ -377,22 +370,29 @@ export class CwLayersPanel extends CwElement {
         inline-size: 16px;
         block-size: 16px;
       }
-      /* Under the name, lined up with it (eye 18px + 8px gap). */
-      .row .range {
+      /* Red enough to notice, no louder than the others; the date tag and the label say it in words. */
+      .row .info.no-data {
+        color: var(--cw-error);
+      }
+      /* Under the name, lined up with it (eye 18px + 8px gap). Takes no room when empty. */
+      .row .meta {
         grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 6px;
         padding-inline-start: 26px;
         margin-block-start: -4px;
-        padding-block-end: 4px;
+      }
+      .row .meta > .version,
+      .row .meta > .via {
+        margin-block-end: 4px;
       }
       /* The colour bar and the tool row take full-width lines of their own below; a hidden bar
          leaves no gap. */
       .row cw-palette-bar,
       .row .layer-tools {
         grid-column: 1 / -1;
-      }
-      .row .via {
-        grid-column: 1 / -1;
-        margin-inline-start: 26px;
       }
       .row .layer-tools {
         padding-block-end: 4px;
@@ -405,7 +405,7 @@ export class CwLayersPanel extends CwElement {
           inline-size: 22px;
           block-size: 22px;
         }
-        .row .range {
+        .row .meta {
           padding-inline-start: 30px;
         }
         .row .info {
@@ -418,7 +418,7 @@ export class CwLayersPanel extends CwElement {
         }
       }
       ${layerToolsStyles}
-      ${dateTagStyles}
+      ${versionTagStyles}
     `,
   ];
 }

@@ -9,7 +9,9 @@ import type { AppState } from "../../core/types";
 import { clearLayers, moveLayer, removeLayers, selectLayer, updateLayer } from "../../core/actions";
 import { resolveUi } from "../../core/ui";
 import { formatLatest } from "../../services/latestDates";
-import { dateTagStyles } from "../dateTag";
+import { layerVia } from "../../core/sourceChain";
+import { renderVersionTag, versionTagStyles } from "../versionTag";
+import "../cw-date-tag";
 import { icon } from "../icons";
 import { layerToolsStyles, renderLayerTools, renderViaBadge } from "../layerCardTools";
 import { startDrag } from "../tools/dragReorder";
@@ -194,8 +196,16 @@ export class CwActiveSection extends UserDataElement {
           ${icon("removeCircle")}
         </button>
       </div>
-      ${lt ? html`<div class="latest"><span class="date-tag">Latest: ${formatLatest(lt)}</span></div>` : nothing}
-      ${renderViaBadge(this.ctx, inst, cfg)}
+      <div class="latest">
+        ${renderVersionTag(layerVia(cfg, this.ctx.active.get(inst.uid).index))}
+        <cw-date-tag
+          .ctx=${this.ctx}
+          .layer=${cfg}
+          .date=${inst.date}
+          .fallbackText=${lt ? `Latest: ${formatLatest(lt)}` : undefined}
+        ></cw-date-tag>
+        ${renderViaBadge(this.ctx, inst, cfg)}
+      </div>
       <cw-palette-bar .ctx=${this.ctx} .layerId=${inst.id} .uid=${inst.uid}></cw-palette-bar>
       <div class="foot">
         ${renderLayerTools(this.ctx, inst, cfg)}
@@ -262,7 +272,7 @@ export class CwActiveSection extends UserDataElement {
   static override styles = [
     ...CwElement.styles,
     layerToolsStyles,
-    dateTagStyles,
+    versionTagStyles,
     css`
       :host {
         display: block;
@@ -371,7 +381,15 @@ export class CwActiveSection extends UserDataElement {
         overflow-wrap: anywhere;
       }
       .latest {
-        padding: 0 8px 4px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 6px;
+        padding-inline: 8px;
+      }
+      .latest > .version,
+      .latest > .via {
+        margin-block-end: 4px;
       }
       cw-palette-bar {
         --cw-palette-bar-inset: 8px;
