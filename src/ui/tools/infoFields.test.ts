@@ -39,6 +39,15 @@ const cfg: LayerConfig = {
 };
 
 describe("info content", () => {
+  it("lists the version and data type of the product drawing", () => {
+    const own: LayerConfig = { ...cfg, version: "2.8", dataType: "NRT" };
+    const pick = (c: ReturnType<typeof infoContent>) =>
+      c.facts.filter((f) => f.label === "Version" || f.label === "Data type").map((f) => f.value);
+    expect(pick(infoContent(own))).toEqual(["2.8", "Near real-time"]);
+    const stand: LayerFallback = { service: "s", product: "p", source: cfg.source, dataType: "STD" };
+    expect(pick(infoContent(own, undefined, stand))).toEqual(["Standard (science quality)"]);
+  });
+
   it("maps config fields to facts and links", () => {
     const c = infoContent(cfg, "Dec 13, 2026");
     expect(c.sampleImage).toBe("https://example.test/x.png");

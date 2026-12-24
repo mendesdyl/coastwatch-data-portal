@@ -3,6 +3,7 @@
 import { isFrameHost } from "../../core/config";
 import { fallbackAt, isRepainted, sourceUrl } from "../../core/sourceChain";
 import type { AppConfig, Config, LayerConfig, LayerFallback, ServiceConfig } from "../../core/types";
+import { dataTypeName } from "../../core/versionTag";
 import { formatDay } from "../../services/latestDates";
 
 export interface InfoLink {
@@ -78,6 +79,10 @@ export function infoContent(
   const time = "time" in source ? source.time : undefined;
   const step = describeStep(time?.step);
   if (step) facts.push({ label: "Time step", value: step });
+  // Of the product drawn: a replacement never inherits the layer's own.
+  const { version, dataType } = fallback ?? cfg;
+  if (version) facts.push({ label: "Version", value: version });
+  if (dataType) facts.push({ label: "Data type", value: dataTypeName(dataType) });
   if (latest && !fallback) facts.push({ label: "Latest available", value: latest });
   // A replacement that paints its own colours has no values in the layer's units.
   if (cfg.style?.units && (!fallback || isRepainted(fallback.source)))
