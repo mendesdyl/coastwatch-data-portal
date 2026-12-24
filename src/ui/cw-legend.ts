@@ -200,7 +200,7 @@ export class CwLegend extends CwElement {
                 const open = this.acc.open === inst.uid;
                 // A cropped layer's colour scale is drawn here (the server's legend image cannot show a crop).
                 const crop = open ? activeCrop(cfg, inst, this.ctx.config.app) : null;
-                const url = open && !crop ? legendUrl(cfg, inst, s) : null;
+                const url = open && !crop ? legendUrl(cfg, inst, s, this.ctx.config.app) : null;
                 const file = open ? legendCaption(cfg, inst, s) : null;
                 const units = cfg.style?.units;
                 const panelId = `leg-${inst.uid}`;

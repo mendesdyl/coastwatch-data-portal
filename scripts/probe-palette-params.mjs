@@ -28,6 +28,7 @@ const vite = await createServer({
 const { datedPart, getMapParams, legendUrlFor } = await vite.ssrLoadModule(
   "/src/map/sources/threddsParams.ts",
 );
+const app = JSON.parse(await readFile(new URL("../public/config/app.json", import.meta.url), "utf8"));
 const { addDays, todayUtc } = await vite.ssrLoadModule("/src/core/dates.ts");
 
 const layers = JSON.parse(
@@ -78,7 +79,7 @@ const only = process.env.ONLY?.split(",");
 // drops TIME (GetMap without TIME returns the file's only slice) and says so in the report.
 let dropTime = false;
 function tileUrl(layer, inst, dated, extra = {}) {
-  const params = { ...getMapParams(layer, inst, dated), ...extra };
+  const params = { ...getMapParams(layer, inst, dated, app), ...extra };
   if (dropTime) delete params["TIME"];
   const q = new URLSearchParams({
     SERVICE: "WMS",
@@ -172,7 +173,7 @@ for (const pick of PICKS) {
   row.tile.push({ param: "(default)", value: "", ...chosen.d });
   if (!corsSample) corsSample = { tile: baseUrl };
   const state = { date: chosen.date, time: null };
-  const legendBase = legendUrlFor(layer, inst, state);
+  const legendBase = legendUrlFor(layer, inst, state, app);
   row.legendUrl = legendBase;
 
   let legendDefault = null;
