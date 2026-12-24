@@ -3,11 +3,6 @@
 import type { LayerConfig, LayerInstance } from "../../core/types";
 import type { AppContext } from "../context";
 
-/** True when the layer has a palette and range the editor can change. */
-export function hasPaletteEditor(cfg: LayerConfig): boolean {
-  return Boolean(cfg.style);
-}
-
 /** Open (or retarget) the palette editor for one layer instance; focus returns to `trigger` on close. */
 export function openPaletteEditor(
   ctx: AppContext,

@@ -165,7 +165,7 @@ test.describe("guided tour", () => {
     expect(pop.y + pop.height).toBeLessThanOrEqual(vp.height);
     // The next step opens a group first, then highlights an (i) button.
     await dialog(page).locator("button.next").click();
-    await expect(heading).toHaveText("About a layer");
+    await expect(heading).toHaveText("Layer description");
     await expect(page.locator("cw-tour .spot")).toBeVisible();
   });
 
@@ -175,11 +175,11 @@ test.describe("guided tour", () => {
     const heading = dialog(page).getByRole("heading");
     const next = dialog(page).locator("button.next");
     // Go to the step before Date, whose action closes the drawer (and so moves focus to a rail button).
-    for (let i = 0; i < 12 && (await heading.innerText()) !== "About a layer"; i++) {
+    for (let i = 0; i < 12 && (await heading.innerText()) !== "Layer description"; i++) {
       await next.click();
       await page.waitForTimeout(100);
     }
-    await expect(heading).toHaveText("About a layer");
+    await expect(heading).toHaveText("Layer description");
     await expect(next).toBeFocused();
     // Presses with no waits: the first ones land while the Date step is still resolving. Few enough
     // that the tour cannot reach its end, however fast the machine is.

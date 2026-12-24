@@ -72,8 +72,8 @@
     },
     {
       "id": "layer-info",
-      "title": "About a layer",
-      "text": "The (i) button next to a layer opens its description, units, source and links.",
+      "title": "Layer description",
+      "text": "The (i) button next to a layer opens its description: the service that draws it, units, dates and links.",
       "target": ["cw-app", "cw-layers-panel", "button.info"],
       "action": {
         "openPanel": "layers",

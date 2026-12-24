@@ -9,9 +9,11 @@ import {
   formatLatest,
   loadLatestDates,
   noLatestDates,
-  watchLatestNotices,
+  watchCoverageNotices,
   watchSubDailyTime,
 } from "./latestDates";
+import { createActiveSources } from "./activeSources";
+import { createCoverage, type CoverageSnapshot } from "./coverage";
 
 const latest = createLatestDates({
   generated: "x",
@@ -31,7 +33,14 @@ const base: AppState = {
   selected: null,
 };
 const withLayer = (id: string, s = base) => addLayer(s, () => ({ id }) as LayerConfig, id);
-const config = { layers: new Map([["lag", { id: "lag", title: "Lagging layer" }]]) } as unknown as Config;
+const TILES =
+  "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/SST/default/{YYYY}/GoogleMapsCompatible_Level7/{z}.png";
+const LAG = {
+  id: "lag",
+  title: "Lagging layer",
+  source: { type: "thredds-wms", base: "https://h/thredds/wms/lag/" },
+};
+const config = { layers: new Map([["lag", LAG]]) } as unknown as Config;
 
 describe("latest dates service", () => {
   it("looks up entries and ignores missing ones", () => {
@@ -97,13 +106,14 @@ describe("applyLatestDate (initial date)", () => {
   });
 });
 
-describe("watchLatestNotices", () => {
-  const setup = () => {
+describe("watchCoverageNotices", () => {
+  const setup = (snap: CoverageSnapshot | null = null) => {
     const store = createStore(base);
+    const active = createActiveSources();
     const push = vi.fn();
     const clearFor = vi.fn();
-    watchLatestNotices(store, config, latest, { push, clearFor });
-    return { store, push, clearFor };
+    watchCoverageNotices(store, config, createCoverage(latest, snap), { push, clearFor }, active);
+    return { store, push, clearFor, active };
   };
   it("raises a structured no-data notice for a lagging layer and never moves the date", () => {
     const { store, push } = setup();
@@ -127,6 +137,32 @@ describe("watchLatestNotices", () => {
     store.update((s) => withLayer("fresh", s));
     store.update((s) => withLayer("other", s));
     expect(push).not.toHaveBeenCalled();
+  });
+  it("stays quiet while a backup has the day, and speaks up past the backup's newest", () => {
+    const backed = {
+      ...LAG,
+      fallbacks: [{ source: { type: "gibs-wmts", url: TILES }, start: "2002-06-01" }],
+    };
+    config.layers.set("lag", backed as unknown as LayerConfig);
+    try {
+      const sources = { "gibs/SST": { start: "2002-06-01", end: "2026-12-12" } };
+      const { store, push } = setup({ generated: "x", down: {}, sources });
+      store.update((s) => withLayer("lag", s));
+      expect(push).not.toHaveBeenCalled();
+      store.update((s) => withLayer("lag", { ...s, layers: [], date: "2026-12-13" }));
+      expect(push).toHaveBeenCalledTimes(1);
+    } finally {
+      config.layers.set("lag", LAG as unknown as LayerConfig);
+    }
+  });
+  it("clears when a service draws the day after all", () => {
+    const { store, active, clearFor } = setup();
+    store.update((s) => withLayer("lag", s));
+    const uid = store.get().layers[0]!.uid;
+    active.set(uid, { index: 1, status: "trying" });
+    expect(clearFor).not.toHaveBeenCalled();
+    active.set(uid, { index: 1, status: "ok" });
+    expect(clearFor).toHaveBeenCalledWith(`latest:${uid}`);
   });
   it("clears when the date moves back or the layer is removed", () => {
     const { store, clearFor } = setup();

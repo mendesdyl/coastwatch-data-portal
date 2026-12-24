@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openApp, setLayer, state } from "./helpers";
+import { openApp, setLayer, state, waitForRender } from "./helpers";
 
 // Fixed clock: today is 2026-12-14, so the default start date is 2026-12-12.
 const LAG = "ghrsst-blended-ospo"; // "Blended 5km Night (2016-present)"
 const LAG_TITLE = "Blended 5km Night (2016-present)";
+const ALONE = "nlw410-viirs-d"; // has no backup service
+const ALONE_TITLE = "S-NPP VIIRS nLw 410 4km (SCI, daily)";
 
 const mockLatest = (page: Page, status = 200) =>
   page.route("**/snapshots/latest.json", (route) =>
@@ -13,10 +15,20 @@ const mockLatest = (page: Page, status = 200) =>
           contentType: "application/json",
           body: JSON.stringify({
             generated: "2026-12-14T00:00:00Z",
-            layers: { [LAG]: { latest: "2026-12-08" }, sla: { latest: "2026-12-13" } },
+            layers: {
+              [LAG]: { latest: "2026-12-08" },
+              [ALONE]: { latest: "2026-12-08" },
+              sla: { latest: "2026-12-13" },
+            },
           }),
         })
       : route.fulfill({ status, body: "" }),
+  );
+
+/** The server has no file of the layer without a backup for 9 Dec (day 343) or later. */
+const noFilesAfter8Dec = (page: Page) =>
+  page.route(/\/thredds\/wms\/nLw410.*2026(34[3-9]|35\d)/, (route) =>
+    route.fulfill({ status: 404, body: "" }),
   );
 
 test.describe("latest dates", () => {
@@ -40,14 +52,15 @@ test.describe("latest dates", () => {
   }) => {
     await mockLatest(page);
     await openApp(page, "?d=2026-12-12&l=sla");
+    await noFilesAfter8Dec(page);
     expect((await state(page)).date).toBe("2026-12-12");
     const rail = page.getByRole("button", { name: "Layers", exact: true });
     if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
     const panel = page.locator("cw-layers-panel");
-    await panel.getByRole("searchbox").fill("blended night 2016-present");
-    await setLayer(panel, LAG_TITLE, true);
+    await panel.getByRole("searchbox").fill("nLw 410 4km daily");
+    await setLayer(panel, ALONE_TITLE, true);
     const notice = page.locator("cw-nodata-notice");
-    await expect(notice.getByRole("status")).toContainText(`${LAG_TITLE} has no data for 12 Dec 2026.`);
+    await expect(notice.getByRole("status")).toContainText(`${ALONE_TITLE} has no data for 12 Dec 2026.`);
     await expect(page.locator("cw-status")).not.toContainText("newest data is");
     expect((await state(page)).date).toBe("2026-12-12"); // not moved automatically
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -57,6 +70,18 @@ test.describe("latest dates", () => {
     await page.keyboard.press("Enter");
     expect((await state(page)).date).toBe("2026-12-08");
     await expect(go).toHaveCount(0);
+  });
+
+  test("no notice for a layer whose backup service may still have the day", async ({ page }) => {
+    await mockLatest(page);
+    await openApp(page, "?d=2026-12-12&l=sla");
+    const rail = page.getByRole("button", { name: "Layers", exact: true });
+    if ((await rail.getAttribute("aria-expanded")) !== "true") await rail.click();
+    const panel = page.locator("cw-layers-panel");
+    await panel.getByRole("searchbox").fill("blended night 2016-present");
+    await setLayer(panel, LAG_TITLE, true);
+    await waitForRender(page);
+    await expect(page.locator("cw-nodata-notice .notice")).toHaveCount(0);
   });
 
   test("a missing snapshot changes nothing", async ({ page }) => {

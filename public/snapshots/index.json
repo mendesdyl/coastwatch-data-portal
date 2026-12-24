@@ -1,6 +1,11 @@
 {
- "generated": "2026-12-16T01:15:02.018Z",
+ "generated": "2026-12-24T20:32:07.262Z",
  "files": {
+  "coverage.json": {
+   "generated": "2026-12-24T20:32:07.262Z",
+   "ok": true,
+   "note": "140/157 layers checked, 52 without their own data; dates of 50 services, 17 errors"
+  },
   "epa-estuaries.json": {
    "generated": "2026-12-14T23:02:15.433Z",
    "ok": true,
@@ -22,9 +27,9 @@
    "note": "1355 bytes; STALE: origin last modified Mon, 25 Jan 2021 20:02:09 GMT"
   },
   "latest.json": {
-   "generated": "2026-12-15T08:25:22.432Z",
+   "generated": "2026-12-24T20:16:50.852Z",
    "ok": true,
-   "note": "122/140 layers refreshed, 120 with a start date"
+   "note": "79/136 layers refreshed, 77 with a start date"
   },
   "ndbc-buoys.geojson": {
    "generated": "2026-12-14T23:13:21.598Z",

@@ -1,5 +1,6 @@
-import type ImageLayer from "ol/layer/Image";
-import type ImageArcGISRest from "ol/source/ImageArcGISRest";
+import type TileLayer from "ol/layer/Tile";
+import type TileArcGISRest from "ol/source/TileArcGISRest";
+import { get as getProjection } from "ol/proj";
 import { describe, expect, it, vi } from "vitest";
 import app from "../../../public/config/app.json";
 import gridded from "../../../public/config/layers/gridded.json";
@@ -28,11 +29,28 @@ describe("arcgis-image factory (special imagery)", () => {
   it("requests the selected date as epoch milliseconds and follows date changes", () => {
     const c = ctx();
     const h = getLayerFactory("arcgis-image")!(nnvl, mk(nnvl.id), st("2026-12-10"), c);
-    const source = (h.layer as ImageLayer<ImageArcGISRest>).getSource()!;
+    const source = (h.layer as TileLayer<TileArcGISRest>).getSource()!;
     expect(source.getParams()["time"]).toBe(millis("2026-12-10"));
     expect(source.getParams()["f"]).toBe("image");
     h.update(mk(nnvl.id), st("2026-12-09"));
     expect(source.getParams()["time"]).toBe(millis("2026-12-09"));
+  });
+
+  it("continues across the date line", () => {
+    const h = getLayerFactory("arcgis-image")!(nnvl, mk(nnvl.id), st("2026-12-10"), ctx());
+    const source = (h.layer as TileLayer<TileArcGISRest>).getSource()!;
+    expect(source.getWrapX()).toBe(true);
+    // The column left of the map's edge is the last one of the world.
+    const proj = getProjection("EPSG:3857")!;
+    const url = source.getTileUrlFunction()(
+      source.getTileCoordForTileUrlFunction([3, -1, 3], proj)!,
+      1,
+      proj,
+    )!;
+    const [w, , e] = new URL(url).searchParams.get("bbox")!.split(",").map(Number) as number[];
+    expect(w).toBeCloseTo(15028131, -1);
+    expect(e).toBeCloseTo(20037508, -1);
+    h.dispose?.();
   });
 
   it("serves the night-lights layers from GIBS (the NGDC service is gone) in the exclusive radio group", () => {

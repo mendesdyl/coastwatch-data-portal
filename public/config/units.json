@@ -14,6 +14,7 @@
     "degrees C": { "name": "degrees Celsius" },
     "deg C": { "name": "degrees Celsius" },
     "mg/l": { "name": "milligrams per liter" },
+    "µmol/L": { "name": "micromoles per liter" },
     "mg m-3": { "name": "milligrams per cubic meter" },
     "W m^-2 um^-1 sr^-1": { "name": "watts per square meter per micrometer per steradian" },
     "kJ cm^-2": { "name": "kilojoules per square centimeter" },

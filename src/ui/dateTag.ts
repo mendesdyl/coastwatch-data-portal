@@ -1,5 +1,5 @@
-// The grey rounded pill used for date ranges ("2002-09-01 – 2016-12-31", "Latest: 12 Dec 2026").
-// Shared so the layer list and the "On the map" cards look the same. Colours: theme.css --cw-tag-*.
+// The grey rounded pill used for date ranges ("2002-09-01 to 2016-12-31", "Latest: 12 Dec 2026").
+// Drawn by cw-date-tag, in the layer list and the "On the map" cards. Colours: theme.css --cw-tag-*.
 import { css } from "lit";
 
 export const dateTagStyles = css`

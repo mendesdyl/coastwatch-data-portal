@@ -8,6 +8,8 @@ import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
 import { activeCrop, effectiveStyle } from "../../map/sources/threddsParams";
 import { buildPaletteBar, type PaletteBarModel } from "./paletteBar";
 import { openPaletteEditor } from "./paletteEditor";
+import { paletteFor } from "../../core/palettes";
+import { bandsFor, canStyle } from "./styleLogic";
 import { unitLabel, unitStyles } from "../tooltip";
 
 export class CwPaletteBar extends CwElement {
@@ -22,6 +24,10 @@ export class CwPaletteBar extends CwElement {
 
   protected override watches(n: AppState, p: AppState): boolean {
     return n.layers !== p.layers;
+  }
+
+  protected override watchesSources(): boolean {
+    return true;
   }
 
   /** By `uid` when given; else the layer that follows the app date (study copies pinned to a date are separate). */
@@ -44,16 +50,17 @@ export class CwPaletteBar extends CwElement {
     const inst = this.instance();
     const cfg: LayerConfig | undefined = inst && config.layers.get(inst.id);
     if (!cfg?.style || !inst) return null;
+    const drawn = this.ctx.active.cfgFor(cfg, inst);
+    if (!canStyle(cfg, drawn)) return null;
     const st = effectiveStyle(cfg, inst);
-    const bands = cfg.source.type === "thredds-wms" ? Number(cfg.source.params?.["NUMCOLORBANDS"]) : NaN;
     return buildPaletteBar({
-      palette: config.palettes.find((p) => p.id === st.palette),
+      palette: paletteFor(config.palettes, st.palette, drawn.source),
       range: st.range,
-      crop: activeCrop(cfg, inst, config.app),
+      crop: activeCrop(drawn, inst, config.app),
       scale: st.scale,
       units: cfg.style.units,
       glossary: config.units,
-      bands: Number.isFinite(bands) ? bands : undefined,
+      bands: bandsFor(cfg),
     });
   }
 

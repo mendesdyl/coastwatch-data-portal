@@ -176,6 +176,11 @@ function knownPortalBug(code: string, date: string): string | null {
   return null;
 }
 
+const renamedByCoOps = (path: string) =>
+  path
+    .replace(/nos\.wcofs\.avg\.(\w+)\.(\d{8})\.t03z/, "wcofs.t03z.$2.avg.$1")
+    .replace(/nos\.cbofs\.vibrioprob\.(\d{8})\.t00z/, "cbofs.t00z.$1.vibrioprob");
+
 describe("matches the original portal everywhere else", () => {
   type Case = [legacyId: string, date: string, want: string | null | { error: string }];
   const cases = fixtures.cases as Case[];
@@ -191,6 +196,12 @@ describe("matches the original portal everywhere else", () => {
       if (JSON.stringify(ours) === JSON.stringify(theirs)) continue;
       // Layers whose time block was removed in config overrides (static reference layers).
       if (!t && legacyId === "xnoaaEEZz") continue;
+      // Config correction, not an engine difference: the nLw 410 weekly/monthly files on the server
+      // have no `_edgemask` (verified live 2026-12-24; scripts/config-overrides.json).
+      if (/^nlw410VIIRS[wm]$/.test(legacyId) && theirs?.toString().replace("_edgemask", "") === ours)
+        continue;
+      // Config correction: NOAA CO-OPS renamed its model files (verified live 2026-12-24; same folder and days).
+      if (typeof theirs === "string" && renamedByCoOps(theirs) === ours) continue;
       const why = t ? knownPortalBug(t.code, date) : null;
       if (why) explained[why] = (explained[why] ?? 0) + 1;
       else unexplained.push(`${legacyId} ${date}: ours ${ours} vs portal ${JSON.stringify(theirs)}`);
@@ -198,5 +209,20 @@ describe("matches the original portal everywhere else", () => {
     expect(unexplained).toEqual([]);
     // Every documented bug must actually occur in the fixtures (no stale excuses).
     expect(Object.keys(explained).sort()).toHaveLength(7);
+  });
+});
+
+describe("one file with every date (code T)", () => {
+  const t = { code: "T", fileBase: "SST.nc" };
+  it("asks for noon of a daily grid, whatever the time of day", () => {
+    expect(buildDatedPart({ ...t, step: "P1D" }, "2026-12-24", "16:00")).toEqual({
+      path: "SST.nc",
+      params: { TIME: "2026-12-24T12:00:00Z" },
+    });
+  });
+  it("asks for the slot of an hourly one", () => {
+    expect(buildDatedPart({ ...t, step: "PT1H" }, "2026-12-24", "16:00")?.params).toEqual({
+      TIME: "2026-12-24T16:00:00Z",
+    });
   });
 });

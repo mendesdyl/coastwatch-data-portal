@@ -1,0 +1,33 @@
+{
+  "title": "Global Ocean OSTIA Sea Surface Temperature and Sea Ice Analysis",
+  "description": "For the Global Ocean- the OSTIA global foundation Sea Surface Temperature product provides daily gap-free maps of: Foundation Sea Surface Temperature at 0.05\u00b0 x 0.05\u00b0 horizontal grid resolution, using in-situ and satellite data from both infrared and microwave radiometers. \n\nThe Operational Sea Surface Temperature and Ice Analysis (OSTIA) system is run by the UK's Met Office. OSTIA uses satellite data provided by the GHRSST project together with in-situ observations to determine the sea surface temperature.",
+  "sci:doi": "10.48670/moi-00165",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -179.97500610351562,
+          -89.9749984741211,
+          179.97500610351562,
+          89.9749984741211
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2007-01-01T00:00:00Z",
+          "2026-12-23T00:00:00Z"
+        ]
+      ]
+    }
+  },
+  "links": [
+    {
+      "rel": "license",
+      "href": "https://marine.copernicus.eu/user-corner/service-commitments-and-licence",
+      "title": "Copernicus Marine Service Commitments and Licence",
+      "type": "text/html"
+    }
+  ]
+}

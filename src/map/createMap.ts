@@ -52,6 +52,9 @@ export function createMap(
     // users) makes the first mouse drag do nothing. Pointer gestures always work; keyboard pan/zoom
     // still only react when the map is focused, since key events target #map.
     interactions: defaultInteractions({ onFocusOnly: false }),
+    // Above OL's 16: tiles held for a capped host (tileFocus) occupy slots without using a
+    // connection, and must not starve the basemap and other fast hosts.
+    maxTilesLoading: 32,
   });
 
   // View ⇄ store. A flag stops the store echo from animating the view back.

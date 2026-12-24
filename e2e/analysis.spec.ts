@@ -147,7 +147,7 @@ test.describe("point value on click", () => {
 
   test("when ERDDAP has the date, or the snapshot is missing, the link is for the date", async ({ page }) => {
     for (const maxTime of ["2026-12-10T12:00:00Z", null]) {
-      await page.unrouteAll({ behavior: "ignoreErrors" });
+      await page.unroute("**/snapshots/erddap.json"); // only this one: the map stays mocked
       await erddapSnapshot(page, maxTime);
       await openApp(page, QUERY);
       await clickMapCentre(page);

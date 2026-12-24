@@ -50,10 +50,53 @@ export async function mockImagery(page: Page): Promise<string[]> {
   return urls;
 }
 
+/** The services that stand in for a layer whose own source fails (`fallbacks` in the layer config). */
+const STAND_INS = new RegExp(
+  "^https://(([\\w.-]+\\.)?(" +
+    [
+      "marine\\.copernicus\\.eu",
+      "gibs\\.earthdata\\.nasa\\.gov",
+      "pae-paha\\.pacioos\\.hawaii\\.edu",
+      "gis\\.nnvl\\.noaa\\.gov",
+      "thredds\\.ucar\\.edu",
+      "polarwatch\\.noaa\\.gov",
+      "coastwatch\\.pfeg\\.noaa\\.gov",
+    ].join("|") +
+    ")/|coastwatch\\.noaa\\.gov/erddap/griddap/noaacweddy|cwcgom\\.aoml\\.noaa\\.gov/thredds/wms/(UOHC|GOES19SST))",
+);
+
+/**
+ * No stand-in service has the day asked for (Copernicus really answers 400), so a layer that fails on its
+ * own source ends up without data and no test reaches these servers. Routed on the context: a test's own
+ * `page.route` wins, whichever comes first.
+ */
+async function closeStandIns(page: Page): Promise<void> {
+  await page
+    .context()
+    .route(STAND_INS, (route) =>
+      route.fulfill({ status: 400, headers: { "access-control-allow-origin": "*" }, body: "" }),
+    );
+}
+
+/**
+ * Answer coverage.json (which sources are gone, other services' dates) with `body`, empty by default, so no
+ * test depends on what the last snapshot run found. Routed on the page when a test calls it, which wins.
+ */
+export async function mockCoverage(
+  on: Page | ReturnType<Page["context"]>,
+  body: { down?: Record<string, unknown>; sources?: Record<string, unknown> } = {},
+): Promise<void> {
+  await on.route("**/snapshots/coverage.json", (route) =>
+    route.fulfill({ json: { generated: "2026-12-14T09:00:00Z", down: {}, sources: {}, ...body } }),
+  );
+}
+
 /** Open the app and wait until the shell is mounted and the map has rendered once. */
 export async function openApp(page: Page, query = ""): Promise<void> {
   await mockThredds(page);
   await mockImagery(page);
+  await closeStandIns(page);
+  await mockCoverage(page.context());
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`/${query}`);

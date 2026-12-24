@@ -62,3 +62,14 @@ describe("GetFeatureInfo answer", () => {
     expect(formatValue(123456)).toBe("1.23e+5");
   });
 });
+
+describe("GetFeatureInfo on a vector group", () => {
+  const barb = gridded.layers.find((l) => l.id === "metop-bwindbas") as unknown as Parameters<
+    typeof featureInfoUrl
+  >[0];
+  it("asks the magnitude layer, which ncWMS can answer", () => {
+    const u = new URL(featureInfoUrl(barb, {}, { date: "2026-12-10", time: null }, -30, -20)!);
+    expect(u.searchParams.get("LAYERS")).toBe("u_wind:v_wind-mag");
+    expect(u.searchParams.get("QUERY_LAYERS")).toBe("u_wind:v_wind-mag");
+  });
+});

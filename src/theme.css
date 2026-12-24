@@ -45,11 +45,13 @@
   --cw-bl-x: 60px; /* left edge of the scale lines, beside the bottom icon group */
   --cw-bl-w: 150px; /* room for the scale lines before the date bar starts */
   --cw-bl-h: 90px; /* height of the two stacked scale lines, kept clear by the drawer */
-  --cw-attr-h: 24px; /* the "Source:" line along the bottom edge */
+  --cw-attr-line: 24px; /* one "Source:" line along the bottom edge */
+  /* What the controls above keep clear: more when a required credit wraps (cw-attribution sets it). */
+  --cw-attr-h: max(var(--cw-attr-line), var(--cw-attr-need, 0px));
 }
 @media (pointer: coarse) {
   :root {
-    --cw-attr-h: 44px; /* a 44px touch target for the attribution button */
+    --cw-attr-line: 44px; /* a 44px touch target for the attribution button */
   }
 }
 :root[data-theme="dark"] {

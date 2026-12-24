@@ -89,7 +89,7 @@ test.describe("layer list stays in step with the legend", () => {
 });
 
 test.describe("(i) button in the layer list", () => {
-  test("opens the product info dialog, Esc closes it and focus returns, toggle unchanged", async ({
+  test("opens the layer description dialog, Esc closes it and focus returns, toggle unchanged", async ({
     page,
   }) => {
     await openApp(page);
@@ -97,8 +97,8 @@ test.describe("(i) button in the layer list", () => {
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    const btn = panel.getByRole("button", { name: `About ${NAME}`, exact: true });
-    await expect(btn).toHaveAttribute("title", `About ${NAME}`);
+    const btn = panel.getByRole("button", { name: `Layer description: ${NAME}`, exact: true });
+    await expect(btn).toHaveAttribute("title", "Layer description");
     await btn.click();
     const dialog = page.locator("cw-info-dialog dialog");
     await expect(dialog).toBeVisible();
@@ -119,7 +119,7 @@ test.describe("(i) button in the layer list", () => {
     await panel.getByRole("searchbox").fill("blended night 2016-present");
     await layerToggle(panel, NAME).focus();
     await page.keyboard.press("Tab");
-    const btn = panel.getByRole("button", { name: `About ${NAME}`, exact: true });
+    const btn = panel.getByRole("button", { name: `Layer description: ${NAME}`, exact: true });
     await expect(btn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("cw-info-dialog dialog")).toBeVisible();
@@ -137,7 +137,9 @@ test.describe("(i) button in the layer list", () => {
     await page.locator('cw-app [data-panel="layers"]').click();
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("blended night 2016-present");
-    const box = (await panel.getByRole("button", { name: `About ${NAME}`, exact: true }).boundingBox())!;
+    const box = (await panel
+      .getByRole("button", { name: `Layer description: ${NAME}`, exact: true })
+      .boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(40);
     expect(box.height).toBeGreaterThanOrEqual(40);
   });
@@ -166,7 +168,7 @@ test.describe("shared To date", () => {
   });
 });
 
-const ENDED = "Ocean Heat Content (Atlantic Daily stops 18-Jan-2024)";
+const ENDED = "SCATSAT-1 OSCAT-2 windspeed (descending, Daily, Ended 20210301)"; // no backup service
 
 /** Serves the real latest.json with some layers' entries replaced (null removes one), so these tests don't depend on what the last snapshot run found. */
 async function patchLatest(page: Page, entries: Record<string, { start?: string; latest: string } | null>) {
@@ -183,7 +185,7 @@ async function patchLatest(page: Page, entries: Record<string, { start?: string;
 async function searchEnded(page: Page) {
   await page.keyboard.press("l");
   const panel = page.locator("cw-layers-panel");
-  await panel.getByRole("searchbox").fill("Ocean Heat Content Atlantic Daily");
+  await panel.getByRole("searchbox").fill("SCATSAT-1 windspeed descending");
   const row = panel.locator("li.row").filter({ has: layerToggle(page, ENDED) });
   await expect(row).toHaveCount(1);
   return { panel, row };
@@ -191,12 +193,12 @@ async function searchEnded(page: Page) {
 
 test.describe("ended layers in the layer list", () => {
   test("show their date range under the name, muted, with no red badge", async ({ page }) => {
-    await patchLatest(page, { ohcna: { start: "2020-04-30", latest: "2024-01-18" } });
+    await patchLatest(page, { scatsatwindds: { start: "2020-07-09", latest: "2021-02-28" } });
     await openApp(page);
     const { panel, row } = await searchEnded(page);
-    const range = row.locator(".range");
-    await expect(range.locator("[aria-hidden=true]")).toHaveText("2020-04-30 – 2024-01-18");
-    await expect(range.locator(".visually-hidden")).toHaveText("Ended. Data from 2020-04-30 to 2024-01-18");
+    const range = row.locator("cw-date-tag button.date-tag");
+    await expect(range).toHaveText("2020-07-09 to 2021-02-28");
+    await expect(range).toHaveAccessibleName("Product ended. Dates with data: 2020-07-09 to 2021-02-28");
     await expect(panel.locator(".badge.ended")).toHaveCount(0);
     await expect(row.locator(".badge")).toHaveCount(0);
     const name = (await row.locator(".name").boundingBox())!;
@@ -209,7 +211,8 @@ test.describe("ended layers in the layer list", () => {
       document.body.append(probe);
       const err = getComputedStyle(probe).color;
       probe.remove();
-      return [getComputedStyle(el.querySelector(".range")!).color, err];
+      const tag = el.querySelector("cw-date-tag")!.shadowRoot!.querySelector(".date-tag")!;
+      return [getComputedStyle(tag).color, err];
     });
     expect(rangeColour).not.toBe(errorColour);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -217,20 +220,19 @@ test.describe("ended layers in the layer list", () => {
   });
 
   test('without a first date it reads "until …"', async ({ page }) => {
-    await patchLatest(page, { ohcna: { latest: "2024-01-18" } });
+    await patchLatest(page, { scatsatwindds: { latest: "2021-02-28" } });
     await openApp(page);
     const { row } = await searchEnded(page);
-    await expect(row.locator(".range [aria-hidden=true]")).toHaveText("until 2024-01-18");
-    await expect(row.locator(".range .visually-hidden")).toHaveText("Ended. Data until 2024-01-18");
+    await expect(row.locator("cw-date-tag button")).toHaveText("until 2021-02-28");
   });
 
   test("the range comes from the status note or title when no snapshot knows the layer", async ({ page }) => {
-    await patchLatest(page, { gfsozone: null });
+    await patchLatest(page, { "x-xviirsdnb": null });
     await openApp(page);
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
-    await panel.getByRole("searchbox").fill("GFS Forecast Total Ozone");
-    await expect(panel.locator(".range [aria-hidden=true]")).toHaveText("until 2023-11-29");
+    await panel.getByRole("searchbox").fill("S-NPP VIIRS Night-time Radiance");
+    await expect(panel.locator("cw-date-tag button")).toHaveText("until 2026-11-02");
   });
 });
 

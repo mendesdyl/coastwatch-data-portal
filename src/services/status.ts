@@ -15,7 +15,8 @@ export interface StatusBus {
   subscribe(fn: (list: StatusEntry[]) => void): () => void;
 }
 
-export function createStatusBus(maxEntries = 5): StatusBus {
+/** `clean` runs over every message's text, e.g. to keep the user's service keys off the screen. */
+export function createStatusBus(maxEntries = 5, clean: (text: string) => string = (t) => t): StatusBus {
   let entries: StatusEntry[] = [];
   let next = 1;
   const fns = new Set<(l: StatusEntry[]) => void>();
@@ -24,7 +25,7 @@ export function createStatusBus(maxEntries = 5): StatusBus {
     push(msg) {
       const id = next++;
       const keep = msg.uid ? entries.filter((e) => e.uid !== msg.uid) : entries;
-      entries = [...keep, { ...msg, id, at: Date.now() }].slice(-maxEntries);
+      entries = [...keep, { ...msg, text: clean(msg.text), id, at: Date.now() }].slice(-maxEntries);
       emit();
       return id;
     },

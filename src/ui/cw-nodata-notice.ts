@@ -10,6 +10,7 @@ import type { AppState } from "../core/types";
 import type { StatusEntry } from "../services/status";
 import { anchorOffset, jumpName, noDataNotices, type NoDataNotice } from "../services/noData";
 import { icon } from "./icons";
+import { openInfo } from "./tools/infoDialog";
 
 export class CwNodataNotice extends CwElement {
   static override properties = { ...CwElement.properties, entries: { state: true } };
@@ -78,7 +79,7 @@ export class CwNodataNotice extends CwElement {
   }
 
   private notices(): NoDataNotice[] {
-    return noDataNotices(this.entries, this.state, this.ctx.config, this.ctx.latest);
+    return noDataNotices(this.entries, this.state, this.ctx.config, this.ctx.latest, this.ctx.coverage);
   }
 
   override render() {
@@ -98,6 +99,17 @@ export class CwNodataNotice extends CwElement {
               n.jump
                 ? html`<button class="btn jump" aria-label=${jumpName(n)} @click=${() => this.jump(n)}>
                     Jump to ${n.jump.label}
+                  </button>`
+                : nothing
+            }
+            ${
+              n.explain
+                ? html`<button
+                    class="btn why"
+                    aria-label=${`See why ${n.title} has no data`}
+                    @click=${() => n.explain && openInfo(this.ctx, n.explain, undefined, { explain: true })}
+                  >
+                    See why
                   </button>`
                 : nothing
             }
@@ -156,7 +168,8 @@ export class CwNodataNotice extends CwElement {
       .text {
         overflow-wrap: anywhere;
       }
-      .jump {
+      .jump,
+      .why {
         padding-block: 3px;
         white-space: nowrap;
       }

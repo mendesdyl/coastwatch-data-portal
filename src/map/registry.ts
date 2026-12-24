@@ -1,15 +1,44 @@
 // Layer factories, keyed by config `source.type`. Each milestone that adds a layer family registers
 // a factory here (see src/map/CLAUDE.md). The map code never branches on layer ids.
 import type BaseLayer from "ol/layer/Base";
-import type { AppConfig, AppState, LayerConfig, LayerInstance, LayerSource } from "../core/types";
+import type {
+  AppConfig,
+  AppState,
+  IsoDate,
+  LayerConfig,
+  LayerInstance,
+  LayerSource,
+  PaletteConfig,
+} from "../core/types";
+import type { ActiveSources } from "../services/activeSources";
 import type { SnapshotClient } from "../services/snapshots";
+
+export type TileHealth = "request" | "ok" | "fail";
 
 export interface LayerContext {
   app: AppConfig;
+  /** config.palettes, for the sources that paint their own pixels. */
+  palettes?: readonly PaletteConfig[];
   /** Report load progress and errors to the status bar. */
   status: (msg: StatusMessage) => void;
   /** Remove the layer's busy/info messages once it has finished loading. */
   clearStatus?: (uid: string) => void;
+  /**
+   * A tile or image of layer `uid` was asked for ("request"), arrived ("ok") or failed ("fail"). Tiles
+   * cancelled on purpose are not reported as failed. Decides when to move to the layer's next service;
+   * `clearStatus` also tells it that nothing is pending.
+   */
+  health?: (uid: string, result: TileHealth) => void;
+  /**
+   * The URL to request for a layer: with the user's key when its service needs one (only to that service's
+   * https hosts, see services/serviceKeys.ts). Undefined: the key is missing, so request nothing. Factories
+   * call it on their final URLs as a method: `ctx.withKey ? ctx.withKey(cfg, url, inst.uid) : url`.
+   */
+  withKey?: (cfg: LayerConfig, url: string, uid: string) => string | undefined;
+  /** Which service draws each layer; written by layerSync, read by the UI. */
+  active?: ActiveSources;
+  /** The service at `index` of a layer's chain is known to miss this day (services/coverage.ts). */
+  lacks?: (cfg: LayerConfig, index: number, date: IsoDate) => boolean;
   /** Data the scheduled Action collected (latest dates, sector lists, mirrored files). */
   snapshots: SnapshotClient;
 }

@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { addLayer } from "../core/actions";
 import type { AppState, Config, LayerConfig } from "../core/types";
+import { createCoverage } from "./coverage";
 import { createLatestDates } from "./latestDates";
-import { anchorOffset, jumpName, lastDayOf, noDataNotices } from "./noData";
+import { anchorOffset, jumpName, jumpFrom, noDataNotices } from "./noData";
 import type { StatusEntry } from "./status";
 
 const latest = createLatestDates({
   generated: "x",
   layers: { lag: { latest: "2026-12-10" }, hourly: { latest: "2026-12-11", latestTime: "23:50" } },
 });
+const coverage = createCoverage(latest, null);
+const source = { type: "thredds-wms", base: "https://h/thredds/wms/x/" } as LayerConfig["source"];
 const layers = new Map<string, Partial<LayerConfig>>([
-  ["lag", { id: "lag", title: "Lagging layer" }],
-  ["hourly", { id: "hourly", title: "Hourly layer" }],
-  ["old", { id: "old", title: "Old layer (2002-2016)", status: "ended" }],
-  ["live", { id: "live", title: "Live layer" }],
+  ["lag", { source, id: "lag", title: "Lagging layer" }],
+  ["hourly", { source, id: "hourly", title: "Hourly layer" }],
+  ["old", { source, id: "old", title: "Old layer (2002-2016)", status: "ended" }],
+  ["live", { source, id: "live", title: "Live layer" }],
 ]);
 const config = { layers } as unknown as Config;
 const base: AppState = {
@@ -36,25 +39,26 @@ const entry = (over: Partial<StatusEntry>): StatusEntry => ({
   ...over,
 });
 
-describe("lastDayOf", () => {
-  it("prefers the snapshot's latest, with its time", () => {
-    expect(lastDayOf(config, latest, "hourly")).toEqual({
+describe("jumpFrom", () => {
+  const cfg = (id: string) => layers.get(id) as LayerConfig;
+  it("offers the snapshot's latest, with its time", () => {
+    expect(jumpFrom(cfg("hourly"), coverage, latest, "2026-12-12")).toEqual({
       date: "2026-12-11",
       time: "23:50",
       label: "11 Dec 2026 23:50 UTC",
     });
   });
   it("falls back to the configured end of an ended layer", () => {
-    expect(lastDayOf(config, latest, "old")).toBeNull(); // a year alone is not a day
-    const c = {
-      layers: new Map([
-        ["old", { id: "old", title: "Old", status: "ended", statusNote: "last file 2016-12-31" }],
-      ]),
-    } as unknown as Config;
-    expect(lastDayOf(c, latest, "old")).toEqual({ date: "2016-12-31", time: null, label: "31 Dec 2016" });
+    expect(jumpFrom(cfg("old"), coverage, latest, "2026-12-12")).toBeNull(); // a year alone is not a day
+    const old = { ...cfg("old"), title: "Old", statusNote: "last file 2016-12-31" };
+    expect(jumpFrom(old, coverage, latest, "2026-12-12")).toEqual({
+      date: "2016-12-31",
+      time: null,
+      label: "31 Dec 2016",
+    });
   });
   it("is null for a live layer with no snapshot entry", () => {
-    expect(lastDayOf(config, latest, "live")).toBeNull();
+    expect(jumpFrom(cfg("live"), coverage, latest, "2026-12-12")).toBeNull();
   });
 });
 
@@ -67,6 +71,7 @@ describe("noDataNotices", () => {
       s,
       config,
       latest,
+      coverage,
     );
     expect(out).toHaveLength(1);
     expect(out[0]!.text).toBe("Lagging layer has no data for 12 Dec 2026.");
@@ -84,6 +89,7 @@ describe("noDataNotices", () => {
       s,
       config,
       latest,
+      coverage,
     );
     expect(out).toHaveLength(1);
     expect(out[0]!.key).toBe(uid);
@@ -100,6 +106,7 @@ describe("noDataNotices", () => {
       pinned,
       config,
       latest,
+      coverage,
     );
     expect(out.map((o) => o.jump)).toEqual([null, null]);
   });
@@ -113,6 +120,7 @@ describe("noDataNotices", () => {
       s,
       config,
       latest,
+      coverage,
     );
     expect(out).toEqual([]);
   });
@@ -123,9 +131,67 @@ describe("noDataNotices", () => {
       s,
       config,
       latest,
+      coverage,
     );
     expect(out[0]!.text).toBe("Hourly layer has no data for 12 Dec 2026 10:00 UTC.");
     expect(out[0]!.jump?.time).toBe("23:50");
+  });
+});
+
+describe("a layer with a backup service that has ended", () => {
+  const backed = {
+    layers: new Map([
+      [
+        "lag",
+        {
+          source,
+          id: "lag",
+          title: "Lagging layer",
+          fallbacks: [
+            { source, end: "2025-03-01" },
+            { source, end: "2026-09-06" },
+          ],
+        },
+      ],
+    ]),
+  } as unknown as Config;
+  const jumpDate = (date: string) => {
+    const s = { ...withLayers("lag"), date };
+    const e = entry({ uid: s.layers[0]!.uid, noData: { layerId: "lag", date } });
+    return noDataNotices([e], s, backed, latest, coverage)[0]!.jump?.date ?? null;
+  };
+
+  it("jumps to the backup's last day when the own source failed on a day it should have", () => {
+    expect(jumpDate("2026-12-09")).toBe("2026-09-06");
+    expect(jumpDate("2026-12-10")).toBe("2026-09-06"); // its latest day itself
+  });
+  it("still jumps to the own source's last day from a later date", () => {
+    expect(jumpDate("2026-12-12")).toBe("2026-12-10");
+  });
+  it("never offers a day at or after the one that failed", () => {
+    expect(jumpDate("2026-09-06")).toBe("2025-03-01");
+    expect(jumpDate("2025-01-01")).toBe("2026-12-10"); // no earlier backup day: as before
+  });
+});
+
+describe("a layer that no service has", () => {
+  const gone = createCoverage(latest, {
+    generated: "x",
+    down: { lag: { state: "removed", since: "2026-12-16" } },
+    sources: {},
+  });
+  it("says so, offers no day, and leads to the description", () => {
+    const s = withLayers("lag");
+    const e = entry({ uid: s.layers[0]!.uid, noData: { layerId: "lag", date: "2026-12-12" } });
+    const [n] = noDataNotices([e], s, config, latest, gone);
+    expect(n!.text).toBe("Lagging layer has no data at the moment: no service can show it.");
+    expect(n!.jump).toBeNull();
+    expect(n!.explain?.id).toBe("lag");
+  });
+  it("does not explain a layer that only lacks this day", () => {
+    const s = withLayers("lag");
+    const e = entry({ uid: s.layers[0]!.uid, noData: { layerId: "lag", date: "2026-12-12" } });
+    expect(noDataNotices([e], s, config, latest, coverage)[0]!.explain).toBeNull();
   });
 });
 

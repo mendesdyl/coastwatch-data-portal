@@ -9,6 +9,7 @@ import type {
   UserDataConfig,
   LayerTreeNode,
   PaletteConfig,
+  ServicesConfig,
   UnitsConfig,
 } from "./types";
 import type { TourConfig } from "./tour";
@@ -51,16 +52,16 @@ export async function loadConfig(
       opt<TourConfig>(app.tourFile),
       opt<NoticesConfig>(app.noticesFile),
       opt<UnitsConfig>(app.unitsFile),
+      opt<ServicesConfig>(app.servicesFile),
     ]);
   });
-  const [app, tree, palettes, [files, l2search, toolkit, userData, tour, notices, units]] = await Promise.all(
-    [
+  const [app, tree, palettes, [files, l2search, toolkit, userData, tour, notices, units, services]] =
+    await Promise.all([
       appP,
       get(`${root}layertree.json`) as Promise<{ groups: LayerTreeNode[] }>,
       get(`${root}palettes.json`) as Promise<{ palettes: PaletteConfig[] }>,
       rest,
-    ],
-  );
+    ]);
   const config = buildConfig(
     app,
     files.flatMap((f) => f.layers),
@@ -75,6 +76,7 @@ export async function loadConfig(
     ...(tour ? { tour } : {}),
     ...(notices ? { notices } : {}),
     ...(units ? { units } : {}),
+    ...(services ? { services: new Map(services.services.map((s) => [s.id, s])) } : {}),
   };
 }
 

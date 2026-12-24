@@ -34,6 +34,10 @@ describe("searchLayers", () => {
     const g = groupTitles([{ id: "oc", title: "Ocean Color", layers: ["chl-n20"] }]);
     expect(searchLayers(layers, "ocean color", g).map((l) => l.id)).toEqual(["chl-n20"]);
   });
+  it("matches version and data type", () => {
+    const l = [...layers, L("granule", "Granule", { version: "2.8", dataType: "NRT" })];
+    for (const q of ["v2.8", "2.8", "nrt"]) expect(searchLayers(l, q).map((x) => x.id)).toEqual(["granule"]);
+  });
   it("returns nothing for an empty query", () => {
     expect(searchLayers(layers, "  ")).toEqual([]);
   });

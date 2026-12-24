@@ -1,7 +1,11 @@
 // Samples each palette's real colours from the THREDDS ncWMS server (GetLegendGraphic with
-// COLORBARONLY=true) and writes them to public/config/palettes.json as `stops` (the UI draws the
-// layer-list colour bar from them; `swatch` stays the approximate picker preview).
-// Usage: LIVE=1 node scripts/gen-palette-stops.mjs   (needs network; the result is committed)
+// COLORBARONLY=true) for public/config/palettes.json (the UI draws colour bars from them; `swatch`
+// stays the approximate picker preview). `stops` are the portal's original colours: set once, never
+// overwritten. A server that now draws a visibly different version goes under `hostStops.<host>`.
+// Servers with only ncWMS's stock palettes (`STOCK_HOSTS`) draw most of ours differently: all their colours are
+// sampled from one of them.
+// Usage: LIVE=1 node scripts/gen-palette-stops.mjs [stock]   (needs network; the result is committed)
+// "stock" samples only the stock servers.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 
@@ -13,8 +17,24 @@ const FILE = new URL("../public/config/palettes.json", import.meta.url);
 const BASE =
   "https://coastwatch.noaa.gov/thredds/wms/staticNetCDF_Test_Cases/colorbar_files/Blended_sst.nc" +
   "?REQUEST=GetLegendGraphic&LAYER=sst_analysis&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
+const STOCK_HOSTS = ["thredds.ucar.edu", "opendap.co-ops.nos.noaa.gov"];
+const STOCK_BASE =
+  "https://thredds.ucar.edu/thredds/wms/grib/NCEP/GFS/Global_0p5deg/Best" +
+  "?REQUEST=GetLegendGraphic&LAYER=Temperature_surface&COLORBARONLY=true&WIDTH=16&HEIGHT=256&NUMCOLORBANDS=250&COLORSCALERANGE=0,1";
 const STOPS = 16;
+/** Channel difference (0-255) from which two versions of a palette look different in the colour bar. */
+const VISIBLE = 24;
 const GENERIC_HOST = new URL(BASE).host;
+const APP = JSON.parse(readFileSync(new URL("../public/config/app.json", import.meta.url), "utf8"));
+
+/** Point a colour-bar URL at our palette `id`, spelled the way the URL's host wants it. */
+function setStyle(u, id) {
+  const dialect = APP.hosts[u.host]?.wmsStyles;
+  const name = dialect?.palettes?.[id] ?? id;
+  u.searchParams.set("PALETTE", name);
+  u.searchParams.set("STYLES", `${dialect?.prefixes?.boxfill ?? "boxfill"}/${name}`);
+  return u.toString();
+}
 
 // A palette name can mean different colours on different ncWMS servers (AOML's `seascapes` is not
 // coastwatch's), so sample each palette from a layer that really uses it: one on the generic
@@ -34,7 +54,7 @@ for (const f of readdirSync(LAYERS_DIR).filter((n) => n.endsWith(".json"))) {
 
 function colourBarUrl(id) {
   const found = sampleLayers.get(id);
-  if (!found) return `${BASE}&PALETTE=${encodeURIComponent(id)}&STYLES=boxfill/${encodeURIComponent(id)}`;
+  if (!found) return setStyle(new URL(BASE), id);
   const u = new URL(found.layer.legend.url);
   const { min, max } = found.layer.style;
   u.searchParams.set("COLORBARONLY", "true");
@@ -42,9 +62,7 @@ function colourBarUrl(id) {
   u.searchParams.set("HEIGHT", "256");
   u.searchParams.set("NUMCOLORBANDS", "250");
   u.searchParams.set("COLORSCALERANGE", `${min},${max}`);
-  u.searchParams.set("PALETTE", id);
-  u.searchParams.set("STYLES", `boxfill/${id}`);
-  return u.toString();
+  return setStyle(u, id);
 }
 
 /** Minimal 8-bit RGBA/RGB PNG decoder (non-interlaced), enough for ncWMS colour bars. */
@@ -95,13 +113,21 @@ function decodePng(buf) {
   return { w, h, bpp, px: out };
 }
 
+/** Largest difference in any colour channel between two samplings of a palette. */
+function difference(a, b) {
+  const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  return Math.max(...a.flatMap((c, i) => rgb(c).map((v, k) => Math.abs(v - rgb(b[i])[k]))));
+}
+
 const hex = (n) => n.toString(16).padStart(2, "0");
 const doc = JSON.parse(readFileSync(FILE, "utf8"));
-for (const pal of doc.palettes) {
-  const res = await fetch(colourBarUrl(pal.id));
+
+/** The colours of a colour-bar image, low to high; null when the server has none. */
+async function sample(id, url) {
+  const res = await fetch(url);
   if (!res.ok || !(res.headers.get("content-type") ?? "").includes("png")) {
-    console.warn(`${pal.id}: HTTP ${res.status}, left without stops`);
-    continue;
+    console.warn(`${id}: HTTP ${res.status}, left without stops`);
+    return null;
   }
   const { w, h, bpp, px } = decodePng(Buffer.from(await res.arrayBuffer()));
   const stops = [];
@@ -111,8 +137,37 @@ for (const pal of doc.palettes) {
     const o = (y * w + (w >> 1)) * bpp;
     stops.push(`#${hex(px[o])}${hex(px[o + 1])}${hex(px[o + 2])}`);
   }
-  pal.stops = stops;
-  console.log(pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+  return stops;
+}
+
+if (process.argv[2] !== "stock") await sampleOwn();
+for (const pal of doc.palettes) {
+  const stops = await sample(pal.id, setStyle(new URL(STOCK_BASE), pal.id));
+  if (!stops) continue;
+  const differs = difference(pal.stops, stops) > VISIBLE;
+  const hostStops = { ...pal.hostStops };
+  for (const host of STOCK_HOSTS) {
+    if (differs) hostStops[host] = stops;
+    else delete hostStops[host];
+  }
+  if (Object.keys(hostStops).length > 0) pal.hostStops = hostStops;
+  else delete pal.hostStops;
+  console.log("stock", pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+}
+
+async function sampleOwn() {
+  for (const pal of doc.palettes) {
+    const url = colourBarUrl(pal.id);
+    const stops = await sample(pal.id, url);
+    if (!stops) continue;
+    const { host } = new URL(url);
+    const { [host]: _old, ...others } = pal.hostStops ?? {};
+    delete pal.hostStops;
+    if (!pal.stops) pal.stops = stops;
+    else if (difference(pal.stops, stops) > VISIBLE) others[host] = stops;
+    if (Object.keys(others).length > 0) pal.hostStops = others;
+    console.log(pal.id, stops[0], stops[STOPS >> 1], stops[STOPS - 1]);
+  }
 }
 const lines = doc.palettes.map(
   (p) =>

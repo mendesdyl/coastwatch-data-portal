@@ -17,6 +17,11 @@ export abstract class CwElement extends LitElement {
     return next !== prev;
   }
 
+  /** Override to re-render when a layer moves to another service (`ctx.active`). */
+  protected watchesSources(): boolean {
+    return false;
+  }
+
   protected get state(): AppState {
     return this.ctx.store.get();
   }
@@ -36,7 +41,8 @@ export abstract class CwElement extends LitElement {
     if (this.ctx) {
       this.subscribe();
       // Not subscribed while detached (a drawer panel that is not showing): catch up on what changed.
-      if (this.rendered && this.watches(this.ctx.store.get(), this.rendered)) this.requestUpdate();
+      if (this.watchesSources() || (this.rendered && this.watches(this.ctx.store.get(), this.rendered)))
+        this.requestUpdate();
     }
   }
 
@@ -48,8 +54,15 @@ export abstract class CwElement extends LitElement {
 
   private subscribe(): void {
     this.unsub?.();
-    this.unsub = this.ctx.store.subscribe((n, p) => {
+    const offStore = this.ctx.store.subscribe((n, p) => {
       if (this.watches(n, p)) this.requestUpdate();
     });
+    const offSources = this.watchesSources()
+      ? this.ctx.active?.subscribe(() => this.requestUpdate())
+      : undefined;
+    this.unsub = () => {
+      offStore();
+      offSources?.();
+    };
   }
 }

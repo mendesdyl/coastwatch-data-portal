@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { layerToggle, openApp, setLayer } from "./helpers";
+import { layerToggle, openApp, openOnTheMap, setLayer } from "./helpers";
 
 const NAME = "Blended 5km Night (2016-present)"; // palette Rainbow, 271 to 310 Kelvin, linear
 
@@ -49,6 +49,19 @@ test.describe("layer list colour bar", () => {
     await expect(bars.locator(".tick")).toHaveText(["280", "290", "300"]);
     await setLayer(panel, NAME, false);
     await expect(bars).toHaveCount(0);
+  });
+
+  test("the same palette is drawn in the colours of the layer's own server", async ({ page }) => {
+    // NOAA CoastWatch's "alg" starts at black, AOML's at magenta (palettes.json hostStops).
+    await openApp(page, "?l=smap&l=tchp&d=2026-09-08");
+    const section = await openOnTheMap(page);
+    const bar = (title: string) =>
+      section.getByRole("button", { name: `Edit palette: ${title}` }).locator(".bar");
+    await expect(bar("SMAP Salinity (daily)")).toHaveCSS("background-image", /90deg, rgb\(0, 0, 0\)/);
+    await expect(bar("Tropical Cyclone Heat Potential (AOML)")).toHaveCSS(
+      "background-image",
+      /90deg, rgb\(204, 0, 255\)/,
+    );
   });
 
   test("changing the style range or scale updates the labels", async ({ page }) => {

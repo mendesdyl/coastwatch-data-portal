@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { openApp, paintedFraction, state, waitForRender } from "./helpers";
+import { makePng } from "./png";
 
 test.describe("app shell", () => {
   test("landmarks and heading order stay axe-clean (region, heading-order)", async ({ page }) => {
@@ -26,6 +27,13 @@ test.describe("app shell", () => {
   test("switches basemap, including a dated GIBS basemap", async ({ page }) => {
     // A URL that names a view but no layers opens a bare map; the random featured layer is a non-CORS
     // THREDDS layer and would taint the canvas.
+    await page.route("**/gibs.earthdata.nasa.gov/**", (route) =>
+      route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        contentType: "image/png",
+        body: makePng(256, () => [20, 60, 120, 255]),
+      }),
+    );
     await openApp(page, "?v=-68,23,3");
     await page.getByRole("button", { name: "Basemaps" }).click();
     await page.getByRole("radio", { name: /VIIRS NOAA-20/ }).check();

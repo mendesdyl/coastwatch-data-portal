@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRange, layerRange, rangeLabel } from "./layerRange";
+import { formatRange, layerRange } from "./layerRange";
 
 const L = (title: string, statusNote?: string) => ({ title, statusNote });
 
@@ -7,8 +7,7 @@ describe("layerRange", () => {
   it("prefers the snapshot for both ends", () => {
     const r = layerRange(L("X", "last file 2016-12-31"), { start: "2012-01-02", latest: "2026-11-20" });
     expect(r).toEqual({ start: "2012-01-02", end: "2026-11-20" });
-    expect(formatRange(r)).toBe("2012-01-02 – 2026-11-20");
-    expect(rangeLabel(r)).toBe("Ended. Data from 2012-01-02 to 2026-11-20");
+    expect(formatRange(r)).toBe("2012-01-02 to 2026-11-20");
   });
   it("reads the end from the status note and ignores Verified/checked dates", () => {
     expect(layerRange(L("X", "Product ended: last file 2016-12-31 (STAR). Verified 2026-12-14.")).end).toBe(
@@ -39,6 +38,10 @@ describe("layerRange", () => {
       ).end,
     ).toBe("2026-03-01");
   });
+  it("reads 'up to' in a note, but not the day it was checked", () => {
+    const note = "GIBS has tiles up to 2026-11-02 only. Repointed on 2026-12-15 (checked 2026-12-24).";
+    expect(layerRange(L("X", note)).end).toBe("2026-11-02");
+  });
   it("falls back to the title", () => {
     expect(layerRange(L("Blended 5km Night (2002-2016)"))).toEqual({ start: "2002", end: "2016" });
     expect(layerRange(L("Metop-A ASCAT (ascending,Daily,Ended 20211115)")).end).toBe("2021-11-15");
@@ -52,7 +55,6 @@ describe("layerRange", () => {
     expect(
       formatRange(layerRange(L("Some layer", "No daily files found (404 for every sampled date)."))),
     ).toBe("Ended");
-    expect(rangeLabel({ start: null, end: null })).toBe("Ended");
-    expect(rangeLabel({ start: null, end: "2024-01-18" })).toBe("Ended. Data until 2024-01-18");
+    expect(formatRange({ start: "2012-01-02", end: "2026-11-20" })).toBe("2012-01-02 to 2026-11-20");
   });
 });

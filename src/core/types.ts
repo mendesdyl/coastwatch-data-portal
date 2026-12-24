@@ -25,6 +25,17 @@ export interface BasemapConfig {
   thumbnail?: string;
 }
 
+/**
+ * How a host's WMS spells styles, when it differs from the names in our config and URLs. Applied to
+ * requests only (src/map/sources/threddsParams.ts); palette ids in state and permalinks never change.
+ */
+export interface WmsStyleDialect {
+  /** Style syntax (`boxfill`, `raster`, `barb`, `vector`) to the server's style name. */
+  prefixes?: Record<string, string>;
+  /** Our palette id to the server's palette name; ids not listed are sent as they are. */
+  palettes?: Record<string, string>;
+}
+
 export interface HostPolicy {
   /** True when the host sends Access-Control-Allow-Origin, so images can use crossOrigin="anonymous". */
   cors: boolean;
@@ -38,6 +49,61 @@ export interface HostPolicy {
    * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
    */
   frame?: boolean;
+  /** Missing = the host takes our style and palette names unchanged. */
+  wmsStyles?: WmsStyleDialect;
+  /**
+   * Most tile requests to keep open at once (6 = the browser's limit per HTTP/1.1 host). Further tiles
+   * wait in the app, where the nearest to the view centre goes first. Missing = no limit (HTTP/2 hosts).
+   */
+  maxConnections?: number;
+  /** Id in services.json of the service that runs on this host, for layers that don't name one. */
+  service?: string;
+}
+
+/**
+ * A key the user must supply before a service answers. The user types their own key once; it is kept in
+ * this browser only (services/serviceKeys.ts), never in the URL, a snapshot or the repository.
+ */
+export interface ServiceKeyConfig {
+  /** What the service calls it, e.g. "MAP_KEY". */
+  label: string;
+  /** Where to get one. */
+  helpUrl: string;
+  help?: string;
+  /** How requests carry it: a query parameter `name`, or the `{key}` token in the source's URLs. */
+  in: "query" | "token";
+  name?: string;
+  /** Hosts (https only) that may receive the key. A request to any other host is sent without it. */
+  hosts: string[];
+  /** Regular expression a key must match, to catch paste mistakes. */
+  pattern?: string;
+}
+
+/** Who serves a layer's pictures: shown as "Displayed via" in the layer description. */
+export interface ServiceConfig {
+  id: string;
+  /** Full name, e.g. "NASA GIBS (Global Imagery Browse Services)". */
+  name: string;
+  shortName?: string;
+  /** Page about the service. */
+  url: string;
+  attribution?: string;
+  licenseUrl?: string;
+  /** Present only when the service needs the user's own key. */
+  key?: ServiceKeyConfig;
+}
+
+/** config/services.json */
+export interface ServicesConfig {
+  services: ServiceConfig[];
+}
+
+/** When the map gives up on a layer's current service and tries the next one. */
+export interface FallbackPolicy {
+  /** Failed tiles with none loaded before moving on. Default 3. */
+  failures?: number;
+  /** Milliseconds without a single answer before moving on. Default 15000. */
+  timeoutMs?: number;
 }
 
 export type ThemeMode = "system" | "dark" | "light";
@@ -57,6 +123,14 @@ export interface WindowConfig {
   /** Explicit first position in px from the top-left; overrides the anchor on that axis. */
   x?: number;
   y?: number;
+}
+
+/** Who answers questions about the data (app.json `contact`). */
+export interface ContactConfig {
+  name: string;
+  email: string;
+  /** Page with their other contact details. */
+  url: string;
 }
 
 export interface AppConfig {
@@ -90,6 +164,14 @@ export interface AppConfig {
       cropTop?: number;
       cropLeft?: number;
     };
+    /** ERDDAP's coverage table framed in the layer description; see resolveCoverageFrame(). */
+    coverageFrame?: {
+      width?: number;
+      height?: number;
+      cropTop?: number;
+      cropLeft?: number;
+      slowAfterMs?: number;
+    };
     /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
     featurePopup?: { width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */
@@ -100,6 +182,8 @@ export interface AppConfig {
   featuredLayers: string[];
   /** Optional CORS relay. When url is null every relay feature uses its fallback. */
   relay: { url: string | null };
+  /** Help desk of the data provider, offered where a layer's data is missing. Absent = no link. */
+  contact?: ContactConfig;
   /** Google Tag Manager container id (GTM-XXXX), injected at build time on the release site only. null disables. */
   analytics: { gtmId: string | null };
   /** Keyed by host name. Hosts not listed are treated as not CORS-enabled. */
@@ -117,6 +201,10 @@ export interface AppConfig {
   tourFile?: string;
   /** Notices (file under config/); absent = none. */
   noticesFile?: string;
+  /** Services that serve layers (file under config/); absent = none. */
+  servicesFile?: string;
+  /** Automatic switch to a layer's next service; see FallbackPolicy. */
+  fallback?: FallbackPolicy;
   /** Units glossary (file under config/): full names for the short units layers show; absent = none. */
   unitsFile?: string;
   snapshotsPath: string;
@@ -202,6 +290,9 @@ export interface PopupConfig {
   live?: { url: string; parser: "usgs-iv" | "coops-latest"; units?: string; maxAgeHours?: number };
 }
 
+/** How the provider processed the data: near real-time, or standard (science quality, reanalysis, reprocessed). */
+export type DataType = "NRT" | "STD";
+
 interface LayerBase {
   /** Feature popup settings; `false` turns the popup off. See PopupConfig. */
   popup?: PopupConfig | false;
@@ -213,6 +304,10 @@ interface LayerBase {
   kind: LayerKind;
   status: LayerStatus;
   statusNote?: string;
+  /** The data product's version as the provider states it, without a leading "v". */
+  version?: string;
+  /** Absent when the provider does not say. */
+  dataType?: DataType;
   /** Observed lag of the newest file in days. Documentation and the live smoke check only; the app ignores it. */
   latencyDays?: number;
   /** Layers sharing an exclusive group behave like a radio set (one active at a time). */
@@ -233,6 +328,8 @@ export interface ThreddsWmsSource {
   params: Record<string, string>;
   /** STYLES prefix: STYLES={styleSyntax}/{palette}. "barb" and "vector" are wind/current arrows. */
   styleSyntax: "boxfill" | "raster" | "barb" | "vector";
+  /** How the server's values become the layer's units (a stand-in may serve °C for a layer in kelvin). */
+  units?: ValueUnits;
   time: TimeTemplate;
 }
 
@@ -349,6 +446,102 @@ export interface SnapshotPointsSource {
   classes?: PointClasses;
 }
 
+/**
+ * How a source whose pixels we can read (CORS) is painted in the layer's own palette: the pixel gives a
+ * value, the value gives a colour. So a replacement service looks like the layer it stands in for, and the
+ * palette, colour range and crop controls keep working.
+ */
+export interface ValueUnits {
+  /** Layer units = service value * scale + offset (Kelvin layer, Celsius service: offset 273.15). */
+  scale?: number;
+  offset?: number;
+}
+
+/** NASA GIBS: tiles already coloured with a published colour map, which is inverted to get values back. */
+export interface GibsWmtsSource {
+  type: "gibs-wmts";
+  /** Tile URL with {z} {x} {y} and time tokens (see src/time/template.ts). EPSG:3857, 256 px. */
+  url: string;
+  /** GIBS layer identifier. */
+  layer: string;
+  maxZoom: number;
+  /** Colour map XML (v1.3). */
+  colormap: string;
+  units?: ValueUnits;
+  time: TimeTemplate;
+}
+
+/** Copernicus Marine WMTS: asked for a grey ramp over the wanted range, which is then repainted. */
+export interface CmemsWmtsSource {
+  type: "cmems-wmts";
+  /** Service endpoint, without a query string. */
+  url: string;
+  /** product/dataset/variable */
+  layer: string;
+  maxZoom: number;
+  units?: ValueUnits;
+  /** Draw arrows (the service's own vector style) instead of a repainted colour field. */
+  vector?: boolean;
+  time: TimeTemplate;
+}
+
+/** ERDDAP griddap `.transparentPng`, one request per tile, asked for a grey ramp and repainted. */
+export interface ErddapImageSource {
+  type: "erddap-image";
+  /** ".../erddap/griddap/<datasetID>", no extension. */
+  base: string;
+  variable: string;
+  /** Fixed selectors between time and latitude, e.g. "[(0.0)]" for an altitude axis. */
+  extraDims?: string;
+  /** Longitudes run 0..360 instead of -180..180. */
+  lon360?: boolean;
+  units?: ValueUnits;
+  time: TimeTemplate;
+}
+
+/** One evenly spaced axis of an ERDDAP grid. */
+export interface GridAxis {
+  /** Lowest and highest coordinate. */
+  min: number;
+  max: number;
+  step: number;
+  /** The dataset lists this axis from high to low, so selectors must too. */
+  descending?: boolean;
+}
+
+export interface Grid {
+  lat: GridAxis;
+  lon: GridAxis;
+}
+
+/**
+ * An ERDDAP griddap picture shown as the server paints it, for servers that let no page read their answers
+ * (no CORS): the grid and the colours come from config, and the layer's palette and range do not apply.
+ */
+export interface ErddapPictureSource {
+  type: "erddap-picture";
+  /** ".../erddap/griddap/<datasetID>", no extension. */
+  base: string;
+  variable: string;
+  extraDims?: string;
+  /** Longitudes run -180..180. */
+  grid: Grid;
+  /** Time of day the daily grids are stamped with, "HH:MM" UTC (default 12:00). ERDDAP takes the nearest. */
+  timeOfDay?: IsoTime;
+  /** An ERDDAP palette name with its colours (low to high, for the legend), and the range in the server's units. */
+  colorBar: {
+    palette: string;
+    stops: string[];
+    min: number;
+    max: number;
+    scale: ScaleType;
+    units?: string;
+  };
+  /** The picture paints "nothing here" white: leave that out, so the map shows through. */
+  hideWhite?: boolean;
+  time: TimeTemplate;
+}
+
 export interface GeoJsonSource {
   type: "geojson" | "csv-points";
   url: string;
@@ -358,6 +551,10 @@ export type LayerSource =
   | ThreddsWmsSource
   | ArcGisImageSource
   | XyzTimeSource
+  | GibsWmtsSource
+  | CmemsWmtsSource
+  | ErddapImageSource
+  | ErddapPictureSource
   | KmlSource
   | ArcGisServiceSource
   | GeoJsonSource
@@ -375,8 +572,40 @@ export interface DataAccess {
   fileServer?: string;
 }
 
+/** Where a service publishes its own words about a product; fetched when the description opens. */
+export interface ServiceDescription {
+  /** worldview-html: NASA Worldview's layer text. stac: Copernicus product JSON. erddap-info: /info/<id>/index.json. */
+  format: "worldview-html" | "stac" | "erddap-info";
+  url: string;
+}
+
+/** Another service that can draw the layer when the ones before it can't. */
+export interface LayerFallback {
+  /** Id in services.json. */
+  service: string;
+  source: LayerSource;
+  /** The replacement's own product name. */
+  product: string;
+  /** How it differs from the layer's own data (sensor, resolution, averaging), in plain words. */
+  differs?: string;
+  /** The replacement product's own version and data type (see LayerBase). */
+  version?: string;
+  dataType?: DataType;
+  /** The product's page. */
+  url?: string;
+  description?: ServiceDescription;
+  attribution?: string;
+  /** Dates it covers; outside them it is skipped. `end` absent = ongoing. */
+  start?: IsoDate;
+  end?: IsoDate;
+}
+
 export interface LayerConfig extends LayerBase {
   source: LayerSource;
+  /** Id in services.json; absent = the service of the source's host (`hosts.<host>.service`). */
+  service?: string;
+  /** Tried in order when `source` does not answer. */
+  fallbacks?: LayerFallback[];
   style?: LayerStyle;
   legend?: { url: string };
   data?: DataAccess;
@@ -401,8 +630,10 @@ export interface PaletteConfig {
   featured?: boolean;
   /** CSS gradient stops used to draw the swatch in the UI. */
   swatch: string[];
-  /** The server palette sampled low to high; the layer-list colour bar draws from these (else `swatch`). */
+  /** The portal's original server palette sampled low to high; colour bars draw from these (else `swatch`). */
   stops?: string[];
+  /** Hosts whose own version of this palette looks different, sampled the same way (core/palettes.ts). */
+  hostStops?: Record<string, string[]>;
 }
 
 /** One selectable product of a spacecraft; sensor/satellite/product go to cwn_L2.cgi as they are. */
@@ -521,6 +752,8 @@ export interface Config {
   app: AppConfig;
   /** Units glossary; undefined when app.json names no `unitsFile`. */
   units?: UnitsConfig;
+  /** Services by id; empty when app.json names no `servicesFile`. */
+  services?: Map<string, ServiceConfig>;
   /** Toolkit modules; undefined when app.json names no `toolkitFile`. */
   toolkit?: ToolkitConfig;
   /** My data options; undefined when app.json names no `userDataFile`. */
