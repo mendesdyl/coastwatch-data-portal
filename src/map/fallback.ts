@@ -7,12 +7,15 @@ import type { StatusMessage, TileHealth } from "./registry";
 
 export const DEFAULT_FAILURES = 3;
 export const DEFAULT_TIMEOUT_MS = 15_000;
-/** How long a layer keeps skipping its own source (after it failed on two dates) before asking again. */
+/** How long a layer keeps skipping its own source before asking it again. */
 export const PRIMARY_RETRY_MS = 5 * 60_000;
+
+/** How a layer's own source gave up: it answered that it has nothing, or it did not answer in time. */
+export type Failure = "refused" | "silent";
 
 interface LayerMemory {
   /** Dates on which the layer's own source gave up, with no success since. */
-  failed: Set<IsoDate>;
+  failed: Map<IsoDate, Failure>;
   failedAt: number;
   lastWorked: number | null;
   /** Chain positions the user has already been told about. */
@@ -23,29 +26,42 @@ interface LayerMemory {
 export interface FallbackMemory {
   /** Where to start for a date; a newly added layer always asks its own source first. */
   startIndex(cfg: LayerConfig, date: IsoDate, added: boolean): number;
-  primaryFailed(id: string, date: IsoDate): void;
+  primaryFailed(id: string, date: IsoDate, how: Failure): void;
   worked(id: string, index: number): void;
   /** True the first time only: a switch is announced once, not for every date. */
   announce(id: string, index: number): boolean;
+}
+
+/**
+ * Whether asking a layer's own source for `date` would be wasted. The own source comes first, so only when
+ * it already gave up on this date, when it left two dates unanswered (it is down), or when it refused two
+ * earlier dates: files appear in date order, so a later one is missing too, but an older one may well exist.
+ */
+function skipOwnSource(failed: ReadonlyMap<IsoDate, Failure>, date: IsoDate): boolean {
+  if (failed.has(date)) return true;
+  const dates = [...failed];
+  return (
+    dates.filter(([, how]) => how === "silent").length >= 2 || dates.filter(([d]) => d < date).length >= 2
+  );
 }
 
 export function createFallbackMemory(now: () => number = () => Date.now()): FallbackMemory {
   const layers = new Map<string, LayerMemory>();
   const of = (id: string): LayerMemory => {
     let m = layers.get(id);
-    if (!m) layers.set(id, (m = { failed: new Set(), failedAt: 0, lastWorked: null, told: new Set() }));
+    if (!m) layers.set(id, (m = { failed: new Map(), failedAt: 0, lastWorked: null, told: new Set() }));
     return m;
   };
   return {
     startIndex(cfg, date, added) {
       const m = of(cfg.id);
-      if (added || m.failed.size < 2 || m.lastWorked === null) return 0;
+      if (added || m.lastWorked === null || !skipOwnSource(m.failed, date)) return 0;
       if (now() - m.failedAt >= PRIMARY_RETRY_MS) return 0;
       return covers(cfg, m.lastWorked, date) ? m.lastWorked : 0;
     },
-    primaryFailed(id, date) {
+    primaryFailed(id, date, how) {
       const m = of(id);
-      m.failed.add(date);
+      m.failed.set(date, how);
       m.failedAt = now();
     },
     worked(id, index) {
@@ -177,7 +193,7 @@ export class ChainRun {
       return;
     this.timer = setTimeout(() => {
       this.timer = null;
-      this.moveOn();
+      this.moveOn("silent");
     }, this.o.policy?.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   }
 
@@ -266,13 +282,13 @@ export class ChainRun {
     return this.tried.has(0) ? null : 0;
   }
 
-  private moveOn(): void {
+  private moveOn(how: Failure = "refused"): void {
     if (this.building) {
       this.giveUp = true;
       return;
     }
     this.disarm();
-    if (this.index === 0) this.o.memory.primaryFailed(this.o.cfg.id, this.date);
+    if (this.index === 0) this.o.memory.primaryFailed(this.o.cfg.id, this.date, how);
     this.tried.add(this.index);
     const next = this.pick();
     if (next === null) this.exhaust();

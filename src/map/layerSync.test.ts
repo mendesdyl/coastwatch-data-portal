@@ -88,7 +88,7 @@ describe("syncLayers with fallbacks", () => {
     built[1]!.ctx.health!("u", "ok");
     expect(t.active.get("u")).toEqual({ index: 1, status: "ok" });
     expect(t.messages()).toEqual([
-      { level: "info", text: "Alpha: One is not answering; showing Two", uid: "u-via" },
+      { level: "info", text: "Alpha: One could not draw this date; showing Two", uid: "u-via" },
     ]);
   });
 

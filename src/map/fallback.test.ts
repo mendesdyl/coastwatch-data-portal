@@ -180,17 +180,76 @@ describe("ChainRun", () => {
     expect(t.chain.index).toBe(0);
   });
 
-  it("retries its own source after a while, and when added again", () => {
-    let now = 0;
-    const m = createFallbackMemory(() => now);
+  describe("which service a new date starts with", () => {
     const c = cfg(fb());
-    m.primaryFailed("a", "2026-01-01");
-    m.worked("a", 1);
-    expect(m.startIndex(c, "2026-01-02", false)).toBe(0);
-    m.primaryFailed("a", "2026-01-02");
-    expect(m.startIndex(c, "2026-01-03", false)).toBe(1);
-    expect(m.startIndex(c, "2026-01-03", true)).toBe(0);
-    now = PRIMARY_RETRY_MS;
-    expect(m.startIndex(c, "2026-01-03", false)).toBe(0);
+    const memory = (now = () => 0) => {
+      const m = createFallbackMemory(now);
+      return { m, start: (date: string, added = false) => m.startIndex(c, date, added) };
+    };
+
+    it("asks the own source for an older date after newer ones were refused", () => {
+      const { m, start } = memory();
+      for (const d of ["2026-01-09", "2026-01-08", "2026-01-07"]) m.primaryFailed("a", d, "refused");
+      m.worked("a", 1);
+      expect(start("2026-01-06")).toBe(0);
+    });
+
+    it("skips a refused date, and dates after two refused ones", () => {
+      const { m, start } = memory();
+      m.primaryFailed("a", "2026-01-05", "refused");
+      m.worked("a", 1);
+      expect(start("2026-01-05")).toBe(1);
+      expect(start("2026-01-06")).toBe(0); // one missing day says little about the next
+      m.primaryFailed("a", "2026-01-06", "refused");
+      expect(start("2026-01-08")).toBe(1);
+    });
+
+    it("skips every date after two were met with silence", () => {
+      const { m, start } = memory();
+      m.primaryFailed("a", "2026-01-05", "silent");
+      m.worked("a", 1);
+      expect(start("2026-01-01")).toBe(0);
+      m.primaryFailed("a", "2026-01-04", "silent");
+      expect(start("2026-01-01")).toBe(1);
+    });
+
+    it("asks the own source again after a while, when added again, and once it has answered", () => {
+      let now = 0;
+      const { m, start } = memory(() => now);
+      m.primaryFailed("a", "2026-01-01", "silent");
+      m.primaryFailed("a", "2026-01-02", "silent");
+      m.worked("a", 1);
+      expect(start("2026-01-03")).toBe(1);
+      expect(start("2026-01-03", true)).toBe(0);
+      now = PRIMARY_RETRY_MS;
+      expect(start("2026-01-03")).toBe(0);
+      now = 0;
+      m.worked("a", 0);
+      expect(start("2026-01-03")).toBe(0);
+    });
+  });
+
+  it("tells silence from refusal", () => {
+    const silent = run();
+    silent.now().status(BUSY);
+    vi.advanceTimersByTime(1000);
+    silent.now().health("ok");
+    silent.chain.changeDate("2025-12-31");
+    expect(silent.chain.index).toBe(0);
+    silent.now().status(BUSY);
+    vi.advanceTimersByTime(1000);
+    silent.now().health("ok");
+    silent.chain.changeDate("2025-12-30");
+    expect(silent.chain.index).toBe(1);
+
+    const refused = run();
+    refused.failThrice();
+    refused.now().health("ok");
+    for (const d of ["2025-12-31", "2025-12-30", "2025-12-29"]) {
+      refused.chain.changeDate(d);
+      expect(refused.chain.index).toBe(0);
+      refused.failThrice();
+      refused.now().health("ok");
+    }
   });
 });

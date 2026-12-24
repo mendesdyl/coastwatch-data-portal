@@ -95,7 +95,7 @@ export function syncLayers(
         const to = serviceName(layerVia(cfg, index)) ?? "another service";
         ctx.status({
           level: "info",
-          text: `${title}: ${from} is not answering; showing ${to}`,
+          text: `${title}: ${from} could not draw this date; showing ${to}`,
           uid: `${uid}-via`,
         });
       },

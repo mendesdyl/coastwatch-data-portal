@@ -62,7 +62,9 @@ test.describe("fallback services", () => {
   test("switches to the next service, says so and credits it", async ({ page }) => {
     await open(page, 200);
     await expect.poll(() => active(page)).toEqual({ index: 1, status: "ok" });
-    await expect(page.locator("cw-status")).toContainText(`CoastWatch THREDDS is not answering; showing`);
+    await expect(page.locator("cw-status")).toContainText(
+      `CoastWatch THREDDS could not draw this date; showing`,
+    );
     await expect(notice(page)).toHaveCount(0);
     expect((await state(page)).layers).toHaveLength(1);
 

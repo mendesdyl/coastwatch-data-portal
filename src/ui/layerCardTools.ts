@@ -64,7 +64,7 @@ export function renderViaBadge(
   if (drawn === cfg) return nothing;
   const name = serviceOf(ctx.config, drawn)?.shortName ?? "another service";
   const usual = serviceOf(ctx.config, cfg)?.shortName ?? "the usual server";
-  const why = `: ${usual} is not answering`;
+  const why = `: ${usual} could not draw this date`;
   return html`<span class="via" title=${`Drawn by ${name}${why}`}
     >via ${name}<span class="visually-hidden">${why}</span></span
   >`;

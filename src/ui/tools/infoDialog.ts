@@ -238,7 +238,7 @@ export class CwInfoDialog extends LitElement {
         }
       </dl>
       <p class="note" role="status">
-        ${f ? `The layer's usual service (${f.usual}) is not answering.` : nothing}
+        ${f ? `The layer's usual service (${f.usual}) could not draw this date.` : nothing}
       </p>
       ${
         s.next.length

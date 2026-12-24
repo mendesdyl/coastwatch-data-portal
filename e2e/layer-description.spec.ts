@@ -93,7 +93,7 @@ test("follows a switch to a replacement and shows its sanitised description", as
   await expect(dialog.locator("[data-role=via]")).toContainText("NASA GIBS");
   await expect(dialog.getByText("A finer analysis from another team.")).toBeVisible();
   await expect(dialog.getByRole("link", { name: /GHRSST L4 MUR/ })).toBeVisible();
-  await expect(dialog.getByRole("status").filter({ hasText: "is not answering" })).toContainText(
+  await expect(dialog.getByRole("status").filter({ hasText: "could not draw this date" })).toContainText(
     "CoastWatch THREDDS",
   );
   await expect(dialog.locator("[data-role=credit]")).toContainText("Global Imagery Browse Services");

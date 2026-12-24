@@ -91,6 +91,7 @@ A layer with `fallbacks` in config moves on by itself to the next service that c
   reaches the user only when the whole chain has failed. Then the layer is drawn from its own source
   again, so it can recover.
 - A new date or time starts at the layer's own source; a palette, range, crop or opacity change does
-  not. After its own source has failed on two dates the run starts at the service that last worked,
-  asking the own source again after 5 minutes or when the layer is added again (memory is per layer id,
-  per session).
+  not. The layer's own source comes first: it is skipped only for a date it already failed on, for dates
+  after two it refused (files appear in date order), or altogether once it left two dates unanswered.
+  Then the run starts at the service that last worked, until 5 minutes have passed, the layer is added
+  again, or the own source answers (memory is per layer id, per session).
