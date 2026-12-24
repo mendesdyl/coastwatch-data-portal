@@ -5,12 +5,15 @@
 // reprojection needs readable pixels but a crossOrigin request to a non-CORS host breaks the layer.
 import TileLayer from "ol/layer/Tile";
 import { get as getProjection } from "ol/proj";
+import type { TileSourceEvent } from "ol/source/Tile";
 import XYZ from "ol/source/XYZ";
 import TileGrid from "ol/tilegrid/TileGrid";
+import type Tile from "ol/Tile";
 import { isCorsHost } from "../../core/config";
 import type { LayerConfig, XyzTimeSource } from "../../core/types";
 import { gridResolutions } from "../../time/template";
 import { registerLayerFactory } from "../registry";
+import { focusTiles } from "../tileFocus";
 import { slotFor, tileUrl, type Slot } from "./xyzTimeParams";
 
 registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
@@ -43,17 +46,19 @@ registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
   const layer = new TileLayer({ source });
 
   // Busy while tiles load; failures are expected (sparse grid) and are not reported.
-  let pending = 0;
-  const onStart = () => {
-    if (pending++ === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+  // Cancelled loads (tileFocus) arrive as errors and need no special case, as errors are not reported.
+  const pending = new Set<Tile>();
+  const onStart = ({ tile }: TileSourceEvent) => {
+    if (pending.size === 0) ctx.status({ level: "busy", text: `Loading ${title}…`, uid: inst.uid });
+    pending.add(tile);
   };
-  const onEnd = () => {
-    pending = Math.max(0, pending - 1);
-    if (pending === 0) ctx.clearStatus?.(inst.uid);
+  const onEnd = ({ tile }: TileSourceEvent) => {
+    if (pending.delete(tile) && pending.size === 0) ctx.clearStatus?.(inst.uid);
   };
   source.on("tileloadstart", onStart);
   source.on("tileloadend", onEnd);
   source.on("tileloaderror", onEnd);
+  const unfocus = focusTiles(source, layer, ctx);
 
   return {
     layer,
@@ -61,13 +66,14 @@ registerLayerFactory("xyz-time", (cfg: LayerConfig, inst, state, ctx) => {
       const s = slotFor(src, next, st);
       if (s.date === slot.date && s.time === slot.time) return;
       slot = s;
-      pending = 0;
+      pending.clear();
       source.setTileUrlFunction(urlFn(s), `${s.date}T${s.time ?? ""}`);
     },
     dispose() {
       source.un("tileloadstart", onStart);
       source.un("tileloadend", onEnd);
       source.un("tileloaderror", onEnd);
+      unfocus();
       ctx.clearStatus?.(inst.uid);
       source.dispose();
     },

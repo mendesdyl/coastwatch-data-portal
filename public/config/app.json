@@ -118,7 +118,8 @@
       "cors": false,
       "service": "coastwatch-thredds",
       "outsideRange": true,
-      "frame": true
+      "frame": true,
+      "maxConnections": 6
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,

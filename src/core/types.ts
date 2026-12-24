@@ -38,6 +38,11 @@ export interface HostPolicy {
    * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
    */
   frame?: boolean;
+  /**
+   * Most tile requests to keep open at once (6 = the browser's limit per HTTP/1.1 host). Further tiles
+   * wait in the app, where the nearest to the view centre goes first. Missing = no limit (HTTP/2 hosts).
+   */
+  maxConnections?: number;
   /** Id in services.json of the service that runs on this host, for layers that don't name one. */
   service?: string;
 }
