@@ -1,7 +1,7 @@
 // Info dialog content, derived only from a layer's config (and the latest-date snapshot).
 // Pure: no DOM, so the field mapping is unit-testable.
 import { isFrameHost } from "../../core/config";
-import { fallbackAt, sourceUrl } from "../../core/sourceChain";
+import { fallbackAt, isRepainted, sourceUrl } from "../../core/sourceChain";
 import type { AppConfig, Config, LayerConfig, LayerFallback, ServiceConfig } from "../../core/types";
 import { formatDay } from "../../services/latestDates";
 
@@ -79,7 +79,9 @@ export function infoContent(
   const step = describeStep(time?.step);
   if (step) facts.push({ label: "Time step", value: step });
   if (latest && !fallback) facts.push({ label: "Latest available", value: latest });
-  if (cfg.style?.units) facts.push({ label: "Units", value: cfg.style.units, kind: "units" });
+  // A replacement that paints its own colours has no values in the layer's units.
+  if (cfg.style?.units && (!fallback || isRepainted(fallback.source)))
+    facts.push({ label: "Units", value: cfg.style.units, kind: "units" });
   if (cfg.status !== "active") facts.push({ label: "Status", value: cfg.statusNote ?? cfg.status });
   // The service in use has its own "Credit" row; this one is only for layers credited by nothing else.
   if (cfg.attribution && !fallback) facts.push({ label: "Source", value: cfg.attribution });

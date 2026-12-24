@@ -129,6 +129,10 @@ describe("service rows", () => {
     expect(labels.map((f) => f.label)).not.toContain("Latest available");
     expect(labels.map((f) => f.label)).not.toContain("Source");
   });
+  it("drops the units for a replacement that paints its own colours", () => {
+    const own = { ...spare, source: { type: "arcgis-image", url: "https://spare.test/x" } as never };
+    expect(infoContent(cfg, undefined, own).facts.map((f) => f.label)).not.toContain("Units");
+  });
   it("links the DOI inside a credit line", () => {
     expect(doiPieces("A (https://doi.org/10.1/z). B")).toEqual([
       { text: "A (" },
