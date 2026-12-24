@@ -48,3 +48,25 @@ layer and calls the returned function on dispose** (after detaching load-event l
 - Sources OpenLayers reprojects (EPSG:4326 xyz-time) are not cancelled or capped: a ReprojTile would
   be completed with holes.
 - The rules (`tilePriority.ts`) are pure and unit tested.
+
+## Fallback services
+
+A layer with `fallbacks` in config moves on by itself to the next service that covers the date
+(`core/sourceChain.ts`); a layer without them behaves as before.
+
+- `fallback.ts` (`ChainRun`, pure) decides; `layerSync.ts` swaps the handle, keeping uid, opacity,
+  visibility and order; `services/activeSources.ts` records which service is drawing. UI code must read
+  `ctx.active.cfgFor(cfg, inst)` before branching on `source`, and re-render with `watchesSources()`.
+- It moves on when `app.json fallback.failures` tiles fail with none loaded, when everything asked for
+  was refused (or a `noData` or error message arrives first), after `fallback.timeoutMs` of silence
+  while visible with tiles pending, or when the factory throws.
+- **Every raster factory reports `ctx.health(uid, "request" | "ok" | "fail")`** and calls
+  `ctx.clearStatus(uid)` once nothing is pending (that stops the clock). Never report a tile for which
+  `wasCancelled(tile)` is true as "fail".
+- A handle sees a wrapped context: reports from a replaced handle are dropped, and its `noData` message
+  reaches the user only when the whole chain has failed. Then the layer is drawn from its own source
+  again, so it can recover.
+- A new date or time starts at the layer's own source; a palette, range, crop or opacity change does
+  not. After its own source has failed on two dates the run starts at the service that last worked,
+  asking the own source again after 5 minutes or when the layer is added again (memory is per layer id,
+  per session).
