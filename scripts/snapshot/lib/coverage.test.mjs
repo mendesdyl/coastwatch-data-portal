@@ -30,6 +30,12 @@ describe("dates a service publishes", () => {
         "<Dimension><ows:Identifier>time</ows:Identifier><Default>2026-12-24T00:00:00.000Z</Default><Value>2024-07-01T00:00:00Z/2026-12-24T00:00:00Z/P1D</Value></Dimension>",
       ),
     ).toEqual({ start: "2024-07-01", end: "2026-12-24" });
+    // A monthly set lists each month; the next dimension's values are not dates.
+    expect(
+      parseWmtsTime(
+        "<Dimension><ows:Identifier>time</ows:Identifier><Default>2026-11-01T00:00:00Z</Default><Value>1997-09-01T00:00:00Z</Value><Value>1997-10-01T00:00:00Z</Value><Value>2026-11-01T00:00:00Z</Value></Dimension><Dimension><ows:Identifier>elevation</ows:Identifier><Value>-0.49</Value></Dimension>",
+      ),
+    ).toEqual({ start: "1997-09-01", end: "2026-11-01" });
     expect(parseArcgisTime('{"timeInfo":{"timeExtent":[726105600000,1788739199000]}}')).toEqual({
       start: "1993-01-04",
       end: "2026-09-06",

@@ -25,9 +25,14 @@ export function parseTimeDomain(text) {
 export const parseGibsDomains = (xml) =>
   parseTimeDomain(/<ows:Identifier>time<\/ows:Identifier>\s*<Domain>([^<]*)</.exec(xml)?.[1]);
 
-/** Copernicus Marine lists every variable of the data set with the same time axis: the first will do. */
-export const parseWmtsTime = (xml) =>
-  parseTimeDomain(/<ows:Identifier>time<\/ows:Identifier>[\s\S]*?<Value>([^<]*)<\/Value>/.exec(xml)?.[1]);
+/**
+ * Copernicus Marine lists every variable of the data set with the same time axis: the first will do. Its
+ * <Value>s are one "start/end/step" for a daily set, several when days are missing, or one per month.
+ */
+export function parseWmtsTime(xml) {
+  const time = /<ows:Identifier>time<\/ows:Identifier>[\s\S]*?<\/Dimension>/.exec(xml)?.[0] ?? "";
+  return parseTimeDomain([...time.matchAll(/<Value>([^<]*)<\/Value>/g)].map((m) => m[1]).join(","));
+}
 
 export function parseArcgisTime(json) {
   const extent = JSON.parse(json)?.timeInfo?.timeExtent;

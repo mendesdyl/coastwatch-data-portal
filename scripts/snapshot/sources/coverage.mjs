@@ -19,8 +19,16 @@ const MAPS_PER_HOST = 3;
 /** A refusal comes within a second or two; a map can take a minute. Waiting longer would tell us nothing. */
 const MAP_TIMEOUT_MS = 15_000;
 const MAP_BUDGET_MS = 120_000; // per run
+/** The scheduled job runs this often; each run starts further down the list (see `inTurn`). */
+const RUN_EVERY_MS = 3 * 3600_000;
 /** Answers of a busy gateway, not of the product. */
 const BUSY = new Set([408, 429, 502, 503, 504]);
+
+/** The list from another place each run, so that the layers a slow server left no time for come first soon. */
+export function inTurn(list, now) {
+  const from = (Math.floor(now / RUN_EVERY_MS) * Math.ceil(list.length / 4)) % (list.length || 1);
+  return [...list.slice(from), ...list.slice(0, from)];
+}
 
 /** Every data set that publishes its dates, once: key → { source, steps }. */
 function datedSources(layers) {
@@ -103,7 +111,10 @@ export const coverageSource = {
         mapHttp: ctx.mapHttp ?? createHttp({ retries: 0, timeoutMs: MAP_TIMEOUT_MS }),
         mapsUntil: Date.now() + MAP_BUDGET_MS,
       };
-      const own = ctx.layers.filter((l) => l.status !== "unavailable" && l.source.time.code !== "f");
+      const own = inTurn(
+        ctx.layers.filter((l) => l.status !== "unavailable" && l.source.time.code !== "f"),
+        Date.now(),
+      );
       const jobs = [
         ...own.map((layer) => async () => {
           if (ctx.expired()) return keep(down, prev.down, layer.id);

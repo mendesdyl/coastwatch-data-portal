@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverageSource } from "./coverage.mjs";
+import { coverageSource, inTurn } from "./coverage.mjs";
 
 const time = { code: "d", dir: "YYYY/", file: "YYYYMMDD", fileBase: "<fbftag>_x.nc", step: "P1D" };
 const mk = (id, extra = {}) => ({
@@ -115,5 +115,15 @@ describe("coverage source: other services' dates", () => {
     const down = { a: { state: "removed", since: "2026-12-16" } };
     const kept = await run(layers, { pages: top, prev: { ...prev, down }, expired: true });
     expect(kept).toMatchObject({ down, sources: prev.sources, asked: [] });
+  });
+});
+
+describe("inTurn", () => {
+  it("starts each run elsewhere, so every layer comes first within a day", () => {
+    const list = [..."abcdefgh"];
+    const runs = [0, 1, 2, 3, 4].map((n) => inTurn(list, n * 3 * 3600_000));
+    expect(runs.map((r) => r[0])).toEqual(["a", "c", "e", "g", "a"]);
+    for (const r of runs) expect([...r].sort()).toEqual(list);
+    expect(inTurn([], 0)).toEqual([]);
   });
 });
