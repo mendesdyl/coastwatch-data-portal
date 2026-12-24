@@ -76,6 +76,21 @@ on the dataset's page.
   [stricter terms](https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html): academic research only,
   with an application form. The portal does not use this service for dates before 2003.
 
+- **GOES-18 temperature** (CoastWatch West Coast Node ERDDAP, dataset `goes_west`): free and open under the GHRSST
+  protocol; the credit line is the wording the dataset asks for.
+- **Long Island Sound colour** (PolarWatch ERDDAP), **eddies and MESI** (CoastWatch ERDDAP): made with Copernicus
+  Sentinel data, and the last two with AVISO+ products. The credit says so, as the datasets ask.
+
+## NSF Unidata (UCAR)
+
+Used as a stand-in for the four GFS layers, whose own NOAA NCEI server answers every map request with an error. The forecasts are
+NOAA's; NSF Unidata passes them on.
+
+- **Terms:** [UCAR data repositories](https://www.ucar.edu/terms-of-use/data) (read 2026-12-24): Creative Commons Attribution 4.0
+  where there is copyright, otherwise any lawful purpose. No warranty.
+- **Credit:** "NOAA NCEP GFS via NSF Unidata THREDDS". Unidata also welcomes an
+  [acknowledgement](https://www.unidata.ucar.edu/about/acknowledge-nsf-unidata).
+
 ## Basemaps
 
 Esri and NASA GIBS, credited on the map's "Source" line.

@@ -27,7 +27,8 @@ Rules:
 - Stand-in services live in `config-fallbacks.json`: reusable `products` (a `LayerFallback` plus `serviceUnits`, turned into
   `source.units` for each layer), `layers` (layer id → ordered product keys or `{use, ...overrides}`) and `notes` (statusNote by
   layer id). Never set `start` on a `pacioos-erddap` CoralTemp fallback before 2003-01-01 (the 1985-2002 data is research-only),
-  and give every `copernicus-marine` one a credit with the product DOI. Live checks: `reports/fallback-services-2026-12-24.md`.
+  and give every `copernicus-marine` one a credit with the product DOI. Live checks: `reports/fallback-services-2026-12-24.md`
+  and `reports/missing-layers-2026-12-24.md`.
 - Each exported helper gets a unit test (`*.test.mjs`, picked up by Vitest).
 - Scripts that call NOAA live (smoke checks, snapshots) write their results to `reports/` or
   `public/snapshots/`, and send a generic User-Agent with no personal details.
@@ -35,6 +36,11 @@ Rules:
   THREDDS aggregations read it from the capabilities for free; file layouts use `findEarliest` (oldest-first,
   catalog folder lists), looked up only while `start` is missing. Ended layers are skipped once they have a `start`.
 - `slots.json` records, for each sub-daily layer, which grid slots of the last `snapshots.slotDays` days have a file (day folders via the shared `ctx.listing` cache, GOES slot folders, or the WMS time dimension). An idle layer (`latest` older than the window) is recorded as empty days without requests.
+- `coverage.json` (`sources/coverage.mjs`, pure parts in `lib/coverage.mjs`) has `down` (layers whose own files are gone or
+  whose server answers maps with an error, with the day first seen) and `sources` (first and last date of every other
+  service, by `core/sourceKey.ts`). A layer in `down` without a backup gets the red (i). Maps are only tried for layers
+  that no other service draws and for ended ones, at most three at once per host and within a budget; each run starts
+  elsewhere in the list, and what was not reached keeps its last result. An unreachable or busy server marks nothing.
 - `erddap.json` (`sources/erddap.mjs`, pure parts in `lib/erddap.mjs`) asks each ERDDAP server the layer configs link to
   for `allDatasets.csv?datasetID,maxTime,timeSpacing` (one request per server) and keeps only the datasets the layers use.
   ERDDAP lists only the datasets it has loaded, so a restarting server answers with a few: an id missing from a reply,

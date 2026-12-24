@@ -128,12 +128,12 @@ Known live failures (`reports/data-access-live.md`):
 
 ## 9. Info dialog
 
-| Feature                                            | Status    | Notes                                                                                                                                    |
-| -------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Sample image, description                          | Same      |                                                                                                                                          |
-| Product page, DOI, ERDDAP page, ISO metadata links | Same      |                                                                                                                                          |
-| Time step and latest date                          | Added     | Latest comes from the snapshot.                                                                                                          |
-| Temporal and geographic coverage                   | Different | The original reads WCS GetCapabilities in the page. That is not CORS-readable, so this is a link only. A coverage snapshot is not built. |
+| Feature                                            | Status    | Notes                                                                                                                                                                   |
+| -------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sample image, description                          | Same      |                                                                                                                                                                         |
+| Product page, DOI, ERDDAP page, ISO metadata links | Same      |                                                                                                                                                                         |
+| Time step and latest date                          | Added     | Latest comes from the snapshot.                                                                                                                                         |
+| Temporal and geographic coverage                   | Different | The original reads WCS GetCapabilities in the page. That is not CORS-readable, so the dates of every service come from the scheduled `coverage.json` and `latest.json`. |
 
 ## 10. Settings
 
