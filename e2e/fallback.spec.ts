@@ -75,6 +75,13 @@ test.describe("fallback services", () => {
     const link = page.locator("cw-attribution a");
     await expect(link).toHaveAttribute("href", "https://doi.org/10.0000/example");
     await expect(page.locator("cw-attribution")).toContainText("Generated using Example Service Information");
+    // The whole credit stays visible, so the controls above it make room.
+    const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+    const credit = await box("cw-attribution .line");
+    for (const sel of ["cw-datebar", "cw-legend"]) {
+      const b = await box(sel);
+      expect(b.y + b.height, sel).toBeLessThanOrEqual(credit.y + 1);
+    }
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(axe.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
   });

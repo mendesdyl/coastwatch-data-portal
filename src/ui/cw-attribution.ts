@@ -1,5 +1,7 @@
 // "Source: …" line along the bottom of the map: the basemap's credit, then each visible layer's credit
-// in draw order. One truncated line; click or tap expands it (the full text is also the tooltip).
+// in draw order. One truncated line; click or tap expands it (the full text is also the tooltip). A credit
+// with a link is a licence's condition: it always shows in full, and `--cw-attr-need` tells the controls
+// above how much room it takes.
 import { html, css } from "lit";
 import { CwElement } from "./base";
 import { formatSource, linkParts, sourceCredits } from "../core/credits";
@@ -32,13 +34,35 @@ export class CwAttribution extends CwElement {
     return own ?? serviceOf(config, drawn)?.attribution ?? cfg.attribution;
   };
 
+  private readonly resize = new ResizeObserver(([entry]) => {
+    const line = entry?.target as HTMLElement | undefined;
+    if (line) this.reserve(line);
+  });
+  private watched: Element | null = null;
+
+  private reserve(line: HTMLElement | null): void {
+    const root = document.documentElement.style;
+    if (line) root.setProperty("--cw-attr-need", `${Math.ceil(line.getBoundingClientRect().height)}px`);
+    else root.removeProperty("--cw-attr-need");
+  }
+
   private offUser: (() => void) | null = null;
   protected override updated(): void {
+    const line = this.renderRoot.querySelector<HTMLElement>(".line.required");
+    if (line !== this.watched) {
+      this.resize.disconnect();
+      this.watched = line;
+      if (line) this.resize.observe(line);
+      this.reserve(line);
+    }
     if (this.ctx && !this.offUser)
       this.offUser = userDataTools(this.ctx.map)?.data.store.subscribe(() => this.requestUpdate()) ?? null;
   }
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.resize.disconnect();
+    this.watched = null;
+    this.reserve(null);
     this.offUser?.();
     this.offUser = null;
   }
@@ -53,7 +77,7 @@ export class CwAttribution extends CwElement {
     const parts = linkParts(text);
     // Links cannot sit inside a button, and a required one must not be cut off: show the whole line.
     if (parts.some((p) => p.href))
-      return html`<div class="line open">
+      return html`<div class="line open required">
         ${parts.map((p) =>
           p.href ? html`<a href=${p.href} target="_blank" rel="noopener noreferrer">${p.text}</a>` : p.text,
         )}
@@ -84,7 +108,7 @@ export class CwAttribution extends CwElement {
         margin-inline-start: auto;
         padding: 0 8px;
         font-size: 11px;
-        line-height: calc(var(--cw-attr-h) - 1px);
+        line-height: calc(var(--cw-attr-line) - 1px);
         text-align: end;
         color: var(--cw-fg);
         background: var(--cw-glass);
@@ -102,8 +126,13 @@ export class CwAttribution extends CwElement {
         white-space: normal;
         line-height: 1.4;
         padding-block: 3px;
-        min-block-size: var(--cw-attr-h);
+        min-block-size: var(--cw-attr-line);
         max-inline-size: min(100%, 44em);
+      }
+      /* Always there, so as few lines as the window allows. */
+      .line.open.required {
+        max-inline-size: 100%;
+        min-block-size: 0;
       }
       .line a {
         color: inherit;
