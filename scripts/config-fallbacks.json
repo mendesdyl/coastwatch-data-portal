@@ -4,6 +4,8 @@
     "gibs-mur": {
       "service": "nasa-gibs",
       "product": "MUR L4 Sea Surface Temperature (JPL)",
+      "version": "4.1",
+      "dataType": "STD",
       "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
       "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
       "description": {
@@ -28,6 +30,8 @@
     "gibs-metopa": {
       "service": "nasa-gibs",
       "product": "AVHRR MetOp-A L3U Sea Surface Temperature (GHRSST)",
+      "version": "2.80",
+      "dataType": "STD",
       "differs": "The same NOAA ACSPO data (v2.80) drawn by NASA, as one picture per day instead of single 10-minute granules.",
       "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2205121413-POCLOUD.html",
       "description": {
@@ -53,6 +57,8 @@
     "gibs-metopb": {
       "service": "nasa-gibs",
       "product": "AVHRR MetOp-B L3U Sea Surface Temperature (GHRSST)",
+      "version": "2.80",
+      "dataType": "STD",
       "differs": "The same NOAA ACSPO data (v2.80) drawn by NASA, as one picture per day instead of single 10-minute granules.",
       "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2205121416-POCLOUD.html",
       "description": {
@@ -77,6 +83,8 @@
     "gibs-metopc": {
       "service": "nasa-gibs",
       "product": "AVHRR MetOp-C L3U Sea Surface Temperature (GHRSST)",
+      "version": "2.80",
+      "dataType": "STD",
       "differs": "The same NOAA ACSPO data (v2.80) drawn by NASA, as one picture per day instead of single 10-minute granules.",
       "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2205121433-POCLOUD.html",
       "description": {
@@ -101,6 +109,8 @@
     "gibs-smap": {
       "service": "nasa-gibs",
       "product": "SMAP L3 Sea Surface Salinity (JPL CAP, 8-day running mean)",
+      "version": "5.0",
+      "dataType": "STD",
       "differs": "NASA JPL's SMAP salinity as an 8-day running mean (about 60 km), not this product's own daily or 3-day fields.",
       "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2208422957-POCLOUD.html",
       "description": {
@@ -125,6 +135,7 @@
     "gibs-chl-s3a": {
       "service": "nasa-gibs",
       "product": "Sentinel-3A OLCI Chlorophyll a (NASA processing)",
+      "version": "2022.0",
       "differs": "The same sensor processed by NASA instead of NOAA, one day at a time with cloud gaps.",
       "url": "https://oceancolor.gsfc.nasa.gov/l3/",
       "description": {
@@ -149,6 +160,7 @@
     "gibs-chl-s3b": {
       "service": "nasa-gibs",
       "product": "Sentinel-3B OLCI Chlorophyll a (NASA processing)",
+      "version": "2022.0",
       "differs": "The same sensor processed by NASA instead of NOAA, one day at a time with cloud gaps.",
       "url": "https://oceancolor.gsfc.nasa.gov/l3/",
       "description": {
@@ -173,6 +185,7 @@
     "gibs-chl-n20": {
       "service": "nasa-gibs",
       "product": "NOAA-20 VIIRS Chlorophyll a (NASA processing)",
+      "version": "2022.0",
       "differs": "NOAA-20 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
       "url": "https://oceancolor.gsfc.nasa.gov/l3/",
       "description": {
@@ -197,6 +210,7 @@
     "gibs-chl-n21": {
       "service": "nasa-gibs",
       "product": "NOAA-21 VIIRS Chlorophyll a (NASA processing)",
+      "version": "2022.0",
       "differs": "NOAA-21 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
       "url": "https://oceancolor.gsfc.nasa.gov/l3/",
       "description": {
@@ -221,6 +235,7 @@
     "gibs-chl-snpp": {
       "service": "nasa-gibs",
       "product": "Suomi NPP VIIRS Chlorophyll a (NASA processing)",
+      "version": "2022.0",
       "differs": "Suomi NPP VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
       "url": "https://oceancolor.gsfc.nasa.gov/l3/",
       "description": {
@@ -246,6 +261,7 @@
     "cm-sst-nrt": {
       "service": "copernicus-marine",
       "product": "OSTIA Global SST analysis (Met Office, near real time)",
+      "dataType": "NRT",
       "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
       "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
       "description": {
@@ -269,6 +285,8 @@
     "cm-sst-rep": {
       "service": "copernicus-marine",
       "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+      "version": "202003",
+      "dataType": "STD",
       "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
       "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
       "description": {
@@ -292,6 +310,8 @@
     "cm-chl-nrt": {
       "service": "copernicus-marine",
       "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+      "version": "202311",
+      "dataType": "NRT",
       "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
       "description": {
@@ -315,6 +335,8 @@
     "cm-chl-my": {
       "service": "copernicus-marine",
       "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
       "description": {
@@ -338,6 +360,8 @@
     "cm-chl-month": {
       "service": "copernicus-marine",
       "product": "GlobColour monthly chlorophyll, multi-sensor",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "A calendar-month 4 km multi-sensor blend, not Suomi NPP VIIRS alone.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
       "description": {
@@ -361,6 +385,8 @@
     "cm-chl300-nrt": {
       "service": "copernicus-marine",
       "product": "Sentinel-3 OLCI 300 m chlorophyll (near real time)",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_NRT_009_101/description",
       "description": {
@@ -384,6 +410,8 @@
     "cm-chl300-my": {
       "service": "copernicus-marine",
       "product": "Sentinel-3 OLCI 300 m chlorophyll (multi-year)",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_MY_009_103/description",
       "description": {
@@ -407,6 +435,8 @@
     "cm-kd490-nrt": {
       "service": "copernicus-marine",
       "product": "GlobColour gap-free KD490, multi-sensor (near real time)",
+      "version": "202311",
+      "dataType": "NRT",
       "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
       "description": {
@@ -430,6 +460,8 @@
     "cm-kd490-my": {
       "service": "copernicus-marine",
       "product": "GlobColour gap-free KD490, multi-sensor (multi-year)",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
       "description": {
@@ -453,6 +485,8 @@
     "cm-kd490-month": {
       "service": "copernicus-marine",
       "product": "GlobColour monthly KD490, multi-sensor",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "A calendar-month 4 km multi-sensor blend, not Suomi NPP VIIRS alone.",
       "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
       "description": {
@@ -476,6 +510,8 @@
     "cm-sss-nrt": {
       "service": "copernicus-marine",
       "product": "Multi-observation sea surface salinity analysis (near real time)",
+      "version": "202607",
+      "dataType": "NRT",
       "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
       "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
       "description": {
@@ -499,6 +535,8 @@
     "cm-sss-my": {
       "service": "copernicus-marine",
       "product": "Multi-observation sea surface salinity analysis (multi-year)",
+      "version": "202311",
+      "dataType": "STD",
       "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
       "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
       "description": {
@@ -522,6 +560,8 @@
     "cm-sla-nrt": {
       "service": "copernicus-marine",
       "product": "DUACS sea level anomaly",
+      "version": "202506",
+      "dataType": "NRT",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, against a different reference mean.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
       "description": {
@@ -545,6 +585,8 @@
     "cm-ugos-nrt": {
       "service": "copernicus-marine",
       "product": "DUACS geostrophic current, eastward",
+      "version": "202506",
+      "dataType": "NRT",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
       "description": {
@@ -568,6 +610,8 @@
     "cm-vgos-nrt": {
       "service": "copernicus-marine",
       "product": "DUACS geostrophic current, northward",
+      "version": "202506",
+      "dataType": "NRT",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
       "description": {
@@ -591,6 +635,8 @@
     "cm-geovel-nrt": {
       "service": "copernicus-marine",
       "product": "DUACS geostrophic current arrows",
+      "version": "202506",
+      "dataType": "NRT",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, with the service's own arrows and colours.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
       "description": {
@@ -614,6 +660,8 @@
     "cm-sla-my": {
       "service": "copernicus-marine",
       "product": "DUACS sea level anomaly",
+      "version": "202411",
+      "dataType": "STD",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, against a different reference mean.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
       "description": {
@@ -637,6 +685,8 @@
     "cm-ugos-my": {
       "service": "copernicus-marine",
       "product": "DUACS geostrophic current, eastward",
+      "version": "202411",
+      "dataType": "STD",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
       "description": {
@@ -660,6 +710,8 @@
     "cm-vgos-my": {
       "service": "copernicus-marine",
       "product": "DUACS geostrophic current, northward",
+      "version": "202411",
+      "dataType": "STD",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
       "description": {
@@ -683,6 +735,8 @@
     "cm-geovel-my": {
       "service": "copernicus-marine",
       "product": "DUACS geostrophic current arrows",
+      "version": "202411",
+      "dataType": "STD",
       "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, with the service's own arrows and colours.",
       "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
       "description": {
@@ -706,6 +760,8 @@
     "cm-wind-nrt": {
       "service": "copernicus-marine",
       "product": "Copernicus hourly blended wind (near real time)",
+      "version": "202207",
+      "dataType": "NRT",
       "differs": "One hourly snapshot (00:00 UTC) of a scatterometer and model blend, not a daily or 6-hour mean from NCEI.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
       "description": {
@@ -729,6 +785,8 @@
     "cm-windarrows-nrt": {
       "service": "copernicus-marine",
       "product": "Copernicus hourly blended wind (near real time), arrows",
+      "version": "202207",
+      "dataType": "NRT",
       "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
       "description": {
@@ -752,6 +810,8 @@
     "cm-wind-my": {
       "service": "copernicus-marine",
       "product": "Copernicus hourly blended wind (multi-year)",
+      "version": "202211",
+      "dataType": "STD",
       "differs": "One hourly snapshot (00:00 UTC) of a scatterometer and model blend, not a daily or 6-hour mean from NCEI.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
       "description": {
@@ -775,6 +835,8 @@
     "cm-windarrows-my": {
       "service": "copernicus-marine",
       "product": "Copernicus hourly blended wind (multi-year), arrows",
+      "version": "202211",
+      "dataType": "STD",
       "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
       "description": {
@@ -798,6 +860,8 @@
     "cm-wind-month": {
       "service": "copernicus-marine",
       "product": "Copernicus monthly blended wind",
+      "version": "202411",
+      "dataType": "STD",
       "differs": "A monthly scatterometer-based blend from Copernicus, not NCEI's.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_CLIMATE_L4_MY_012_003/description",
       "description": {
@@ -821,6 +885,8 @@
     "cm-windarrows-month": {
       "service": "copernicus-marine",
       "product": "Copernicus monthly blended wind, arrows",
+      "version": "202411",
+      "dataType": "STD",
       "differs": "A monthly blend drawn as the service's own arrows, not NCEI's wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_CLIMATE_L4_MY_012_003/description",
       "description": {
@@ -844,6 +910,8 @@
     "cm-metopa-asc": {
       "service": "copernicus-marine",
       "product": "Metop-A ASCAT ascending winds (Copernicus)",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
       "description": {
@@ -868,6 +936,8 @@
     "cm-metopa-asc-arrows": {
       "service": "copernicus-marine",
       "product": "Metop-A ASCAT ascending winds (Copernicus), arrows",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
       "description": {
@@ -892,6 +962,8 @@
     "cm-metopa-des": {
       "service": "copernicus-marine",
       "product": "Metop-A ASCAT descending winds (Copernicus)",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
       "description": {
@@ -916,6 +988,8 @@
     "cm-metopa-des-arrows": {
       "service": "copernicus-marine",
       "product": "Metop-A ASCAT descending winds (Copernicus), arrows",
+      "version": "202611",
+      "dataType": "STD",
       "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
       "description": {
@@ -940,6 +1014,8 @@
     "cm-metopb-asc": {
       "service": "copernicus-marine",
       "product": "Metop-B ASCAT ascending winds (Copernicus)",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -963,6 +1039,8 @@
     "cm-metopb-asc-arrows": {
       "service": "copernicus-marine",
       "product": "Metop-B ASCAT ascending winds (Copernicus), arrows",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -986,6 +1064,8 @@
     "cm-metopb-des": {
       "service": "copernicus-marine",
       "product": "Metop-B ASCAT descending winds (Copernicus)",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -1009,6 +1089,8 @@
     "cm-metopb-des-arrows": {
       "service": "copernicus-marine",
       "product": "Metop-B ASCAT descending winds (Copernicus), arrows",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -1032,6 +1114,8 @@
     "cm-metopc-asc": {
       "service": "copernicus-marine",
       "product": "Metop-C ASCAT ascending winds (Copernicus)",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -1055,6 +1139,8 @@
     "cm-metopc-asc-arrows": {
       "service": "copernicus-marine",
       "product": "Metop-C ASCAT ascending winds (Copernicus), arrows",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -1078,6 +1164,8 @@
     "cm-metopc-des": {
       "service": "copernicus-marine",
       "product": "Metop-C ASCAT descending winds (Copernicus)",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -1101,6 +1189,8 @@
     "cm-metopc-des-arrows": {
       "service": "copernicus-marine",
       "product": "Metop-C ASCAT descending winds (Copernicus), arrows",
+      "version": "202611",
+      "dataType": "NRT",
       "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
       "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
       "description": {
@@ -1124,6 +1214,7 @@
     "cm-mld-nrt": {
       "service": "copernicus-marine",
       "product": "Global ocean model mixed layer depth (analysis and forecast)",
+      "version": "202406",
       "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
       "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
       "description": {
@@ -1147,6 +1238,8 @@
     "cm-mld-my": {
       "service": "copernicus-marine",
       "product": "Global ocean model mixed layer depth (reanalysis)",
+      "version": "202311",
+      "dataType": "STD",
       "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
       "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
       "description": {
@@ -1170,6 +1263,7 @@
     "cm-thetao": {
       "service": "copernicus-marine",
       "product": "Global ocean model sea water temperature, surface",
+      "version": "202406",
       "differs": "The surface of Copernicus's global 1/12 degree model as a daily mean, not the US Navy NCOM regional forecast.",
       "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
       "description": {
@@ -1193,6 +1287,7 @@
     "crw-sst": {
       "service": "pacioos-erddap",
       "product": "Coral Reef Watch v3.1 sea surface temperature",
+      "version": "3.1",
       "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
       "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
       "description": {
@@ -1215,6 +1310,7 @@
     "crw-ssta": {
       "service": "pacioos-erddap",
       "product": "Coral Reef Watch v3.1 SST anomaly",
+      "version": "3.1",
       "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
       "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
       "description": {
@@ -1237,6 +1333,7 @@
     "crw-hotspot": {
       "service": "pacioos-erddap",
       "product": "Coral Reef Watch v3.1 bleaching HotSpot",
+      "version": "3.1",
       "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
       "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
       "description": {
@@ -1259,6 +1356,7 @@
     "crw-dhw": {
       "service": "pacioos-erddap",
       "product": "Coral Reef Watch v3.1 Degree Heating Weeks",
+      "version": "3.1",
       "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
       "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
       "description": {

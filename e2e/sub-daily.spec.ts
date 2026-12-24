@@ -111,7 +111,7 @@ test("a fresh load starts at the layer's latest slot, not 00:00", async ({ page 
   expect(await st(page)).toMatchObject({ date: "2026-12-14", time: "11:30" });
 });
 
-const HOURLY = "ACSPO GOES-19 ABI L3C SST(v3.0)";
+const HOURLY = "ACSPO GOES-19 ABI L3C SST";
 const TEN_MIN = "GOES-19 ABI True Color (10 min)";
 
 async function toggle(page: Page, title: string, on: boolean) {

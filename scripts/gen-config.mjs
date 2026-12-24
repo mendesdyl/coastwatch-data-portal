@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Generates public/config/layers/{gridded,swaths}.json from research/catalog/*.raw.json
 // (written by scripts/extract-catalog.mjs), then applies scripts/config-overrides.json
-// and scripts/config-fallbacks.json (stand-in services).
+// scripts/config-versions.json (product version and data type) and
+// scripts/config-fallbacks.json (stand-in services).
 // Deterministic: same input → byte-identical output, so diffs show real catalog changes.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -359,6 +360,40 @@ export function applyOverrides(layers, overrides) {
   return unknown;
 }
 
+/** Add `version` and `dataType` from config-versions.json (`evidence` is for reviewers, not published). */
+export function applyVersions(layers, { layers: versions }) {
+  const byId = new Map(layers.map((l) => [l.id, l]));
+  const unknown = Object.keys(versions).filter((id) => !byId.has(id));
+  if (unknown.length) throw new Error(`config-versions.json names unknown ids: ${unknown.join(", ")}`);
+  for (const [id, { version, dataType }] of Object.entries(versions))
+    Object.assign(byId.get(id), clean({ version, dataType }));
+}
+
+/** The title without "v<version>": it leaves its bracketed list, and an emptied bracket goes too. */
+export function stripVersion(title, version) {
+  if (!version) return title;
+  const tag = `v${version}`.toLowerCase();
+  return title.replace(/(\s*)\(([^()]*)\)/g, (whole, space, inner) => {
+    const parts = inner.split(",");
+    const kept = parts.filter((p) => p.trim().toLowerCase() !== tag);
+    if (kept.length === parts.length) return whole;
+    return kept.length ? `${space}(${kept.join(",").trim()})` : "";
+  });
+}
+
+/**
+ * Take the version out of the titles of layers that carry it in `version`. Layers that would then share
+ * a title keep theirs; ids in `keep` (an override set their title) are left alone.
+ */
+export function stripTitleVersions(layers, keep = new Set()) {
+  const next = layers.map((l) => (keep.has(l.id) ? l.title : stripVersion(l.title, l.version)));
+  const count = new Map();
+  for (const t of next) count.set(t, (count.get(t) ?? 0) + 1);
+  layers.forEach((l, i) => {
+    if (count.get(next[i]) === 1) l.title = next[i];
+  });
+}
+
 /** Spellings of one unit, as layers (`style.units`) and services write it. */
 const UNIT_NAMES = [
   ["K", "Kelvin"],
@@ -422,6 +457,12 @@ export async function generate() {
   );
   if (unknown.length)
     throw new Error(`config-overrides.json names unknown ids: ${[...new Set(unknown)].join(", ")}`);
+  applyVersions(
+    [...g, ...s],
+    JSON.parse(await readFile(path.join(root, "scripts", "config-versions.json"), "utf8")),
+  );
+  const titled = [...g, ...s].filter((l) => overrides[l.legacyId]?.title);
+  stripTitleVersions([...g, ...s], new Set(titled.map((l) => l.id)));
   applyFallbacks(
     [...g, ...s],
     JSON.parse(await readFile(path.join(root, "scripts", "config-fallbacks.json"), "utf8")),

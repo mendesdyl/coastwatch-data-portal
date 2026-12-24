@@ -57,10 +57,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/Blended/SST5km/Night/GHRSST/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/Blended/SST5km/Night/GHRSSTOSPO/"
       },
+      "version": "2.0",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -87,6 +90,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -109,6 +113,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -186,10 +192,13 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/Blended/SST5km/Night/GHRSSTSTAR/"
       },
       "statusNote": "Product ended: last file 2016-12-31 (STAR Geo-Polar Blended). Use ghrsst-blended-ospo. Verified 2026-12-14.",
+      "version": "1.0",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -216,6 +225,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -292,10 +303,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/Blended/SST5km/DayNight/GHRSSTOSPO/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/Blended/SST5km/DayNight/GHRSSTOSPO/"
       },
+      "version": "2.0",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -322,6 +336,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -344,6 +359,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -420,10 +437,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/BlendedSST5kmDiurnalAggGHRSSTOSPOLoM/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/Blended/SST5km/Diurnal/GHRSSTOSPO/"
       },
+      "version": "2.0",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -450,6 +470,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -472,6 +493,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -496,7 +519,7 @@
     {
       "id": "crwsst",
       "legacyId": "CRWSSTd",
-      "title": "Coral Reef Watch SST (v3.1, 1985-present)",
+      "title": "Coral Reef Watch SST (1985-present)",
       "shortTitle": "CRW SST",
       "group": "sst",
       "kind": "data",
@@ -548,10 +571,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/sstBlendedCRWGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sstBlendedCRWGlobalDailyWW00/"
       },
+      "version": "3.1",
       "fallbacks": [
         {
           "service": "pacioos-erddap",
           "product": "Coral Reef Watch v3.1 sea surface temperature",
+          "version": "3.1",
           "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
           "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
           "description": {
@@ -575,7 +600,7 @@
     {
       "id": "crwsstanomaly",
       "legacyId": "CRWSSTAnomalyd",
-      "title": "Coral Reef Watch SST Anomaly (v3.1, 1985-present)",
+      "title": "Coral Reef Watch SST Anomaly (1985-present)",
       "shortTitle": "CRW SST Anomaly",
       "group": "sst",
       "kind": "data",
@@ -627,10 +652,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/sstaBlendedCRWGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sstaBlendedCRWGlobalDailyWW00/"
       },
+      "version": "3.1",
       "fallbacks": [
         {
           "service": "pacioos-erddap",
           "product": "Coral Reef Watch v3.1 SST anomaly",
+          "version": "3.1",
           "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
           "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
           "description": {
@@ -654,7 +681,7 @@
     {
       "id": "crwssthot-spot",
       "legacyId": "CRWSSTHotSpotd",
-      "title": "Coral Reef Watch Bleaching Hotspot (v3.1,1985-present)",
+      "title": "Coral Reef Watch Bleaching Hotspot (1985-present)",
       "shortTitle": "CRW HotSpot",
       "group": "sst",
       "kind": "data",
@@ -706,10 +733,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/hsBlendedCRWGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/hsBlendedCRWGlobalDailyWW00/"
       },
+      "version": "3.1",
       "fallbacks": [
         {
           "service": "pacioos-erddap",
           "product": "Coral Reef Watch v3.1 bleaching HotSpot",
+          "version": "3.1",
           "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
           "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
           "description": {
@@ -733,7 +762,7 @@
     {
       "id": "crwsstdhw",
       "legacyId": "CRWSSTDHWd",
-      "title": "Coral Reef Watch Degree Heating Week (v3.1, 1985-present)",
+      "title": "Coral Reef Watch Degree Heating Week (1985-present)",
       "shortTitle": "CRW Degree Heating Week",
       "group": "sst",
       "kind": "data",
@@ -785,10 +814,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/dhwBlendedCRWGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/dhwBlendedCRWGlobalDailyWW00/"
       },
+      "version": "3.1",
       "fallbacks": [
         {
           "service": "pacioos-erddap",
           "product": "Coral Reef Watch v3.1 Degree Heating Weeks",
+          "version": "3.1",
           "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
           "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
           "description": {
@@ -861,10 +892,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEODYNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEODYNRTL3SWW00/"
       },
+      "version": "2.81",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -891,6 +926,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -913,6 +949,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -984,6 +1022,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEODYNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEODYNRTL3SWW00/"
       },
+      "version": "2.81",
+      "dataType": "NRT",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The AM and PM LEO L3S front layers are still served (checked 2026-12-24)."
     },
     {
@@ -1036,10 +1076,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOAMNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMNRTL3SWW00/"
       },
+      "version": "2.80",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1066,6 +1110,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -1088,6 +1133,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1158,7 +1205,9 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOAMNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMNRTL3SWW00/"
-      }
+      },
+      "version": "2.80",
+      "dataType": "NRT"
     },
     {
       "id": "acsponrt-pnl3-s",
@@ -1210,10 +1259,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOPMNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMNRTL3SWW00/"
       },
+      "version": "2.81",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1240,6 +1293,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -1262,6 +1316,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1332,7 +1388,9 @@
         "ncssVars": "var=dt_analysis&var=l2p_flags&var=quality_level&var=satellite_zenith_angle&var=sea_surface_temperature&var=sses_bias&var=sses_standard_deviation&var=sst_count&var=sst_dtime&var=sst_front_position&var=sst_gradient_magnitude&var=sst_source&var=wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOPMNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMNRTL3SWW00/"
-      }
+      },
+      "version": "2.81",
+      "dataType": "NRT"
     },
     {
       "id": "acsponrt-adl3-s",
@@ -1384,10 +1442,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOAMNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMNRTL3SWW00/"
       },
+      "version": "2.80",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1414,6 +1476,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -1436,6 +1499,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1507,10 +1572,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridLEOPMNRTL3SWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMNRTL3SWW00/"
       },
+      "version": "2.81",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1537,6 +1606,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -1559,6 +1629,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1631,10 +1703,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEODYRANL3SWW00/"
       },
       "latencyDays": 75,
+      "version": "2.81",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1661,6 +1737,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1733,6 +1811,8 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEODYRANL3SWW00/"
       },
       "latencyDays": 75,
+      "version": "2.81",
+      "dataType": "STD",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
     },
     {
@@ -1786,10 +1866,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMRANL3SWW00/"
       },
       "latencyDays": 64,
+      "version": "2.80",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1816,6 +1900,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1888,10 +1974,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMRANL3SWW00/"
       },
       "latencyDays": 64,
+      "version": "2.81",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -1918,6 +2008,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -1990,10 +2082,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOAMRANL3SWW00/"
       },
       "latencyDays": 64,
+      "version": "2.80",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2020,6 +2116,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2092,10 +2190,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridLEOPMRANL3SWW00/"
       },
       "latencyDays": 64,
+      "version": "2.81",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2122,6 +2224,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2146,7 +2250,7 @@
     {
       "id": "acsponppviirscw",
       "legacyId": "ACSPONPPVIIRSCWp",
-      "title": "ACSPO 4km NPP VIIRS (CW, v2.6)",
+      "title": "ACSPO 4km NPP VIIRS (CW)",
       "shortTitle": "ACSPO 4km NPP VIIRS",
       "group": "sst",
       "kind": "data",
@@ -2194,10 +2298,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/sst_acspo/nightVIIRSnppGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sst_acspo/nightVIIRSnppGlobalDailyWW00/"
       },
+      "version": "2.6",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2224,6 +2331,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -2246,6 +2354,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2270,7 +2380,7 @@
     {
       "id": "acspon20-viirscw",
       "legacyId": "ACSPON20VIIRSCWp",
-      "title": "ACSPO 4km N20 VIIRS (CW, v2.6)",
+      "title": "ACSPO 4km N20 VIIRS (CW)",
       "shortTitle": "ACSPO 4km N20 VIIRS",
       "group": "sst",
       "kind": "data",
@@ -2318,10 +2428,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/sst_acspo/nightVIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sst_acspo/nightVIIRSn20GlobalDailyWW00/"
       },
+      "version": "2.6",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2348,6 +2461,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -2370,6 +2484,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2394,7 +2510,7 @@
     {
       "id": "acsponppviirsl3-u",
       "legacyId": "ACSPONPPVIIRSL3Ut",
-      "title": "ACSPO NPP VIIRS L3U Granule (v2.8)",
+      "title": "ACSPO NPP VIIRS L3U Granule",
       "shortTitle": "SST-NPP-VIIRS",
       "group": "sst",
       "kind": "data",
@@ -2444,10 +2560,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridNPPVIIRSNRTL3UWW00/"
       },
       "latencyDays": 42,
+      "version": "2.8",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2474,6 +2594,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -2496,6 +2617,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2520,7 +2643,7 @@
     {
       "id": "acspon20-viirsl3-u",
       "legacyId": "ACSPON20VIIRSL3Ut",
-      "title": "ACSPO N20 VIIRS L3U Granule (v2.8)",
+      "title": "ACSPO N20 VIIRS L3U Granule",
       "shortTitle": "SST-N20-VIIRS",
       "group": "sst",
       "kind": "data",
@@ -2569,10 +2692,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridN20VIIRSNRTL3UWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridN20VIIRSNRTL3UWW00/"
       },
+      "version": "2.8",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2599,6 +2726,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -2621,6 +2749,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2645,7 +2775,7 @@
     {
       "id": "acspomaavhrrl3-u",
       "legacyId": "ACSPOMAAVHRRL3Ut",
-      "title": "ACSPO MetOp-A AVHRR L3U (v2.8)",
+      "title": "ACSPO MetOp-A AVHRR L3U",
       "shortTitle": "SST-MA-AVHRR",
       "group": "sst",
       "kind": "data",
@@ -2695,10 +2825,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridMETOPAAVHRRFRACNRTL3UWW00/"
       },
       "statusNote": "Product ended: MetOp-A catalog is empty (no year folders); MetOp-B and MetOp-C siblings are live. Use acspombavhrrl3-u or acspomcavhrrl3-u. Verified 2026-12-14.",
+      "version": "2.8",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "AVHRR MetOp-A L3U Sea Surface Temperature (GHRSST)",
+          "version": "2.80",
+          "dataType": "STD",
           "differs": "The same NOAA ACSPO data (v2.80) drawn by NASA, as one picture per day instead of single 10-minute granules.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2205121413-POCLOUD.html",
           "description": {
@@ -2726,6 +2860,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -2750,7 +2886,7 @@
     {
       "id": "acspombavhrrl3-u",
       "legacyId": "ACSPOMBAVHRRL3Ut",
-      "title": "ACSPO MetOp-B AVHRR L3U (v2.8)",
+      "title": "ACSPO MetOp-B AVHRR L3U",
       "shortTitle": "SST-MB-AVHRR",
       "group": "sst",
       "kind": "data",
@@ -2799,10 +2935,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridMETOPBAVHRRFRACNRTL3UWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridMETOPBAVHRRFRACNRTL3UWW00/"
       },
+      "version": "2.8",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "AVHRR MetOp-B L3U Sea Surface Temperature (GHRSST)",
+          "version": "2.80",
+          "dataType": "STD",
           "differs": "The same NOAA ACSPO data (v2.80) drawn by NASA, as one picture per day instead of single 10-minute granules.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2205121416-POCLOUD.html",
           "description": {
@@ -2829,6 +2969,8 @@
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2855,6 +2997,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -2879,7 +3022,7 @@
     {
       "id": "acspomcavhrrl3-u",
       "legacyId": "ACSPOMCAVHRRL3Ut",
-      "title": "ACSPO MetOp-C AVHRR L3U (v2.8)",
+      "title": "ACSPO MetOp-C AVHRR L3U",
       "shortTitle": "SST-MC-AVHRR",
       "group": "sst",
       "kind": "data",
@@ -2928,10 +3071,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridMETOPCAVHRRFRACNRTL3UWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridMETOPCAVHRRFRACNRTL3UWW00/"
       },
+      "version": "2.8",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "AVHRR MetOp-C L3U Sea Surface Temperature (GHRSST)",
+          "version": "2.80",
+          "dataType": "STD",
           "differs": "The same NOAA ACSPO data (v2.80) drawn by NASA, as one picture per day instead of single 10-minute granules.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2205121433-POCLOUD.html",
           "description": {
@@ -2958,6 +3105,8 @@
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -2984,6 +3133,7 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST analysis (Met Office, near real time)",
+          "dataType": "NRT",
           "differs": "The UK Met Office's gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_NRT_OBSERVATIONS_010_001/description",
           "description": {
@@ -3008,7 +3158,7 @@
     {
       "id": "acspoh08-ahil3-c",
       "legacyId": "ACSPOH08AHIL3Ch",
-      "title": "ACSPO H-8 AHI L3C (v2.9, Ended 2022)",
+      "title": "ACSPO H-8 AHI L3C (Ended 2022)",
       "shortTitle": "SST-AHI",
       "group": "sst",
       "kind": "data",
@@ -3056,12 +3206,14 @@
         "ncssVars": "var=sea_surface_temperature,dt_analysis,l2p_flags,or_number_of_pixels,quality_level,satellite_zenith_angle,sses_bias,sses_standard_deviation,sst_dtime,wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridH08AHINRTL3CWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridH08AHINRTL3CWW00/"
-      }
+      },
+      "version": "2.9",
+      "dataType": "NRT"
     },
     {
       "id": "acspoh09-ahil3-c",
       "legacyId": "ACSPOH09AHIL3Ch",
-      "title": "ACSPO H-9 AHI L3C (v2.9)",
+      "title": "ACSPO H-9 AHI L3C",
       "shortTitle": "SST-AHI",
       "group": "sst",
       "kind": "data",
@@ -3110,12 +3262,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridH09AHINRTL3CWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridH09AHINRTL3CWW00/"
       },
+      "version": "2.9",
+      "dataType": "NRT",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
     },
     {
       "id": "acspog19-abil3-c",
       "legacyId": "ACSPOG19ABIL3Ch",
-      "title": "ACSPO GOES-19 ABI L3C SST(v3.0)",
+      "title": "ACSPO GOES-19 ABI L3C SST",
       "shortTitle": "G19 SST-ABI",
       "group": "sst",
       "kind": "data",
@@ -3163,12 +3317,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridG19ABINRTL3CWW00",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridG19ABINRTL3CWW00/"
       },
+      "version": "3.0",
+      "dataType": "NRT",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only copy found (AOML ERDDAP) cannot be read by this site (checked 2026-12-24)."
     },
     {
       "id": "acspog17-abil3-c",
       "legacyId": "ACSPOG17ABIL3Ch",
-      "title": "ACSPO GOES-17 ABI L3C (v2.71, ended 1/2023)",
+      "title": "ACSPO GOES-17 ABI L3C (ended 1/2023)",
       "shortTitle": "G17 SST-ABI",
       "group": "sst",
       "kind": "data",
@@ -3215,12 +3371,14 @@
         "ncssVars": "var=sea_surface_temperature,dt_analysis,l2p_flags,or_number_of_pixels,quality_level,satellite_zenith_angle,sses_bias,sses_standard_deviation,sst_dtime,wind_speed",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridG17ABINRTL3CWW00",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridG17ABINRTL3CWW00/"
-      }
+      },
+      "version": "2.71",
+      "dataType": "NRT"
     },
     {
       "id": "acspog18-abil3-c",
       "legacyId": "ACSPOG18ABIL3Ch",
-      "title": "ACSPO GOES-18 ABI L3C (v2.9, 2023-)",
+      "title": "ACSPO GOES-18 ABI L3C (2023-)",
       "shortTitle": "G18 SST-ABI",
       "group": "sst",
       "kind": "data",
@@ -3268,6 +3426,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/gridG18ABINRTL3CWW00",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/gridG18ABINRTL3CWW00/"
       },
+      "version": "2.9",
+      "dataType": "NRT",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. No stand-in showing the same quantity was found (checked 2026-12-24)."
     },
     {
@@ -3330,6 +3490,8 @@
         {
           "service": "nasa-gibs",
           "product": "MUR L4 Sea Surface Temperature (JPL)",
+          "version": "4.1",
+          "dataType": "STD",
           "differs": "NASA JPL's gap-filled daily MUR analysis (1 km, foundation temperature) instead of the original satellite product, with temperatures binned in 0.15 °C steps and capped at 0 and 32 °C.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C1996881146-POCLOUD.html",
           "description": {
@@ -3353,6 +3515,8 @@
         {
           "service": "copernicus-marine",
           "product": "OSTIA Global SST reprocessed analysis (Met Office)",
+          "version": "202003",
+          "dataType": "STD",
           "differs": "The UK Met Office's reprocessed, gap-filled daily OSTIA analysis (about 5 km) instead of the original satellite product.",
           "url": "https://data.marine.copernicus.eu/product/SST_GLO_SST_L4_REP_OBSERVATIONS_010_011/description",
           "description": {
@@ -3593,10 +3757,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/SMOS/daily/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SMOS/daily/"
       },
+      "version": "700",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "SMAP L3 Sea Surface Salinity (JPL CAP, 8-day running mean)",
+          "version": "5.0",
+          "dataType": "STD",
           "differs": "From the SMAP satellite, not SMOS. NASA JPL's SMAP salinity as an 8-day running mean (about 60 km), not this product's own daily or 3-day fields.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2208422957-POCLOUD.html",
           "description": {
@@ -3620,6 +3788,8 @@
         {
           "service": "copernicus-marine",
           "product": "Multi-observation sea surface salinity analysis (near real time)",
+          "version": "202607",
+          "dataType": "NRT",
           "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
           "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
           "description": {
@@ -3642,6 +3812,8 @@
         {
           "service": "copernicus-marine",
           "product": "Multi-observation sea surface salinity analysis (multi-year)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
           "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
           "description": {
@@ -3718,10 +3890,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/smosSSS3Scan3DayAggLoM/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SMOS/3day/"
       },
+      "version": "700",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "SMAP L3 Sea Surface Salinity (JPL CAP, 8-day running mean)",
+          "version": "5.0",
+          "dataType": "STD",
           "differs": "From the SMAP satellite, not SMOS. NASA JPL's SMAP salinity as an 8-day running mean (about 60 km), not this product's own daily or 3-day fields.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2208422957-POCLOUD.html",
           "description": {
@@ -3745,6 +3921,8 @@
         {
           "service": "copernicus-marine",
           "product": "Multi-observation sea surface salinity analysis (near real time)",
+          "version": "202607",
+          "dataType": "NRT",
           "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
           "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
           "description": {
@@ -3767,6 +3945,8 @@
         {
           "service": "copernicus-marine",
           "product": "Multi-observation sea surface salinity analysis (multi-year)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
           "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
           "description": {
@@ -3842,10 +4022,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/smapSSS3ScanDailyAggLoM/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SMAP/daily/"
       },
+      "version": "5.0",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "SMAP L3 Sea Surface Salinity (JPL CAP, 8-day running mean)",
+          "version": "5.0",
+          "dataType": "STD",
           "differs": "NASA JPL's SMAP salinity as an 8-day running mean (about 60 km), not this product's own daily or 3-day fields.",
           "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2208422957-POCLOUD.html",
           "description": {
@@ -3869,6 +4053,8 @@
         {
           "service": "copernicus-marine",
           "product": "Multi-observation sea surface salinity analysis (near real time)",
+          "version": "202607",
+          "dataType": "NRT",
           "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
           "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
           "description": {
@@ -3891,6 +4077,8 @@
         {
           "service": "copernicus-marine",
           "product": "Multi-observation sea surface salinity analysis (multi-year)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily analysis combining satellite and in-situ salinity (about 12 km), not a single satellite's swaths.",
           "url": "https://data.marine.copernicus.eu/product/MULTIOBS_GLO_PHY_S_SURFACE_MYNRT_015_013/description",
           "description": {
@@ -3966,10 +4154,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraOLCIs3aGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraOLCIs3aGlobalDailyWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "Sentinel-3A OLCI Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "The same sensor processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -3993,6 +4183,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4015,6 +4207,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4090,10 +4284,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraOLCIs3bGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraOLCIs3bGlobalDailyWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "Sentinel-3B OLCI Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "The same sensor processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4117,6 +4313,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4139,6 +4337,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4216,10 +4416,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraVIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSn20GlobalDailyWW00/"
       },
+      "version": "1.30",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "NOAA-20 VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "NOAA-20 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4243,6 +4446,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4265,6 +4470,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4342,10 +4549,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraVIIRSn20GlobalWeeklyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSn20GlobalWeeklyWW00/"
       },
+      "version": "1.30",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "NOAA-20 VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "One day instead of a weekly composite. NOAA-20 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4369,6 +4579,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4391,6 +4603,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4470,6 +4684,7 @@
         {
           "service": "nasa-gibs",
           "product": "NOAA-21 VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "NOAA-21 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4493,6 +4708,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4515,6 +4732,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4592,10 +4811,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloraVIIRSnppGlobalWeeklyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSnppGlobalWeeklyWW00/"
       },
+      "version": "1.30",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "Suomi NPP VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "One day instead of a weekly composite. Suomi NPP VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4620,6 +4842,7 @@
         {
           "service": "nasa-gibs",
           "product": "NOAA-20 VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "One day instead of a weekly composite. NOAA-20 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4643,6 +4866,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4665,6 +4890,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4742,10 +4969,12 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraNPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
       "latencyDays": 38,
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "Suomi NPP VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "Suomi NPP VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4770,6 +4999,7 @@
         {
           "service": "nasa-gibs",
           "product": "NOAA-20 VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "NOAA-20 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4793,6 +5023,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4815,6 +5047,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -4891,10 +5125,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/chlora/Weekly2/WW00.html",
         "fileServer": "https://coastwatch.noaa.gov/thredds//wms/chloraNPPVIIRSSCIENCEGlobalWeekly2WW00/"
       },
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "nasa-gibs",
           "product": "Suomi NPP VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "One day instead of a weekly composite. Suomi NPP VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4919,6 +5155,7 @@
         {
           "service": "nasa-gibs",
           "product": "NOAA-20 VIIRS Chlorophyll a (NASA processing)",
+          "version": "2022.0",
           "differs": "One day instead of a weekly composite. NOAA-20 VIIRS processed by NASA instead of NOAA, one day at a time with cloud gaps.",
           "url": "https://oceancolor.gsfc.nasa.gov/l3/",
           "description": {
@@ -4942,6 +5179,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -4964,6 +5203,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -5039,10 +5280,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/chlora/Monthly2/WW00",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraNPPVIIRSSCIENCEGlobalMonthly2WW00/"
       },
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour monthly chlorophyll, multi-sensor",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A calendar-month 4 km multi-sensor blend, not Suomi NPP VIIRS alone.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -5115,7 +5359,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/n20/chloranom/DailyGlobal/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranomVIIRSn20DailyGlobalWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranomVIIRSn20DailyGlobalWW00/"
-      }
+      },
+      "dataType": "NRT"
     },
     {
       "id": "chln20anomrat-viirs",
@@ -5168,7 +5413,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/n20/chloranomp/DailyGlobal/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranompVIIRSn20DailyGlobalWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranompVIIRSn20DailyGlobalWW00/"
-      }
+      },
+      "dataType": "NRT"
     },
     {
       "id": "chln20anomsci-viirs",
@@ -5221,7 +5467,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/n20/chloranom/DailyGlobalSci/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranomVIIRSn20DailyGlobalSCIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranomVIIRSn20DailyGlobalSCIWW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "chln20anomratsci-viirs",
@@ -5274,7 +5521,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/wcs/CoastWatch/VIIRS/n20/chloranomp/DailyGlobalSci/WW00/LoM?service=WCS&version=1.0.0&request=GetCapabilities",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranompVIIRSn20DailyGlobalSCIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranompVIIRSn20DailyGlobalSCIWW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "chlnppanom-viirs",
@@ -5328,7 +5576,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranomVIIRSnppDailyGlobalWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranomVIIRSnppDailyGlobalWW00/"
       },
-      "latencyDays": 37
+      "latencyDays": 37,
+      "dataType": "NRT"
     },
     {
       "id": "chlnppanomrat-viirs",
@@ -5382,7 +5631,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranompVIIRSnppDailyGlobalWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranompVIIRSnppDailyGlobalWW00/"
       },
-      "latencyDays": 37
+      "latencyDays": 37,
+      "dataType": "NRT"
     },
     {
       "id": "chlnppanomsci-viirs",
@@ -5436,7 +5686,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranomVIIRSnppDailyGlobalSCIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranomVIIRSnppDailyGlobalSCIWW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "chlnppanomratsci-viirs",
@@ -5490,7 +5741,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/chloranompVIIRSnppDailyGlobalSCIWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloranompVIIRSnppDailyGlobalSCIWW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "k490n20-viirs",
@@ -5548,10 +5800,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kd490VIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490VIIRSn20GlobalDailyWW00/"
       },
+      "version": "1.30",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -5574,6 +5830,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -5651,10 +5909,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490VIIRSnppGlobalDailyWW00/"
       },
       "latencyDays": 31,
+      "version": "1.30",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -5677,6 +5939,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -5754,10 +6018,13 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490NPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
       "latencyDays": 38,
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -5780,6 +6047,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -5856,10 +6125,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kd490/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490NPPVIIRSSCIENCEGlobalWeekly2WW00/"
       },
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -5882,6 +6154,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free KD490, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "One day instead of a weekly composite. A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single VIIRS product.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -5958,10 +6232,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kd490/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kd490NPPVIIRSSCIENCEGlobalMonthly2WW00/"
       },
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour monthly KD490, multi-sensor",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A calendar-month 4 km multi-sensor blend, not Suomi NPP VIIRS alone.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -6035,7 +6312,9 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/kdparVIIRSn20GlobalDailyWW00/",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kdparVIIRSn20GlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparVIIRSn20GlobalDailyWW00/"
-      }
+      },
+      "version": "1.30",
+      "dataType": "NRT"
     },
     {
       "id": "k-parnpp-viirs",
@@ -6092,7 +6371,9 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/kdparVIIRSnppGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparVIIRSnppGlobalDailyWW00/"
       },
-      "latencyDays": 31
+      "latencyDays": 31,
+      "version": "1.30",
+      "dataType": "NRT"
     },
     {
       "id": "k-parviirs-d",
@@ -6149,7 +6430,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kdpar/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparNPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "k-parviirs-w",
@@ -6205,7 +6487,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/kdpar/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kdpar/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparNPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "k-parviirs-m",
@@ -6261,7 +6544,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/kdpar/Monthly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/kdpar/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/kdparNPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw410-viirs-d",
@@ -6318,7 +6602,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw410/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw410NPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "nlw410-viirs-w",
@@ -6374,7 +6659,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw410/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw410/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw410NPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw410-viirs-m",
@@ -6430,7 +6716,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw410/Monthly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw410/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw410NPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw443-viirs-d",
@@ -6484,7 +6771,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw443/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw443NPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "nlw443-viirs-w",
@@ -6537,7 +6825,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw443/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw443/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw443NPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw443-viirs-m",
@@ -6590,7 +6879,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw443/Monthly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw443/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw443NPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw486-viirs-d",
@@ -6644,7 +6934,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw486/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw486NPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "nlw486-viirs-w",
@@ -6697,7 +6988,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw486/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw486/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw486NPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw486-viirs-m",
@@ -6750,7 +7042,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw486/Monthly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw486/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw486NPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw551-viirs-d",
@@ -6804,7 +7097,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw551/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw551NPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "nlw551-viirs-w",
@@ -6857,7 +7151,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw551/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw551/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw551NPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw551-viirs-m",
@@ -6908,7 +7203,8 @@
         "ncssVars": "var=nLw_551",
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw551/Monthly2/WW00",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw551NPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw671-viirs-d",
@@ -6962,7 +7258,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw671/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw671NPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "nlw671-viirs-w",
@@ -7015,7 +7312,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw671/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw671/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw671NPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "nlw671-viirs-m",
@@ -7068,7 +7366,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw671/Monthly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw671/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw671NPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "638ag-viirs-d",
@@ -7122,7 +7421,8 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw638ag/Daily2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw638agNPPVIIRSSCIENCEGlobalDaily2WW00/"
       },
-      "latencyDays": 38
+      "latencyDays": 38,
+      "dataType": "STD"
     },
     {
       "id": "638ag-viirs-w",
@@ -7175,7 +7475,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw638ag/Weekly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw638ag/Weekly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw638agNPPVIIRSSCIENCEGlobalWeekly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "638ag-viirs-m",
@@ -7228,7 +7529,8 @@
         "wcs": "https://coastwatch.noaa.gov/thredds/dodsC/CoastWatch/VIIRS/SCIENCE/nLw638ag/Monthly2/WW00",
         "iso": "https://coastwatch.noaa.gov/thredds/iso/CoastWatch/VIIRS/SCIENCE/nLw638ag/Monthly2/WW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/nLw638agNPPVIIRSSCIENCEGlobalMonthly2WW00/"
-      }
+      },
+      "dataType": "STD"
     },
     {
       "id": "chl300-olcilis",
@@ -7288,6 +7590,8 @@
         {
           "service": "copernicus-marine",
           "product": "Sentinel-3 OLCI 300 m chlorophyll (near real time)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_NRT_009_101/description",
           "description": {
@@ -7310,6 +7614,8 @@
         {
           "service": "copernicus-marine",
           "product": "Sentinel-3 OLCI 300 m chlorophyll (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_MY_009_103/description",
           "description": {
@@ -7597,10 +7903,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/wms/chloraVIIRSnppSectorSCIDaily",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/chloraVIIRSnppSectorSCIDaily"
       },
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (near real time)",
+          "version": "202311",
+          "dataType": "NRT",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_NRT_009_102/description",
           "description": {
@@ -7623,6 +7932,8 @@
         {
           "service": "copernicus-marine",
           "product": "GlobColour gap-free chlorophyll, multi-sensor (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "A daily 4 km multi-sensor blend with cloud gaps filled by interpolation, not a single sensor.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L4_MY_009_104/description",
           "description": {
@@ -7698,6 +8009,8 @@
         {
           "service": "copernicus-marine",
           "product": "Sentinel-3 OLCI 300 m chlorophyll (near real time)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_NRT_009_101/description",
           "description": {
@@ -7720,6 +8033,8 @@
         {
           "service": "copernicus-marine",
           "product": "Sentinel-3 OLCI 300 m chlorophyll (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_MY_009_103/description",
           "description": {
@@ -7795,6 +8110,8 @@
         {
           "service": "copernicus-marine",
           "product": "Sentinel-3 OLCI 300 m chlorophyll (near real time)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_NRT_009_101/description",
           "description": {
@@ -7817,6 +8134,8 @@
         {
           "service": "copernicus-marine",
           "product": "Sentinel-3 OLCI 300 m chlorophyll (multi-year)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "Copernicus 300 m OLCI chlorophyll with its own algorithm, not the NOAA regional product, with cloud gaps.",
           "url": "https://data.marine.copernicus.eu/product/OCEANCOLOUR_GLO_BGC_L3_MY_009_103/description",
           "description": {
@@ -7891,10 +8210,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalNRTSixHourWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalNRTSixHourWW00/"
       },
+      "version": "2",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (near real time), arrows",
+          "version": "202207",
+          "dataType": "NRT",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
           "description": {
@@ -7918,6 +8241,8 @@
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (multi-year), arrows",
+          "version": "202211",
+          "dataType": "STD",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
           "description": {
@@ -7992,10 +8317,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalNRTDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalNRTDailyWW00/"
       },
+      "version": "2",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (near real time), arrows",
+          "version": "202207",
+          "dataType": "NRT",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
           "description": {
@@ -8019,6 +8348,8 @@
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (multi-year), arrows",
+          "version": "202211",
+          "dataType": "STD",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
           "description": {
@@ -8094,10 +8425,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalNRTDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalNRTDailyWW00/"
       },
+      "version": "2",
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (near real time)",
+          "version": "202207",
+          "dataType": "NRT",
           "differs": "One hourly snapshot (00:00 UTC) of a scatterometer and model blend, not a daily or 6-hour mean from NCEI.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
           "description": {
@@ -8120,6 +8455,8 @@
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (multi-year)",
+          "version": "202211",
+          "dataType": "STD",
           "differs": "One hourly snapshot (00:00 UTC) of a scatterometer and model blend, not a daily or 6-hour mean from NCEI.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
           "description": {
@@ -8196,10 +8533,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCISixHourWW00/"
       },
       "latencyDays": 46,
+      "version": "2",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (near real time), arrows",
+          "version": "202207",
+          "dataType": "NRT",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
           "description": {
@@ -8223,6 +8564,8 @@
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (multi-year), arrows",
+          "version": "202211",
+          "dataType": "STD",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
           "description": {
@@ -8299,10 +8642,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIDailyWW00/"
       },
       "latencyDays": 46,
+      "version": "2",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (near real time), arrows",
+          "version": "202207",
+          "dataType": "NRT",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
           "description": {
@@ -8326,6 +8673,8 @@
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (multi-year), arrows",
+          "version": "202211",
+          "dataType": "STD",
           "differs": "One hourly snapshot (00:00 UTC) drawn as the service's own arrows, not NCEI's daily or 6-hour wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
           "description": {
@@ -8403,10 +8752,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIDailyWW00/"
       },
       "latencyDays": 46,
+      "version": "2",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (near real time)",
+          "version": "202207",
+          "dataType": "NRT",
           "differs": "One hourly snapshot (00:00 UTC) of a scatterometer and model blend, not a daily or 6-hour mean from NCEI.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_NRT_012_004/description",
           "description": {
@@ -8429,6 +8782,8 @@
         {
           "service": "copernicus-marine",
           "product": "Copernicus hourly blended wind (multi-year)",
+          "version": "202211",
+          "dataType": "STD",
           "differs": "One hourly snapshot (00:00 UTC) of a scatterometer and model blend, not a daily or 6-hour mean from NCEI.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L4_MY_012_006/description",
           "description": {
@@ -8504,10 +8859,14 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIMonthlyWW00/"
       },
       "latencyDays": 44,
+      "version": "2",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus monthly blended wind, arrows",
+          "version": "202411",
+          "dataType": "STD",
           "differs": "A monthly blend drawn as the service's own arrows, not NCEI's wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_CLIMATE_L4_MY_012_003/description",
           "description": {
@@ -8584,10 +8943,14 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/uvcompNCEIBlendedGlobalSCIMonthlyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/uvcompNCEIBlendedGlobalSCIMonthlyWW00/"
       },
+      "version": "2",
+      "dataType": "STD",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Copernicus monthly blended wind",
+          "version": "202411",
+          "dataType": "STD",
           "differs": "A monthly scatterometer-based blend from Copernicus, not NCEI's.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_CLIMATE_L4_MY_012_003/description",
           "description": {
@@ -8660,10 +9023,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPCASCATdayASWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPCASCATdayASWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-C ASCAT ascending winds (Copernicus), arrows",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -8737,10 +9103,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPCASCATdayDSWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPCASCATdayDSWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-C ASCAT descending winds (Copernicus), arrows",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -8814,10 +9183,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPCASCATdayASWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPCASCATdayASWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-C ASCAT ascending winds (Copernicus)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -8890,10 +9262,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPCASCATdayDSWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPCASCATdayDSWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-C ASCAT descending winds (Copernicus)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -8966,10 +9341,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPBASCATdayASWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPBASCATdayASWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-B ASCAT ascending winds (Copernicus), arrows",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -9043,10 +9421,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPBASCATdayDSWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPBASCATdayDSWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-B ASCAT descending winds (Copernicus), arrows",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -9120,10 +9501,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPBASCATdayASWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPBASCATdayASWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-B ASCAT ascending winds (Copernicus)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -9196,10 +9580,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/windsMETOPBASCATdayDSWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/windsMETOPBASCATdayDSWW00/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "Metop-B ASCAT descending winds (Copernicus)",
+          "version": "202611",
+          "dataType": "NRT",
           "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_NRT_012_002/description",
           "description": {
@@ -9276,6 +9663,8 @@
         {
           "service": "copernicus-marine",
           "product": "Metop-A ASCAT ascending winds (Copernicus), arrows",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
           "description": {
@@ -9354,6 +9743,8 @@
         {
           "service": "copernicus-marine",
           "product": "Metop-A ASCAT descending winds (Copernicus), arrows",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "The same scatterometer processed by Copernicus, drawn as the service's own arrows instead of wind barbs.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
           "description": {
@@ -9432,6 +9823,8 @@
         {
           "service": "copernicus-marine",
           "product": "Metop-A ASCAT ascending winds (Copernicus)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
           "description": {
@@ -9509,6 +9902,8 @@
         {
           "service": "copernicus-marine",
           "product": "Metop-A ASCAT descending winds (Copernicus)",
+          "version": "202611",
+          "dataType": "STD",
           "differs": "The same scatterometer processed by KNMI/Copernicus on a 0.25 degree grid instead of by NOAA.",
           "url": "https://data.marine.copernicus.eu/product/WIND_GLO_PHY_L3_MY_012_005/description",
           "description": {
@@ -9742,10 +10137,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/AltimetryBlendedGlobal/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/AltimetryBlendedGlobal/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "DUACS sea level anomaly",
+          "version": "202506",
+          "dataType": "NRT",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, against a different reference mean.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
           "description": {
@@ -9768,6 +10166,8 @@
         {
           "service": "copernicus-marine",
           "product": "DUACS sea level anomaly",
+          "version": "202411",
+          "dataType": "STD",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, against a different reference mean.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
           "description": {
@@ -9843,10 +10243,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/AltimetryDelayedBlendedGlobal/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/AltimetryBlendedGlobal/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "DUACS geostrophic current arrows",
+          "version": "202506",
+          "dataType": "NRT",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, with the service's own arrows and colours.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
           "description": {
@@ -9870,6 +10273,8 @@
         {
           "service": "copernicus-marine",
           "product": "DUACS geostrophic current arrows",
+          "version": "202411",
+          "dataType": "STD",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend, with the service's own arrows and colours.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
           "description": {
@@ -9945,10 +10350,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/AltimetryBlendedGlobal/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/AltimetryBlendedGlobal/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "DUACS geostrophic current, eastward",
+          "version": "202506",
+          "dataType": "NRT",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
           "description": {
@@ -9971,6 +10379,8 @@
         {
           "service": "copernicus-marine",
           "product": "DUACS geostrophic current, eastward",
+          "version": "202411",
+          "dataType": "STD",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
           "description": {
@@ -10045,10 +10455,13 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/AltimetryBlendedGlobal/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/AltimetryBlendedGlobal/"
       },
+      "dataType": "NRT",
       "fallbacks": [
         {
           "service": "copernicus-marine",
           "product": "DUACS geostrophic current, northward",
+          "version": "202506",
+          "dataType": "NRT",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_NRT_008_046/description",
           "description": {
@@ -10071,6 +10484,8 @@
         {
           "service": "copernicus-marine",
           "product": "DUACS geostrophic current, northward",
+          "version": "202411",
+          "dataType": "STD",
           "differs": "The Copernicus (DUACS) multi-altimeter analysis at 1/8 degree instead of NOAA's RADS blend.",
           "url": "https://data.marine.copernicus.eu/product/SEALEVEL_GLO_PHY_L4_MY_008_047/description",
           "description": {
@@ -10145,6 +10560,7 @@
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/MunsterSLAEddyTrackingGlobalMESIWW00/"
       },
       "latencyDays": 41,
+      "version": "1",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24)."
     },
     {
@@ -10197,6 +10613,7 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/SLAEddyIdentificationGlobalMunsterWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SLAEddyIdentificationGlobalMunsterWW00/"
       },
+      "version": "1",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24)."
     },
     {
@@ -10249,6 +10666,7 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/SLAEddyIdentificationGlobalMunsterWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/SLAEddyIdentificationGlobalMunsterWW00/"
       },
+      "version": "1",
       "statusNote": "NOAA removed this product's folder from THREDDS between 2026-12-14 and 2026-12-23. The only other copy found (CoastWatch ERDDAP) timed out (checked 2026-12-24)."
     },
     {
@@ -10437,6 +10855,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (analysis and forecast)",
+          "version": "202406",
           "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -10459,6 +10878,8 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (reanalysis)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
           "description": {
@@ -10663,6 +11084,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (analysis and forecast)",
+          "version": "202406",
           "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -10685,6 +11107,8 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (reanalysis)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
           "description": {
@@ -10889,6 +11313,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (analysis and forecast)",
+          "version": "202406",
           "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -10911,6 +11336,8 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (reanalysis)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
           "description": {
@@ -11123,6 +11550,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (analysis and forecast)",
+          "version": "202406",
           "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -11145,6 +11573,8 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (reanalysis)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
           "description": {
@@ -11412,6 +11842,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (analysis and forecast)",
+          "version": "202406",
           "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -11434,6 +11865,8 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (reanalysis)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
           "description": {
@@ -11695,6 +12128,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (analysis and forecast)",
+          "version": "202406",
           "differs": "A daily ocean model mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -11717,6 +12151,8 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model mixed layer depth (reanalysis)",
+          "version": "202311",
+          "dataType": "STD",
           "differs": "A daily ocean reanalysis mixed layer depth with a density-based definition, not AOML's altimetry-derived estimate.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_MULTIYEAR_PHY_001_030/description",
           "description": {
@@ -12176,6 +12612,7 @@
         {
           "service": "copernicus-marine",
           "product": "Global ocean model sea water temperature, surface",
+          "version": "202406",
           "differs": "The surface of Copernicus's global 1/12 degree model as a daily mean, not the US Navy NCOM regional forecast.",
           "url": "https://data.marine.copernicus.eu/product/GLOBAL_ANALYSISFORECAST_PHY_001_024/description",
           "description": {
@@ -12431,10 +12868,12 @@
         "iso": "https://coastwatch.noaa.gov/thredds/iso/sstBlendedCRWGlobalDailyWW00/",
         "fileServer": "https://coastwatch.noaa.gov/thredds/fileServer/sstBlendedCRWGlobalDailyWW00/"
       },
+      "version": "3.1",
       "fallbacks": [
         {
           "service": "pacioos-erddap",
           "product": "Coral Reef Watch v3.1 sea surface temperature",
+          "version": "3.1",
           "differs": "The same Coral Reef Watch product served by the PacIOOS ERDDAP, from 2003 on.",
           "url": "https://pae-paha.pacioos.hawaii.edu/erddap/info/dhw_5km/index.html",
           "description": {
@@ -12691,7 +13130,9 @@
       "data": {},
       "exclusiveGroup": "special-imagery",
       "description": "Nightly day/night band (DNB) at-sensor radiance from VIIRS on NOAA-20, served by NASA GIBS. Replaces the NCEI Earth Observation Group nightly radiance service, which is gone.",
-      "statusNote": "Repointed on 2026-12-15 from the NGDC VIIRS DNB ImageServer (404 Service not found) to NASA GIBS VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance (CORS, daily, newest date 2026-12-15)."
+      "statusNote": "Repointed on 2026-12-15 from the NGDC VIIRS DNB ImageServer (404 Service not found) to NASA GIBS VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance (CORS, daily, newest date 2026-12-15).",
+      "version": "2",
+      "dataType": "NRT"
     },
     {
       "id": "x-xviirsdnb",
