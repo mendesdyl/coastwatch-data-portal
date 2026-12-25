@@ -11,9 +11,7 @@ import { getLayerFactory, type LayerContext } from "../registry";
 import { serviceRoot } from "./arcgisImage";
 import "./index";
 
-const special = (gridded.layers as unknown as LayerConfig[]).filter(
-  (l) => l.exclusiveGroup === "special-imagery",
-);
+const special = (gridded.layers as unknown as LayerConfig[]).filter((l) => l.group === "imagery");
 const nnvl = special.find((l) => l.source.type === "arcgis-image" && l.status === "active")!;
 const ctx = (): LayerContext =>
   ({ app: app as unknown as AppConfig, status: vi.fn(), clearStatus: vi.fn(), snapshots: {} }) as never;
@@ -53,16 +51,15 @@ describe("arcgis-image factory (special imagery)", () => {
     h.dispose?.();
   });
 
-  it("serves the night-lights layers from GIBS (the NGDC service is gone) in the exclusive radio group", () => {
+  it("serves the night-lights layers from GIBS (the NGDC service is gone) and stacks them with NNVL", () => {
     const dnb = special.filter((l) => l.source.type === "xyz-time");
     expect(dnb.map((l) => l.id).sort()).toEqual(["x-viirsdnb", "x-xviirsdnb"]);
     expect(dnb.map((l) => l.status).sort()).toEqual(["active", "ended"]);
     for (const l of dnb) expect((l.source as { url: string }).url).toContain("gibs.earthdata.nasa.gov/wmts/");
     expect(JSON.stringify(special)).not.toContain("NPP_VIIRS_DNB");
-    expect(special.every((l) => l.exclusiveGroup === "special-imagery")).toBe(true);
     const lookup = (id: string) => special.find((l) => l.id === id);
     let s = addLayer({ layers: [], selected: null } as unknown as AppState, lookup, "x-viirsdnb");
     s = addLayer(s, lookup, nnvl.id);
-    expect(s.layers.map((l) => l.id)).toEqual([nnvl.id]);
+    expect(s.layers.map((l) => l.id)).toEqual(["x-viirsdnb", nnvl.id]);
   });
 });
