@@ -186,7 +186,7 @@ Status of every item against the live portal: see [`PARITY.md`](PARITY.md). Part
 
 **Layers**
 - [x] Global Data (L3/L4): 9 collapsible categories, 161 checkbox products (each with its own tool row once on)
-- [ ] Imagery: 10-option true/false color radio + on/off toggle; special imagery radio (DNB, NNVL) + toggle
+- [ ] Imagery: 10-option true/false color radio + on/off toggle; special imagery radio (DNB, NNVL) + toggle (this app stacks all imagery layers instead of using radios)
 - [x] Overlays & Data (L1/L2): 27 daily KML checkboxes
 - [ ] Reference layers: 14 checkboxes (table in 2.6), plus GOES fire and Storm Watcher (seasonal)
 - [ ] Per-product tool row: ★ add to Study Layers · ⚙ Layer Tools · ⓘ Info · ERDDAP link · ⌖ time series at a point · ⬇ download/subset · 🛒 add to cart. Disabled in code: OceanWatch monitor chart, contour toggle.

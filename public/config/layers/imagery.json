@@ -1,6 +1,6 @@
 {
   "$schema": "../../../schemas/layers.schema.json",
-  "$comment": "Hand-curated (10 entries): the true/false colour radio group of RESEARCH 2.2. The special-imagery group (DNB, NNVL) is generated into gridded.json. See public/config/CLAUDE.md.",
+  "$comment": "Hand-curated (10 entries): the true/false colour layers of RESEARCH 2.2. The special imagery (DNB, NNVL) is generated into gridded.json. See public/config/CLAUDE.md.",
   "layers": [
     {
       "id": "tc-snpp",
@@ -11,7 +11,6 @@
       "kind": "imagery",
       "status": "ended",
       "statusNote": "No data after 2026-11-20",
-      "exclusiveGroup": "imagery",
       "description": "Daily true colour from VIIRS on Suomi NPP (OCView). Tiles fill in through the day; empty tiles are blank.",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -55,7 +54,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "Daily true colour from VIIRS on NOAA-20 (OCView). Tiles fill in through the day; empty tiles are blank.",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -99,7 +97,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "Daily true colour from VIIRS on NOAA-21 (OCView). Tiles fill in through the day; empty tiles are blank.",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -143,7 +140,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "Daily true colour from OLCI on Sentinel-3A (OCView).",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -187,7 +183,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "Daily true colour from OLCI on Sentinel-3B (OCView).",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -231,7 +226,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "Daily true colour from SGLI on GCOM-C (OCView).",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -276,7 +270,6 @@
       "kind": "imagery",
       "status": "ended",
       "statusNote": "No data after 2026-11-20",
-      "exclusiveGroup": "imagery",
       "description": "Daily false colour from VIIRS on Suomi NPP, vegetation-enhancing band combination (OCView).",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -320,7 +313,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "Static land/water mask (not date dependent).",
       "attribution": "NOAA STAR OCView",
       "info": {
@@ -357,7 +349,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "GOES-19 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 25 to 50 minutes after the nominal time (checked 2026-12-14).",
       "attribution": "NOAA AOML OceanWatch, GOES-R ABI",
       "source": {
@@ -400,7 +391,6 @@
       "group": "imagery",
       "kind": "imagery",
       "status": "active",
-      "exclusiveGroup": "imagery",
       "description": "GOES-18 ABI true colour every 10 minutes (UTC), from NOAA AOML OceanWatch. Slots appear about 25 to 50 minutes after the nominal time (checked 2026-12-14).",
       "attribution": "NOAA AOML OceanWatch, GOES-R ABI",
       "source": {

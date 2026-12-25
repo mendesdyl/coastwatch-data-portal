@@ -253,7 +253,6 @@
     "xVIIRSdnbz": {
       "title": "VIIRS Night-time Radiance, NOAA-20 (nightly)",
       "shortTitle": "NOAA-20 VIIRS DNB",
-      "exclusiveGroup": "special-imagery",
       "description": "Nightly day/night band (DNB) at-sensor radiance from VIIRS on NOAA-20, served by NASA GIBS. Replaces the NCEI Earth Observation Group nightly radiance service, which is gone.",
       "attribution": "NASA EOSDIS GIBS, VIIRS NOAA-20 Day/Night Band",
       "info": {
@@ -276,7 +275,6 @@
     "xXVIIRSdnbz": {
       "title": "S-NPP VIIRS Night-time Radiance (nightly)",
       "shortTitle": "S-NPP VIIRS DNB",
-      "exclusiveGroup": "special-imagery",
       "description": "Nightly day/night band (DNB) at-sensor radiance from VIIRS on Suomi NPP, served by NASA GIBS.",
       "attribution": "NASA EOSDIS GIBS, VIIRS Suomi NPP Day/Night Band",
       "info": {
@@ -297,7 +295,6 @@
       "statusNote": "Product ended: NASA GIBS has S-NPP DNB tiles up to 2026-11-02 only. Repointed on 2026-12-15 from the NGDC VIIRS DNB ImageServer (404 Service not found). Use NOAA-20 VIIRS DNB."
     },
     "xsnppVIIRSz": {
-      "exclusiveGroup": "special-imagery",
       "source": {
         "url": "https://gis.nnvl.noaa.gov/arcgis/rest/services/TRUE/TRUE_daily/ImageServer/exportImage"
       },

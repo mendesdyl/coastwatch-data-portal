@@ -80,15 +80,10 @@ describe("imagery radio group", () => {
   const lookup = (id: string) => cfgs.find((l) => l.id === id);
   const base = { layers: [], selected: null } as unknown as AppState;
 
-  it("keeps one active layer: adding another turns the first off", () => {
+  it("stacks: adding another layer keeps the first, the new one on top", () => {
     let s = addLayer(base, lookup, "tc-n20");
     s = addLayer(s, lookup, "tc-goes19");
-    expect(s.layers.map((l) => l.id)).toEqual(["tc-goes19"]);
     s = addLayer(s, lookup, "landmask");
-    expect(s.layers.map((l) => l.id)).toEqual(["landmask"]);
-  });
-
-  it("every layer in the group shares one exclusiveGroup", () => {
-    expect(new Set(cfgs.map((l) => l.exclusiveGroup))).toEqual(new Set(["imagery"]));
+    expect(s.layers.map((l) => l.id)).toEqual(["tc-n20", "tc-goes19", "landmask"]);
   });
 });

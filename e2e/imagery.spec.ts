@@ -33,18 +33,17 @@ test.describe("imagery layers", () => {
     expect(urls.some((u) => /\/20261210\//.test(u))).toBe(false);
   });
 
-  test("the imagery group is a radio: turning one on turns the other off", async ({ page }) => {
+  test("imagery layers stack: each one turned on stays on, the newest on top", async ({ page }) => {
     await mockImagery(page);
     await openApp(page, "?v=-68,23,3&d=2026-12-10&l=tc-n20");
     await page.keyboard.press("l");
     const panel = page.locator("cw-layers-panel");
     await panel.getByRole("searchbox").fill("true color");
     await setLayer(panel, "NOAA-21 VIIRS True Color", true);
-    expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-n21"]);
-    await expect(layerToggle(panel, "NOAA-20 VIIRS True Color")).toHaveAttribute("aria-pressed", "false");
     await setLayer(panel, "GOES-18 ABI True Color (10 min)", true);
-    expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-goes18"]);
-    await expect(layerToggle(panel, "NOAA-21 VIIRS True Color")).toHaveAttribute("aria-pressed", "false");
+    expect((await state(page)).layers.map((l) => l.id)).toEqual(["tc-n20", "tc-n21", "tc-goes18"]);
+    for (const name of ["NOAA-20 VIIRS True Color", "NOAA-21 VIIRS True Color"])
+      await expect(layerToggle(panel, name)).toHaveAttribute("aria-pressed", "true");
   });
 
   test("GOES shows the time stepper and requests the 10-minute slot", async ({ page }) => {
