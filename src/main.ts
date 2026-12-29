@@ -18,6 +18,7 @@ import { createActiveSources } from "./services/activeSources";
 import { loadCoverage } from "./services/coverage";
 import { createSlotIndex } from "./services/slots";
 import { createServiceKeys } from "./services/serviceKeys";
+import { createTempUnitPref } from "./services/tempUnit";
 import { browserStorage } from "./services/flags";
 import { createKeyGate } from "./map/keyGate";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
@@ -86,7 +87,20 @@ async function start(): Promise<void> {
       return (src && "time" in src ? src.time?.lagMinutes : undefined) ?? 0;
     },
   });
-  const ctx: AppContext = { config, store, map, status, snapshots, latest, coverage, active, slots, keys };
+  const temps = createTempUnitPref(browserStorage());
+  const ctx: AppContext = {
+    config,
+    store,
+    map,
+    status,
+    snapshots,
+    latest,
+    coverage,
+    active,
+    slots,
+    keys,
+    temps,
+  };
   const app = document.querySelector<CwApp>("cw-app");
   bindToolkit(ctx);
   bindToolkitChart(ctx);

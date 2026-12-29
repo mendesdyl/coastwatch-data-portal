@@ -22,6 +22,11 @@ export abstract class CwElement extends LitElement {
     return false;
   }
 
+  /** Override to re-render when the user picks another temperature unit (`ctx.temps`). */
+  protected watchesTemps(): boolean {
+    return false;
+  }
+
   protected get state(): AppState {
     return this.ctx.store.get();
   }
@@ -41,7 +46,11 @@ export abstract class CwElement extends LitElement {
     if (this.ctx) {
       this.subscribe();
       // Not subscribed while detached (a drawer panel that is not showing): catch up on what changed.
-      if (this.watchesSources() || (this.rendered && this.watches(this.ctx.store.get(), this.rendered)))
+      if (
+        this.watchesSources() ||
+        this.watchesTemps() ||
+        (this.rendered && this.watches(this.ctx.store.get(), this.rendered))
+      )
         this.requestUpdate();
     }
   }
@@ -60,9 +69,11 @@ export abstract class CwElement extends LitElement {
     const offSources = this.watchesSources()
       ? this.ctx.active?.subscribe(() => this.requestUpdate())
       : undefined;
+    const offTemps = this.watchesTemps() ? this.ctx.temps?.subscribe(() => this.requestUpdate()) : undefined;
     this.unsub = () => {
       offStore();
       offSources?.();
+      offTemps?.();
     };
   }
 }

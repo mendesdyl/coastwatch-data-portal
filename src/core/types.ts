@@ -236,6 +236,11 @@ export interface LayerStyle {
   sliderMin: number;
   sliderMax: number;
   units: string;
+  /**
+   * For temperature units: "difference" (an anomaly: converted without the offset) or "none" (not a temperature,
+   * whatever the units say, e.g. degree heating weeks). Missing = a temperature.
+   */
+  temperature?: "difference" | "none";
   /** Default for values outside min..max; each side missing = "default" (server behaviour). */
   outside?: Partial<OutsideRange>;
 }

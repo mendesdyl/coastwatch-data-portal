@@ -209,6 +209,7 @@ const UNIT_ALIASES: Record<string, string> = {
   "degrees celsius": "°C",
   "degrees c": "°C",
   "deg c": "°C",
+  "degrees fahrenheit": "°F",
   meters: "m",
   meter: "m",
   probability: "probability",

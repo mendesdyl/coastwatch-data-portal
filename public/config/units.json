@@ -11,6 +11,7 @@
     "m^-1": { "name": "per meter" },
     "m-1": { "name": "per meter" },
     "degrees Celsius": { "name": "degrees Celsius" },
+    "degrees Fahrenheit": { "name": "degrees Fahrenheit" },
     "degrees C": { "name": "degrees Celsius" },
     "deg C": { "name": "degrees Celsius" },
     "mg/l": { "name": "milligrams per liter" },
