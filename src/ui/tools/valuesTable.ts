@@ -34,6 +34,8 @@ function valueCell(config: Config, b: ValueBlock, row: ValueBlock["rows"][number
       return html`<span class="muted">Loading…</span>`;
     case "nodata":
       return html`<span class="muted">No data here</span>`;
+    case "nodate":
+      return html`<span class="muted">No data for this date</span>`;
     case "error":
       return html`<span class="err">Could not read (${r.message})</span>`;
     case "none":

@@ -40,7 +40,12 @@ export interface ServiceValue {
   value: number | null;
   /** The class the value stands for, when the service only has colours (GIBS). */
   interval?: [number | null, number | null];
+  /** The service says it has nothing at all for this date. */
+  noDate?: true;
 }
+
+/** Copernicus Marine answers a date outside a product's range with HTTP 400 and an exception about "time". */
+const saysNoDate = (e: HttpError): boolean => e.status === 400 && /locator="time"/.test(e.body);
 
 export async function fetchServiceValue(
   app: AppConfig,
@@ -72,7 +77,7 @@ export async function fetchServiceValue(
     }
     const json = async (url: string): Promise<unknown> => {
       const res = await fetch(keyed(url), { signal });
-      if (!res.ok) throw new HttpError(res.status, "");
+      if (!res.ok) throw new HttpError(res.status, await res.text().catch(() => ""));
       return res.json();
     };
     if (src.type === "cmems-wmts") {
@@ -89,6 +94,7 @@ export async function fetchServiceValue(
   } catch (e) {
     // A missing tile or cell is "no data", as it is on the map.
     if (e instanceof HttpError && e.status === 404) return { value: null };
+    if (e instanceof HttpError && saysNoDate(e)) return { value: null, noDate: true };
     throw e;
   }
 }

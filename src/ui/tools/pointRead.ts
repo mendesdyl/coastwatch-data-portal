@@ -12,7 +12,7 @@ import type { AppContext } from "../context";
 import { tableValue, type SourceRow } from "./pointSources";
 
 export type Reading =
-  | { state: "loading" | "nodata" | "none" }
+  | { state: "loading" | "nodata" | "nodate" | "none" }
   | { state: "error"; message: string }
   | {
       state: "value";
@@ -53,6 +53,7 @@ export async function readValue(ctx: AppContext, r: ReadRequest): Promise<Readin
       const v = await fetchServiceValue(app, via, r.inst, r.state, r.lon, r.lat, r.signal, (url) =>
         applyKey(url, service, key),
       );
+      if (v.noDate) return { state: "nodate" };
       const found = value(v.value);
       return found.state === "value" && v.interval ? { ...found, interval: v.interval } : found;
     }
