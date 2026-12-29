@@ -43,6 +43,11 @@
             "type": "string",
             "pattern": "^https://"
           },
+          "speed": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Rank for \"fastest source first\", 1 = fastest; absent = not ranked."
+          },
           "key": {
             "type": "object",
             "additionalProperties": false,

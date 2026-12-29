@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildConfig,
   isCorsHost,
-  isFrameHost,
+  isJsonpHost,
   legacyIndex,
   loadConfig,
   resolveTree,
@@ -132,12 +132,12 @@ describe("config", () => {
     expect(isCorsHost(app, "https://unknown.example/x")).toBe(false);
     expect(isCorsHost(app, "not a url")).toBe(false);
   });
-  it("only frames hosts marked frame: true", () => {
-    const framed = { ...app, hosts: { "coastwatch.noaa.gov": { cors: false, frame: true } } };
-    expect(isFrameHost(framed, "https://coastwatch.noaa.gov/erddap/x.htmlTable")).toBe(true);
-    expect(isFrameHost(app, "https://coastwatch.noaa.gov/erddap/x.htmlTable")).toBe(false);
-    expect(isFrameHost(framed, "https://cwcgom.aoml.noaa.gov/erddap/x.htmlTable")).toBe(false);
-    expect(isFrameHost(framed, "not a url")).toBe(false);
+  it("only reads JSONP from hosts marked jsonp: true", () => {
+    const jsonp = { ...app, hosts: { "coastwatch.noaa.gov": { cors: false, jsonp: true } } };
+    expect(isJsonpHost(jsonp, "https://coastwatch.noaa.gov/erddap/x.json")).toBe(true);
+    expect(isJsonpHost(app, "https://coastwatch.noaa.gov/erddap/x.json")).toBe(false);
+    expect(isJsonpHost(jsonp, "https://cwcgom.aoml.noaa.gov/erddap/x.json")).toBe(false);
+    expect(isJsonpHost(jsonp, "not a url")).toBe(false);
   });
   it("flattens tree layer ids in order", () => {
     expect(

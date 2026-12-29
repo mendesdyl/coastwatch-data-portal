@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { chainLength, covers, isRepainted, layerVia, nextIndex, serviceOf } from "./sourceChain";
+import {
+  chainLength,
+  chainOrder,
+  covers,
+  isRepainted,
+  layerVia,
+  nextIndex,
+  primaryIndex,
+  serviceOf,
+} from "./sourceChain";
 import type { AppConfig, LayerConfig, ServiceConfig } from "./types";
 
 const time = { code: "d", step: "P1D" };
@@ -107,5 +116,49 @@ describe("source chain", () => {
     expect(serviceOf(config, cfg)?.id).toBe("thredds");
     expect(serviceOf(config, layerVia(cfg, 2))?.id).toBe("gibs");
     expect(serviceOf(config, layerVia(cfg, 1))).toBeNull();
+  });
+});
+
+describe("chainOrder", () => {
+  const layer = {
+    id: "a",
+    service: "own",
+    source: {},
+    fallbacks: ["cmems", "gibs", "other", "cmems"].map((service) => ({ service, product: "p", source: {} })),
+  } as unknown as LayerConfig;
+  const service = (id: string, speed?: number) => [id, { id, ...(speed ? { speed } : {}) }] as const;
+  const config = {
+    app: { hosts: {} },
+    services: new Map([service("own"), service("gibs", 1), service("cmems", 2), service("other")]),
+  } as never;
+
+  it("is config order when nothing is chosen", () => {
+    expect(chainOrder(layer, { config })).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it("puts every entry of the chosen provider first, then the rest in config order", () => {
+    expect(chainOrder(layer, { config, provider: "cmems" })).toEqual([1, 4, 0, 2, 3]);
+    expect(chainOrder(layer, { config, provider: "gibs", prefer: "fastest" })).toEqual([2, 0, 1, 3, 4]);
+  });
+
+  it("orders by speed with fastest, unranked after and in config order", () => {
+    expect(chainOrder(layer, { config, prefer: "fastest" })).toEqual([2, 1, 4, 0, 3]);
+  });
+
+  it("ignores a provider the layer has not got", () => {
+    expect(chainOrder(layer, { config, provider: "nope" })).toEqual([0, 1, 2, 3, 4]);
+    expect(chainOrder(layer, { config, provider: "nope", prefer: "fastest" })).toEqual([2, 1, 4, 0, 3]);
+  });
+
+  it("walks an order, and finds the first position worth asking for a date", () => {
+    const dated = {
+      id: "b",
+      source: {},
+      fallbacks: [{ service: "gibs", product: "p", source: {}, start: "2020-01-01" }],
+    } as unknown as LayerConfig;
+    expect(nextIndex(dated, 1, "2026-01-01", [1, 0])).toBe(0);
+    expect(primaryIndex(dated, [1, 0], "2026-01-01")).toBe(1);
+    expect(primaryIndex(dated, [1, 0], "2010-01-01")).toBe(0);
+    expect(primaryIndex(dated, [1, 0], "2026-01-01", (i) => i === 1)).toBe(0);
   });
 });

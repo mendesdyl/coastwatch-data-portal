@@ -1,6 +1,9 @@
 {
   "$comment": "Hand curation applied by scripts/gen-config.mjs on top of the extracted catalog. Keys are portal (legacy) ids; values are deep-merged into the generated layer. Use null to delete a field.",
   "layers": {
+    "CRWSSTAnomalyd": { "style": { "temperature": "difference" } },
+    "CRWSSTHotSpotd": { "style": { "temperature": "difference" } },
+    "CRWSSTDHWd": { "style": { "temperature": "none" } },
     "nlw410VIIRSm": { "source": { "time": { "fileBase": "V<fbftag>_WW00_nLw410.nc" } } },
     "nlw410VIIRSw": { "source": { "time": { "fileBase": "V<fbftag>_WW00_nLw410.nc" } } },
     "wcofsavgsfcd": {

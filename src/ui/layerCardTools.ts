@@ -6,6 +6,7 @@ import type { AppContext } from "./context";
 import { icon } from "./icons";
 import { layerButtons } from "./layerTools";
 import { serviceOf } from "../core/sourceChain";
+import { sourceReason } from "../services/sourceChoice";
 import { openPaletteEditor } from "./tools/paletteEditor";
 import { canStyle } from "./tools/styleLogic";
 
@@ -54,17 +55,27 @@ export function renderLayerTools(
   </div>`;
 }
 
-/** "via NASA GIBS" on a layer that a stand-in service is drawing; nothing otherwise. */
+/** "via NASA GIBS" on a layer drawn by a service the user would not expect; nothing otherwise. */
 export function renderViaBadge(
   ctx: AppContext,
   inst: LayerInstance,
   cfg: LayerConfig,
 ): TemplateResult | typeof nothing {
-  const drawn = ctx.active.cfgFor(cfg, inst);
-  if (drawn === cfg) return nothing;
-  const name = serviceOf(ctx.config, drawn)?.shortName ?? "another service";
-  const usual = serviceOf(ctx.config, cfg)?.shortName ?? "the usual server";
-  const why = `: ${usual} could not draw this date`;
+  const state = ctx.store.get();
+  const date = inst.date ?? state.date;
+  const reason = sourceReason(ctx.config, cfg, ctx.coverage.of(cfg, date), {
+    provider: inst.provider,
+    prefer: state.prefer,
+    index: ctx.active.get(inst.uid).index,
+    date,
+    lacks: (i) => ctx.coverage.lacks(cfg, i, date),
+  });
+  if (!reason || reason.kind === "chosen") return nothing;
+  const name = serviceOf(ctx.config, ctx.active.cfgFor(cfg, inst))?.shortName ?? "another service";
+  const why =
+    reason.kind === "fastest"
+      ? ": fastest source first is on"
+      : `: ${reason.name} ${reason.kind === "failed" ? "could not draw" : "has no data for"} this date`;
   return html`<span class="via" title=${`Drawn by ${name}${why}`}
     >via ${name}<span class="visually-hidden">${why}</span></span
   >`;

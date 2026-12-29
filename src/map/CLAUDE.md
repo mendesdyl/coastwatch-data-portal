@@ -87,8 +87,8 @@ and the grid (`lat`, `lon`, `descending`) stands in config.
 - For the same reason a missing day would show another day's data. `coverage.json` lists the days a daily set misses
   (`gaps`); `ChainRun` skips the service on those (`ctx.lacks`) and the layer says it has no data. An hourly set
   has no such list.
-- The legend is ours, from `colorBar` (ERDDAP's own is too wide); `stops` were sampled from ERDDAP's legend. A click shows
-  ERDDAP's table for the point (`erddapPointUrl`), framed only for hosts with `frame: true`.
+- The legend is ours, from `colorBar` (ERDDAP's own is too wide); `stops` were sampled from ERDDAP's legend. A click reads
+  ERDDAP's value for the point (`erddapPointUrl`) by JSONP, on hosts with `jsonp: true`.
 - `hideWhite` leaves out the white these palettes give to "nothing here", with an SVG filter on the layer's own
   canvas (`hideWhite.ts`), which works without reading it. Use a palette that starts white.
 - Loading and error reports for picture sources are shared in `sources/tileReports.ts`.
@@ -126,3 +126,8 @@ A layer with `fallbacks` in config moves on by itself to the next service that c
   after two it refused (files appear in date order), or altogether once it left two dates unanswered.
   Then the run starts at the service that last worked, until 5 minutes have passed, the layer is added
   again, or the own source answers (memory is per layer id, per session).
+- **Another order** (`chainOrder` in `core/sourceChain.ts`): `inst.provider` puts that service's entries first,
+  else `state.prefer: "fastest"` sorts by `services.json` `speed`. Positions stay config indices. "Own source" above
+  then means the run's `primary`: the first position in the order that covers the date; memory is kept per layer
+  and primary. `layerSync` calls `run.reorder` when either changes: it redraws only if something else is drawing,
+  and a provider picked on purpose is asked again even when that leaves the order as it was.

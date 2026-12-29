@@ -18,7 +18,9 @@ import { createActiveSources } from "./services/activeSources";
 import { loadCoverage } from "./services/coverage";
 import { createSlotIndex } from "./services/slots";
 import { createServiceKeys } from "./services/serviceKeys";
-import { browserStorage } from "./services/flags";
+import { createTempUnitPref } from "./services/tempUnit";
+import { browserStorage, readPrefer } from "./services/flags";
+import { setPrefer } from "./core/actions";
 import { createKeyGate } from "./map/keyGate";
 import { startUrlSync, stateFromUrl } from "./services/urlSync";
 import { createSnapshotClient } from "./services/snapshots";
@@ -55,7 +57,9 @@ async function start(): Promise<void> {
   if (!snapshots || !latestP || !coverageP) throw new Error("config loaded without app.json");
   const latest = await latestP;
   const coverage = await coverageP;
-  const initial = stateFromUrl(window.location.search, defaultState(config), config);
+  const prefer = readPrefer(browserStorage());
+  const defaults = setPrefer(defaultState(config), prefer);
+  const initial = stateFromUrl(window.location.search, defaults, config);
   const store = createStore(applyLatestDate(initial, latest, hasDate(window.location.search), config));
   startUrlSync(store, config);
   const keys = createServiceKeys(browserStorage() as Storage | null, window);
@@ -86,7 +90,20 @@ async function start(): Promise<void> {
       return (src && "time" in src ? src.time?.lagMinutes : undefined) ?? 0;
     },
   });
-  const ctx: AppContext = { config, store, map, status, snapshots, latest, coverage, active, slots, keys };
+  const temps = createTempUnitPref(browserStorage());
+  const ctx: AppContext = {
+    config,
+    store,
+    map,
+    status,
+    snapshots,
+    latest,
+    coverage,
+    active,
+    slots,
+    keys,
+    temps,
+  };
   const app = document.querySelector<CwApp>("cw-app");
   bindToolkit(ctx);
   bindToolkitChart(ctx);

@@ -45,10 +45,10 @@ export interface HostPolicy {
    */
   outsideRange?: boolean;
   /**
-   * True when the host may be shown in an `<iframe>` (it sends no X-Frame-Options or CSP frame-ancestors;
-   * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
+   * True when the host runs an ERDDAP without CORS whose tables are read by JSONP, in a sandboxed frame
+   * (services/erddapJsonp.ts). Missing = false. Only servers we trust to answer with data: see the module.
    */
-  frame?: boolean;
+  jsonp?: boolean;
   /** Missing = the host takes our style and palette names unchanged. */
   wmsStyles?: WmsStyleDialect;
   /**
@@ -89,6 +89,8 @@ export interface ServiceConfig {
   url: string;
   attribution?: string;
   licenseUrl?: string;
+  /** Rank for "fastest source first", 1 = fastest; absent = not ranked. */
+  speed?: number;
   /** Present only when the service needs the user's own key. */
   key?: ServiceKeyConfig;
 }
@@ -155,24 +157,7 @@ export interface AppConfig {
     maxPanelHeight?: number;
     /** Legend: `startCollapsed` (default true) loads it showing only its toggle and close buttons. */
     legend?: { startCollapsed?: boolean };
-    /** ERDDAP value table framed in the point popup (no relay); see resolvePointFrame(). */
-    pointFrame?: {
-      maxFrames?: number;
-      height?: number;
-      popupWidth?: number;
-      slowAfterMs?: number;
-      cropTop?: number;
-      cropLeft?: number;
-    };
-    /** ERDDAP's coverage table framed in the layer description; see resolveCoverageFrame(). */
-    coverageFrame?: {
-      width?: number;
-      height?: number;
-      cropTop?: number;
-      cropLeft?: number;
-      slowAfterMs?: number;
-    };
-    /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
+    /** The point popup (its width) and its feature sections; see resolveFeaturePopup(). */
     featurePopup?: { width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;
@@ -236,6 +221,11 @@ export interface LayerStyle {
   sliderMin: number;
   sliderMax: number;
   units: string;
+  /**
+   * For temperature units: "difference" (an anomaly: converted without the offset) or "none" (not a temperature,
+   * whatever the units say, e.g. degree heating weeks). Missing = a temperature.
+   */
+  temperature?: "difference" | "none";
   /** Default for values outside min..max; each side missing = "default" (server behaviour). */
   outside?: Partial<OutsideRange>;
 }
@@ -793,6 +783,8 @@ export interface LayerInstance {
   crop?: [number, number];
   /** Pins this instance to a date instead of following the app date (study layers). */
   date?: IsoDate;
+  /** The service (services.json id) the user chose to draw it; absent = automatic. */
+  provider?: string;
   /** Parameters this version of the app doesn't model; kept so URLs round-trip. */
   extra?: Record<string, string>;
 }
@@ -814,4 +806,6 @@ export interface AppState {
   layers: LayerInstance[];
   /** uid of the layer the legend and tools focus on. */
   selected: string | null;
+  /** Order automatic layers' services by speed; absent = the original product first. */
+  prefer?: "fastest";
 }

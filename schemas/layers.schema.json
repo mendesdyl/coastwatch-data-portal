@@ -794,6 +794,9 @@
             "units": {
               "type": "string"
             },
+            "temperature": {
+              "enum": ["difference", "none"]
+            },
             "outside": {
               "type": "object",
               "additionalProperties": false,

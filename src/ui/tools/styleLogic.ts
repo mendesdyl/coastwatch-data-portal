@@ -1,8 +1,9 @@
 // Pure logic behind the palette window (no Lit, no DOM): slider ⇄ value mapping for linear and log
-// scales, validation of manually typed ranges, and Kelvin display values.
-import { kelvinTo } from "../../core/format";
+// scales, and validation of manually typed ranges.
 import { isRepainted } from "../../core/sourceChain";
+import type { TempView } from "../../core/temperature";
 import type { LayerConfig, LayerInstance, ScaleType } from "../../core/types";
+import { fieldText, readField } from "./tempText";
 
 /** Resolution of the range sliders. */
 export const SLIDER_STEPS = 1000;
@@ -58,17 +59,34 @@ export function tidy(v: number): number {
 
 export type RangeCheck = { ok: true; range: [number, number] } | { ok: false; error: string };
 
-/** Validate manual min/max entry (strings from the inputs). */
-export function checkManualRange(minText: string, maxText: string, scale: ScaleType): RangeCheck {
+/** How the typed texts relate to the layer's values (ranges are always in the layer's own unit). */
+export interface FieldContext {
+  /** The unit the fields are in, for a temperature layer. */
+  view?: TempView | null;
+  /** The range the fields were showing: an unchanged text keeps its exact value. */
+  current?: [number, number];
+}
+
+/** Validate manual min/max entry (strings from the inputs). Messages use the unit that was typed in. */
+export function checkManualRange(
+  minText: string,
+  maxText: string,
+  scale: ScaleType,
+  { view, current }: FieldContext = {},
+): RangeCheck {
   if (minText.trim() === "" || maxText.trim() === "")
     return { ok: false, error: "Enter both a minimum and a maximum." };
-  const lo = Number(minText);
-  const hi = Number(maxText);
+  const lo = readField(minText, current ? [current[0]] : [], view);
+  const hi = readField(maxText, current ? [current[1]] : [], view);
   if (!Number.isFinite(lo) || !Number.isFinite(hi))
     return { ok: false, error: "Minimum and maximum must be numbers." };
   if (lo >= hi) return { ok: false, error: "Minimum must be less than maximum." };
-  if (scale === "log" && lo <= 0) return { ok: false, error: "A log scale needs a minimum above 0." };
+  if (scale === "log" && lo <= 0) return { ok: false, error: logFloorError(view) };
   return { ok: true, range: [lo, hi] };
+}
+
+export function logFloorError(view?: TempView | null): string {
+  return `A log scale needs a minimum above ${fieldText(0, view)}.`;
 }
 
 /** Validate a manually typed crop window: a valid range that lies inside the colour range. */
@@ -77,32 +95,21 @@ export function checkManualCrop(
   maxText: string,
   colourRange: [number, number],
   scale: ScaleType,
+  context: FieldContext = {},
 ): RangeCheck {
-  const res = checkManualRange(minText, maxText, scale);
+  const res = checkManualRange(minText, maxText, scale, context);
   if (!res.ok) return res;
-  if (res.range[0] < colourRange[0] || res.range[1] > colourRange[1])
-    return {
-      ok: false,
-      error: `Keep the crop inside the colours' range, ${colourRange[0]} to ${colourRange[1]}.`,
-    };
-  return res;
-}
-
-export function isKelvin(units: string | undefined): boolean {
-  return units === "Kelvin" || units === "K";
-}
-
-/** "271 K to 310 K" as °C and °F strings, or null when the units aren't Kelvin. */
-export function kelvinRange(
-  range: [number, number],
-  units: string | undefined,
-): { c: string; f: string } | null {
-  if (!isKelvin(units)) return null;
-  const [lo, hi] = [kelvinTo(range[0]), kelvinTo(range[1])];
-  return {
-    c: `${lo.c.toFixed(2)} °C to ${hi.c.toFixed(2)} °C`,
-    f: `${lo.f.toFixed(0)} °F to ${hi.f.toFixed(0)} °F`,
-  };
+  const { view } = context;
+  // A colour limit typed as it reads in the shown unit is that limit, not a hair outside it.
+  const [lo, hi] = [minText, maxText].map((text, i) => {
+    const limit = colourRange[i] as number;
+    return Number(text) === Number(fieldText(limit, view)) ? limit : (res.range[i] as number);
+  }) as [number, number];
+  if (lo < colourRange[0] || hi > colourRange[1]) {
+    const [from, to] = view?.converted ? colourRange.map((v) => fieldText(v, view)) : colourRange;
+    return { ok: false, error: `Keep the crop inside the colours' range, ${from} to ${to}.` };
+  }
+  return { ok: true, range: [lo, hi] };
 }
 
 /** Palette ids to offer: the featured ones, preceded by the active palette when it isn't among them. */

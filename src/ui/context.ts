@@ -10,6 +10,7 @@ import type { CoverageIndex } from "../services/coverage";
 import type { LatestDates } from "../services/latestDates";
 import type { SlotIndex } from "../services/slots";
 import type { ServiceKeys } from "../services/serviceKeys";
+import type { TempUnitPref } from "../services/tempUnit";
 
 export interface AppContext {
   config: Config;
@@ -26,6 +27,8 @@ export interface AppContext {
   slots: SlotIndex;
   /** The user's own keys for services that need one. Never part of the URL state. */
   keys: ServiceKeys;
+  /** The unit temperatures are shown in (display only). See core/temperature.ts. */
+  temps: TempUnitPref;
 }
 
 export type { StatusMessage };

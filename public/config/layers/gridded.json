@@ -636,7 +636,8 @@
         "scale": "linear",
         "sliderMin": -20,
         "sliderMax": 20,
-        "units": "degrees Celsius"
+        "units": "degrees Celsius",
+        "temperature": "difference"
       },
       "attribution": "NOAA Coral Reef Watch",
       "legend": {
@@ -717,7 +718,8 @@
         "scale": "linear",
         "sliderMin": -6,
         "sliderMax": 6,
-        "units": "degrees Celsius"
+        "units": "degrees Celsius",
+        "temperature": "difference"
       },
       "attribution": "NOAA Coral Reef Watch",
       "legend": {
@@ -798,7 +800,8 @@
         "scale": "linear",
         "sliderMin": -20,
         "sliderMax": 20,
-        "units": "degrees Celsius"
+        "units": "degrees Celsius",
+        "temperature": "none"
       },
       "attribution": "NOAA Coral Reef Watch",
       "legend": {

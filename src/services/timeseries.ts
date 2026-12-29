@@ -72,14 +72,14 @@ export function timeseriesUrl(cfg: LayerConfig, req: SeriesRequest, format: Seri
 /**
  * An ERDDAP link for one point and date (the popup's "Open value in ERDDAP"): the time-series template
  * for a one-day window, else the subset template cut to the point. Null when the layer has neither.
- * `format` is `htmlTable` (the full ERDDAP page: the link, and what the popup frames cropped).
+ * `htmlTable` is the ERDDAP page the popup links to; `json` is what it reads for its value table.
  */
 export function pointErddapUrl(
   cfg: LayerConfig,
   date: IsoDate,
   lon: number,
   lat: number,
-  format: "htmlTable" = "htmlTable",
+  format: "htmlTable" | "json" = "htmlTable",
 ): string | null {
   const [x, y] = normalizePoint(lon, lat);
   const series = timeseriesUrl(cfg, { start: date, end: date, lat: y, lon: x }, format);

@@ -4,6 +4,7 @@
 //   &d=2026-12-12[T18:30Z]      date (UTC), optional time for sub-daily layers
 //   &d2=2026-12-20              range end
 //   &bm=esri-dark-gray          basemap (omitted when default)
+//   &pf=fast                    fastest source first (omitted when off)
 //   &l=<id>:o=80:p=alg&l=...    one per active layer, bottom → top
 //
 // Legacy CoastWatch permalinks (?layer1=<datasetId>&lat=&lon=&z=&date=YYYYMMDD&daysback=N) decode too.
@@ -12,6 +13,7 @@ import { addDays, fromCompact, isIsoDate, isIsoTime } from "../core/dates";
 import { wrapLon } from "../core/format";
 import type { AppState, Config, IsoDate, IsoTime, LayerInstance } from "../core/types";
 import { clampCrop } from "../core/crop";
+import { chainOrder, serviceIdAt } from "../core/sourceChain";
 import { LAYER_FIELDS, fmtNum } from "./layerFields";
 
 export interface CodecContext {
@@ -82,6 +84,13 @@ export function decodeLayer(raw: string, ctx: CodecContext): LayerInstance | nul
     if (field) Object.assign(inst, field.decode(value, cfg) ?? {});
     else if (key) extra[key] = value;
   }
+  // A provider no service of this layer has would do nothing: drop it (kept when config can't tell).
+  if (inst.provider && cfg && ctx.config.services) {
+    const has = chainOrder(cfg, { config: ctx.config }).some(
+      (i) => serviceIdAt(ctx.config, cfg, i) === inst.provider,
+    );
+    if (!has) delete inst.provider;
+  }
   if (inst.date && inst.date > ctx.today) inst.date = ctx.today;
   if (inst.crop) {
     const range = inst.range ?? [cfg?.style?.min ?? 0, cfg?.style?.max ?? 1];
@@ -101,11 +110,12 @@ export function encodeState(s: AppState, config: Config): string {
   q.push(`d=${s.date}${s.time ? `T${s.time}Z` : ""}`);
   if (s.dateEnd) q.push(`d2=${s.dateEnd}`);
   if (s.basemap !== config.app.defaultBasemap) q.push(`bm=${esc(s.basemap)}`);
+  if (s.prefer) q.push("pf=fast");
   for (const l of s.layers) q.push(`l=${encodeLayer(l, config)}`);
   return `?${q.join("&")}`;
 }
 
-const MODERN_KEYS = new Set(["v", "bbox", "d", "d2", "bm", "l"]);
+const MODERN_KEYS = new Set(["v", "bbox", "d", "d2", "bm", "pf", "l"]);
 const isLegacyKey = (k: string) =>
   ["layer", "lat", "lon", "z", "date", "daysback", "time"].some((x) => k.includes(x));
 
@@ -128,6 +138,8 @@ export function hasDate(search: string): boolean {
 export function decodeState(search: string, base: AppState, ctx: CodecContext): AppState {
   const pairs = parseQuery(search);
   const s: AppState = { ...base, view: { ...base.view }, layers: [] };
+  // The query says it all: a shared link must show what its writer saw, not the reader's preference.
+  delete s.prefer;
   let sawLayers = false;
   let sawModernView = false;
 
@@ -202,6 +214,9 @@ export function decodeState(search: string, base: AppState, ctx: CodecContext): 
         break;
       case "bm":
         if (ctx.config.app.basemaps.some((b) => b.id === v)) s.basemap = v;
+        break;
+      case "pf":
+        if (v === "fast") s.prefer = "fastest";
         break;
       case "l": {
         if (!sawLayers) {

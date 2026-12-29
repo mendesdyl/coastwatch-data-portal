@@ -91,11 +91,55 @@ export async function mockCoverage(
   );
 }
 
+/** A live ERDDAP value or coverage request is never made: unless a test answers it (page.route), it is a 404. */
+async function closeErddapJsonp(page: Page): Promise<void> {
+  await page.context().route(/\/erddap\/.*[?&]\.jsonp=/, (route) => route.fulfill({ status: 404, body: "" }));
+}
+
+export interface JsonpTable {
+  columnNames: string[];
+  columnUnits?: (string | null)[];
+  rows: (string | number | null)[][];
+}
+
+/** Answer ERDDAP's JSONP requests matching `url` with `table(requestUrl)`; null answers 404. Returns the URLs. */
+export async function mockJsonp(
+  page: Page,
+  table: (url: string) => JsonpTable | null,
+  url: string | RegExp = /\/erddap\/.*[?&]\.jsonp=/,
+): Promise<string[]> {
+  const urls: string[] = [];
+  await page.route(url, (route) => {
+    const asked = route.request().url();
+    urls.push(asked);
+    const t = table(asked);
+    if (!t) return route.fulfill({ status: 404, body: "" });
+    const name = /[?&]\.jsonp=(\w+)/.exec(asked)![1];
+    return route.fulfill({
+      contentType: "application/javascript",
+      body: `${name}(${JSON.stringify({ table: t })})`,
+    });
+  });
+  return urls;
+}
+
+/** ERDDAP's answer for one SST point. */
+export const sstPoint = (
+  value: number | null,
+  units = "kelvin",
+  time = "2026-12-10T12:00:00Z",
+): JsonpTable => ({
+  columnNames: ["time", "latitude", "longitude", "analysed_sst"],
+  columnUnits: ["UTC", "degrees_north", "degrees_east", units],
+  rows: [[time, 38.025, -67.975, value]],
+});
+
 /** Open the app and wait until the shell is mounted and the map has rendered once. */
 export async function openApp(page: Page, query = ""): Promise<void> {
   await mockThredds(page);
   await mockImagery(page);
   await closeStandIns(page);
+  await closeErddapJsonp(page);
   await mockCoverage(page.context());
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

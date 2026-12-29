@@ -118,6 +118,9 @@ test.describe("On the map section", () => {
     await page.mouse.move(h2.x + h2.width / 2, h2.y + h2.height / 2);
     await page.mouse.down();
     await page.mouse.move(h2.x + h2.width / 2, top.y + 4, { steps: 6 });
+    // Cards are taller than the list on small screens: holding at the top edge scrolls up to the first.
+    await expect.poll(() => sec.locator(".list").evaluate((el) => el.scrollTop)).toBe(0);
+    await page.mouse.move(h2.x + h2.width / 2, top.y + 5);
     await page.mouse.up();
     expect((await state(page)).layers.map((l) => l.id)).toEqual([before[1], before[0]]);
   });

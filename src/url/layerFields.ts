@@ -74,6 +74,12 @@ export const LAYER_FIELDS: LayerField[] = [
     },
   },
   {
+    // v = the service chosen to draw the layer (services.json id). Checked against the chain by the codec.
+    key: "v",
+    encode: (i) => i.provider,
+    decode: (v) => (/^[\w-]+$/.test(v) ? { provider: v } : null),
+  },
+  {
     key: "d",
     encode: (i) => i.date,
     decode: (v) => (isIsoDate(v) ? { date: v } : null),

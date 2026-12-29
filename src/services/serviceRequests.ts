@@ -330,6 +330,7 @@ export function erddapPointUrl(
   slot: ServiceSlot,
   lon: number,
   lat: number,
+  format: "htmlTable" | "json" = "htmlTable",
 ): string | null {
   const x = ((((lon + 180) % 360) + 360) % 360) - 180;
   const inside = (v: number, a: GridAxis) => v >= a.min - a.step / 2 && v <= a.max + a.step / 2;
@@ -337,7 +338,7 @@ export function erddapPointUrl(
   // ERDDAP refuses a point past the outermost cell centre, even within that cell.
   const at = (v: number, a: GridAxis) => `[(${Number(Math.min(a.max, Math.max(a.min, v)).toFixed(4))})]`;
   const time = erddapTime(stamp(src, slot));
-  return `${src.base}.htmlTable?${escapeQuery(`${src.variable}[(${time})]${src.extraDims ?? ""}${at(lat, src.grid.lat)}${at(x, src.grid.lon)}`)}`;
+  return `${src.base}.${format}?${escapeQuery(`${src.variable}[(${time})]${src.extraDims ?? ""}${at(lat, src.grid.lat)}${at(x, src.grid.lon)}`)}`;
 }
 
 /**

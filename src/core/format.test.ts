@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLonLat, formatReadout, kelvinTo, wrapLon } from "./format";
+import { formatLonLat, formatReadout, wrapLon } from "./format";
 
 describe("format", () => {
   it("formats hemisphere letters", () => {
@@ -12,10 +12,6 @@ describe("format", () => {
     expect(formatLonLat(370, 0, 0)).toBe("0° N, 10° E");
     expect(wrapLon(-70.1235)).toBe(-70.1235);
     expect(wrapLon(180)).toBe(-180);
-  });
-  it("converts Kelvin", () => {
-    expect(kelvinTo(273.15)).toEqual({ c: 0, f: 32 });
-    expect(kelvinTo(310)).toEqual({ c: 36.85, f: 98 });
   });
 });
 

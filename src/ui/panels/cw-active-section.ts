@@ -13,7 +13,7 @@ import { layerVia } from "../../core/sourceChain";
 import { renderVersionTag, versionTagStyles } from "../versionTag";
 import "../cw-date-tag";
 import { icon } from "../icons";
-import { layerToolsStyles, renderLayerTools, renderViaBadge } from "../layerCardTools";
+import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
 import { startDrag } from "../tools/dragReorder";
 import { UserDataElement } from "../tools/userDataBase";
 import {
@@ -27,6 +27,7 @@ import {
 import "../tools/studyLayer";
 import "../tools/infoDialog";
 import "../tools/cw-palette-bar";
+import "../tools/cw-source-select";
 import "../tools/cw-userdata-active";
 
 /** Detail of the window event `cw-reveal` the shell sends when a rail button asks to show a section. */
@@ -204,7 +205,7 @@ export class CwActiveSection extends UserDataElement {
           .date=${inst.date}
           .fallbackText=${lt ? `Latest: ${formatLatest(lt)}` : undefined}
         ></cw-date-tag>
-        ${renderViaBadge(this.ctx, inst, cfg)}
+        <cw-source-select .ctx=${this.ctx} .uid=${inst.uid}></cw-source-select>
       </div>
       <cw-palette-bar .ctx=${this.ctx} .layerId=${inst.id} .uid=${inst.uid}></cw-palette-bar>
       <div class="foot">
@@ -387,8 +388,7 @@ export class CwActiveSection extends UserDataElement {
         gap: 0 6px;
         padding-inline: 8px;
       }
-      .latest > .version,
-      .latest > .via {
+      .latest > .version {
         margin-block-end: 4px;
       }
       cw-palette-bar {

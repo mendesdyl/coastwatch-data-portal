@@ -14,12 +14,6 @@ export function wrapLon(lon: number): number {
   return ((((lon + 180) % 360) + 360) % 360) - 180;
 }
 
-/** Kelvin value → { c, f } rounded for display. */
-export function kelvinTo(k: number): { c: number; f: number } {
-  const c = k - 273.15;
-  return { c: Math.round(c * 100) / 100, f: Math.round((c * 9) / 5 + 32) / 1 };
-}
-
 const pad = (n: number, width: number, digits: number) => n.toFixed(digits).padStart(width, "\u00a0");
 
 /**

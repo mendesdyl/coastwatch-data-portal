@@ -2,7 +2,7 @@
 // a THREDDS file that holds every date in other units, and a server that knows other palette names.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { mockCoverage, mockThredds, openApp } from "./helpers";
+import { mockCoverage, mockThredds, openApp, mockJsonp } from "./helpers";
 
 const png = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
 
@@ -57,10 +57,11 @@ test("an ERDDAP without CORS draws the eddies in its own colours, with the sea l
   const scale = (await openLegend(page)).locator("figure.own [role=img]");
   await expect(scale).toHaveAttribute("aria-label", "Palette: 0 to 5000");
 
-  // A click shows ERDDAP's table for the point, since the picture cannot be read.
-  await page.route("**/noaacweddymunsterdaily.htmlTable?**", (r) =>
-    r.fulfill({ contentType: "text/html", body: "<table class=erd><tr><td>3231</td></tr></table>" }),
-  );
+  // A click reads ERDDAP's value for the point, since the picture cannot be read.
+  await mockJsonp(page, () => ({
+    columnNames: ["time", "Label_cyclo"],
+    rows: [["2026-12-09T00:00:00Z", 3231]],
+  }));
   const box = (await page.locator("#map").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   const link = page
@@ -68,6 +69,7 @@ test("an ERDDAP without CORS draws the eddies in its own colours, with the sea l
     .getByRole("link", { name: /ERDDAP/ })
     .first();
   await expect(link).toHaveAttribute("href", /Label_cyclo.*2026-12-09T00/);
+  await expect(page.locator("cw-point-popup tbody td").last()).toContainText("3231");
 });
 
 test("a day the server misses is not drawn with another day's data", async ({ page }) => {
