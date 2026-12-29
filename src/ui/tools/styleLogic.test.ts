@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tempView } from "../../core/temperature";
 import type { LayerConfig } from "../../core/types";
 import {
   bandsFor,
@@ -6,8 +7,6 @@ import {
   SLIDER_STEPS,
   checkManualCrop,
   checkManualRange,
-  isKelvin,
-  kelvinRange,
   paletteChoices,
   positionToValue,
   resetPatch,
@@ -59,15 +58,35 @@ describe("manual range", () => {
   });
 });
 
-describe("kelvin", () => {
-  it("shows °C and °F only for Kelvin", () => {
-    expect(isKelvin("Kelvin")).toBe(true);
-    expect(isKelvin("Kelvin / km")).toBe(false);
-    expect(kelvinRange([273.15, 310], "Kelvin")).toEqual({
-      c: "0.00 °C to 36.85 °C",
-      f: "32 °F to 98 °F",
+describe("manual range in a converted temperature unit", () => {
+  const view = tempView({ units: "Kelvin" }, "C");
+
+  it("reads typed values as the shown unit and returns the layer's own", () => {
+    expect(checkManualRange("0", "30", "linear", { view })).toEqual({ ok: true, range: [273.15, 303.15] });
+  });
+  it("does not drift an end whose text is unchanged", () => {
+    const f = tempView({ units: "Kelvin" }, "F");
+    expect(checkManualRange("28.13", "90", "linear", { view: f, current: [271, 310] })).toEqual({
+      ok: true,
+      range: [271, 305.372222],
     });
-    expect(kelvinRange([0, 1], "m/s")).toBeNull();
+  });
+  it("states the log limit in the typed unit", () => {
+    expect(checkManualRange("-300", "5", "log", { view })).toEqual({
+      ok: false,
+      error: "A log scale needs a minimum above -273.15.",
+    });
+  });
+  it("states the crop limits in the typed unit, and accepts them as typed", () => {
+    expect(checkManualCrop("-10", "20", [271, 310], "linear", { view })).toEqual({
+      ok: false,
+      error: "Keep the crop inside the colours' range, -2.15 to 36.85.",
+    });
+    const f = tempView({ units: "Kelvin" }, "F");
+    expect(checkManualCrop("28.13", "98.33", [271, 310], "linear", { view: f })).toEqual({
+      ok: true,
+      range: [271, 310],
+    });
   });
 });
 

@@ -114,9 +114,13 @@ test.describe("palette crop", () => {
     const win = await openEditor(page, `${URL_Q}:c=290,300`);
     await expect(win.getByRole("radio", { name: "Crop (keep colours)" })).toBeChecked();
     await expect(win.getByRole("slider", { name: "Minimum" })).toHaveAttribute("aria-valuetext", "290 K");
-    await expect(win.getByText("16.85 °C to 26.85 °C").first()).toBeVisible();
     const bar = page.locator("cw-active-section").locator("cw-palette-bar .bar").first();
     await expect(bar).toHaveAttribute("aria-label", /cropped\): 290 to 300/);
+
+    await win.getByRole("button", { name: /Celsius/ }).click();
+    await expect(win.getByRole("slider", { name: "Minimum" })).toHaveAttribute("aria-valuetext", "16.85 °C");
+    await expect(win.locator('[data-field="max"]')).toHaveValue("26.85");
+    await expect(bar).toHaveAttribute("aria-label", /cropped\): 16\.85 to 26\.85 degrees Celsius/);
   });
 
   test("the option is not offered on a host without transparency outside the range", async ({ page }) => {
