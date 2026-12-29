@@ -108,6 +108,7 @@ export class CwTimeseries extends CwElement {
   private q: PointQuery | null = null;
   private abort: AbortController | null = null;
   private initialised = false;
+  private offLayers: (() => void) | null = null;
 
   /** Latest date this layer can show: today, or its newest file when the snapshot knows it. */
   private latestAllowed(): string {
@@ -145,11 +146,16 @@ export class CwTimeseries extends CwElement {
   override connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("keydown", this.onKey, true);
+    // The window goes with its layer (and takes its marker); focus stays where the user removed it from.
+    this.offLayers = this.ctx?.store.subscribe((next) => {
+      if (!next.layers.some((l) => l.uid === this.inst.uid)) this.remove();
+    }) as () => void;
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("keydown", this.onKey, true);
+    this.offLayers?.();
     this.abort?.abort();
     this.q?.cancelPick();
     this.q?.setMarker("series", null);
