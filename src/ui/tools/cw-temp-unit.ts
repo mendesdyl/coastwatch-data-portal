@@ -1,5 +1,6 @@
 // K / °C / °F switch: which unit temperatures are shown in, everywhere (ctx.temps). Shared by the point popup
-// and the palette editor; `native` is the layer's own unit, pressed until the user has chosen one.
+// and the palette editor; `native` is the layer's own unit, pressed until the user has chosen one
+// (null: the layers on show differ, so none is).
 import { css, html } from "lit";
 import { TEMP_UNITS, type TempUnit } from "../../core/temperature";
 import { CwElement } from "../base";
@@ -12,7 +13,7 @@ const LABELS: Record<TempUnit, [short: string, name: string]> = {
 
 export class CwTempUnit extends CwElement {
   static override properties = { ...CwElement.properties, native: {} };
-  declare native: TempUnit;
+  declare native: TempUnit | null;
 
   constructor() {
     super();

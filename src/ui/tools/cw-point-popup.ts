@@ -575,8 +575,11 @@ export class CwPointPopup extends CwElement {
     const cur = this.pages[this.pageIdx];
     const pending = this.sections.filter((s) => s.state === "loading");
     const blocks = [...this.blocks].sort((a, b) => a.order - b.order);
-    const temperature = blocks.find((b) => b.style.temperature !== "none" && tempUnitOf(b.style.units));
-    const native = temperature ? tempUnitOf(temperature.style.units) : null;
+    const natives = new Set(
+      blocks.flatMap((b) => (b.style.temperature === "none" ? [] : (tempUnitOf(b.style.units) ?? []))),
+    );
+    // Layers in different units: no button is pressed until the user picks one for all.
+    const native = natives.size === 1 ? [...natives][0] : null;
     const unit = this.ctx.temps.get();
     const onMap = (uid: string) => {
       const a = this.ctx.active.get(uid);
@@ -611,7 +614,7 @@ export class CwPointPopup extends CwElement {
           : nothing
       }
       ${
-        cur?.kind === "values" && native
+        cur?.kind === "values" && natives.size
           ? html`<div class="units"><cw-temp-unit .ctx=${this.ctx} .native=${native}></cw-temp-unit></div>`
           : nothing
       }

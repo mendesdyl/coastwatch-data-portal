@@ -161,6 +161,21 @@ test("°C and °F convert the numbers, and the choice stays for the next click",
   await expect(popupOf(page).locator("tbody tr").nth(0).locator(".value")).toHaveText("73.4");
 });
 
+test("layers in different units leave the unit switch unset until one is picked", async ({ page }) => {
+  await mockServices(page);
+  await page.route(/pae-paha\.pacioos/, (r) => r.abort());
+  await mockJsonp(page, (u) => (u.includes("noaacwBLENDEDsstDaily") ? sstPoint(296.15) : null));
+  await openApp(page, `${QUERY}&l=crwsst`);
+  await clickMapCentre(page);
+  const popup = popupOf(page);
+  await expect(popup.locator("li")).toHaveCount(2);
+  const unit = popup.getByRole("group", { name: "Temperature unit" });
+  await expect(unit.locator('[aria-pressed="false"]')).toHaveCount(3);
+  await unit.getByRole("button", { name: /Celsius/ }).click();
+  await expect(unit.locator('[aria-pressed="true"]')).toHaveText(/°C/);
+  await expect(popup.locator("li").filter({ hasText: SHORT }).locator(".value").first()).toHaveText("23");
+});
+
 test("layers are divided; a removed or hidden layer takes its block, the last one the popup", async ({
   page,
 }) => {
