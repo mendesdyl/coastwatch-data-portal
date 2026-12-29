@@ -330,6 +330,29 @@ describe("ChainRun in another order (a chosen provider, or fastest first)", () =
     expect(t.chain.index).toBe(0);
   });
 
+  it("asks a picked service again even when that leaves the order as it was", () => {
+    const t = run(cfg(fb(), fb()));
+    t.failThrice();
+    t.now().health("ok");
+    expect(t.chain.reorder([0, 1, 2])).toBe(false); // back to automatic: nothing to re-ask
+    expect(t.chain.index).toBe(1);
+    expect(t.chain.reorder([0, 1, 2], "2026-01-01", true)).toBe(true); // the own source was picked
+    expect(t.chain.index).toBe(0);
+    t.now().health("ok");
+    expect(t.chain.reorder([0, 1, 2], "2026-01-01", true)).toBe(false); // already the one drawing
+    expect(t.hooks.draw).toHaveBeenCalledTimes(3);
+  });
+
+  it("asks a picked service again after nothing had the date", () => {
+    const t = run(cfg(fb()));
+    t.failThrice();
+    t.failThrice();
+    expect(t.chain.status).toBe("failed");
+    expect(t.chain.reorder([0, 1], "2026-01-01", true)).toBe(true);
+    expect(t.chain).toMatchObject({ index: 0, status: "trying" });
+    expect(t.hooks.cleared).toHaveBeenCalled();
+  });
+
   it("does not redraw when the new first service is already drawing", () => {
     const t = run(cfg(fb(), fb()));
     t.now().health("ok");

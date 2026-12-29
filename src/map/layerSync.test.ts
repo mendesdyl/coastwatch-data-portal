@@ -173,4 +173,13 @@ describe("syncLayers with fallbacks", () => {
     });
     expect(built.map((b) => b.type)).toEqual(["thredds-wms", "xyz-time", "thredds-wms"]);
   });
+
+  it("asks the own source again when it is picked while a stand-in draws for it", () => {
+    const t = setup();
+    t.fail();
+    built[1]!.ctx.health!("u", "ok");
+    t.patch({ provider: "one" }, true);
+    expect(built.map((b) => b.type)).toEqual(["thredds-wms", "xyz-time", "thredds-wms"]);
+    expect(t.active.get("u")).toEqual({ index: 0, status: "trying" });
+  });
 });

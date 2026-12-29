@@ -174,7 +174,8 @@ export function syncLayers(
           const dateChanged = old.date !== inst.date || (timeChanged && !inst.date);
           if (old.provider !== inst.provider || preferChanged) {
             ctx.clearStatus?.(`${inst.uid}-via`); // what it says is about the order just replaced
-            replaced = run.reorder(orderOf(cfg, inst, state), inst.date ?? state.date);
+            const picked = old.provider !== inst.provider && inst.provider !== undefined;
+            replaced = run.reorder(orderOf(cfg, inst, state), inst.date ?? state.date, picked);
           } else if (dateChanged) replaced = run.changeDate(inst.date ?? state.date);
           if (!dateChanged && STYLE_KEYS.some((k) => old[k] !== inst[k])) run.restyle();
         }

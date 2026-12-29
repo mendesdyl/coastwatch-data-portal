@@ -184,11 +184,13 @@ export class ChainRun {
 
   /**
    * The user chose another order (a provider, or fastest first): ask the new first service again, even
-   * if it failed a moment ago. True when that replaced the handle; false when what is drawn already is
+   * if it failed a moment ago. `force`: a provider was picked on purpose, so ask it even when that leaves
+   * the order as it was (NOAA chosen while a stand-in draws for it). True when that replaced the handle; false when what is drawn already is
    * that service (or the order is unchanged) and the caller should update it.
    */
-  reorder(order: readonly number[], date: IsoDate = this.date): boolean {
-    if (order.join() === this.order.join()) return date === this.date ? false : this.changeDate(date);
+  reorder(order: readonly number[], date: IsoDate = this.date, force = false): boolean {
+    if (!force && order.join() === this.order.join())
+      return date === this.date ? false : this.changeDate(date);
     this.order = order;
     const sameDay = date === this.date;
     const failed = this.status === "failed";
