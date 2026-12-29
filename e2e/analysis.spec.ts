@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { openApp } from "./helpers";
+import { mockJsonp, openApp, sstPoint } from "./helpers";
 
 const png = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
 const SST = "Blended 5km Night (2016-present)";
@@ -97,15 +97,9 @@ async function axe(page: Page) {
 }
 
 test.describe("point value on click", () => {
-  // The popup frames ERDDAP's .htmlTable page; answer it locally so CI never calls NOAA (see point-frame.spec.ts).
+  // ERDDAP is answered by JSONP here (point-values.spec.ts has the table itself); CI never calls NOAA.
   test.beforeEach(async ({ page }) => {
-    await page.context().route("**/erddap/griddap/*.htmlTable*", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "text/html",
-        body: readFileSync(new URL("./fixtures/erddap-point.htmlTable.html", import.meta.url)),
-      }),
-    );
+    await mockJsonp(page, () => sstPoint(296.12));
   });
 
   test("without the relay: lat/lon and an ERDDAP link per gridded layer", async ({ page }) => {
@@ -121,8 +115,7 @@ test.describe("point value on click", () => {
     expect(href).toContain("/erddap/griddap/noaacwBLENDEDsstDaily.htmlTable?analysed_sst");
     expect(decodeURIComponent(href)).toContain("(2026-12-10T12:00:00Z)");
     expect(decodeURIComponent(href)).toMatch(/\[\(3[78](?:\.\d+)?\)\]\[\(-6[78](?:\.\d+)?\)\]/);
-    // The table itself is framed (see point-frame.spec.ts); the link stays beside it.
-    await expect(popup.locator("iframe")).toHaveCount(1);
+    await expect(popup.locator("tbody tr").first().locator(".value")).toHaveText("296.1");
     expect(await axe(page)).toEqual([]);
   });
 
@@ -200,8 +193,9 @@ test.describe("point value on click", () => {
     await openApp(page, QUERY);
     await clickMapCentre(page);
     const popup = page.getByRole("dialog", { name: /Details at/ });
-    await expect(popup.locator(".value")).toHaveText("294.7");
-    await expect(popup.locator(".unit")).toHaveText(/^K/);
+    const own = popup.locator("tbody tr").first();
+    await expect(own.locator(".value")).toHaveText("294.7");
+    await expect(own.locator(".unit")).toHaveText(/^K/);
     await expect(popup).toContainText("(kelvin)");
     expect(targets.some((t) => t.includes("REQUEST=GetFeatureInfo") && t.includes("20261210000000-"))).toBe(
       true,
@@ -288,6 +282,28 @@ test.describe("time series at a point", () => {
     await tool.getByLabel("Latitude", { exact: true }).fill("95");
     await tool.getByRole("button", { name: "Show time series" }).click();
     await expect(tool.getByRole("alert").filter({ hasText: "Latitude" })).toBeVisible();
+  });
+
+  test("removing the layer closes the tool and takes its marker", async ({ page }) => {
+    await mockErddap(page);
+    await openApp(page, QUERY);
+    const tool = await openTool(page);
+    const marked = () =>
+      page.evaluate(() => {
+        const { map } = (window as unknown as { __cw: import("../src/ui/context").AppContext }).__cw.map;
+        const layer = map
+          .getLayers()
+          .getArray()
+          .find((l) => l.get("role") === "point-marker") as import("ol/layer/Vector").default;
+        return layer.getSource()!.getFeatures().length;
+      });
+    await expect.poll(marked).toBe(1);
+    await page.evaluate(() => {
+      const { store } = (window as unknown as { __cw: import("../src/ui/context").AppContext }).__cw;
+      store.update((s) => ({ ...s, layers: [] }));
+    });
+    await expect(tool).toHaveCount(0);
+    expect(await marked()).toBe(0);
   });
 
   test("Esc closes the tool and focus returns to its button", async ({ page }) => {

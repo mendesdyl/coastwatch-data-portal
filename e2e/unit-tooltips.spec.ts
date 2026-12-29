@@ -160,8 +160,9 @@ test.describe("unit tooltips", () => {
     const box = (await page.locator("#map").boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     const popup = page.getByRole("dialog", { name: /Details at/ });
-    await expect(popup.locator(".value")).toHaveText("294.7");
-    const unit = unitIn(popup);
+    const own = popup.locator("tbody tr").first();
+    await expect(own.locator(".value")).toHaveText("294.7");
+    const unit = unitIn(own);
     await expect(unit).toContainText("K");
     await expect(unit.locator(".visually-hidden")).toHaveText(" (kelvin)");
     expect(await unit.evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");

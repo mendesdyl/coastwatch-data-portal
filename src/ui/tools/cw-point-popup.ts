@@ -1,35 +1,33 @@
 // Point values on click. Click the map (or press Enter on the focused map for the map centre) and a small
-// popup lists every visible gridded layer's value at that point with its units, plus lat/lon.
-//   - A layer drawn by a repainted service (GIBS, Copernicus Marine, ERDDAP images) asks that service directly
-//     (map/serviceValue.ts) and says which one answered.
-//   - With the relay (app.json relay.url): WMS GetFeatureInfo through relayFetch gives the value.
-//   - Without it: THREDDS sends no CORS headers, so the popup gives the lat/lon and, per layer, an
-//     "Open value in ERDDAP" link for that point and date.
+// popup shows, per visible gridded layer, a table of that layer's sources and their value at the point
+// (pointSources.ts says which rows, pointRead.ts reads them, valuesTable.ts draws them), plus lat/lon.
+//   - Repainted services (GIBS, Copernicus Marine, ERDDAP images) are asked directly.
+//   - THREDDS: WMS GetFeatureInfo through the relay (app.json relay.url); without it, the layer's ERDDAP
+//     dataset by JSONP (services/erddapJsonp.ts). ERDDAP pictures are read the same way.
 // NOAA's ERDDAP copy can lag the map; when snapshots/erddap.json (read on the first click) says ERDDAP has no
-// data for the date yet, the row says how far ERDDAP goes and links that newest date instead of a 404.
+// data for the date yet, its newest date is asked for and linked, and the value says so.
+// The box opens at once with "Loading…" cells; temperatures follow ctx.temps, with a K / °C / °F switch.
+// It follows the layer list: a layer removed or hidden takes its block, pages and pending query with it, and
+// with nothing left the box (and its marker) goes.
 // Features of visible overlay layers under the click (KML placemarks, ArcGIS features, snapshot points) get a
-// section in the same box, in draw order with the gridded rows: name, fields, a live reading, the layer's HTML
+// section in the same box, in draw order with the value blocks: name, fields, a live reading, the layer's HTML
 // description (sanitised) and links. What each layer shows is its `popup` config (services/featurePopup.ts);
 // a layer with `popup.query` asks its ArcGIS service for the features at the click (nothing found = no section).
 // The box shows one page at a time: every feature card is a page (layers in draw order, top first), and all the
-// gridded rows together are the last page, "Values". With more than one page the header has a stepper
+// value blocks together are the last page, "Values". With more than one page the header has a stepper
 // (previous / "2 of 5" / next, also Left/Right while focus is in the box). The page's feature is outlined on the map.
 // Esc or the close button closes it and gives focus back to the map. On phones it is a bottom sheet.
 import { css, html, nothing, type PropertyValues } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { CwElement } from "../base";
-import { shortDateLabel } from "../../core/dates";
-import { isCorsHost, isFrameHost } from "../../core/config";
-import { resolveFeaturePopup, resolvePointFrame } from "../../core/ui";
-import type { AppState, IsoDate, LayerConfig, LayerInstance, LonLat } from "../../core/types";
+import { isCorsHost } from "../../core/config";
+import { tempUnitOf } from "../../core/temperature";
+import { resolveFeaturePopup } from "../../core/ui";
+import type { LayerConfig, LayerInstance, LonLat } from "../../core/types";
 import { esriToOl } from "../../map/esriGeometry";
 import { featureHitsAt } from "../../map/featureHits";
 import { pointQuery, type PointEvent, type PointQuery } from "../../map/pointQuery";
-import { featureInfoUrl, formatValue, isGridded, parseFeatureInfo, valueDate } from "../../map/pointValue";
-import { fetchServiceValue, isServiceDrawn } from "../../map/serviceValue";
-import { serviceOf } from "../../core/sourceChain";
-import { applyKey } from "../../services/serviceKeys";
-import { erddapPointUrl, serviceSlot, toLayerUnits } from "../../services/serviceRequests";
+import { valueDate } from "../../map/pointValue";
 import { fetchLive } from "../../services/featureLive";
 import {
   arcgisQueryUrl,
@@ -46,32 +44,16 @@ import { relayBase, relayFetch } from "../../services/relay";
 import { plainTextHtml, sanitizeHtml } from "../../services/sanitizeHtml";
 import { formatCoord } from "../../services/dataAccess";
 import { within } from "../../services/snapshots";
-import { pointErddapLag, pointErddapUrl } from "../../services/timeseries";
-import "./cw-erddap-frame";
+import { pointErddapLag } from "../../services/timeseries";
 import { icon } from "../icons";
 import type { Geometry } from "ol/geom";
 import { currentPageIndex, pageCount, pageKey, popupPages, stepForKey, type PopupPage } from "./popupPages";
-import { renderUnits, unitStyles } from "../tooltip";
-
-type Row = {
-  uid: string;
-  /** Position in draw order, top of the map first (shared with the feature sections). */
-  order: number;
-  title: string;
-  date: string;
-  units: string;
-  link: string | null;
-  /** True when the row shows ERDDAP's table (the `.htmlTable` link, cropped) in a frame. */
-  framed?: boolean;
-  /** ERDDAP's newest date when it has no data for `date` yet; `link` is then for this date. */
-  newest?: IsoDate;
-  state: "loading" | "value" | "nodata" | "error" | "link" | "none";
-  text?: string;
-  /** The service that answered, when the layer is drawn by a replacement service. */
-  from?: string;
-  /** Class interval of an approximate value. */
-  interval?: string;
-};
+import { tableStyles } from "../tableStyles";
+import { unitStyles } from "../tooltip";
+import "./cw-temp-unit";
+import { readValue, type Reading } from "./pointRead";
+import { blockLink, goneUids, hasValues, sourceRows, type PointArgs } from "./pointSources";
+import { valueBlock, valueStyles, type ValueBlock } from "./valuesTable";
 
 /** A feature card as shown: the resolved card plus what arrives later. */
 type Card = FeatureCard & {
@@ -98,25 +80,17 @@ export function coordLabel(lon: number, lat: number): string {
   return `${formatCoord(Math.abs(lat))}°${lat < 0 ? "S" : "N"}, ${formatCoord(Math.abs(lon))}°${lon < 0 ? "W" : "E"}`;
 }
 
-/** Who answered: the configured service, else the kind of service. */
-function serviceName(config: Parameters<typeof serviceOf>[0], cfg: LayerConfig): string {
-  const s = serviceOf(config, cfg);
-  if (s) return s.shortName ?? s.name;
-  if (cfg.source.type === "gibs-wmts") return "NASA GIBS";
-  return cfg.source.type === "cmems-wmts" ? "Copernicus Marine" : "ERDDAP";
-}
-
 export class CwPointPopup extends CwElement {
   static override properties = {
     ...CwElement.properties,
     point: { state: true },
-    rows: { state: true },
+    blocks: { state: true },
     sections: { state: true },
     pos: { state: true },
     pageKey: { state: true },
   };
   declare point: LonLat | null;
-  declare rows: Row[];
+  declare blocks: ValueBlock[];
   declare sections: Section[];
   declare pos: { x: number; y: number } | null;
   /** Key of the page on show (null until the box opens). Tracked by key so late pages do not move the user. */
@@ -125,20 +99,31 @@ export class CwPointPopup extends CwElement {
   constructor() {
     super();
     this.point = null;
-    this.rows = [];
+    this.blocks = [];
     this.sections = [];
     this.pos = null;
     this.pageKey = null;
   }
 
-  // The popup reads state only when it opens; later date or layer changes are not followed.
+  // Values are read once, at the click; a later date change is not followed. Layers leaving are (prune()).
   protected override watches(): boolean {
     return false;
+  }
+
+  protected override watchesSources(): boolean {
+    return true; // the "On the map" badge follows a switch
+  }
+
+  protected override watchesTemps(): boolean {
+    return true;
   }
 
   private q: PointQuery | null = null;
   private off: (() => void) | null = null;
   private abort: AbortController | null = null;
+  private offLayers: (() => void) | null = null;
+  /** Layers the last click is about (blocks, sections, pending queries) that are still shown. */
+  private live = new Set<string>();
   private onMove = () => this.place();
   private pages: PopupPage[] = [];
   private pageIdx = 0;
@@ -148,7 +133,7 @@ export class CwPointPopup extends CwElement {
 
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
-    this.pages = popupPages(this.rows.length, this.sections);
+    this.pages = popupPages(this.blocks.length, this.sections);
     this.pageIdx = Math.max(0, currentPageIndex(this.pages, this.pageKey, this.pageIdx));
     const cur = this.pages[this.pageIdx];
     if (cur && cur.key !== this.pageKey) this.pageKey = cur.key;
@@ -159,6 +144,9 @@ export class CwPointPopup extends CwElement {
       this.q = pointQuery(this.ctx.map);
       this.off = this.q.onPoint((e) => void this.open(e));
       this.ctx.map.map.on("postrender", this.onMove);
+      this.offLayers = this.ctx.store.subscribe((next, prev) => {
+        if (next.layers !== prev.layers) this.prune();
+      });
     }
     // Every update: a page change resizes the box.
     this.place();
@@ -175,6 +163,7 @@ export class CwPointPopup extends CwElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.off?.();
+    this.offLayers?.();
     this.ctx?.map.map.un("postrender", this.onMove);
     this.abort?.abort();
     document.removeEventListener("keydown", this.onKey, true);
@@ -207,10 +196,21 @@ export class CwPointPopup extends CwElement {
     if (next) this.pageKey = next.key;
   }
 
+  /** Drop what belongs to layers that were removed or hidden; nothing left closes the box. */
+  private prune(): void {
+    const gone = goneUids(this.live, this.ctx.store.get().layers);
+    if (!gone.length) return;
+    gone.forEach((uid) => this.live.delete(uid));
+    this.blocks = this.blocks.filter((b) => this.live.has(b.uid));
+    this.sections = this.sections.filter((s) => this.live.has(s.uid));
+    if (!this.live.size) this.close(false);
+  }
+
   close(refocus: boolean): void {
     this.abort?.abort();
+    this.live = new Set();
     this.point = null;
-    this.rows = [];
+    this.blocks = [];
     this.sections = [];
     this.pageKey = null;
     this.pageIdx = 0;
@@ -223,7 +223,7 @@ export class CwPointPopup extends CwElement {
   }
 
   /**
-   * Ask about the point of `e`: one row per visible gridded layer (values filled in when a relay is set) and one
+   * Ask about the point of `e`: one value block per visible gridded layer (cells filled as answers arrive) and one
    * section per visible layer with features under the click, all in draw order, top layer first.
    */
   async open(e: PointEvent): Promise<void> {
@@ -236,11 +236,7 @@ export class CwPointPopup extends CwElement {
       const own = config.layers.get(inst.id);
       // As drawn now: a layer may have moved to a replacement service.
       const cfg = own && this.ctx.active.cfgFor(own, inst);
-      return inst.visible &&
-        cfg &&
-        (isGridded(cfg) || isServiceDrawn(cfg) || cfg.source.type === "erddap-picture")
-        ? [{ inst, cfg }]
-        : [];
+      return inst.visible && own && cfg && (hasValues(cfg) || hasValues(own)) ? [{ inst, own }] : [];
     });
     // Feature layers: those with features on the map are read now; `popup.query` layers ask their service.
     const featureLayers = top.flatMap((inst) => {
@@ -281,68 +277,44 @@ export class CwPointPopup extends CwElement {
     const abort = (this.abort = new AbortController());
     const relay = relayBase(config.app) !== null;
     const [lon, lat] = lonLat;
-    let rows: Row[] = [];
-    if (layers.length) {
-      // Fetched once, on the first click; without it (missing, slow) the links stay as they are.
-      const erddap = (await within(this.ctx.snapshots.erddap(), ERDDAP_WAIT_MS, null))?.datasets;
-      if (abort.signal.aborted) return;
-      const maxFrames = resolvePointFrame(config.app).maxFrames;
-      let frames = 0;
-      rows = layers.map(({ inst, cfg }) => {
-        const date = valueDate(inst, state);
-        if (isServiceDrawn(cfg)) {
-          return {
-            uid: inst.uid,
-            order: orderOf(inst.uid),
-            title: cfg.shortTitle ?? cfg.title,
-            date,
-            units: cfg.style?.units ?? "",
-            link: null,
-            from: serviceName(config, cfg),
-            state: "loading",
-          } satisfies Row;
-        }
-        if (cfg.source.type === "erddap-picture") {
-          // Its answers cannot be read: ERDDAP's own table, framed where the host allows it, else a link.
-          const link = erddapPointUrl(cfg.source, serviceSlot(cfg.source.time, inst, state), lon, lat);
-          const framed = !!link && frames < maxFrames && isFrameHost(config.app, link);
-          if (framed) frames++;
-          return {
-            uid: inst.uid,
-            order: orderOf(inst.uid),
-            title: cfg.shortTitle ?? cfg.title,
-            date,
-            units: cfg.source.colorBar.units ?? "",
-            link,
-            from: serviceName(config, cfg),
-            ...(framed ? { framed } : {}),
-            state: link ? "link" : "nodata",
-          } satisfies Row;
-        }
-        const newest = pointErddapLag(cfg, date, erddap) ?? undefined;
-        const link = pointErddapUrl(cfg, newest ?? date, lon, lat);
-        // No relay: show ERDDAP's table itself when the host may be framed and ERDDAP has the date.
-        const framed = !relay && !newest && !!link && frames < maxFrames && isFrameHost(config.app, link);
-        if (framed) frames++;
-        return {
-          uid: inst.uid,
-          order: orderOf(inst.uid),
-          title: cfg.shortTitle ?? cfg.title,
-          date,
-          units: cfg.style?.units ?? "",
-          link,
-          ...(framed ? { framed } : {}),
-          ...(newest ? { newest } : {}),
-          state: relay ? "loading" : "link",
-        } satisfies Row;
-      });
-    }
+    const args = layers.map(({ inst, own }): PointArgs => {
+      return {
+        config,
+        cfg: own,
+        inst,
+        state,
+        lon,
+        lat,
+        relay,
+        active: this.ctx.active.get(inst.uid).index,
+        lacks: this.ctx.coverage.lacks,
+        newest: null,
+      };
+    });
+    const blocks = layers.map(({ inst, own }, i): ValueBlock => {
+      const a = args[i] as PointArgs;
+      const picture = own.source.type === "erddap-picture" ? own.source : null;
+      return {
+        uid: inst.uid,
+        order: orderOf(inst.uid),
+        title: own.shortTitle ?? own.title,
+        date: valueDate(inst, state),
+        style: own.style ?? { units: picture?.colorBar.units ?? "" },
+        rows: sourceRows(a).map((r) => ({ ...r, result: { state: "loading" } as Reading })),
+        link: null,
+      };
+    });
+    const live = (this.live = new Set([
+      ...blocks.map((b) => b.uid),
+      ...sections.map((s) => s.uid),
+      ...queries.map((q) => q.inst.uid),
+    ]));
     const loading = (l: (typeof queries)[number]): Section => this.section(l.inst, l.cfg, [], "loading");
     // Opened at once when there is something to show; otherwise only once a query finds something.
     let opened = false;
     const show = () => {
       opened = true;
-      this.rows = rows;
+      this.blocks = blocks.filter((b) => live.has(b.uid));
       this.geoms = geoms;
       this.hlKey = null;
       this.pageKey = null;
@@ -359,12 +331,11 @@ export class CwPointPopup extends CwElement {
     for (const c of sections.flatMap((x) => x.cards.map((card) => ({ uid: x.uid, card })))) {
       this.enrich(c.uid, c.card, abort.signal);
     }
-    const values = layers.map(async ({ inst, cfg }) => {
-      if (!isServiceDrawn(cfg) && !(relay && isGridded(cfg))) return;
-      const patch = await this.fetchValue(cfg, inst, state, lon, lat, abort.signal);
-      if (abort.signal.aborted) return;
-      this.rows = this.rows.map((r) => (r.uid === inst.uid ? { ...r, ...patch } : r));
-    });
+    const values = this.readBlocks(
+      blocks.map((b) => b.uid),
+      args,
+      abort.signal,
+    );
     // Service queries run alongside; a layer that finds nothing drops out of the popup. With nothing else to
     // show, a click waits `queryWaitMs` for a first hit and otherwise opens nothing.
     const timer = onlyQueries
@@ -375,7 +346,7 @@ export class CwPointPopup extends CwElement {
     const done = queries.map(async (l) => {
       const title = l.cfg.shortTitle ?? l.cfg.title;
       const found = l.popup.query ? await this.queryFeatures(l.cfg, l.popup.query, e, abort.signal) : [];
-      if (abort.signal.aborted) return;
+      if (abort.signal.aborted || !live.has(l.inst.uid)) return;
       const cards: FeatureCard[] = [];
       found.forEach((f, i) => {
         const card = resolveCard(l.popup, f, title, i);
@@ -385,14 +356,59 @@ export class CwPointPopup extends CwElement {
         if (!geoms.has(k)) geoms.set(k, esriToOl(f.geometry));
       });
       const sec = cards.length ? this.section(l.inst, l.cfg, cards) : null;
+      if (!sec) live.delete(l.inst.uid);
       if (!opened && !sec) return;
       const rest = this.sections.filter((x) => x.uid !== l.inst.uid);
       this.sections = (sec ? [...rest, sec] : rest).sort((a, b) => a.order - b.order);
       if (!opened) show();
+      else if (!live.size) this.close(false);
       for (const card of cards) this.enrich(l.inst.uid, card, abort.signal);
     });
-    await Promise.all([...values, ...done]);
+    await Promise.all([values, ...done]);
     if (timer) clearTimeout(timer);
+  }
+
+  private patchBlock(uid: string, patch: (b: ValueBlock) => Partial<ValueBlock>): void {
+    this.blocks = this.blocks.map((b) => (b.uid === uid ? { ...b, ...patch(b) } : b));
+  }
+
+  /** Every row at once; ERDDAP's rows and links wait for its newest dates, so a lagging copy is asked right. */
+  private async readBlocks(uids: string[], args: PointArgs[], signal: AbortSignal): Promise<void> {
+    if (!args.length) return;
+    const snapshot = within(this.ctx.snapshots.erddap(), ERDDAP_WAIT_MS, null);
+    const read = async (uid: string, a: PointArgs, row: ValueBlock["rows"][number]) => {
+      const result = await readValue(this.ctx, { ...a, row, signal });
+      if (signal.aborted) return;
+      this.patchBlock(uid, (b) => ({
+        rows: b.rows.map((r) => (r.index === row.index ? { ...r, result } : r)),
+      }));
+    };
+    await Promise.all(
+      args.map(async (a, i) => {
+        const uid = uids[i] as string;
+        const rows = () => sourceRows(a).map((r) => ({ ...r, result: { state: "loading" } as Reading }));
+        const first = rows();
+        const early = first.filter((r) => r.reader === "service" || r.reader === "wms");
+        const reads = early.map((r) => read(uid, a, r));
+        const erddap = (await snapshot)?.datasets;
+        if (signal.aborted) return;
+        const date = valueDate(a.inst, a.state);
+        const newest = pointErddapLag(a.cfg, date, erddap);
+        const now = { ...a, newest };
+        const late = sourceRows(now).filter((r) => r.reader !== "service" && r.reader !== "wms");
+        this.patchBlock(uid, (b) => ({
+          rows: b.rows.map((r) => {
+            const l = late.find((x) => x.index === r.index);
+            return l ? { ...l, result: r.result } : r;
+          }),
+          ...blockLink(now),
+        }));
+        await Promise.all([
+          ...reads,
+          ...late.map((r) => read(uid, now, { ...r, result: { state: "loading" } })),
+        ]);
+      }),
+    );
   }
 
   private section(
@@ -459,54 +475,6 @@ export class CwPointPopup extends CwElement {
     }
   }
 
-  private async fetchValue(
-    cfg: LayerConfig,
-    inst: { date?: string },
-    state: AppState,
-    lon: number,
-    lat: number,
-    signal: AbortSignal,
-  ): Promise<Partial<Row>> {
-    if (isServiceDrawn(cfg)) {
-      try {
-        const service = serviceOf(this.ctx.config, cfg);
-        const key = service?.key ? this.ctx.keys.get(service.id) : null;
-        if (service?.key && !key) return { state: "none" };
-        const v = await fetchServiceValue(this.ctx.config.app, cfg, inst, state, lon, lat, signal, (url) =>
-          applyKey(url, service, key),
-        );
-        if (v.value === null) return { state: "nodata" };
-        if (!v.interval) return { state: "value", text: formatValue(v.value) };
-        // One more digit than a value, or a narrow class in kelvin would read as a point.
-        const [lo, hi] = v.interval.map((n) => (n === null ? null : String(Number(n.toPrecision(5)))));
-        const interval = lo === null ? `below ${hi}` : hi === null ? `${lo} or more` : `${lo} to ${hi}`;
-        return { state: "value", text: `about ${formatValue(v.value)}`, interval };
-      } catch (e) {
-        if (signal.aborted) return {};
-        return { state: "error", text: e instanceof Error ? e.message : "request failed" };
-      }
-    }
-    if (!isGridded(cfg)) return { state: "none" };
-    const url = featureInfoUrl(cfg, inst, state, lon, lat);
-    if (!url) return { state: "none" };
-    try {
-      const res = await relayFetch(this.ctx.config.app, url, { signal });
-      if (!res) return { state: "link" };
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const info = parseFeatureInfo(await res.text());
-      if (info.value === null) return { state: "nodata" };
-      if (!info.vector)
-        return { state: "value", text: formatValue(toLayerUnits(info.value, cfg.source.units)) };
-      return {
-        state: "value",
-        text: `${formatValue(info.value)} (x ${formatValue(info.vector.x)}, y ${formatValue(info.vector.y)})`,
-      };
-    } catch (e) {
-      if (signal.aborted) return {};
-      return { state: "error", text: e instanceof Error ? e.message : "request failed" };
-    }
-  }
-
   /** Wide screens: beside the point, kept inside the window. Phones use the CSS bottom sheet. */
   private place(): void {
     const box = this.renderRoot.querySelector<HTMLElement>(".popup");
@@ -519,70 +487,6 @@ export class CwPointPopup extends CwElement {
     const y = Math.max(8, Math.min(px[1] - h / 2, window.innerHeight - h - 8));
     this.style.setProperty("--x", `${x}px`);
     this.style.setProperty("--y", `${y}px`);
-  }
-
-  private rowView(r: Row) {
-    const when = html`<span class="muted">${r.date}</span>`;
-    let body;
-    switch (r.state) {
-      case "loading":
-        body = html`<span class="muted">Loading…</span>`;
-        break;
-      case "value":
-        body = html`<strong class="value">${r.text}</strong
-          >${r.units ? html` ${renderUnits(this.ctx.config, r.units, { hiddenName: true })}` : nothing}${
-            r.interval ? html` <span class="muted">(${r.interval})</span>` : nothing
-          }`;
-        break;
-      case "nodata":
-        body = html`<span class="muted">No data at this point</span>`;
-        break;
-      case "error":
-        body = html`<span class="err">Could not read the value (${r.text})</span>`;
-        break;
-      case "link":
-        body = r.framed
-          ? nothing
-          : html`<span class="muted"
-              >${
-                r.newest
-                  ? "NOAA's server can't share values with this site."
-                  : "NOAA's server can't share values with this site; open the value in ERDDAP."
-              }</span
-            >`;
-        break;
-      default:
-        body = html`<span class="muted">No value available</span>`;
-    }
-    const newest = r.newest ? shortDateLabel(r.newest, r.date) : null;
-    const linkText = newest ? `Open ${newest} value in ERDDAP` : "Open value in ERDDAP";
-    return html`<li data-uid=${r.uid}>
-      <div class="name">${r.title} ${when}</div>
-      ${r.framed ? nothing : html`<div class="val">${body}</div>`}
-      ${r.from ? html`<div class="from muted">From ${r.from}</div>` : nothing}
-      ${
-        r.framed && r.link
-          ? html`<cw-erddap-frame
-              .ctx=${this.ctx}
-              .href=${r.link}
-              .label=${`${r.title}, ${r.date}`}
-            ></cw-erddap-frame>`
-          : nothing
-      }
-      ${newest ? html`<div class="lag muted">ERDDAP has this product up to ${newest}.</div>` : nothing}
-      ${
-        r.link
-          ? html`<a
-              class="link"
-              href=${r.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label=${`${linkText}: ${r.title}`}
-              >${linkText} ${icon("external")}</a
-            >`
-          : nothing
-      }
-    </li>`;
   }
 
   /** An image that failed (many swath thumbnails 404) is hidden rather than shown broken. */
@@ -667,16 +571,20 @@ export class CwPointPopup extends CwElement {
     const [lon, lat] = this.point;
     const label = coordLabel(lon, lat);
     const { config } = this.ctx;
-    const width = Math.max(
-      this.rows.some((r) => r.framed) ? resolvePointFrame(config.app).popupWidth : 0,
-      this.sections.length ? resolveFeaturePopup(config.app).width : 0,
-    );
+    const { width } = resolveFeaturePopup(config.app);
     const cur = this.pages[this.pageIdx];
     const pending = this.sections.filter((s) => s.state === "loading");
-    const rows = [...this.rows].sort((a, b) => a.order - b.order);
+    const blocks = [...this.blocks].sort((a, b) => a.order - b.order);
+    const temperature = blocks.find((b) => b.style.temperature !== "none" && tempUnitOf(b.style.units));
+    const native = temperature ? tempUnitOf(temperature.style.units) : null;
+    const unit = this.ctx.temps.get();
+    const onMap = (uid: string) => {
+      const a = this.ctx.active.get(uid);
+      return a.status === "failed" ? null : a.index;
+    };
     return html`<div
       class="popup"
-      style=${width ? `--popup-w:${width}px` : nothing}
+      style=${`--popup-w:${width}px`}
       role="dialog"
       aria-labelledby="pp-title"
       tabindex="-1"
@@ -702,8 +610,17 @@ export class CwPointPopup extends CwElement {
             </div>`
           : nothing
       }
+      ${
+        cur?.kind === "values" && native
+          ? html`<div class="units"><cw-temp-unit .ctx=${this.ctx} .native=${native}></cw-temp-unit></div>`
+          : nothing
+      }
       <ul aria-live="polite">
-        ${cur?.kind === "feature" ? this.featureView(cur) : rows.map((r) => this.rowView(r))}
+        ${
+          cur?.kind === "feature"
+            ? this.featureView(cur)
+            : blocks.map((b) => valueBlock(config, b, onMap(b.uid), unit))
+        }
       </ul>
     </div>`;
   }
@@ -711,6 +628,8 @@ export class CwPointPopup extends CwElement {
   static override styles = [
     ...CwElement.styles,
     unitStyles,
+    tableStyles,
+    valueStyles,
     css`
       :host {
         position: fixed;
@@ -723,7 +642,7 @@ export class CwPointPopup extends CwElement {
         position: fixed;
         inset-inline-start: var(--x, 8px);
         inset-block-start: var(--y, 8px);
-        inline-size: min(var(--popup-w, 320px), calc(100vw - 16px));
+        inline-size: min(var(--popup-w, 420px), calc(100vw - 16px));
         max-block-size: calc(100vh - 16px);
         overflow: auto;
         background: light-dark(#ffffff, #111820);
@@ -783,13 +702,25 @@ export class CwPointPopup extends CwElement {
         margin: 0;
         padding: 0;
         display: grid;
-        gap: 8px;
+        grid-template-columns: minmax(0, 1fr);
       }
       li {
         display: grid;
-        gap: 2px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
         padding-block-start: 8px;
         border-block-start: 1px solid var(--cw-border-soft);
+      }
+      /* Between two layers: a divide that can't be read as another table line. */
+      li + li {
+        margin-block-start: 14px;
+        padding-block-start: 14px;
+        border-block-start: 3px solid var(--cw-border);
+      }
+      .units {
+        display: flex;
+        justify-content: flex-end;
+        padding-block-end: 6px;
       }
       .name {
         font-weight: 600;
@@ -799,7 +730,7 @@ export class CwPointPopup extends CwElement {
         font-size: 12px;
       }
       .value {
-        font-size: 15px;
+        font-size: 16px;
       }
       .err {
         color: var(--cw-error);

@@ -1,12 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { openApp } from "./helpers";
+import { mockJsonp, openApp, sstPoint } from "./helpers";
 
 // Feature sections of the point popup: a KML placemark with a hostile description, an ArcGIS point layer asked
 // for its features at the click, and a gridded layer in the same box. Every NOAA host is stubbed.
 const tile = readFileSync(new URL("./fixtures/sst-tile.png", import.meta.url));
-const erddapPage = readFileSync(new URL("./fixtures/erddap-point.htmlTable.html", import.meta.url));
 const VIEW = "?v=-70,38,5&d=2026-12-10";
 
 const kml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -85,13 +84,7 @@ async function stubGauges(page: Page, features = GAUGE.features) {
   });
 }
 
-async function stubErddap(page: Page) {
-  await page
-    .context()
-    .route("**/erddap/griddap/*.htmlTable*", (r) =>
-      r.fulfill({ status: 200, contentType: "text/html", body: erddapPage }),
-    );
-}
+const stubErddap = (page: Page) => mockJsonp(page, () => sstPoint(296.12));
 
 async function clickMapCentre(page: Page) {
   const box = (await page.locator("#map").boundingBox())!;
@@ -229,7 +222,7 @@ test.describe("feature popups", () => {
     await expect(count).toHaveAttribute("aria-live", "polite");
     await expect(popup).toContainText("VIIRS sector Beta"); // the later (top) feature first
     await expect(prev).toHaveAttribute("aria-disabled", "true");
-    await expect(popup.locator("iframe")).toHaveCount(0);
+    await expect(popup.getByRole("table")).toHaveCount(0);
     // The page's feature is outlined on the map.
     expect(await highlights(page)).toBe(1);
 
@@ -239,8 +232,8 @@ test.describe("feature popups", () => {
     await expect(next).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(count).toHaveText("3 of 3");
-    // The Values page: the ERDDAP frame, and no outline on the map.
-    await expect(popup.locator("iframe")).toHaveCount(1);
+    // The Values page: the layer's value table, and no outline on the map.
+    await expect(popup.getByRole("table")).toHaveCount(1);
     await expect(popup).toContainText("GHRSST");
     await expect(next).toHaveAttribute("aria-disabled", "true");
     await expect(next).toBeFocused();
@@ -278,6 +271,35 @@ test.describe("feature popups", () => {
     expect(h!.height).toBeLessThan(48);
     expect(close!.x + close!.width).toBeLessThanOrEqual(320);
     expect(next!.x + next!.width).toBeLessThanOrEqual(close!.x);
+  });
+
+  test("a layer that is removed takes its pages and its pending query with it", async ({ page }) => {
+    await stubKml(page);
+    await stubGauges(page);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/USGS_Stream_Gauges/MapServer/0/query**", async (r) => {
+      await held;
+      await r.fulfill({ headers: { "access-control-allow-origin": "*" }, json: GAUGE });
+    });
+    await openApp(page, `${VIEW}&l=ref-regions&l=tk-usgs-gauges`);
+    await clickMapCentre(page);
+    const popup = popupOf(page);
+    await expect(popup.getByText(/Checking /)).toBeVisible();
+    await page.evaluate(() => {
+      const { store } = (window as unknown as { __cw: import("../src/ui/context").AppContext }).__cw;
+      store.update((s) => ({ ...s, layers: s.layers.filter((l) => l.id !== "tk-usgs-gauges") }));
+    });
+    await expect(popup.getByText(/Checking /)).toHaveCount(0);
+    release();
+    await page.waitForTimeout(500);
+    await expect(popup).not.toContainText("CYR CREEK");
+    await page.evaluate(() => {
+      const { store } = (window as unknown as { __cw: import("../src/ui/context").AppContext }).__cw;
+      store.update((s) => ({ ...s, layers: [] }));
+    });
+    await expect(popup).toHaveCount(0);
+    expect(await highlights(page)).toBe(0);
   });
 
   test("a late query result adds a page without moving the current one", async ({ page }) => {

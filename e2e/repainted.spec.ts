@@ -97,9 +97,10 @@ test("a GIBS-drawn layer uses our palette, repaints without refetching and answe
   const box = (await page.locator("#map").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   const popup = page.locator("cw-point-popup");
-  await expect(popup.getByText("about 293.2")).toBeVisible();
-  await expect(popup.getByText("(293.15 to 293.3)")).toBeVisible();
-  await expect(popup.getByText(/^From .*GIBS/)).toBeVisible();
+  const own = popup.locator("tbody tr").first();
+  await expect(own.locator("td")).toContainText("about 293.2");
+  await expect(own.locator("td")).toContainText("(293.15 to 293.3)");
+  await expect(own.locator("th")).toContainText("Original product");
 });
 
 test("a view across the date line asks for real tile columns and fills both sides", async ({ page }) => {
