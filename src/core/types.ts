@@ -89,6 +89,8 @@ export interface ServiceConfig {
   url: string;
   attribution?: string;
   licenseUrl?: string;
+  /** Rank for "fastest source first", 1 = fastest; absent = not ranked. */
+  speed?: number;
   /** Present only when the service needs the user's own key. */
   key?: ServiceKeyConfig;
 }
@@ -781,6 +783,8 @@ export interface LayerInstance {
   crop?: [number, number];
   /** Pins this instance to a date instead of following the app date (study layers). */
   date?: IsoDate;
+  /** The service (services.json id) the user chose to draw it; absent = automatic. */
+  provider?: string;
   /** Parameters this version of the app doesn't model; kept so URLs round-trip. */
   extra?: Record<string, string>;
 }
@@ -802,4 +806,6 @@ export interface AppState {
   layers: LayerInstance[];
   /** uid of the layer the legend and tools focus on. */
   selected: string | null;
+  /** Order automatic layers' services by speed; absent = the original product first. */
+  prefer?: "fastest";
 }

@@ -1,7 +1,9 @@
 // Pure maths for the layer-list colour bar (no Lit, no DOM): palette colour stops, a CSS gradient
 // (smooth or in discrete colour bands), nice tick positions for linear and log scales, and label text.
 import { cropValueAt, rangeFraction, type Crop } from "../../core/crop";
+import type { TempView } from "../../core/temperature";
 import type { PaletteConfig, ScaleType, UnitsConfig } from "../../core/types";
+import { shownValue } from "./tempText";
 
 /** From this many bands up the bar is drawn as a smooth gradient (the steps are invisible). */
 export const SMOOTH_BANDS = 64;
@@ -39,6 +41,8 @@ export interface PaletteBarInput {
    * full scale gives there), labelled with the window's bounds. Ignored when it is not inside the range.
    */
   crop?: Crop | null;
+  /** A temperature shown in another unit: labels only, `range`, `crop` and the colours stay as they are. */
+  view?: TempView | null;
 }
 
 /** Samples along a cropped bar; each is a flat colour, so the bar is smooth to the eye and bands stay hard. */
@@ -254,18 +258,24 @@ export function buildPaletteBar(input: PaletteBarInput): PaletteBarModel | null 
   if (colors.length === 0 || !Number.isFinite(min) || !Number.isFinite(max) || !(max > min)) return null;
   const logOk = input.scale === "log" && min > 0;
   const scale: ScaleType = logOk ? "log" : "linear";
-  const values = logOk ? logTicks(min, max) : linearTicks(min, max);
-  const step = values.length > 1 ? Math.abs((values[1] as number) - (values[0] as number)) : max - min;
+  const view = input.view?.converted ? input.view : null;
+  const shown = (v: number) => shownValue(v, view);
+  // Linear ticks are round numbers of the shown unit (conversion is affine, so positions hold); log
+  // ticks keep their places in the layer's unit and only their labels are converted.
+  const [from, to] = logOk ? [min, max] : [view ? view.show(min) : min, view ? view.show(max) : max];
+  const values = logOk ? logTicks(min, max) : linearTicks(from, to);
+  const step = values.length > 1 ? Math.abs((values[1] as number) - (values[0] as number)) : to - from;
   const ticks: Tick[] = values
     .map((v) => ({
-      pos: tickPosition(v, min, max, scale),
-      label: logOk ? formatValue(v) : formatTick(v, step),
+      pos: tickPosition(v, from, to, scale),
+      label: logOk ? formatValue(shown(v)) : formatTick(v, step),
     }))
     .filter((t) => t.pos > END_MARGIN && t.pos < 1 - END_MARGIN);
-  const units = formatUnits(input.units);
-  const unitsName = unitFullName(input.glossary, input.units);
-  const minLabel = formatValue(min);
-  const maxLabel = formatValue(max);
+  const rawUnits = view ? view.units : input.units;
+  const units = formatUnits(rawUnits);
+  const unitsName = unitFullName(input.glossary, rawUnits);
+  const minLabel = formatValue(shown(min));
+  const maxLabel = formatValue(shown(max));
   return {
     gradient: cropped
       ? croppedGradientCss(

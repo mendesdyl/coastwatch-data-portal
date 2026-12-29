@@ -14,6 +14,7 @@ import {
   tickPosition,
   unitFullName,
 } from "./paletteBar";
+import { tempView } from "../../core/temperature";
 
 const pal = (extra: Partial<PaletteConfig> = {}): PaletteConfig => ({
   id: "p",
@@ -208,5 +209,33 @@ describe("cropped bar", () => {
     const m = buildPaletteBar({ palette, range: [0, 100], crop: [50, 150], scale: "linear" })!;
     expect(m.maxLabel).toBe("100");
     expect(m.minLabel).toBe("0");
+  });
+});
+
+describe("buildPaletteBar in a converted temperature unit", () => {
+  const palette = { id: "p", title: "P", swatch: ["#000000", "#ffffff"] };
+  const view = tempView({ units: "Kelvin" }, "C");
+  const base = { palette, range: [271, 310] as [number, number], units: "Kelvin" };
+
+  it("puts linear ticks on round numbers of the shown unit", () => {
+    const m = buildPaletteBar({ ...base, scale: "linear", view })!;
+    expect([m.minLabel, m.maxLabel, m.units]).toEqual(["-2.15", "36.85", "°C"]);
+    expect(m.ticks.map((t) => t.label)).toEqual(["10", "20", "30"]);
+    expect(m.ticks[0]!.pos).toBeCloseTo((10 + 2.15) / 39, 6);
+    expect(m.ariaLabel).toBe("Palette: -2.15 to 36.85 °C");
+  });
+  it("keeps log tick positions in the layer's unit and converts only the labels", () => {
+    const range: [number, number] = [1, 1000];
+    const native = buildPaletteBar({ ...base, range, scale: "log" })!;
+    const shown = buildPaletteBar({ ...base, range, scale: "log", view })!;
+    expect(shown.ticks.map((t) => t.pos)).toEqual(native.ticks.map((t) => t.pos));
+    expect(shown.ticks.map((t) => t.label)).toEqual(["-263.1", "-173.2"]);
+  });
+  it("draws the same colours, and nothing different when the unit is the layer's own", () => {
+    const own = buildPaletteBar({ ...base, scale: "linear" })!;
+    expect(buildPaletteBar({ ...base, scale: "linear", view: tempView({ units: "Kelvin" }, null) })).toEqual(
+      own,
+    );
+    expect(buildPaletteBar({ ...base, scale: "linear", view })!.gradient).toBe(own.gradient);
   });
 });

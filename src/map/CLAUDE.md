@@ -126,3 +126,8 @@ A layer with `fallbacks` in config moves on by itself to the next service that c
   after two it refused (files appear in date order), or altogether once it left two dates unanswered.
   Then the run starts at the service that last worked, until 5 minutes have passed, the layer is added
   again, or the own source answers (memory is per layer id, per session).
+- **Another order** (`chainOrder` in `core/sourceChain.ts`): `inst.provider` puts that service's entries first,
+  else `state.prefer: "fastest"` sorts by `services.json` `speed`. Positions stay config indices. "Own source" above
+  then means the run's `primary`: the first position in the order that covers the date; memory is kept per layer
+  and primary. `layerSync` calls `run.reorder` when either changes: it redraws only if something else is drawing,
+  and a provider picked on purpose is asked again even when that leaves the order as it was.

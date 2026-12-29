@@ -7,6 +7,8 @@ import {
   removeLayers,
   setDate,
   setDateEnd,
+  setPrefer,
+  setProvider,
   setView,
   toggleLayer,
   updateLayer,
@@ -128,5 +130,23 @@ describe("date and view actions", () => {
   });
   it("ignores sub-epsilon view changes", () => {
     expect(setView(base, { center: [0, 0], zoom: 3 })).toBe(base);
+  });
+});
+
+describe("setProvider and setPrefer", () => {
+  const s = { layers: [{ uid: "u", id: "a", opacity: 1, visible: true }] } as unknown as AppState;
+
+  it("sets and removes the key, returning the same object when nothing changes", () => {
+    const chosen = setProvider(s, "u", "nasa-gibs");
+    expect(chosen.layers[0]!.provider).toBe("nasa-gibs");
+    expect(setProvider(chosen, "u", "nasa-gibs")).toBe(chosen);
+    expect(setProvider(chosen, "u", null).layers[0]).not.toHaveProperty("provider");
+    expect(setProvider(s, "u", null)).toBe(s);
+    expect(setProvider(s, "nope", "x")).toBe(s);
+    const fast = setPrefer(s, "fastest");
+    expect(fast.prefer).toBe("fastest");
+    expect(setPrefer(fast, "fastest")).toBe(fast);
+    expect(setPrefer(fast, null)).not.toHaveProperty("prefer");
+    expect(setPrefer(s, null)).toBe(s);
   });
 });

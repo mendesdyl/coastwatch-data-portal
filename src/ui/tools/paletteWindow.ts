@@ -1,9 +1,11 @@
 // Pure logic behind the palette window (no Lit, no DOM): the two range handles on the palette bar
 // (position ⇄ value for linear and log scales, no crossing, keyboard steps), their accessible text,
 // and a trailing debounce so a drag is not one tile request per pixel.
+import type { TempView } from "../../core/temperature";
 import type { ScaleType } from "../../core/types";
 import { formatUnits, formatValue } from "./paletteBar";
 import { SLIDER_STEPS, positionToValue, tidy, valueToPosition, type Bounds } from "./styleLogic";
+import { shownValue } from "./tempText";
 
 export type Which = "min" | "max";
 export type Range = [number, number];
@@ -92,23 +94,28 @@ export interface HandleAria {
   text: string;
 }
 
-/** aria-value* for a handle: it spans from its bound to the other handle, since they cannot cross. */
+/**
+ * aria-value* for a handle: it spans from its bound to the other handle, since they cannot cross.
+ * `view` says them in another temperature unit; `range` and `b` stay in the layer's own.
+ */
 export function handleAria(
   which: Which,
   range: Range,
   b: Bounds,
   scale: ScaleType,
   units?: string,
+  view?: TempView | null,
 ): HandleAria {
   const lo = positionToValue(0, b, scale);
   const hi = positionToValue(SLIDER_STEPS, b, scale);
   const now = which === "min" ? range[0] : range[1];
+  const shown = (v: number) => shownValue(v, view);
   return {
     label: which === "min" ? "Minimum" : "Maximum",
-    min: which === "min" ? lo : range[0],
-    max: which === "min" ? range[1] : hi,
-    now,
-    text: valueText(now, units),
+    min: shown(which === "min" ? lo : range[0]),
+    max: shown(which === "min" ? range[1] : hi),
+    now: shown(now),
+    text: valueText(shown(now), view?.converted ? view.units : units),
   };
 }
 

@@ -13,6 +13,7 @@ import {
   trackRange,
   valueText,
 } from "./paletteWindow";
+import { tempView } from "../../core/temperature";
 
 const lin = { min: 0, max: 100 };
 const log = { min: 0.01, max: 100 };
@@ -156,5 +157,20 @@ describe("debounce", () => {
     vi.advanceTimersByTime(1000);
     expect(fn).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+});
+
+describe("handleAria in a converted temperature unit", () => {
+  it("says every value in the shown unit", () => {
+    const view = tempView({ units: "Kelvin" }, "C");
+    expect(
+      handleAria("max", [273.15, 303.15], { min: 263.15, max: 313.15 }, "linear", "Kelvin", view),
+    ).toEqual({
+      label: "Maximum",
+      min: 0,
+      max: 40,
+      now: 30,
+      text: "30 °C",
+    });
   });
 });

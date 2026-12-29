@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/services.schema.json",
-  "$comment": "Services that serve layers. Hosts point here (app.json hosts.<host>.service); fallbacks name one directly.",
+  "$comment": "Services that serve layers. Hosts point here (app.json hosts.<host>.service); fallbacks name one directly. speed ranks them for 'fastest source first' (1 = fastest, measured 2026-12-28); unranked ones come after.",
   "services": [
     {
       "id": "coastwatch-thredds",
@@ -31,6 +31,7 @@
       "name": "NASA GIBS (Global Imagery Browse Services)",
       "shortName": "NASA GIBS",
       "url": "https://nasa-gibs.github.io/gibs-api-docs/",
+      "speed": 1,
       "attribution": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)"
     },
     {
@@ -38,6 +39,7 @@
       "name": "Copernicus Marine Service (WMTS)",
       "shortName": "Copernicus Marine",
       "url": "https://marine.copernicus.eu/",
+      "speed": 2,
       "attribution": "E.U. Copernicus Marine Service Information",
       "licenseUrl": "https://marine.copernicus.eu/user-corner/service-commitments-and-licence"
     },

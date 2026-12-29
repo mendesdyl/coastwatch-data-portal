@@ -5,12 +5,14 @@
 // The sample image is shown without `crossOrigin`: it is only displayed, never read back.
 import { LitElement, css, html, nothing } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
-import { fallbackAt } from "../../core/sourceChain";
+import { setProvider } from "../../core/actions";
+import { chainOrder, fallbackAt, primaryIndex, serviceIdAt } from "../../core/sourceChain";
 import type { IsoDate, LayerConfig, LayerFallback, LayerInstance } from "../../core/types";
 import type { LayerCoverage } from "../../core/coverage";
 import { serviceLines, whyNoData } from "../../services/coverageText";
 import { formatDay, formatLatest } from "../../services/latestDates";
 import { loadDescription, type ParsedDescription } from "../../services/serviceDescription";
+import { sourceReason } from "../../services/sourceChoice";
 import { contactLink } from "../contactLink";
 import type { AppContext } from "../context";
 import { icon } from "../icons";
@@ -79,7 +81,7 @@ export class CwInfoDialog extends LitElement {
     this.unsubscribe = [
       this.ctx.active.subscribe(refresh),
       this.ctx.store.subscribe((next, prev) => {
-        if (next.layers !== prev.layers) refresh();
+        if (next.layers !== prev.layers || next.prefer !== prev.prefer) refresh();
       }),
     ];
     void this.ctx.snapshots.latest().then((s) => (this.extent = s?.layers[this.cfg.id]?.extent));
@@ -240,11 +242,37 @@ export class CwInfoDialog extends LitElement {
     </section>`;
   }
 
+  /** Choose the source (null = automatic). The buttons pressed go away, so focus moves to their section. */
+  private choose(provider: string | null): void {
+    const inst = this.instance();
+    if (!inst) return;
+    this.ctx.store.update((s) => setProvider(s, inst.uid, provider));
+    void this.updateComplete.then(() =>
+      this.renderRoot.querySelector<HTMLElement>('[data-role="dates"]')?.focus(),
+    );
+  }
+
   /** Every service that can draw the layer, in the order they are tried, with the dates each one has. */
   private renderDates(c: LayerCoverage, date: IsoDate, none: boolean) {
-    const lines = serviceLines(this.ctx.config, this.cfg, c, date);
+    const inst = this.instance();
+    const { config } = this.ctx;
+    const prefer = this.ctx.store.get().prefer;
+    const order = chainOrder(this.cfg, { provider: inst?.provider, prefer, config });
+    const lines = serviceLines(config, this.cfg, c, date).sort(
+      (a, b) => order.indexOf(a.index) - order.indexOf(b.index),
+    );
     if (none || (lines.length < 2 && !c.range.start && !c.range.end)) return nothing;
-    const inUse = this.instance() ? this.index() : -1;
+    const inUse = inst ? this.index() : -1;
+    // The service "Use" would choose for a line. None where pressing it would draw another line of that
+    // service (two products of one provider: the day picks).
+    const usable = (index: number): string | null => {
+      const id = inst && index !== inUse ? serviceIdAt(config, this.cfg, index) : null;
+      if (!id) return null;
+      const would = primaryIndex(this.cfg, chainOrder(this.cfg, { provider: id, config }), date, (i) =>
+        this.ctx.coverage.lacks(this.cfg, i, date),
+      );
+      return would !== index && serviceIdAt(config, this.cfg, would) === id ? null : id;
+    };
     return html`<section
       class=${this.explain ? "marked" : ""}
       data-role="dates"
@@ -254,20 +282,64 @@ export class CwInfoDialog extends LitElement {
     >
       <h3 id="dates-title">Services and dates</h3>
       <ol class="services">
-        ${lines.map(
-          (l) =>
-            html`<li class=${l.down ? "down" : ""}>
-              <b>${l.name}</b
-              >${l.index === inUse && !l.down ? " (in use)" : ""}${l.product ? `: ${l.product}` : ""}
+        ${lines.map((l) => {
+          const id = l.down ? null : usable(l.index);
+          return html`<li class=${l.down ? "down" : ""}>
+            <b>${l.name}</b
+            >${l.index === inUse && !l.down ? " (in use)" : ""}${l.product ? `: ${l.product}` : ""}
+            <span class="when">
               <span class="dates"
                 >${l.dates}${l.down || l.covers ? "" : `. No data for ${formatDay(date)}`}</span
               >
-            </li>`,
-        )}
+              ${
+                id
+                  ? html`<button
+                      type="button"
+                      class="btn use"
+                      aria-label=${`Use ${l.name}${l.product ? `: ${l.product}` : ""}`}
+                      @click=${() => this.choose(id)}
+                    >
+                      Use
+                    </button>`
+                  : nothing
+              }
+            </span>
+          </li>`;
+        })}
       </ol>
       ${lines.length > 1 ? html`<p class="note">Tried in this order until one can draw the selected day.</p>` : nothing}
+      ${
+        inst?.provider
+          ? html`<p>
+              <button type="button" class="btn use" @click=${() => this.choose(null)}>
+                Back to automatic
+              </button>
+            </p>`
+          : nothing
+      }
       ${c.covered && !c.spans[0]?.down ? nothing : contactLink(this.ctx, this.cfg, date)}
     </section>`;
+  }
+
+  /** Why this service draws the layer, when it is not simply the layer's usual one. */
+  private serviceNote(index: number): string | typeof nothing {
+    const inst = this.instance();
+    if (!inst) return nothing;
+    const date = inst.date ?? this.ctx.store.get().date;
+    const reason = sourceReason(this.ctx.config, this.cfg, this.ctx.coverage.of(this.cfg, date), {
+      provider: inst.provider,
+      prefer: this.ctx.store.get().prefer,
+      index,
+      date,
+      lacks: (i) => this.ctx.coverage.lacks(this.cfg, i, date),
+    });
+    if (!reason) return nothing;
+    if (reason.kind === "chosen") return "You chose this source.";
+    if (reason.kind === "fastest") return "Fastest source first is on.";
+    const usual = serviceRows(this.ctx.config, this.cfg, index).fallback?.usual;
+    const own = !inst.provider && this.ctx.store.get().prefer !== "fastest";
+    const who = own ? `The layer's usual service (${usual})` : reason.name;
+    return `${who} ${reason.kind === "failed" ? "could not draw" : "has no data for"} this date.`;
   }
 
   private renderService(index: number) {
@@ -303,9 +375,7 @@ export class CwInfoDialog extends LitElement {
             : nothing
         }
       </dl>
-      <p class="note" role="status">
-        ${f ? `The layer's usual service (${f.usual}) could not draw this date.` : nothing}
-      </p> `;
+      <p class="note" role="status">${this.serviceNote(index)}</p> `;
   }
 
   private renderFacts(facts: InfoContent["facts"]) {
@@ -484,8 +554,27 @@ export class CwInfoDialog extends LitElement {
         display: grid;
         gap: 6px;
       }
+      .when {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .use {
+        flex: none;
+        min-block-size: 24px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+      section p .use {
+        margin: 0;
+      }
+      @media (pointer: coarse) {
+        .use {
+          min-block-size: 44px;
+        }
+      }
       .services .dates {
-        display: block;
         color: var(--cw-fg-muted);
         font-variant-numeric: tabular-nums;
       }

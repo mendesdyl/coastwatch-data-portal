@@ -1,7 +1,7 @@
 // Horizontal colour bar with min / max / tick labels, shown under an active layer in the Layers panel.
 // Drawn from config (palettes.json stops, the layer's style, the instance's style edits): no image,
 // so the text is ours, readable in both themes, and follows the style editor live. Layers without a
-// `style` (imagery, KML, features) render nothing.
+// `style` (imagery, KML, features) render nothing. Temperatures are labelled in the preferred unit.
 import { html, css, nothing } from "lit";
 import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerInstance } from "../../core/types";
@@ -9,6 +9,7 @@ import { activeCrop, effectiveStyle } from "../../map/sources/threddsParams";
 import { buildPaletteBar, type PaletteBarModel } from "./paletteBar";
 import { openPaletteEditor } from "./paletteEditor";
 import { paletteFor } from "../../core/palettes";
+import { tempView } from "../../core/temperature";
 import { bandsFor, canStyle } from "./styleLogic";
 import { unitLabel, unitStyles } from "../tooltip";
 
@@ -27,6 +28,10 @@ export class CwPaletteBar extends CwElement {
   }
 
   protected override watchesSources(): boolean {
+    return true;
+  }
+
+  protected override watchesTemps(): boolean {
     return true;
   }
 
@@ -59,6 +64,7 @@ export class CwPaletteBar extends CwElement {
       crop: activeCrop(drawn, inst, config.app),
       scale: st.scale,
       units: cfg.style.units,
+      view: tempView(cfg.style, this.ctx.temps.get()),
       glossary: config.units,
       bands: bandsFor(cfg),
     });

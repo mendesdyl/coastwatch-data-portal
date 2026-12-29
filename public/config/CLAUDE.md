@@ -7,6 +7,9 @@ Everything the app shows is defined here; `src/` has no layer ids.
 - `app.json` `ui.windows.<id>`: size (`width`, `height`, `minWidth`, `minHeight`), `phoneHeight` and first `anchor`/`x`/`y` of the movable windows (`timeseries`, `l2results`).
 - `app.json` `ui.maxPanelHeight` (fraction of window height, 0.3 to 1, default 0.6): tallest the left drawer may be on desktop (never below 240px; phones use the full sheet). `ui.legend.startCollapsed` (default true): the legend loads showing only its Legend (N) toggle and close button; phones always do.
 - `app.json` `ui.dateBar.collapseBelowHeight`: viewport height (CSS px, default 420, 0 = off) below which the date bar retracts to its pill.
+- `services.json` `speed` (integer, 1 = fastest) ranks services for "Fastest source first"; unranked ones come after,
+  in config order. Ranked: NASA GIBS 1, Copernicus Marine 2 (measured 2026-12-28, 12 SST tiles: GIBS 0.6 s for the
+  view, Copernicus 1.9 s, NOAA THREDDS 2 to 9 s). Only rank what has been measured.
 - `layertree.json`: drawer groups → ordered layer ids.
 - `palettes.json`: palette ids, labels and swatch colours. `stops` are the portal's original colours (used to repaint
   stand-in services); `hostStops.<host>` are what that server draws for the same name, where it differs clearly. Both come

@@ -14,6 +14,7 @@ import { activeCrop, effectiveStyle } from "../map/sources/threddsParams";
 import { buildPaletteBar, formatUnits, unitFullName } from "./tools/paletteBar";
 import { bandsFor, canStyle } from "./tools/styleLogic";
 import { legendDiffers, paletteFor } from "../core/palettes";
+import { tempView } from "../core/temperature";
 import { isRepainted, serviceOf } from "../core/sourceChain";
 import { initialAccordion, syncAccordion, toggleAccordion, type Accordion } from "./legendAccordion";
 
@@ -55,6 +56,10 @@ export class CwLegend extends CwElement {
   }
 
   protected override watchesSources(): boolean {
+    return true;
+  }
+
+  protected override watchesTemps(): boolean {
     return true;
   }
 
@@ -222,9 +227,17 @@ export class CwLegend extends CwElement {
                       drawn.legend?.url,
                     ));
                 const picture = open && drawn.source.type === "erddap-picture";
-                const own = crop !== null || repainted || misleading || picture;
+                // A THREDDS legend image has its unit baked in.
+                const converted =
+                  open &&
+                  drawn.source.type === "thredds-wms" &&
+                  !!tempView(cfg.style, this.ctx.temps.get())?.converted;
+                const own = crop !== null || repainted || misleading || picture || converted;
                 const url = open && !own ? legendUrl(drawn, inst, s, this.ctx.config.app) : null;
                 const file = open ? legendCaption(drawn, inst, s) : null;
+                const fileCaption = file
+                  ? html`<figcaption class="muted file">${file}</figcaption>`
+                  : nothing;
                 // A stand-in that draws its own colours has no scale we can show.
                 const noScale = open && !own && !url && drawn !== cfg;
                 const units = cfg.style?.units;
@@ -250,7 +263,7 @@ export class CwLegend extends CwElement {
                     ${this.removeButton(inst.uid, cfg.title)}
                   </div>
                   <div id=${panelId} ?hidden=${!open}>
-                    ${own ? this.ownScale(cfg, inst, crop) : nothing}
+                    ${own ? this.ownScale(cfg, inst, crop, converted ? fileCaption : nothing) : nothing}
                     ${
                       noScale
                         ? html`<p class="muted no-scale">
@@ -275,7 +288,7 @@ export class CwLegend extends CwElement {
                                   </figcaption>`
                                 : nothing
                             }
-                            ${file ? html`<figcaption class="muted file">${file}</figcaption>` : nothing}
+                            ${fileCaption}
                           </figure>`
                         : nothing
                     }
@@ -321,12 +334,18 @@ export class CwLegend extends CwElement {
   }
 
   /** Our own colour bar (cropped to `crop` if set), in place of the server's legend image. */
-  private ownScale(cfg: LayerConfig, inst: LayerInstance, crop: [number, number] | null) {
+  private ownScale(cfg: LayerConfig, inst: LayerInstance, crop: [number, number] | null, caption: unknown) {
     const { source } = this.ctx.active.cfgFor(cfg, inst);
     const st = effectiveStyle(cfg, inst);
     // A picture-only server has colours, range and units of its own.
     const bar = source.type === "erddap-picture" ? source.colorBar : null;
     const units = bar ? bar.units : cfg.style?.units;
+    // A picture's bar is converted from its own unit, which need not be the layer's.
+    const temperature = cfg.style?.temperature;
+    const view = units
+      ? tempView({ units, ...(temperature ? { temperature } : {}) }, this.ctx.temps.get())
+      : null;
+    const shownUnits = view ? view.units : units;
     const m = buildPaletteBar({
       palette: bar
         ? { id: bar.palette, title: bar.palette, swatch: bar.stops, stops: bar.stops }
@@ -335,6 +354,7 @@ export class CwLegend extends CwElement {
       crop,
       scale: bar?.scale ?? st.scale,
       ...(units ? { units } : {}),
+      view,
       glossary: this.ctx.config.units,
       ...(bar ? {} : { bands: bandsFor(cfg) }),
     });
@@ -354,7 +374,8 @@ export class CwLegend extends CwElement {
             >`,
         )}<span>${m.maxLabel}</span>
       </div>
-      ${units ? html`<figcaption class="muted" aria-hidden="true">${renderUnits(this.ctx.config, units)}</figcaption>` : nothing}
+      ${shownUnits ? html`<figcaption class="muted" aria-hidden="true">${renderUnits(this.ctx.config, shownUnits)}</figcaption>` : nothing}
+      ${caption}
     </figure>`;
   }
 
