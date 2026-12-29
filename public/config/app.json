@@ -29,21 +29,6 @@
     "dateBar": {
       "collapseBelowHeight": 420
     },
-    "pointFrame": {
-      "maxFrames": 3,
-      "height": 86,
-      "cropTop": 121,
-      "cropLeft": 8,
-      "popupWidth": 480,
-      "slowAfterMs": 8000
-    },
-    "coverageFrame": {
-      "width": 300,
-      "height": 72,
-      "cropTop": 129,
-      "cropLeft": 8,
-      "slowAfterMs": 8000
-    },
     "featurePopup": {
       "width": 420,
       "queryWaitMs": 3000
@@ -142,7 +127,6 @@
       "cors": false,
       "service": "coastwatch-thredds",
       "outsideRange": true,
-      "frame": true,
       "jsonp": true,
       "maxConnections": 6,
       "wmsStyles": {

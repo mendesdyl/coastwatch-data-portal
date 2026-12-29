@@ -45,11 +45,6 @@ export interface HostPolicy {
    */
   outsideRange?: boolean;
   /**
-   * True when the host may be shown in an `<iframe>` (it sends no X-Frame-Options or CSP frame-ancestors;
-   * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
-   */
-  frame?: boolean;
-  /**
    * True when the host runs an ERDDAP without CORS whose tables are read by JSONP, in a sandboxed frame
    * (services/erddapJsonp.ts). Missing = false. Only servers we trust to answer with data: see the module.
    */
@@ -160,24 +155,7 @@ export interface AppConfig {
     maxPanelHeight?: number;
     /** Legend: `startCollapsed` (default true) loads it showing only its toggle and close buttons. */
     legend?: { startCollapsed?: boolean };
-    /** ERDDAP value table framed in the point popup (no relay); see resolvePointFrame(). */
-    pointFrame?: {
-      maxFrames?: number;
-      height?: number;
-      popupWidth?: number;
-      slowAfterMs?: number;
-      cropTop?: number;
-      cropLeft?: number;
-    };
-    /** ERDDAP's coverage table framed in the layer description; see resolveCoverageFrame(). */
-    coverageFrame?: {
-      width?: number;
-      height?: number;
-      cropTop?: number;
-      cropLeft?: number;
-      slowAfterMs?: number;
-    };
-    /** Feature sections of the point popup (KML placemarks, ArcGIS features); see resolveFeaturePopup(). */
+    /** The point popup (its width) and its feature sections; see resolveFeaturePopup(). */
     featurePopup?: { width?: number; queryWaitMs?: number };
     /** Movable windows by id (see resolveWindow()). */
     windows?: Record<string, WindowConfig>;

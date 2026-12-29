@@ -184,10 +184,6 @@
               }
             }
           },
-          "frame": {
-            "type": "boolean",
-            "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .htmlTable page (cropped) only for these hosts."
-          },
           "jsonp": {
             "type": "boolean",
             "description": "An ERDDAP without CORS whose tables the point popup and layer description read by JSONP, inside a sandboxed iframe (verified live). Default false. The host's script runs only there, never in the app's origin."
@@ -363,70 +359,17 @@
         "featurePopup": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Feature sections of the point popup (KML placemarks, ArcGIS features). Sizes are CSS px.",
+          "description": "The point popup (value tables and the feature sections of KML placemarks and ArcGIS features). Sizes are CSS px.",
           "properties": {
             "width": {
               "type": "integer",
               "minimum": 240,
-              "description": "Popup width while a feature section is shown (phones use the full sheet)."
+              "description": "Popup width (phones use the full sheet)."
             },
             "queryWaitMs": {
               "type": "integer",
               "minimum": 500,
               "description": "With nothing else to show, how long a click waits for a service query before opening nothing."
-            }
-          }
-        },
-        "coverageFrame": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "ERDDAP's coverage table framed in the layer description (hosts with frame: true). Sizes are CSS px; the crop works as in pointFrame.",
-          "properties": {
-            "width": {
-              "type": "integer",
-              "minimum": 100,
-              "description": "Narrowest the frame may be before it scrolls sideways."
-            },
-            "height": { "type": "integer", "minimum": 40 },
-            "cropTop": { "type": "integer", "minimum": 0 },
-            "cropLeft": { "type": "integer", "minimum": 0 },
-            "slowAfterMs": { "type": "integer", "minimum": 1 }
-          }
-        },
-        "pointFrame": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "ERDDAP's value table framed in the point popup when there is no relay (hosts with frame: true). Sizes are CSS px.",
-          "properties": {
-            "maxFrames": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "Frames shown at once (each is a slow ERDDAP request); other rows keep the link. 0 = links only."
-            },
-            "height": {
-              "type": "integer",
-              "minimum": 40,
-              "description": "Visible height of the cropped data table. The frame itself is cropTop + height + slack tall."
-            },
-            "cropTop": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "Offset of ERDDAP's data table (table.erd) from the top of the .htmlTable page (NOAA banner and margins). Fragile: re-measure if NOAA changes the banner."
-            },
-            "cropLeft": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "Offset of ERDDAP's data table from the left of the .htmlTable page (the body margin)."
-            },
-            "popupWidth": {
-              "type": "integer",
-              "minimum": 240,
-              "description": "Width of the popup while a frame is shown (phones use the full sheet)."
-            },
-            "slowAfterMs": {
-              "type": "integer",
-              "minimum": 1000,
-              "description": "Milliseconds before the row says ERDDAP is slow to answer."
             }
           }
         },

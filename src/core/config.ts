@@ -138,15 +138,6 @@ export function isCorsHost(app: AppConfig, url: string): boolean {
   }
 }
 
-/** True when the host of `url` may be shown in an iframe (`hosts.<host>.frame`, default false). */
-export function isFrameHost(app: AppConfig, url: string): boolean {
-  try {
-    return app.hosts[new URL(url).host]?.frame === true;
-  } catch {
-    return false;
-  }
-}
-
 /** True when the ERDDAP on the host of `url` may be read by JSONP (`hosts.<host>.jsonp`, default false). */
 export function isJsonpHost(app: AppConfig, url: string): boolean {
   try {

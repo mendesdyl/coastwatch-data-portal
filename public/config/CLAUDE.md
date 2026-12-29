@@ -22,6 +22,10 @@ Everything the app shows is defined here; `src/` has no layer ids.
   cross-file rules (unique ids and legacyIds, tree ids exist, palettes exist, default basemap exists).
 - Adding a layer = adding JSON. If it needs a new `source.type`, that's a code change in
   `src/map/sources/`.
+- `hosts.<host>.jsonp: true` marks an ERDDAP without CORS whose tables the point popup and layer description read by
+  JSONP, inside a sandboxed iframe. Set it only for a server we trust, after checking `…/x.json?…&.jsonp=name` answers
+  `name({...})` (`LIVE=1` test `services/erddapJsonp.live.test.ts`).
+- `app.json` `ui.featurePopup`: `width` of the point popup, `queryWaitMs` for service queries.
 - `hosts.<host>.outsideRange: true` means the host's WMS honours BELOWMINCOLOR/ABOVEMAXCOLOR (verified in `reports/palette-params-live.md`); the "outside the range" control is hidden for other hosts. A layer's `style.outside` (`below`/`above`: `default`|`extend`|`transparent`) sets its default.
 - Hosts: add any new host to `app.json` `hosts` with `cors: true` only after checking for an
   `Access-Control-Allow-Origin` response header.
