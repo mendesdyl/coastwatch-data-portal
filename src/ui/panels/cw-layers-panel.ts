@@ -2,19 +2,24 @@
 import { html, css, nothing, type TemplateResult } from "lit";
 import { CwElement } from "../base";
 import type { AppState, LayerConfig, LayerInstance, LayerTreeNode } from "../../core/types";
-import { toggleLayer } from "../../core/actions";
+import { setPrefer, toggleLayer } from "../../core/actions";
 import { ancestorsOf } from "../../core/layerTree";
 import { groupTitles, searchLayers } from "../../core/search";
 import { layerVia } from "../../core/sourceChain";
+import { browserStorage, savePrefer } from "../../services/flags";
 import { checkAvailability, hasAvailabilityCheck } from "../../services/availability";
 import { icon } from "../icons";
-import { layerToolsStyles, renderLayerTools, renderViaBadge } from "../layerCardTools";
+import { layerToolsStyles, renderLayerTools } from "../layerCardTools";
 import { registerPanel } from "../panels";
 import { hasInfo, openInfo } from "../tools/infoDialog";
 import { renderVersionTag, versionTagStyles } from "../versionTag";
 import "../cw-date-tag";
 import "../tools/cw-palette-bar";
+import "../tools/cw-source-select";
 import "./cw-active-section";
+
+const FASTEST_HINT =
+  "Uses quicker services such as NASA GIBS when a layer has one. They may show a similar product instead of the original.";
 
 export class CwLayersPanel extends CwElement {
   static override properties = {
@@ -78,7 +83,7 @@ export class CwLayersPanel extends CwElement {
   }
 
   protected override watches(n: AppState, p: AppState): boolean {
-    return n.layers !== p.layers;
+    return n.layers !== p.layers || n.prefer !== p.prefer;
   }
 
   protected override watchesSources(): boolean {
@@ -97,6 +102,12 @@ export class CwLayersPanel extends CwElement {
     const m = new Map<string, LayerInstance>();
     for (const l of this.state.layers) if (!l.date && !m.has(l.id)) m.set(l.id, l);
     return m;
+  }
+
+  private setFastest(on: boolean): void {
+    const prefer = on ? "fastest" : null;
+    savePrefer(browserStorage(), prefer);
+    this.ctx.store.update((s) => setPrefer(s, prefer));
   }
 
   private row(cfg: LayerConfig, inst: LayerInstance | undefined): TemplateResult {
@@ -151,7 +162,7 @@ export class CwLayersPanel extends CwElement {
       <div class="meta">
         ${renderVersionTag(layerVia(cfg, source?.index ?? 0))}
         <cw-date-tag .ctx=${this.ctx} .layer=${cfg}></cw-date-tag>
-        ${inst ? renderViaBadge(this.ctx, inst, cfg) : nothing}
+        ${inst ? html`<cw-source-select .ctx=${this.ctx} .uid=${inst.uid}></cw-source-select>` : nothing}
       </div>
       ${on ? html`<cw-palette-bar .ctx=${this.ctx} .layerId=${cfg.id}></cw-palette-bar>` : nothing}
       ${
@@ -201,6 +212,18 @@ export class CwLayersPanel extends CwElement {
           @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)}
         />
       </div>
+      <div class="fastest" title=${FASTEST_HINT}>
+        <label>
+          <input
+            type="checkbox"
+            aria-describedby="fastest-hint"
+            .checked=${this.state.prefer === "fastest"}
+            @change=${(e: Event) => this.setFastest((e.target as HTMLInputElement).checked)}
+          />
+          Fastest source first
+        </label>
+        <span id="fastest-hint" class="visually-hidden">${FASTEST_HINT}</span>
+      </div>
       ${
         results
           ? html`<p class="muted hint" role="status">
@@ -240,6 +263,29 @@ export class CwLayersPanel extends CwElement {
       }
       .search input {
         flex: 1;
+      }
+      .fastest {
+        padding: 2px 12px;
+        border-block-end: 1px solid var(--cw-border-soft);
+        font-size: 12px;
+      }
+      .fastest label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 28px;
+        cursor: pointer;
+      }
+      .fastest input {
+        inline-size: 16px;
+        block-size: 16px;
+        margin: 0;
+        accent-color: var(--cw-accent);
+      }
+      @media (pointer: coarse) {
+        .fastest label {
+          min-block-size: 44px;
+        }
       }
       .hint {
         padding: 4px 16px;
@@ -384,8 +430,7 @@ export class CwLayersPanel extends CwElement {
         padding-inline-start: 26px;
         margin-block-start: -4px;
       }
-      .row .meta > .version,
-      .row .meta > .via {
+      .row .meta > .version {
         margin-block-end: 4px;
       }
       /* The colour bar and the tool row take full-width lines of their own below; a hidden bar
