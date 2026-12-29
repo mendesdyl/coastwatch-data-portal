@@ -937,7 +937,6 @@ export class CwPaletteWindow extends CwElement {
       .err:empty {
         display: none;
       }
-      /* Right under the Min / Max boxes, as their equivalents in °C and °F. */
       .manual cw-temp-unit {
         margin-block-end: 8px;
       }
