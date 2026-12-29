@@ -1,13 +1,12 @@
 // Layer description (ⓘ): a modal <dialog> with, when no service has the layer, why; the service that draws the
 // layer now, every service with its dates, a replacement's own words, coverage, facts and links. Rows come from infoFields.ts; everything is
-// from config, except the description and ERDDAP's framed table.
+// from config, except the description and what ERDDAP says it covers (cw-erddap-coverage.ts).
 // The native dialog gives the focus trap (everything else is inert), Esc to close and focus return.
 // The sample image is shown without `crossOrigin`: it is only displayed, never read back.
 import { LitElement, css, html, nothing } from "lit";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { fallbackAt } from "../../core/sourceChain";
 import type { IsoDate, LayerConfig, LayerFallback, LayerInstance } from "../../core/types";
-import { resolveCoverageFrame } from "../../core/ui";
 import type { LayerCoverage } from "../../core/coverage";
 import { serviceLines, whyNoData } from "../../services/coverageText";
 import { formatDay, formatLatest } from "../../services/latestDates";
@@ -17,11 +16,12 @@ import type { AppContext } from "../context";
 import { icon } from "../icons";
 import { registerLayerButton } from "../layerTools";
 import { sharedStyles } from "../styles";
+import { tableRules, tableStyles } from "../tableStyles";
 import { renderUnits, unitStyles } from "../tooltip";
-import "./cw-erddap-frame";
+import "./cw-erddap-coverage";
 import {
   coverageFacts,
-  coverageFrames,
+  coverageQuery,
   doiPieces,
   infoContent,
   serviceRows,
@@ -326,25 +326,11 @@ export class CwInfoDialog extends LitElement {
     const hasArea = rows.some((r) => r.label === "Area covered");
     // The layer's own dataset says nothing about a replacement's coverage.
     if (onFallback || hasArea) return nothing;
-    const frames = coverageFrames(this.ctx.config.app, this.cfg);
-    if (frames) {
-      const spec = resolveCoverageFrame(this.ctx.config.app);
+    const query = coverageQuery(this.ctx.config.app, this.cfg);
+    if (query)
       return html`<h3>Coverage in ERDDAP</h3>
-        ${frames.frames.map(
-          (f) =>
-            html`<p class="caption">${f.label}</p>
-              <div class="scroll">
-                <cw-erddap-frame
-                  style=${`min-inline-size:${spec.width}px`}
-                  .ctx=${this.ctx}
-                  .spec=${spec}
-                  .href=${f.url}
-                  .frameTitle=${`ERDDAP coverage, ${f.label}: ${c.title}`}
-                ></cw-erddap-frame>
-              </div>`,
-        )}
-        <p class="note">${external(frames.page, "Open the coverage table in ERDDAP")}</p>`;
-    }
+        <cw-erddap-coverage .app=${this.ctx.config.app} .query=${query}></cw-erddap-coverage>
+        <p class="note">${external(query.page, "Open the coverage table in ERDDAP")}</p>`;
     if (!c.coverageDoc) return nothing;
     const what = rows.length ? "The area covered is" : "Temporal and geographic coverage are";
     return html`<p class="muted note">${what} listed in the coverage document linked below.</p>`;
@@ -385,6 +371,8 @@ export class CwInfoDialog extends LitElement {
   static override styles = [
     sharedStyles,
     unitStyles,
+    tableStyles,
+    tableRules(".about table"),
     css`
       dialog {
         inline-size: min(560px, calc(100vw - 24px));
@@ -438,6 +426,8 @@ export class CwInfoDialog extends LitElement {
         grid-template-columns: max-content 1fr;
         gap: 4px 12px;
         margin: 0 0 8px;
+        inline-size: fit-content;
+        max-inline-size: 100%;
       }
       dt {
         color: var(--cw-fg-muted);
@@ -502,15 +492,9 @@ export class CwInfoDialog extends LitElement {
       [role="status"]:empty {
         margin: 0;
       }
-      .caption {
-        margin: 6px 0 2px;
-        color: var(--cw-fg-muted);
-      }
-      .scroll {
-        overflow-x: auto;
-      }
       .about {
         overflow-wrap: anywhere;
+        overflow-x: auto;
       }
       .about img {
         max-inline-size: 100%;

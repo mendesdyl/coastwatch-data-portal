@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { AppConfig, Config, LayerConfig, LayerFallback, ServiceConfig } from "../../core/types";
 import {
   coverageFacts,
-  coverageFrames,
+  coverageQuery,
+  coverageRows,
   describeStep,
   doiPieces,
   doiUrl,
@@ -86,7 +87,7 @@ describe("info content", () => {
 });
 
 const app = {
-  hosts: { "example.test": { cors: false, service: "own", frame: true } },
+  hosts: { "example.test": { cors: false, service: "own", jsonp: true } },
   erddapBase: "https://example.test/erddap/griddap/",
 } as unknown as AppConfig;
 const services = new Map<string, ServiceConfig>([
@@ -172,15 +173,27 @@ describe("coverage", () => {
     expect(coverageFacts({}, undefined)).toEqual([]);
     expect(formatArea([-70.254, 10, -60, 20])).toBe("70.25°W to 60°W, 10°N to 20°N");
   });
-  it("frames ERDDAP's table only for frameable hosts", () => {
-    const f = coverageFrames(app, cfg)!;
-    expect(f.frames).toHaveLength(3);
-    expect(f.frames[0]!.url).toBe(
-      "https://example.test/erddap/tabledap/allDatasets.htmlTable?minTime,maxTime&datasetID=%22abc123%22",
+  it("asks ERDDAP about the dataset only on hosts that can be read by JSONP", () => {
+    const q = coverageQuery(app, cfg)!;
+    expect(q.url).toBe(
+      "https://example.test/erddap/tabledap/allDatasets.json?datasetID,minTime,maxTime,minLongitude,maxLongitude,minLatitude,maxLatitude&datasetID=%22abc123%22",
     );
-    expect(f.page).toContain("?datasetID,minTime");
-    expect(coverageFrames(app, { ...cfg, data: { erddapId: "zz" } })?.page).toContain("%22zz%22");
-    expect(coverageFrames({ ...app, hosts: {} }, cfg)).toBeNull();
-    expect(coverageFrames(app, { ...cfg, data: undefined })).toBeNull();
+    expect(q.page).toContain("allDatasets.htmlTable?datasetID,minTime");
+    expect(coverageQuery(app, { ...cfg, data: { erddapId: "zz" } })?.url).toContain("%22zz%22");
+    expect(coverageQuery({ ...app, hosts: {} }, cfg)).toBeNull();
+    expect(coverageQuery(app, { ...cfg, data: undefined })).toBeNull();
+  });
+  it("writes readable times and hemispheres", () => {
+    const table = {
+      columnNames: ["minTime", "maxTime", "minLongitude", "maxLongitude", "minLatitude", "maxLatitude"],
+      rows: [["2002-09-01T12:00:00Z", "2026-12-26T12:00:00Z", -179.975, 179.975, -89.975, 0]],
+    };
+    expect(coverageRows(table)).toEqual([
+      { label: "Time (UTC)", from: "1 Sep 2002, 12:00", to: "26 Dec 2026, 12:00" },
+      { label: "Longitude", from: "179.975°W", to: "179.975°E" },
+      { label: "Latitude", from: "89.975°S", to: "0°" },
+    ]);
+    expect(coverageRows({ ...table, rows: [] })).toBeNull();
+    expect(coverageRows({ ...table, rows: [["NaN", null, null, null, null, null]] })![0]!.to).toBe("unknown");
   });
 });

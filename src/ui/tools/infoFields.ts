@@ -1,6 +1,6 @@
 // Info dialog content, derived only from a layer's config (and the latest-date snapshot).
 // Pure: no DOM, so the field mapping is unit-testable.
-import { isFrameHost } from "../../core/config";
+import { isJsonpHost } from "../../core/config";
 import { fallbackAt, isRepainted, sourceUrl } from "../../core/sourceChain";
 import type { AppConfig, Config, LayerConfig, LayerFallback, ServiceConfig } from "../../core/types";
 import { dataTypeName } from "../../core/versionTag";
@@ -212,30 +212,61 @@ export function coverageFacts(...sources: (Coverage | undefined)[]): InfoContent
   return facts;
 }
 
-export interface CoverageFrames {
-  /** ERDDAP's table with every coverage column: the plain link. */
+export interface CoverageQuery {
+  /** ERDDAP's `.json` answer with one row: every coverage column of the dataset. */
+  url: string;
+  /** The same table as a web page: the link. */
   page: string;
-  /** Narrow cuts of the same table, each small enough to frame on a phone. */
-  frames: { label: string; url: string }[];
 }
 
-const COLUMNS: [string, string][] = [
-  ["Time range (UTC)", "minTime,maxTime"],
-  ["Longitude range", "minLongitude,maxLongitude"],
-  ["Latitude range", "minLatitude,maxLatitude"],
-];
+const COLUMNS = "datasetID,minTime,maxTime,minLongitude,maxLongitude,minLatitude,maxLatitude";
 
-/** ERDDAP's own coverage table for the layer's dataset, when its host allows framing. */
-export function coverageFrames(app: AppConfig, cfg: LayerConfig): CoverageFrames | null {
+/** Where to ask ERDDAP what the layer's dataset covers, when its host can be read by JSONP. */
+export function coverageQuery(app: AppConfig, cfg: LayerConfig): CoverageQuery | null {
   const page = erddapPage(cfg);
   const fromPage = page ? /^(.*)\/griddap\/([^/]+)\.html$/.exec(page) : null;
   const id = fromPage?.[2] ?? cfg.data?.erddapId;
   const root = fromPage?.[1] ?? app.erddapBase?.replace(/\/griddap\/?$/, "");
-  if (!id || !root || !isFrameHost(app, `${root}/`)) return null;
-  const url = (columns: string) =>
-    `${root}/tabledap/allDatasets.htmlTable?${columns}&datasetID=%22${encodeURIComponent(id)}%22`;
-  return {
-    page: url(["datasetID", ...COLUMNS.map((c) => c[1])].join(",")),
-    frames: COLUMNS.map(([label, columns]) => ({ label, url: url(columns) })),
-  };
+  if (!id || !root || !isJsonpHost(app, `${root}/`)) return null;
+  const url = (type: string) =>
+    `${root}/tabledap/allDatasets.${type}?${COLUMNS}&datasetID=%22${encodeURIComponent(id)}%22`;
+  return { url: url("json"), page: url("htmlTable") };
+}
+
+export interface CoverageRow {
+  label: string;
+  from: string;
+  to: string;
+}
+
+/** "12 Jan 2026, 12:00" from ERDDAP's "2026-01-12T12:00:00Z". */
+function utcTime(v: unknown): string {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(typeof v === "string" ? v : "");
+  return m ? `${formatDay(m[1] as string)}, ${m[2]}` : "unknown";
+}
+
+function degrees(v: unknown, plus: string, minus: string): string {
+  if (typeof v !== "number" || !Number.isFinite(v)) return "unknown";
+  const a = Math.round(Math.abs(v) * 1000) / 1000;
+  return a === 0 ? "0°" : `${a}°${v < 0 ? minus : plus}`;
+}
+
+/** The dialog's table rows, from the one row of the coverage answer; null when it has none. */
+export function coverageRows(table: { columnNames: string[]; rows: unknown[][] }): CoverageRow[] | null {
+  const row = table.rows[0];
+  if (!row) return null;
+  const at = (name: string) => row[table.columnNames.indexOf(name)];
+  return [
+    { label: "Time (UTC)", from: utcTime(at("minTime")), to: utcTime(at("maxTime")) },
+    {
+      label: "Longitude",
+      from: degrees(at("minLongitude"), "E", "W"),
+      to: degrees(at("maxLongitude"), "E", "W"),
+    },
+    {
+      label: "Latitude",
+      from: degrees(at("minLatitude"), "N", "S"),
+      to: degrees(at("maxLatitude"), "N", "S"),
+    },
+  ];
 }
