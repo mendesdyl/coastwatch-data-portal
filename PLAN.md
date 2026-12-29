@@ -170,6 +170,7 @@ Open question (no change yet): for layers that are not near-real-time, should th
 | L2                                             | README with a screenshot once the display is final (the README stays short: what the site is, the link, licence, credits).                                                                                                                                                                                   |
 | L3                                             | Remaining unresolved gridded layers (see M4 row) and NHC storms live test.                                                                                                                                                                                                                                   |
 | Backup services (December 2026 THREDDS outage) | pull request from `feat/layer-fallbacks`: 109 layers with backups (GIBS, Copernicus, PacIOOS, NNVL, AOML, Unidata, NOAA ERDDAPs), switched at run time; date tags, red (i) for layers without data, version tags; "Displayed via" and service descriptions; user-supplied service keys; viewport-first tiles |
+| Provider choice and values                     | pull request from `feat/provider-choice` (`PLAN-provider-choice-and-values.md`): "Source" per layer and "Fastest source first"; value tables per layer in the point popup; K, °C and °F in the popup, palette editor and legend; native ERDDAP coverage table                                                |
 
 ## Resuming (for the next session or agent)
 
