@@ -1,8 +1,9 @@
 // The palette editor: a movable, non-modal <cw-float-window> (id "palette"; size from app.json
 // `ui.windows.palette`), one reused for every layer instance. It holds the palette picker, a large
 // palette bar with two draggable range handles (pointer, or keyboard as role="slider"), manual
-// min / max, linear / log scale, the Kelvin readout and Reset. The window's own bar follows a drag
+// min / max, linear / log scale, the K / °C / °F switch of a temperature layer and Reset. The window's own bar follows a drag
 // at once; the store (URL and tiles) is updated about 300 ms after the last change.
+// A temperature is shown and typed in the preferred unit; the range itself stays in the layer's own.
 // Opened through paletteEditor.ts, which imports this module on demand.
 import { html, css, nothing } from "lit";
 import { live } from "lit/directives/live.js";
@@ -18,12 +19,14 @@ import type {
   ScaleType,
 } from "../../core/types";
 import { paletteFor } from "../../core/palettes";
+import { tempUnitOf, tempView, type TempUnit, type TempView } from "../../core/temperature";
 import { serviceOf } from "../../core/sourceChain";
 import { effectiveOutside } from "../../core/outsideRange";
 import { clampCrop, toCropMode, toStretchMode } from "../../core/crop";
 import { activeCrop, effectiveStyle, supportsOutsideRange } from "../../map/sources/threddsParams";
 import type { AppContext } from "../context";
 import "../cw-float-window";
+import "./cw-temp-unit";
 import type { CwFloatWindow } from "../cw-float-window";
 import { buildPaletteBar, gradientCss, paletteColors } from "./paletteBar";
 import { renderUnits, unitLabel, unitStyles } from "../tooltip";
@@ -45,11 +48,12 @@ import {
   canStyle,
   checkManualCrop,
   checkManualRange,
-  kelvinRange,
+  logFloorError,
   paletteChoices,
   resetPatch,
   sliderBounds,
 } from "./styleLogic";
+import { fieldText } from "./tempText";
 
 const fmt = (n: number) => String(Number(n.toPrecision(6)));
 
@@ -97,6 +101,7 @@ export class CwPaletteWindow extends CwElement {
   /** The "When narrowing the range" choice made in this window; null = follow the layer (crop set = Crop). */
   declare cropChoice: boolean | null;
   private tipTimer = 0;
+  private unitSeen: TempUnit | null = null;
   private drag: Drag | null = null;
   private closing = false;
 
@@ -147,6 +152,12 @@ export class CwPaletteWindow extends CwElement {
       this.error = "";
       this.cropChoice = null;
       this.hideTip();
+    }
+    // A message quotes numbers in the unit they were typed in: it goes when the unit changes.
+    const unit = this.ctx?.temps.get() ?? null;
+    if (unit !== this.unitSeen) {
+      this.unitSeen = unit;
+      this.error = "";
     }
   }
 
@@ -200,6 +211,15 @@ export class CwPaletteWindow extends CwElement {
     super.disconnectedCallback();
     window.clearTimeout(this.tipTimer);
     this.commitRange.flush();
+  }
+
+  protected override watchesTemps(): boolean {
+    return true;
+  }
+
+  /** How this layer's temperatures are shown, or null when its values are none. */
+  private view(): TempView | null {
+    return tempView(this.cfg?.style, this.ctx.temps.get());
   }
 
   private instance(): LayerInstance | undefined {
@@ -327,9 +347,10 @@ export class CwPaletteWindow extends CwElement {
     const g = this.geometry();
     if (!g) return;
     const texts: [string, string] = [field("min")?.value ?? "", field("max")?.value ?? ""];
+    const context = { view: this.view(), current: g.range };
     const res = g.cropMode
-      ? checkManualCrop(...texts, g.st.range, g.st.scale)
-      : checkManualRange(...texts, g.st.scale);
+      ? checkManualCrop(...texts, g.st.range, g.st.scale, context)
+      : checkManualRange(...texts, g.st.scale, context);
     if (!res.ok) {
       this.error = res.error;
       return;
@@ -344,7 +365,7 @@ export class CwPaletteWindow extends CwElement {
     const g = this.geometry();
     if (!g) return;
     if (scale === "log" && g.st.range[0] <= 0) {
-      this.error = "A log scale needs a minimum above 0. Raise the minimum first.";
+      this.error = `${logFloorError(this.view())} Raise the minimum first.`;
       this.requestUpdate(); // put the radio back
       return;
     }
@@ -457,12 +478,14 @@ export class CwPaletteWindow extends CwElement {
   private renderBar(g: NonNullable<ReturnType<CwPaletteWindow["geometry"]>>) {
     const { st, range, b } = g;
     const units = this.cfg.style?.units;
+    const view = this.view();
     const crop = g.cropMode;
     const palette = paletteFor(this.ctx.config.palettes, st.palette, this.drawn.source);
     const input = {
       palette,
       scale: st.scale,
       units,
+      view,
       glossary: this.ctx.config.units,
       bands: bandsFor(this.cfg),
     };
@@ -471,7 +494,7 @@ export class CwPaletteWindow extends CwElement {
     const colors = paletteColors(palette);
     const [lo, hi] = handlePositions(range, b, st.scale).map((p) => p / 10) as [number, number];
     const handle = (which: Which) => {
-      const a = handleAria(which, range, b, st.scale, units);
+      const a = handleAria(which, range, b, st.scale, units, view);
       const at = which === "min" ? lo : hi;
       return html`<div
         class="handle"
@@ -549,7 +572,7 @@ export class CwPaletteWindow extends CwElement {
             : ""
         }
       >
-        ${this.tipFor ? handleAria(this.tipFor, range, b, st.scale, units).text : ""}
+        ${this.tipFor ? handleAria(this.tipFor, range, b, st.scale, units, view).text : ""}
       </div>
       ${
         axis
@@ -568,9 +591,7 @@ export class CwPaletteWindow extends CwElement {
     const g = this.geometry();
     if (!g || !this.cfg) return nothing;
     const { inst, st, range } = g;
-    const units = this.cfg.style?.units;
     const choices = paletteChoices(this.ctx.config.palettes, st.palette);
-    const k = kelvinRange(range, units);
     const heading = `Palette: ${this.cfg.title}${inst.date ? ` (${inst.date})` : ""}`;
     return html`<cw-float-window
       window-id="palette"
@@ -583,7 +604,7 @@ export class CwPaletteWindow extends CwElement {
         this.close();
       }}
     >
-      ${canStyle(this.cfg, this.drawn) ? this.renderControls(g, inst, st.palette, choices, range, units, k, st.scale) : this.renderCannot()}
+      ${canStyle(this.cfg, this.drawn) ? this.renderControls(g, inst, st.palette, choices, range, st.scale) : this.renderCannot()}
     </cw-float-window>`;
   }
 
@@ -600,10 +621,11 @@ export class CwPaletteWindow extends CwElement {
     palette: string,
     choices: ReturnType<typeof paletteChoices<PaletteConfig>>,
     range: Range,
-    units: string | undefined,
-    k: ReturnType<typeof kelvinRange>,
     scale: ScaleType,
   ) {
+    const view = this.view();
+    const units = view ? view.units : this.cfg.style?.units;
+    const native = view ? tempUnitOf(this.cfg.style?.units) : null;
     return html`<div class="body" @keydown=${(e: KeyboardEvent) => this.onBodyKey(e)}>
       ${
         inst.date
@@ -638,6 +660,7 @@ export class CwPaletteWindow extends CwElement {
           Data
           range${units ? html` <span class="muted">(${renderUnits(this.ctx.config, units, { focusable: true })})</span>` : nothing}
         </legend>
+        ${native ? html`<cw-temp-unit .ctx=${this.ctx} .native=${native}></cw-temp-unit>` : nothing}
         <div class="row">
           <label
             >Min
@@ -645,7 +668,7 @@ export class CwPaletteWindow extends CwElement {
               data-field="min"
               type="text"
               inputmode="decimal"
-              .value=${live(fmt(range[0]))}
+              .value=${live(fieldText(range[0], view))}
               @change=${() => this.onManual()}
             />
           </label>
@@ -655,21 +678,11 @@ export class CwPaletteWindow extends CwElement {
               data-field="max"
               type="text"
               inputmode="decimal"
-              .value=${live(fmt(range[1]))}
+              .value=${live(fieldText(range[1], view))}
               @change=${() => this.onManual()}
             />
           </label>
         </div>
-        ${
-          k
-            ? html`<dl class="conv" aria-label="Range in other temperature units">
-                <dt>Celsius</dt>
-                <dd>${k.c}</dd>
-                <dt>Fahrenheit</dt>
-                <dd>${k.f}</dd>
-              </dl>`
-            : nothing
-        }
       </fieldset>
       <p class="err" role="alert">${this.error}</p>
       <fieldset class="scale">
@@ -925,19 +938,8 @@ export class CwPaletteWindow extends CwElement {
         display: none;
       }
       /* Right under the Min / Max boxes, as their equivalents in °C and °F. */
-      .conv {
-        margin: 6px 0 0;
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 0 12px;
-        font-size: 12px;
-      }
-      .conv dt {
-        color: var(--cw-fg-muted);
-      }
-      .conv dd {
-        margin: 0;
-        font-variant-numeric: tabular-nums;
+      .manual cw-temp-unit {
+        margin-block-end: 8px;
       }
       .actions {
         display: flex;
