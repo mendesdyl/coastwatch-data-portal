@@ -298,3 +298,36 @@ describe("hasDate", () => {
     expect(hasDate("")).toBe(false);
   });
 });
+
+describe("provider and fastest first", () => {
+  const services = new Map(json("services.json").services.map((x: { id: string }) => [x.id, x]));
+  const withServices: CodecContext = { ...ctx, config: { ...config, services } as Config };
+
+  it("round-trips the chosen provider and the preference", () => {
+    const s: AppState = {
+      ...base,
+      prefer: "fastest",
+      layers: [makeInstance("ghrsst-blended-ospo", { provider: "nasa-gibs" })],
+    };
+    const q = encodeState(s, withServices.config);
+    expect(q).toContain("&pf=fast");
+    expect(q).toContain("l=ghrsst-blended-ospo:v=nasa-gibs");
+    expect(strip(decodeState(q, base, withServices))).toEqual(strip(s));
+  });
+
+  it("omits both when absent, and never takes the preference from the base state", () => {
+    const q = encodeState({ ...base, layers: [makeInstance("sla")] }, config);
+    expect(q).not.toMatch(/pf=|:v=/);
+    expect(decodeState(q, { ...base, prefer: "fastest" }, ctx)).not.toHaveProperty("prefer");
+    expect(hasState("?pf=fast")).toBe(true);
+    expect(decodeState("?pf=fast", base, ctx).prefer).toBe("fastest");
+    expect(decodeState("?pf=slow", base, ctx)).not.toHaveProperty("prefer");
+  });
+
+  it("drops a provider that is malformed or that no service of the layer has", () => {
+    for (const v of ["no-such-service", "a b", "<x>"])
+      expect(decodeLayer(`sla:v=${v}`, withServices)).not.toHaveProperty("provider");
+    expect(decodeLayer("sla:v=copernicus-marine", withServices)?.provider).toBe("copernicus-marine");
+    expect(decodeLayer("sla:v=nasa-gibs", withServices)).not.toHaveProperty("provider");
+  });
+});

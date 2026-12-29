@@ -75,6 +75,21 @@ export function updateLayer(
   return changed ? { ...s, layers } : s;
 }
 
+/** Choose the service that draws a layer; null = automatic. */
+export function setProvider(s: AppState, uid: string, provider: string | null): AppState {
+  const cur = s.layers.find((l) => l.uid === uid);
+  if (!cur || (cur.provider ?? null) === provider) return s;
+  const { provider: _old, ...rest } = cur;
+  const next: LayerInstance = provider ? { ...rest, provider } : rest;
+  return { ...s, layers: s.layers.map((l) => (l === cur ? next : l)) };
+}
+
+export function setPrefer(s: AppState, prefer: "fastest" | null): AppState {
+  if ((s.prefer ?? null) === prefer) return s;
+  const { prefer: _old, ...rest } = s;
+  return prefer ? { ...rest, prefer } : rest;
+}
+
 /** Move a layer to a new index in draw order (0 = bottom). */
 export function moveLayer(s: AppState, uid: string, toIndex: number): AppState {
   const from = s.layers.findIndex((l) => l.uid === uid);

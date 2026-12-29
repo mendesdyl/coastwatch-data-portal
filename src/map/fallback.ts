@@ -1,6 +1,6 @@
 // When to move a layer on to its next service (pure: no OpenLayers, no DOM). layerSync draws what a
 // ChainRun asks for and feeds it what the current handle reports. See "Fallback services" in CLAUDE.md.
-import { covers, nextIndex } from "../core/sourceChain";
+import { chainLength, covers, nextIndex, primaryIndex } from "../core/sourceChain";
 import type { FallbackPolicy, IsoDate, LayerConfig } from "../core/types";
 import type { SourceStatus } from "../services/activeSources";
 import type { StatusMessage, TileHealth } from "./registry";
@@ -14,7 +14,7 @@ export const PRIMARY_RETRY_MS = 5 * 60_000;
 export type Failure = "refused" | "silent";
 
 interface LayerMemory {
-  /** Dates on which the layer's own source gave up, with no success since. */
+  /** Dates on which the first-asked service gave up, with no success since. */
   failed: Map<IsoDate, Failure>;
   failedAt: number;
   lastWorked: number | null;
@@ -22,22 +22,28 @@ interface LayerMemory {
   told: Set<number>;
 }
 
-/** What this session has learnt about each layer's services, by layer id. */
+/**
+ * What this session has learnt about each layer's services. `primary` is the chain position asked first
+ * (0, the layer's own source, unless the user chose another order): each has its own memory, so that one
+ * service's failures say nothing about another's.
+ */
 export interface FallbackMemory {
-  /** Where to start for a date; a newly added layer always asks its own source first. */
-  startIndex(cfg: LayerConfig, date: IsoDate, added: boolean): number;
-  primaryFailed(id: string, date: IsoDate, how: Failure): void;
-  worked(id: string, index: number): void;
+  /** Where to start for a date; a newly added layer always asks its first service. */
+  startIndex(cfg: LayerConfig, date: IsoDate, added: boolean, primary?: number): number;
+  primaryFailed(id: string, date: IsoDate, how: Failure, primary?: number): void;
+  worked(id: string, index: number, primary?: number): void;
   /** True the first time only: a switch is announced once, not for every date. */
-  announce(id: string, index: number): boolean;
+  announce(id: string, index: number, primary?: number): boolean;
+  /** The user chose this service on purpose: ask it, whatever happened before. */
+  forget(id: string, primary: number): void;
 }
 
 /**
- * Whether asking a layer's own source for `date` would be wasted. The own source comes first, so only when
- * it already gave up on this date, when it left two dates unanswered (it is down), or when it refused two
- * earlier dates: files appear in date order, so a later one is missing too, but an older one may well exist.
+ * Whether asking the first service for `date` would be wasted. It comes first, so only when it already
+ * gave up on this date, when it left two dates unanswered (it is down), or when it refused two earlier
+ * dates: files appear in date order, so a later one is missing too, but an older one may well exist.
  */
-function skipOwnSource(failed: ReadonlyMap<IsoDate, Failure>, date: IsoDate): boolean {
+function skipPrimary(failed: ReadonlyMap<IsoDate, Failure>, date: IsoDate): boolean {
   if (failed.has(date)) return true;
   const dates = [...failed];
   return (
@@ -47,35 +53,43 @@ function skipOwnSource(failed: ReadonlyMap<IsoDate, Failure>, date: IsoDate): bo
 
 export function createFallbackMemory(now: () => number = () => Date.now()): FallbackMemory {
   const layers = new Map<string, LayerMemory>();
-  const of = (id: string): LayerMemory => {
-    let m = layers.get(id);
-    if (!m) layers.set(id, (m = { failed: new Map(), failedAt: 0, lastWorked: null, told: new Set() }));
+  const key = (id: string, primary: number) => `${id} ${primary}`;
+  const of = (id: string, primary: number): LayerMemory => {
+    let m = layers.get(key(id, primary));
+    if (!m)
+      layers.set(
+        key(id, primary),
+        (m = { failed: new Map(), failedAt: 0, lastWorked: null, told: new Set() }),
+      );
     return m;
   };
   return {
-    startIndex(cfg, date, added) {
-      const m = of(cfg.id);
-      if (added || m.lastWorked === null || !skipOwnSource(m.failed, date)) return 0;
-      if (now() - m.failedAt >= PRIMARY_RETRY_MS) return 0;
-      return covers(cfg, m.lastWorked, date) ? m.lastWorked : 0;
+    startIndex(cfg, date, added, primary = 0) {
+      const m = of(cfg.id, primary);
+      if (added || m.lastWorked === null || !skipPrimary(m.failed, date)) return primary;
+      if (now() - m.failedAt >= PRIMARY_RETRY_MS) return primary;
+      return covers(cfg, m.lastWorked, date) ? m.lastWorked : primary;
     },
-    primaryFailed(id, date, how) {
-      const m = of(id);
+    primaryFailed(id, date, how, primary = 0) {
+      const m = of(id, primary);
       m.failed.set(date, how);
       m.failedAt = now();
     },
-    worked(id, index) {
-      const m = of(id);
-      if (index === 0) {
+    worked(id, index, primary = 0) {
+      const m = of(id, primary);
+      if (index === primary) {
         m.failed.clear();
         m.lastWorked = null;
       } else m.lastWorked = index;
     },
-    announce(id, index) {
-      const m = of(id);
+    announce(id, index, primary = 0) {
+      const m = of(id, primary);
       if (m.told.has(index)) return false;
       m.told.add(index);
       return true;
+    },
+    forget(id, primary) {
+      layers.delete(key(id, primary));
     },
   };
 }
@@ -96,11 +110,11 @@ export interface ChainHooks {
   /** Replace what is drawn with the service at `index`. Throws when it can't be built. */
   draw(index: number, report: Report): void;
   state(index: number, status: SourceStatus): void;
-  /** A fallback answered for the first time for this layer. */
+  /** A service other than the first asked (`run.primary`) answered for the first time for this layer. */
   switched(index: number): void;
   /** Nothing has data. `noData` is the last such message a service sent, if any. */
   exhausted(noData: StatusMessage | null, error: Error | null): void;
-  /** Remove the "no data" notice: the date changed, or the layer's own source answered after all. */
+  /** Remove the "no data" notice: the date changed, or the first service answered after all. */
   cleared(): void;
 }
 
@@ -112,12 +126,17 @@ export interface ChainOptions {
   visible: boolean;
   /** The service at `index` is known to miss this day (it may answer with another one). */
   lacks?: ((cfg: LayerConfig, index: number, date: IsoDate) => boolean) | undefined;
+  /** Chain positions in the order to try them (core chainOrder); config order when absent. */
+  order?: readonly number[] | undefined;
   hooks: ChainHooks;
 }
 
 export class ChainRun {
   index = 0;
   status: SourceStatus = "trying";
+  /** The position asked first for the current date and order. */
+  primary = 0;
+  private order: readonly number[];
   private date: IsoDate;
   private visible: boolean;
   /** Tiles answered and refused since the last date, style or source change. */
@@ -136,6 +155,7 @@ export class ChainRun {
   constructor(private readonly o: ChainOptions) {
     this.date = o.date;
     this.visible = o.visible;
+    this.order = o.order ?? Array.from({ length: chainLength(o.cfg) }, (_, i) => i);
   }
 
   /** Draw for the first time. */
@@ -162,6 +182,35 @@ export class ChainRun {
     return false;
   }
 
+  /**
+   * The user chose another order (a provider, or fastest first): ask the new first service again, even
+   * if it failed a moment ago. `force`: a provider was picked on purpose, so ask it even when that leaves
+   * the order as it was (NOAA chosen while a stand-in draws for it). True when that replaced the handle; false when what is drawn already is
+   * that service (or the order is unchanged) and the caller should update it.
+   */
+  reorder(order: readonly number[], date: IsoDate = this.date, force = false): boolean {
+    if (!force && order.join() === this.order.join())
+      return date === this.date ? false : this.changeDate(date);
+    this.order = order;
+    const sameDay = date === this.date;
+    const failed = this.status === "failed";
+    if (failed) this.o.hooks.cleared();
+    this.date = date;
+    this.tried.clear();
+    this.noData = this.error = null;
+    this.primary = this.firstChoice();
+    this.o.memory.forget(this.o.cfg.id, this.primary);
+    if (failed || this.index !== this.primary) {
+      this.go(this.primary);
+      return true;
+    }
+    if (!sameDay) {
+      this.resetCounts();
+      this.setStatus("trying");
+    }
+    return false;
+  }
+
   /** Palette, range, scale or crop changed: the chain position stays, the counting starts again. */
   restyle(): void {
     if (this.status !== "failed") this.resetCounts();
@@ -179,9 +228,14 @@ export class ChainRun {
     this.disarm();
   }
 
+  private firstChoice(): number {
+    return primaryIndex(this.o.cfg, this.order, this.date, (i) => this.lacks(i));
+  }
+
   private startIndex(added: boolean): number {
-    const i = this.o.memory.startIndex(this.o.cfg, this.date, added);
-    return i > 0 && this.lacks(i) ? 0 : i;
+    this.primary = this.firstChoice();
+    const i = this.o.memory.startIndex(this.o.cfg, this.date, added, this.primary);
+    return i !== this.primary && this.lacks(i) ? this.primary : i;
   }
 
   private lacks(index: number): boolean {
@@ -242,10 +296,10 @@ export class ChainRun {
       this.disarm();
       if (this.status === "ok") return;
       const recovered = this.status === "failed";
-      this.o.memory.worked(this.o.cfg.id, this.index);
+      this.o.memory.worked(this.o.cfg.id, this.index, this.primary);
       this.setStatus("ok");
       if (recovered) this.o.hooks.cleared();
-      if (this.index > 0 && this.o.memory.announce(this.o.cfg.id, this.index))
+      if (this.index !== this.primary && this.o.memory.announce(this.o.cfg.id, this.index, this.primary))
         this.o.hooks.switched(this.index);
       return;
     }
@@ -284,13 +338,13 @@ export class ChainRun {
 
   private pick(): number | null {
     const { cfg } = this.o;
-    for (const from of [this.index, 0]) {
-      let i = nextIndex(cfg, from, this.date);
-      while (i !== null && (this.tried.has(i) || this.lacks(i))) i = nextIndex(cfg, i, this.date);
+    for (const from of [this.index, this.primary]) {
+      let i = nextIndex(cfg, from, this.date, this.order);
+      while (i !== null && (this.tried.has(i) || this.lacks(i))) i = nextIndex(cfg, i, this.date, this.order);
       if (i !== null) return i;
     }
-    // Started further down the chain (memory): the layer's own source has not been asked yet.
-    return this.tried.has(0) ? null : 0;
+    // Started further down the chain (memory): the first service has not been asked yet.
+    return this.tried.has(this.primary) ? null : this.primary;
   }
 
   private moveOn(how: Failure = "refused"): void {
@@ -299,7 +353,7 @@ export class ChainRun {
       return;
     }
     this.disarm();
-    if (this.index === 0) this.o.memory.primaryFailed(this.o.cfg.id, this.date, how);
+    if (this.index === this.primary) this.o.memory.primaryFailed(this.o.cfg.id, this.date, how, this.primary);
     this.tried.add(this.index);
     const next = this.pick();
     if (next === null) this.exhaust();
@@ -326,16 +380,16 @@ export class ChainRun {
     }
   }
 
-  /** Back to the layer's own source, so it can recover, and say there is no data. */
+  /** Back to the first service, so it can recover, and say there is no data. */
   private exhaust(): void {
-    const redraw = this.index !== 0;
+    const redraw = this.index !== this.primary;
     if (redraw) this.generation++;
-    this.index = 0;
+    this.index = this.primary;
     this.resetCounts();
     this.setStatus("failed");
     if (redraw) {
       try {
-        this.o.hooks.draw(0, this.report());
+        this.o.hooks.draw(this.primary, this.report());
       } catch (e) {
         this.error = e as Error;
       }
