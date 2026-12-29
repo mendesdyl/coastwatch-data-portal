@@ -38,7 +38,7 @@ function setup() {
     layers: new Map([["a", layer]]),
     services: new Map([
       ["one", { id: "one", shortName: "One" }],
-      ["two", { id: "two", shortName: "Two" }],
+      ["two", { id: "two", shortName: "Two", speed: 1 }],
     ]),
     app: { hosts: {} },
   } as unknown as Config;
@@ -142,5 +142,35 @@ describe("syncLayers with fallbacks", () => {
     t.patch({ visible: true }, true);
     vi.advanceTimersByTime(1000);
     expect(built).toHaveLength(2);
+  });
+
+  it("draws with the chosen provider, names it when it fails, and goes back", () => {
+    const t = setup();
+    built[0]!.ctx.health!("u", "ok");
+    t.patch({ provider: "two" }, true);
+    expect(built.map((b) => b.type)).toEqual(["thredds-wms", "xyz-time"]);
+    expect(t.clearStatus).toHaveBeenCalledWith("u-via");
+    t.fail();
+    built.at(-1)!.ctx.health!("u", "ok");
+    expect(t.messages()).toContainEqual({
+      level: "info",
+      text: "Alpha: Two could not draw this date; showing One",
+      uid: "u-via",
+    });
+    t.store.update((s) => ({ ...s, layers: [{ uid: "u", id: "a", opacity: 0.5, visible: true }] }));
+    expect(built).toHaveLength(3); // already drawn by its own source: nothing to redraw
+    expect(built[2]!.update).toHaveBeenCalledOnce();
+  });
+
+  it("follows fastest first for automatic layers", () => {
+    const t = setup();
+    t.patch({ prefer: "fastest" });
+    expect(built.map((b) => b.type)).toEqual(["thredds-wms", "xyz-time"]);
+    expect(t.active.get("u")).toEqual({ index: 1, status: "trying" });
+    t.store.update((s) => {
+      const { prefer: _p, ...rest } = s;
+      return rest;
+    });
+    expect(built.map((b) => b.type)).toEqual(["thredds-wms", "xyz-time", "thredds-wms"]);
   });
 });

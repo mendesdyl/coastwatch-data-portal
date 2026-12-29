@@ -2,7 +2,7 @@
 // handles, and applies opacity/visibility/z-index uniformly. A layer with fallbacks is driven by a
 // ChainRun (fallback.ts), which may replace its handle with one for another service.
 import type LayerGroup from "ol/layer/Group";
-import { chainLength, layerVia, serviceOf } from "../core/sourceChain";
+import { chainLength, chainOrder, layerVia, serviceOf } from "../core/sourceChain";
 import type { Store } from "../core/store";
 import type { AppState, Config, LayerConfig, LayerInstance } from "../core/types";
 import { ChainRun, createFallbackMemory, type ChainHooks, type Report } from "./fallback";
@@ -87,6 +87,9 @@ export function syncLayers(
 
   const serviceName = (cfg: LayerConfig) => serviceOf(config, cfg)?.shortName;
 
+  const orderOf = (cfg: LayerConfig, inst: LayerInstance, state: AppState) =>
+    chainOrder(cfg, { provider: inst.provider, prefer: state.prefer, config });
+
   const chain = (entry: Entry, cfg: LayerConfig, state: AppState): ChainRun => {
     const uid = entry.inst.uid;
     const title = cfg.shortTitle ?? cfg.title;
@@ -99,7 +102,7 @@ export function syncLayers(
       },
       state: (index, status) => ctx.active?.set(uid, { index, status }),
       switched(index) {
-        const from = serviceName(cfg) ?? "The usual server";
+        const from = serviceName(layerVia(cfg, entry.run?.primary ?? 0)) ?? "The usual server";
         const to = serviceName(layerVia(cfg, index)) ?? "another service";
         ctx.status({
           level: "info",
@@ -131,12 +134,14 @@ export function syncLayers(
       date: entry.inst.date ?? state.date,
       visible: entry.inst.visible,
       lacks: ctx.lacks,
+      order: orderOf(cfg, entry.inst, state),
       hooks,
     });
   };
 
   const apply = (state: AppState, prev: AppState | null) => {
     const timeChanged = !prev || prev.date !== state.date || prev.time !== state.time;
+    const preferChanged = Boolean(prev) && prev?.prefer !== state.prefer;
     const seen = new Set<string>();
     state.layers.forEach((inst, i) => {
       seen.add(inst.uid);
@@ -158,7 +163,7 @@ export function syncLayers(
           }
           entries.set(inst.uid, entry);
         }
-      } else if (entry.inst !== inst || (timeChanged && !inst.date)) {
+      } else if (entry.inst !== inst || (timeChanged && !inst.date) || (preferChanged && entry.run)) {
         const old = entry.inst;
         entry.inst = inst;
         const { run } = entry;
@@ -166,9 +171,12 @@ export function syncLayers(
         if (run) {
           // Visibility first, so a layer shown and restyled at once times its new requests.
           run.setVisible(inst.visible);
-          if (old.date !== inst.date || (timeChanged && !inst.date))
-            replaced = run.changeDate(inst.date ?? state.date);
-          else if (STYLE_KEYS.some((k) => old[k] !== inst[k])) run.restyle();
+          const dateChanged = old.date !== inst.date || (timeChanged && !inst.date);
+          if (old.provider !== inst.provider || preferChanged) {
+            ctx.clearStatus?.(`${inst.uid}-via`); // what it says is about the order just replaced
+            replaced = run.reorder(orderOf(cfg, inst, state), inst.date ?? state.date);
+          } else if (dateChanged) replaced = run.changeDate(inst.date ?? state.date);
+          if (!dateChanged && STYLE_KEYS.some((k) => old[k] !== inst[k])) run.restyle();
         }
         if (!run && (old.date !== inst.date || (timeChanged && !inst.date)))
           ctx.active?.set(inst.uid, { index: 0, status: "trying" });
@@ -189,6 +197,11 @@ export function syncLayers(
 
   apply(store.get(), null);
   return store.subscribe((next, prev) => {
-    if (next.layers !== prev.layers || next.date !== prev.date || next.time !== prev.time) apply(next, prev);
+    const changed =
+      next.layers !== prev.layers ||
+      next.date !== prev.date ||
+      next.time !== prev.time ||
+      next.prefer !== prev.prefer;
+    if (changed) apply(next, prev);
   });
 }

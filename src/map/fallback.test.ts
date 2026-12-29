@@ -9,7 +9,12 @@ const NO_DATA = { level: "error" as const, text: "No data", uid: "u", noData: { 
 
 function run(
   c = cfg(fb(), fb()),
-  opts: { visible?: boolean; throws?: number[]; lacks?: (index: number, date: string) => boolean } = {},
+  opts: {
+    visible?: boolean;
+    throws?: number[];
+    lacks?: (index: number, date: string) => boolean;
+    order?: number[];
+  } = {},
 ) {
   const memory = createFallbackMemory();
   const reports: Report[] = [];
@@ -30,6 +35,7 @@ function run(
     visible: opts.visible ?? true,
     policy: { failures: 3, timeoutMs: 1000 },
     lacks: (_cfg, index, date) => opts.lacks?.(index, date) ?? false,
+    order: opts.order,
     hooks,
   });
   chain.start();
@@ -273,5 +279,86 @@ describe("ChainRun", () => {
     expect(only.hooks.exhausted).toHaveBeenCalled();
     expect(only.hooks.draw).toHaveBeenCalledTimes(1);
     expect(hooks.exhausted).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChainRun in another order (a chosen provider, or fastest first)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("asks the first in the order, then the rest, and says no one was passed over", () => {
+    const t = run(cfg(fb(), fb()), { order: [2, 0, 1] });
+    expect([t.chain.index, t.chain.primary]).toEqual([2, 2]);
+    t.now().health("ok");
+    expect(t.hooks.switched).not.toHaveBeenCalled();
+    t.chain.changeDate("2026-01-02");
+    t.failThrice();
+    expect(t.chain.index).toBe(0);
+    t.now().health("ok");
+    expect(t.hooks.switched).toHaveBeenCalledExactlyOnceWith(0);
+    t.chain.changeDate("2026-01-03");
+    expect(t.chain.index).toBe(2);
+    t.failThrice();
+    t.failThrice();
+    expect(t.chain.index).toBe(1);
+    t.failThrice();
+    // Nothing has it: back to the first in the order, so it can recover.
+    expect(t.chain).toMatchObject({ index: 2, status: "failed" });
+    expect(t.hooks.exhausted).toHaveBeenCalledOnce();
+  });
+
+  it("uses the next in the order for a date the first does not cover", () => {
+    const t = run(cfg(fb("2026-01-01"), fb()), { order: [1, 2, 0] });
+    expect(t.chain.index).toBe(1);
+    t.chain.changeDate("2020-01-01");
+    expect([t.chain.index, t.chain.primary]).toEqual([2, 2]);
+    t.chain.changeDate("2026-01-02");
+    expect([t.chain.index, t.chain.primary]).toEqual([1, 1]);
+  });
+
+  it("asks a chosen service even if it failed a moment ago, and switches back", () => {
+    const t = run(cfg(fb(), fb()));
+    t.failThrice();
+    t.now().health("ok");
+    t.chain.changeDate("2026-01-02");
+    t.failThrice();
+    t.now().health("ok");
+    // Automatic now skips the own source; choosing it on purpose does not.
+    expect(t.chain.reorder([2, 0, 1])).toBe(true);
+    expect(t.chain.index).toBe(2);
+    expect(t.chain.reorder([0, 1, 2])).toBe(true);
+    expect(t.chain.index).toBe(0);
+  });
+
+  it("does not redraw when the new first service is already drawing", () => {
+    const t = run(cfg(fb(), fb()));
+    t.now().health("ok");
+    expect(t.chain.reorder([0, 2, 1])).toBe(false);
+    expect(t.hooks.draw).toHaveBeenCalledTimes(1);
+    expect(t.chain.status).toBe("ok");
+    t.failThrice(); // something loaded before: stays
+    expect(t.chain.index).toBe(0);
+  });
+
+  it("redraws a failed layer for a new order and clears its notice", () => {
+    const t = run(cfg(fb()));
+    t.failThrice();
+    t.failThrice();
+    expect(t.chain.status).toBe("failed");
+    expect(t.chain.reorder([1, 0])).toBe(true);
+    expect(t.chain).toMatchObject({ index: 1, status: "trying" });
+    expect(t.hooks.cleared).toHaveBeenCalled();
+  });
+
+  it("keeps each first service's failures to itself", () => {
+    const memory = createFallbackMemory();
+    const c = cfg(fb(), fb());
+    memory.primaryFailed("a", "2026-01-01", "silent", 1);
+    memory.primaryFailed("a", "2026-01-02", "silent", 1);
+    memory.worked("a", 2, 1);
+    expect(memory.startIndex(c, "2026-01-03", false, 1)).toBe(2);
+    expect(memory.startIndex(c, "2026-01-03", false)).toBe(0);
+    memory.forget("a", 1);
+    expect(memory.startIndex(c, "2026-01-03", false, 1)).toBe(1);
   });
 });
