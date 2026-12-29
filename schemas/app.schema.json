@@ -188,6 +188,10 @@
             "type": "boolean",
             "description": "The host may be shown in an iframe (no X-Frame-Options, no CSP frame-ancestors; verified live). Default false. The point popup frames ERDDAP's .htmlTable page (cropped) only for these hosts."
           },
+          "jsonp": {
+            "type": "boolean",
+            "description": "An ERDDAP without CORS whose tables the point popup and layer description read by JSONP, inside a sandboxed iframe (verified live). Default false. The host's script runs only there, never in the app's origin."
+          },
           "service": {
             "type": "string",
             "description": "Id in services.json of the service on this host, for layers that don't name one."

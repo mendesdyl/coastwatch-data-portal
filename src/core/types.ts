@@ -49,6 +49,11 @@ export interface HostPolicy {
    * verified live, see RESEARCH.md). Missing = false: the point popup shows a link instead of ERDDAP's table.
    */
   frame?: boolean;
+  /**
+   * True when the host runs an ERDDAP without CORS whose tables are read by JSONP, in a sandboxed frame
+   * (services/erddapJsonp.ts). Missing = false. Only servers we trust to answer with data: see the module.
+   */
+  jsonp?: boolean;
   /** Missing = the host takes our style and palette names unchanged. */
   wmsStyles?: WmsStyleDialect;
   /**

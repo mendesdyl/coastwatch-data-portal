@@ -143,6 +143,7 @@
       "service": "coastwatch-thredds",
       "outsideRange": true,
       "frame": true,
+      "jsonp": true,
       "maxConnections": 6,
       "wmsStyles": {
         "prefixes": {
@@ -174,6 +175,7 @@
     },
     "cwcgom.aoml.noaa.gov": {
       "cors": false,
+      "jsonp": true,
       "maxConnections": 6,
       "service": "aoml-thredds",
       "outsideRange": true
@@ -328,11 +330,13 @@
     },
     "coastwatch.pfeg.noaa.gov": {
       "cors": false,
+      "jsonp": true,
       "service": "coastwatch-westcoast-erddap",
       "maxConnections": 4
     },
     "polarwatch.noaa.gov": {
       "cors": false,
+      "jsonp": true,
       "service": "polarwatch-erddap",
       "maxConnections": 4
     }

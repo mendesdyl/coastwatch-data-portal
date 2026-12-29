@@ -147,6 +147,15 @@ export function isFrameHost(app: AppConfig, url: string): boolean {
   }
 }
 
+/** True when the ERDDAP on the host of `url` may be read by JSONP (`hosts.<host>.jsonp`, default false). */
+export function isJsonpHost(app: AppConfig, url: string): boolean {
+  try {
+    return app.hosts[new URL(url).host]?.jsonp === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Every layer id referenced by the tree, depth-first, in display order. */
 export function treeLayerIds(nodes: LayerTreeNode[]): string[] {
   return nodes.flatMap((n) => [...(n.layers ?? []), ...treeLayerIds(n.children ?? [])]);
