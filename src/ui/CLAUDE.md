@@ -39,7 +39,7 @@
 - Layer description (`tools/infoDialog.ts`, the (i) button; rows from pure `infoFields.ts`): "Displayed via", credit and licence follow `ctx.active` live (`serviceRows`); on a fallback it shows the product, how it differs and that service's own text (`services/serviceDescription.ts`: `worldview-html`, `stac`, `erddap-info`; always sanitised, cached per session, aborted on close). Coverage: snapshot/fallback facts, else a native table of ERDDAP's `allDatasets` row (`tools/cw-erddap-coverage.ts`, JSONP, `jsonp: true` hosts only, cached per session, aborted on close), else a note. Tables inside a sanitised description get the same look. ERDDAP's `/info/` and `allDatasets.json` sent no CORS header on coastwatch.pfeg.noaa.gov (checked 2026-12-24; pae-paha.pacioos.hawaii.edu does), so a description from such a host degrades to its source link.
 - Choosing a provider: `tools/cw-source-select.ts` ("Source", on a tree row and an "On the map" card, only when the layer
   has two or more services; `renderViaBadge` beside it names who really draws when that differs), the "Fastest source
-  first" checkbox under the search box, and "Use" / "Back to automatic" in the description. Options and reasons are pure
+  first" checkbox above the layer tree (hidden while searching), and "Use" / "Back to automatic" in the description. Options and reasons are pure
   in `services/sourceChoice.ts`, so all three agree.
 - Dates and services of a layer: `core/coverage.ts` (`layerCoverage`, `showsDates`, pure) decides from `latest.json`, `coverage.json` and what
   drew this session; every text is in `services/coverageText.ts`, so the date tag (`cw-date-tag.ts`), the notice, the description

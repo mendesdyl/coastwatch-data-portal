@@ -110,6 +110,22 @@ export class CwLayersPanel extends CwElement {
     this.ctx.store.update((s) => setPrefer(s, prefer));
   }
 
+  /** Shown above the tree. A search needs the room for its results, so it takes this place. */
+  private fastestSwitch() {
+    return html`<div class="fastest" title=${FASTEST_HINT}>
+      <label>
+        <input
+          type="checkbox"
+          aria-describedby="fastest-hint"
+          .checked=${this.state.prefer === "fastest"}
+          @change=${(e: Event) => this.setFastest((e.target as HTMLInputElement).checked)}
+        />
+        Fastest source first
+      </label>
+      <span id="fastest-hint" class="visually-hidden">${FASTEST_HINT}</span>
+    </div>`;
+  }
+
   private row(cfg: LayerConfig, inst: LayerInstance | undefined): TemplateResult {
     const on = inst !== undefined;
     const reason = this.unavailable.get(cfg.id);
@@ -212,18 +228,6 @@ export class CwLayersPanel extends CwElement {
           @input=${(e: Event) => (this.query = (e.target as HTMLInputElement).value)}
         />
       </div>
-      <div class="fastest" title=${FASTEST_HINT}>
-        <label>
-          <input
-            type="checkbox"
-            aria-describedby="fastest-hint"
-            .checked=${this.state.prefer === "fastest"}
-            @change=${(e: Event) => this.setFastest((e.target as HTMLInputElement).checked)}
-          />
-          Fastest source first
-        </label>
-        <span id="fastest-hint" class="visually-hidden">${FASTEST_HINT}</span>
-      </div>
       ${
         results
           ? html`<p class="muted hint" role="status">
@@ -233,7 +237,8 @@ export class CwLayersPanel extends CwElement {
                 ${results.map((l) => this.row(l, insts.get(l.id)))}
               </ul>`
           : config.tree.length
-            ? html`<div class="tree">${config.tree.map((n) => this.node(n, insts, 0))}</div>`
+            ? html`${this.fastestSwitch()}
+                <div class="tree">${config.tree.map((n) => this.node(n, insts, 0))}</div>`
             : html`<p class="muted hint">No layers configured.</p>`
       }
       <cw-active-section .ctx=${this.ctx}></cw-active-section>
