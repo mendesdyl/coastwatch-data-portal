@@ -47,3 +47,22 @@ export function setFlag(storage: FlagStorage | null, key: string): void {
     /* ignore */
   }
 }
+
+const PREFER_KEY = "cw.prefer.v1";
+
+/** The remembered "fastest source first" choice; used only when the URL names no state. */
+export function readPrefer(storage: FlagStorage | null): "fastest" | null {
+  try {
+    return storage?.getItem(PREFER_KEY) === "fastest" ? "fastest" : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePrefer(storage: FlagStorage | null, prefer: "fastest" | null): void {
+  try {
+    storage?.setItem(PREFER_KEY, prefer ?? "");
+  } catch {
+    /* full or blocked: the choice lasts until reload */
+  }
+}
