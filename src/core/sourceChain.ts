@@ -38,10 +38,62 @@ export function covers(cfg: LayerConfig, index: number, date: IsoDate): boolean 
   return (!f.start || date >= f.start) && (!f.end || date <= f.end);
 }
 
-/** The next chain position after `index` that covers the date, or null when there is none. */
-export function nextIndex(cfg: LayerConfig, index: number, date: IsoDate): number | null {
-  for (let i = index + 1; i < chainLength(cfg); i++) if (covers(cfg, i, date)) return i;
-  return null;
+const configOrder = (cfg: LayerConfig): number[] => Array.from({ length: chainLength(cfg) }, (_, i) => i);
+
+/**
+ * The next chain position after `index` (in `order`, config order by default) that covers the date, or
+ * null when there is none.
+ */
+export function nextIndex(
+  cfg: LayerConfig,
+  index: number,
+  date: IsoDate,
+  order: readonly number[] = configOrder(cfg),
+): number | null {
+  return order.slice(order.indexOf(index) + 1).find((i) => covers(cfg, i, date)) ?? null;
+}
+
+type Services = Pick<Config, "app" | "services">;
+
+/** The id of the service at a chain position, or null when config does not say. */
+export function serviceIdAt(config: Services, cfg: LayerConfig, index: number): string | null {
+  return serviceOf(config, layerVia(cfg, index))?.id ?? null;
+}
+
+export interface ChainPreference {
+  /** A service id the user picked for this layer. Unknown to the chain = ignored. */
+  provider?: string | undefined;
+  prefer?: "fastest" | undefined;
+  config: Services;
+}
+
+/**
+ * The chain positions in the order they should be tried. A chosen provider's entries come first (all of
+ * them: the date check picks), then the rest in config order. Otherwise "fastest" puts services with a
+ * `speed` first (1 = fastest), the unranked after them. Positions stay config indices.
+ */
+export function chainOrder(cfg: LayerConfig, { provider, prefer, config }: ChainPreference): number[] {
+  const order = configOrder(cfg);
+  if (provider) {
+    const chosen = order.filter((i) => serviceIdAt(config, cfg, i) === provider);
+    if (chosen.length) return [...chosen, ...order.filter((i) => !chosen.includes(i))];
+  }
+  if (prefer !== "fastest") return order;
+  const speed = (i: number) => serviceOf(config, layerVia(cfg, i))?.speed ?? Number.MAX_SAFE_INTEGER;
+  return order.sort((a, b) => speed(a) - speed(b));
+}
+
+/**
+ * The position asked first for a date: the first in `order` that covers it and is not known to lack it,
+ * else the layer's own source (always worth asking).
+ */
+export function primaryIndex(
+  cfg: LayerConfig,
+  order: readonly number[],
+  date: IsoDate,
+  lacks: (index: number) => boolean = () => false,
+): number {
+  return order.find((i) => covers(cfg, i, date) && !lacks(i)) ?? 0;
 }
 
 const resolved = new WeakMap<LayerConfig, Map<number, LayerConfig>>();
